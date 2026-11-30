@@ -34,10 +34,11 @@ jobs:
       - name: Detect Cargo / deny.toml changes
         id: cargo
         env:
+          BASE_BRANCH: ${{ github.base_ref }}
           BASE_REF: origin/${{ github.base_ref }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" 2>/dev/null || true
+          git fetch --no-tags --depth=1 origin "$BASE_BRANCH" 2>/dev/null || true
           if git diff --name-only --diff-filter=ACMRD "${BASE_REF}...HEAD" -- \
               Cargo.lock Cargo.toml deny.toml '**/Cargo.toml' \
             | grep -q .; then
