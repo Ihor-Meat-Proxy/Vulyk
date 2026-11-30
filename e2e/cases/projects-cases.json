@@ -594,7 +594,7 @@
       "test": "call to test insert, save, and authoring round-trip",
       "external_key": "e2e:call-to-test.spec.ts call to test insert, save, and authoring round-trip",
       "automation_link": "e2e/tests/call-to-test.spec.ts :: call to test insert, save, and authoring round-trip",
-      "vqa_key": "VQA-368",
+      "vqa_key": "VQA-372",
       "tags": [
         "e2e",
         "playwright",

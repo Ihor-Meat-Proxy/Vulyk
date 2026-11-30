@@ -48,9 +48,9 @@ async function selectProject(page: import('@playwright/test').Page) {
 }
 
 test('call to test insert, save, and authoring round-trip', {
-  tag: ['@VQA-368', '@VUE-238'],
+  tag: ['@VQA-372', '@VUE-238'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-368' },
+    { type: 'vulyk', description: 'VQA-372' },
     { type: 'vulyk', description: 'VUE-238' },
   ],
 }, async ({ page }) => {
