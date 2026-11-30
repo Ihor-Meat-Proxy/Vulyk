@@ -9,6 +9,7 @@ Visibility depends on role. System admins see the full set; project admins see a
 | Tab | Typical audience | Purpose |
 |-----|------------------|---------|
 | Users | System admin | Create/disable users, reset passwords |
+| Invites | System admin | Create/list/revoke registration invites (token shown once; copy link) |
 | Settings | System admin | Instance name, locale, registration mode, sample data |
 | Updates | System admin | Check GitHub Releases, apply/rollback (Compose sidecar) |
 | SSO | System admin | OAuth2/OIDC providers |
@@ -38,7 +39,7 @@ Visibility depends on role. System admins see the full set; project admins see a
 | Developer | View, execute/upload, trigger CI, LLM assist (no case create) |
 | Viewer | View project and reports/export only |
 
-Registration modes: `open`, `invite`, or `disabled` (production default). SSO providers (Google, Microsoft Entra, GitHub, GitLab, Nextcloud, generic OIDC) are configured under **SSO**; callback URL is `{VULYK_BASE_URL}/api/v1/auth/sso/callback`.
+Registration modes: `open`, `invite`, or `disabled` (production default). For **invite** mode, create one-time tokens under **Admin → Invites** (email must match at register; optional intended project role + expiry). SSO providers (Google, Microsoft Entra, GitHub, GitLab, Nextcloud, generic OIDC) are configured under **SSO**; callback URL is `{VULYK_BASE_URL}/api/v1/auth/sso/callback`.
 
 ## Instance settings and sample data
 

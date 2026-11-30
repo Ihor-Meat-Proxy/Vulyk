@@ -45,10 +45,19 @@ export function Login() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
-  const [email, setEmail] = useState(() => readLastLoginEmail())
+  const [mode, setMode] = useState<'login' | 'register'>(() =>
+    searchParams.get('mode') === 'register' || searchParams.get('invite')
+      ? 'register'
+      : 'login',
+  )
+  const [email, setEmail] = useState(
+    () => searchParams.get('email')?.trim() || readLastLoginEmail(),
+  )
   const [password, setPassword] = useState('')
   const [displayName, setDisplayName] = useState('Admin')
+  const [inviteToken, setInviteToken] = useState(
+    () => searchParams.get('invite')?.trim() ?? '',
+  )
   const [error, setError] = useState<string | null>(null)
   const [sessionNotice, setSessionNotice] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -68,14 +77,19 @@ export function Login() {
 
   const isBootstrap = Boolean(status?.bootstrap_available)
   const registrationMode = status?.registration_mode ?? 'disabled'
-  const canRegister = !isBootstrap && registrationMode === 'open'
+  const canRegister =
+    !isBootstrap &&
+    (registrationMode === 'open' || registrationMode === 'invite')
+  const inviteRequired = registrationMode === 'invite'
   const showRegister = mode === 'register' && canRegister
   const ssoProviders = (status?.sso_providers ?? []).filter((p) => p.enabled)
   const settingPassword = isBootstrap || showRegister
   const policy = status?.password_policy ?? DEFAULT_PASSWORD_POLICY
   const minLength = passwordFieldMinLength(settingPassword, policy)
   const submitDisabled =
-    busy || (settingPassword && !passwordMeetsPolicy(password, policy))
+    busy ||
+    (settingPassword && !passwordMeetsPolicy(password, policy)) ||
+    (showRegister && inviteRequired && !inviteToken.trim())
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -85,7 +99,12 @@ export function Login() {
       if (isBootstrap) {
         await bootstrap(email, password, displayName)
       } else if (showRegister) {
-        await register(email, password, displayName)
+        await register(
+          email,
+          password,
+          displayName,
+          inviteRequired ? inviteToken.trim() : undefined,
+        )
       } else {
         await login(email, password)
       }
@@ -180,6 +199,19 @@ export function Login() {
             <PasswordRequirements password={password} policy={policy} />
           )}
         </label>
+        {showRegister && inviteRequired && (
+          <label className="field">
+            <span>{t('login.inviteToken')}</span>
+            <input
+              value={inviteToken}
+              onChange={(e) => setInviteToken(e.target.value)}
+              required
+              autoComplete="off"
+              spellCheck={false}
+              {...testIdProps(TestIds.loginInviteTokenInput)}
+            />
+          </label>
+        )}
         {error && (
           <p className="error" {...testIdProps(TestIds.loginError)}>
             {error}

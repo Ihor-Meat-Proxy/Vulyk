@@ -14,6 +14,7 @@ export class AdminPage {
   async openTab(
     tab:
       | 'users'
+      | 'invites'
       | 'roles'
       | 'projects'
       | 'tokens'
@@ -31,6 +32,7 @@ export class AdminPage {
   ) {
     const map: Record<string, string> = {
       users: TestIds.adminTabUsers,
+      invites: TestIds.adminTabInvites,
       roles: TestIds.adminTabRoles,
       projects: TestIds.adminTabProjects,
       tokens: TestIds.adminTabTokens,

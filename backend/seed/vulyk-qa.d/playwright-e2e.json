@@ -7580,6 +7580,65 @@
             }
           ],
           "key": "VQA-375"
+        },
+        {
+          "title": {
+            "en": "create invite, copy token, revoke pending invite",
+            "uk": "create invite, copy token, revoke pending invite",
+            "fr": "create invite, copy token, revoke pending invite",
+            "es": "create invite, copy token, revoke pending invite",
+            "de": "create invite, copy token, revoke pending invite"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: admin-invites.spec.ts — create invite, copy token, revoke pending invite",
+            "uk": "Покриття Playwright e2e: admin-invites.spec.ts — create invite, copy token, revoke pending invite",
+            "fr": "Playwright e2e coverage: admin-invites.spec.ts — create invite, copy token, revoke pending invite",
+            "es": "Playwright e2e coverage: admin-invites.spec.ts — create invite, copy token, revoke pending invite",
+            "de": "Playwright e2e coverage: admin-invites.spec.ts — create invite, copy token, revoke pending invite"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI запущені; seed admin / fixtures за вимогами спеки.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa"
+          ],
+          "external_key": "e2e:admin-invites.spec.ts create invite, copy token, revoke pending invite",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test admin-invites.spec.ts -g \"create invite, copy token, revoke pending invite\"",
+                "uk": "Run npx playwright test admin-invites.spec.ts -g \"create invite, copy token, revoke pending invite\"",
+                "fr": "Run npx playwright test admin-invites.spec.ts -g \"create invite, copy token, revoke pending invite\"",
+                "es": "Run npx playwright test admin-invites.spec.ts -g \"create invite, copy token, revoke pending invite\"",
+                "de": "Run npx playwright test admin-invites.spec.ts -g \"create invite, copy token, revoke pending invite\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-376"
         }
       ]
     }

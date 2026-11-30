@@ -65,8 +65,20 @@ Seeded admins with `VULYK_ADMIN_MUST_CHANGE=1` (set by `install.sh` when it gene
 | Mode | Behavior |
 |------|----------|
 | `open` | Anyone can `POST /api/v1/auth/register` (optional email-domain allowlist). |
-| `invite` | Registration requires a valid invite token; admins create invites. |
+| `invite` | Registration requires a valid invite token; system admins create invites under **Admin → Invites**. |
 | `disabled` | Self-registration off. New users via admin create, SSO JIT (if allowed), or invites only as configured. |
+
+### Invites (system admin)
+
+When registration mode is `invite` (or whenever you want a one-time registration link), system admins manage invites:
+
+| Method | Path | Notes |
+|--------|------|--------|
+| `GET` | `/api/v1/admin/invites?status=pending\|accepted\|all` | List invites (`pending` default). |
+| `POST` | `/api/v1/admin/invites` | Body: `email`, optional `role` (intended project role), optional `expires_in_days` (default 7, max 365). Response includes plaintext `token` once (`vulyk_inv_…`). |
+| `DELETE` | `/api/v1/admin/invites/{id}` | Revoke (hard delete); token stops working immediately. |
+
+Registration with `invite_token` must use the same email as the invite. The stored `role` is metadata for later membership assignment (invites are not project-scoped). UI: **Admin → Invites** (create, copy token/link, revoke). Login accepts `?invite=` / `?mode=register` when mode is invite.
 
 Production Compose/Helm default to **`disabled`**. Local Compose defaults to **`open`**.
 
@@ -132,7 +144,7 @@ Role keys: `admin`, `test_architect`, `test_automation_engineer`, `developer`, `
 
 ## Admin UI
 
-Admin panel: **Users**, **Roles**, **Projects**, **Integrations**, **SSO**, **LLM providers**, **API tokens**, **Lists**, **Custom fields**, **Export / import**, **Backups**, **Updates**, **Instance settings** / **Sample data**.
+Admin panel: **Users**, **Invites**, **Roles**, **Projects**, **Integrations**, **SSO**, **LLM providers**, **API tokens**, **Lists**, **Custom fields**, **Export / import**, **Backups**, **Updates**, **Instance settings** / **Sample data**.
 
 ## Migrations
 

@@ -1012,6 +1012,22 @@ export type AuthResponse = {
   user: UserPublic
 }
 
+export type InvitePublic = {
+  id: string
+  email: string
+  role: ProjectRole
+  invited_by: string | null
+  expires_at: string
+  accepted_at: string | null
+  created_at: string
+}
+
+export type CreateInviteResponse = {
+  invite: InvitePublic
+  /** Plaintext invite token — shown once. */
+  token: string
+}
+
 export type ProjectRole =
   | 'admin'
   | 'test_architect'
@@ -2034,6 +2050,22 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+
+  listInvites: (status: 'pending' | 'accepted' | 'all' = 'pending') =>
+    request<InvitePublic[]>(
+      `/api/v1/admin/invites?status=${encodeURIComponent(status)}`,
+    ),
+  createInvite: (body: {
+    email: string
+    role?: ProjectRole
+    expires_in_days?: number
+  }) =>
+    request<CreateInviteResponse>('/api/v1/admin/invites', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  revokeInvite: (id: string) =>
+    request<void>(`/api/v1/admin/invites/${id}`, { method: 'DELETE' }),
 
   listMemberships: (projectId: string) =>
     request<MembershipView[]>(`/api/v1/projects/${projectId}/memberships`),
