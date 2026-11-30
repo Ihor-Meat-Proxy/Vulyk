@@ -150,6 +150,7 @@ export function CaseDetail({
   const canExport = can('export_reports')
   const { caseId: caseRef } = useParams()
   const [exporting, setExporting] = useState(false)
+  const [cloning, setCloning] = useState(false)
   const [detail, setDetail] = useState<TestCaseDetail | null>(null)
   const [versions, setVersions] = useState<CaseVersionSummary[]>([])
   const [fields, setFields] = useState<CustomField[]>([])
@@ -908,6 +909,38 @@ export function CaseDetail({
               {...testIdProps(TestIds.caseDetailExportPdf)}
             >
               {exporting ? t('cases.exporting') : t('cases.exportPdf')}
+            </button>
+          ) : null}
+          {canEdit && !editing ? (
+            <button
+              type="button"
+              className="btn secondary"
+              disabled={cloning || !projectId || !caseId}
+              onClick={() => {
+                if (!projectId || !caseId || cloning) return
+                setCloning(true)
+                setError(null)
+                void api
+                  .cloneCase(projectId, caseId)
+                  .then((created) => {
+                    toast(
+                      t('cases.cloned', {
+                        key: created.case.key,
+                      }),
+                    )
+                    navigate(casePath(created.case.key))
+                  })
+                  .catch((err) => {
+                    const message =
+                      err instanceof Error ? err.message : String(err)
+                    setError(message)
+                    toast(t('cases.cloneFailed'))
+                  })
+                  .finally(() => setCloning(false))
+              }}
+              {...testIdProps(TestIds.caseDetailCloneButton)}
+            >
+              {cloning ? t('cases.cloning') : t('cases.clone')}
             </button>
           ) : null}
           {canEdit && !editing ? (

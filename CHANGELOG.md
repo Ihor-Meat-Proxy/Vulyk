@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Clone case** — `POST /api/v1/projects/{project_id}/cases/{case_id}/clone`
+  copies title (with `(copy)` suffix), description, preconditions, priority,
+  status, steps (shared-step / call-to-test placeholders), tags, and safe
+  custom fields into a new key; case-detail **Clone** button navigates to the
+  result (Part of #240).
 - **Tag management UI** — project Tags page (`/tags`) to list, create, rename,
   recolour, and delete tags (`create_edit_cases`); API client
   `getTag` / `updateTag` / `deleteTag` (Part of #240).

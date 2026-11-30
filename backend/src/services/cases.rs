@@ -111,6 +111,59 @@ pub async fn load_case_detail(pool: &sqlx::PgPool, case: TestCase) -> AppResult<
     })
 }
 
+/// Convert stored steps into create payloads for clone / echo.
+/// Consecutive rows with the same `shared_step_id` are collapsed so
+/// [`replace_steps`] re-expands the block once.
+pub fn steps_to_create(steps: &[TestStep]) -> Vec<CreateStep> {
+    let mut out = Vec::with_capacity(steps.len());
+    let mut prev_shared: Option<Uuid> = None;
+    for step in steps {
+        if let Some(shared_id) = step.shared_step_id {
+            if prev_shared == Some(shared_id) {
+                continue;
+            }
+            prev_shared = Some(shared_id);
+            out.push(CreateStep {
+                action: String::new(),
+                expected_result: String::new(),
+                data: String::new(),
+                shared_step_id: Some(shared_id),
+                called_case_id: None,
+            });
+            continue;
+        }
+        prev_shared = None;
+        if let Some(called_case_id) = step.called_case_id {
+            out.push(CreateStep {
+                action: String::new(),
+                expected_result: String::new(),
+                data: String::new(),
+                shared_step_id: None,
+                called_case_id: Some(called_case_id),
+            });
+            continue;
+        }
+        out.push(CreateStep {
+            action: step.action.clone(),
+            expected_result: step.expected_result.clone(),
+            data: step.data.clone(),
+            shared_step_id: None,
+            called_case_id: None,
+        });
+    }
+    out
+}
+
+/// Title for a cloned case — appends a clear "(copy)" suffix.
+pub fn clone_title(source_title: &str) -> String {
+    let trimmed = source_title.trim();
+    if trimmed.is_empty() {
+        "(copy)".into()
+    } else {
+        format!("{trimmed} (copy)")
+    }
+}
+
 /// Replace all steps of a case. A step with `shared_step_id` expands into one
 /// row per shared step line (same project as the case), tagged with that id.
 /// Consecutive entries with the same `shared_step_id` collapse into a single

@@ -17,6 +17,10 @@ Work with test cases from the **Cases** page (home route `/`) and case detail (`
 
 Deleted keys are never reused.
 
+## Clone a case
+
+On case detail (with **create_edit_cases**), click **Clone**. Vulyk creates a new case in the same folder with title `… (copy)`, a new key, and copies description, preconditions, priority, status, steps (including shared-step and call-to-test placeholders), tags, and safe custom-field values. Automation id and external key are not copied. You land on the new case detail immediately.
+
 ## Steps and expected results
 
 Each step has an **Action** and an **Expected** result. Steps are ordered and appear in PDF exports and run execution.
