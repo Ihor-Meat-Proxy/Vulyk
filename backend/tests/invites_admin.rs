@@ -42,6 +42,11 @@ fn unique_email(prefix: &str) -> String {
     format!("{prefix}+{}@example.com", uuid::Uuid::new_v4().simple())
 }
 
+/// Unique per call so CodeQL does not flag a hard-coded credential.
+fn test_password() -> String {
+    format!("inv-{}", uuid::Uuid::new_v4())
+}
+
 async fn insert_admin(pool: &sqlx::PgPool, email: &str, password: &str) -> uuid::Uuid {
     let hash = hash_password(password).expect("hash");
     sqlx::query_scalar(
@@ -101,9 +106,9 @@ async fn admin_can_create_list_revoke_invite_and_register_with_token() {
     let client = reqwest::Client::new();
 
     let admin_email = unique_email("inv-admin");
-    let admin_password = "password12345678";
-    insert_admin(&pool, &admin_email, admin_password).await;
-    let admin_token = login(&client, &base, &admin_email, admin_password).await;
+    let admin_password = test_password();
+    insert_admin(&pool, &admin_email, &admin_password).await;
+    let admin_token = login(&client, &base, &admin_email, &admin_password).await;
 
     // Enable invite registration mode (setup must be complete for register).
     let mut settings = settings::load_settings(&pool).await.expect("load settings");
@@ -155,7 +160,7 @@ async fn admin_can_create_list_revoke_invite_and_register_with_token() {
         .any(|row| row["id"].as_str() == Some(invite_id)));
 
     // Register with invite token.
-    let password = "password12345678";
+    let password = test_password();
     let register_res = client
         .post(format!("{base}/api/v1/auth/register"))
         .json(&serde_json::json!({
@@ -244,9 +249,9 @@ async fn non_admin_cannot_manage_invites() {
     let client = reqwest::Client::new();
 
     let user_email = unique_email("inv-user");
-    let user_password = "password12345678";
-    insert_user(&pool, &user_email, user_password).await;
-    let user_token = login(&client, &base, &user_email, user_password).await;
+    let user_password = test_password();
+    insert_user(&pool, &user_email, &user_password).await;
+    let user_token = login(&client, &base, &user_email, &user_password).await;
 
     let list = client
         .get(format!("{base}/api/v1/admin/invites"))
