@@ -37,6 +37,8 @@ Each successful edit can produce a **version snapshot** (shown on the Details ta
 
 Tags are free-form labels on cases. They appear as an optional list column and help you find related cases. Sample data may use tags such as `planned` for draft coverage gaps.
 
+Manage project tags (name and color) from the **Tags** page (`/tags`): create, rename, recolour, or delete. Case detail still accepts comma-separated tag names when editing a case.
+
 ## Custom fields and option lists
 
 System admins define **option lists** (Admin → Lists) and **custom fields** (Admin → Custom fields).

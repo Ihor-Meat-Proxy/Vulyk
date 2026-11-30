@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Tag management UI** — project Tags page (`/tags`) to list, create, rename,
+  recolour, and delete tags (`create_edit_cases`); API client
+  `getTag` / `updateTag` / `deleteTag` (Part of #240).
 - **Call-to-test API** — case steps accept `called_case_id` (same project;
   mutually exclusive with `shared_step_id`). Stores one placeholder at save;
   expands callee steps at execute time (run item, empty result steps, run

@@ -22,8 +22,7 @@ const CATALOG_BEGIN = '<!-- BEGIN:test-ids-catalog -->'
 const CATALOG_END = '<!-- END:test-ids-catalog -->'
 const writeCatalog = process.argv.includes('--write-catalog')
 
-const INTERACTIVE_START =
-  /<(button|input|select|textarea|a|NavLink|Link)\b/g
+const INTERACTIVE_START = /<(button|input|select|textarea|a|NavLink|Link)\b/g
 
 const HAS_TEST_ID =
   /data-testid=\{|data-testid="|testIdProps\(|listItemProps\(|listChildProps\(/
@@ -40,6 +39,8 @@ const LIST_BASE_IDS = new Set([
   'run-detail-case-row',
   'execution-node',
   'requirement-row',
+  'shared-step-row',
+  'tag-row',
   'admin-user-row',
   'admin-project-row',
   'settings-token-row',
@@ -134,9 +135,7 @@ function walk(dir, out = []) {
 }
 
 function stripComments(src) {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:])\/\/.*$/gm, '$1')
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
 }
 
 /** Find end index of a JSX opening tag, ignoring `>` inside `{...}` and `=>`. */
@@ -342,10 +341,7 @@ function syncDocsCatalog(canonical) {
     if (!docs.endsWith('\n')) docs += '\n'
     docs += `\n${catalog}`
   } else {
-    const re = new RegExp(
-      `${CATALOG_BEGIN}[\\s\\S]*?${CATALOG_END}\\n?`,
-      'm',
-    )
+    const re = new RegExp(`${CATALOG_BEGIN}[\\s\\S]*?${CATALOG_END}\\n?`, 'm')
     docs = docs.replace(re, catalog)
   }
 
