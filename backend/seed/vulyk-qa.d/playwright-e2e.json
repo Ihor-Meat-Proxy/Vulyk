@@ -7285,6 +7285,65 @@
             }
           ],
           "key": "VQA-366"
+        },
+        {
+          "title": {
+            "en": "shared steps library create, insert into case, usage_count, delete blocked",
+            "uk": "shared steps library create, insert into case, usage_count, delete blocked",
+            "fr": "shared steps library create, insert into case, usage_count, delete blocked",
+            "es": "shared steps library create, insert into case, usage_count, delete blocked",
+            "de": "shared steps library create, insert into case, usage_count, delete blocked"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: shared-steps.spec.ts — shared steps library create, insert into case, usage_count, delete blocked",
+            "uk": "Покриття Playwright e2e: shared-steps.spec.ts — shared steps library create, insert into case, usage_count, delete blocked",
+            "fr": "Playwright e2e coverage: shared-steps.spec.ts — shared steps library create, insert into case, usage_count, delete blocked",
+            "es": "Playwright e2e coverage: shared-steps.spec.ts — shared steps library create, insert into case, usage_count, delete blocked",
+            "de": "Playwright e2e coverage: shared-steps.spec.ts — shared steps library create, insert into case, usage_count, delete blocked"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI запущені; seed admin / fixtures за вимогами спеки.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa"
+          ],
+          "external_key": "e2e:shared-steps.spec.ts shared steps library create, insert into case, usage_count, delete blocked",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test shared-steps.spec.ts -g \"shared steps library create, insert into case, usage_count, delete blocked\"",
+                "uk": "Run npx playwright test shared-steps.spec.ts -g \"shared steps library create, insert into case, usage_count, delete blocked\"",
+                "fr": "Run npx playwright test shared-steps.spec.ts -g \"shared steps library create, insert into case, usage_count, delete blocked\"",
+                "es": "Run npx playwright test shared-steps.spec.ts -g \"shared steps library create, insert into case, usage_count, delete blocked\"",
+                "de": "Run npx playwright test shared-steps.spec.ts -g \"shared steps library create, insert into case, usage_count, delete blocked\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-367"
         }
       ]
     }

@@ -16,6 +16,7 @@ import {
   type CaseVersionSummary,
   type CustomField,
   type Requirement,
+  type SharedStepSummary,
   type Suite,
   type TestCaseDetail,
 } from '../api'
@@ -25,6 +26,7 @@ import { CaseBreadcrumbs } from '../components/CaseBreadcrumbs'
 import { CaseKeyBadge } from '../components/CaseKeyBadge'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { CustomFieldInput } from '../components/CustomFieldInput'
+import { Dialog } from '../components/Dialog'
 import { StatusBadge } from '../components/StatusBadge'
 import { useToast } from '../components/ToastProvider'
 import { useBackspaceNavigate } from '../hooks/useBackspaceNavigate'
@@ -36,7 +38,11 @@ import { enumLabel } from '../i18n/enumLabel'
 import {
   draftStepsFromApi,
   emptyDraftStep,
+  insertSharedStepLines,
+  isSharedStepBlockStart,
+  removeSharedStepBlock,
   stepsForApi,
+  unlinkSharedStepBlock,
   type DraftStep,
 } from '../draftSteps'
 import { casePath, isCaseUuid } from '../lib/caseUrls'
@@ -179,6 +185,13 @@ export function CaseDetail({
   const execLimit = 25
   const [baseline, setBaseline] = useState('')
   const [stepHintVisible, setStepHintVisible] = useState(false)
+  const [sharedStepNames, setSharedStepNames] = useState<
+    Record<string, string>
+  >({})
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerItems, setPickerItems] = useState<SharedStepSummary[]>([])
+  const [pickerLoading, setPickerLoading] = useState(false)
+  const [pickerError, setPickerError] = useState<string | null>(null)
   const editorRef = useRef<HTMLDivElement | null>(null)
   const actionRefs = useRef<(HTMLTextAreaElement | null)[]>([])
   const { toast } = useToast()
@@ -296,6 +309,61 @@ export function CaseDetail({
     })
   }
 
+  const rememberSharedNames = (list: SharedStepSummary[]) => {
+    setSharedStepNames((prev) => {
+      const next = { ...prev }
+      for (const item of list) next[item.id] = item.name
+      return next
+    })
+  }
+
+  const openSharedStepPicker = () => {
+    const pid = detail?.case.project_id ?? projectId
+    if (!pid) return
+    setPickerOpen(true)
+    setPickerError(null)
+    setPickerLoading(true)
+    void api
+      .listSharedSteps(pid)
+      .then((list) => {
+        setPickerItems(list)
+        rememberSharedNames(list)
+      })
+      .catch((err: Error) => {
+        setPickerError(err.message)
+        setPickerItems([])
+      })
+      .finally(() => setPickerLoading(false))
+  }
+
+  const insertSharedStep = async (summary: SharedStepSummary) => {
+    const pid = detail?.case.project_id ?? projectId
+    if (!pid) return
+    try {
+      const detailStep = await api.getSharedStep(pid, summary.id)
+      rememberSharedNames([
+        {
+          ...summary,
+          name: detailStep.name,
+        },
+      ])
+      setSteps((prev) =>
+        insertSharedStepLines(
+          prev,
+          detailStep.id,
+          detailStep.lines.map((l) => ({
+            action: l.action,
+            expected_result: l.expected_result,
+            data: l.data,
+          })),
+        ),
+      )
+      setPickerOpen(false)
+    } catch (err) {
+      setPickerError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
   const goBack = useCallback(() => {
     void (async () => {
       if (editing && dirty) {
@@ -320,11 +388,15 @@ export function CaseDetail({
     data: TestCaseDetail,
     guard?: StaleGuard,
   ) => {
-    const [vers, defs, reqs, all] = await Promise.all([
+    const needsSharedNames = data.steps.some((s) => s.shared_step_id)
+    const [vers, defs, reqs, all, shared] = await Promise.all([
       api.listVersions(pid, id),
       api.listCustomFields(pid, 'test_case'),
       api.listCaseRequirements(pid, id),
       api.listRequirements(pid),
+      needsSharedNames
+        ? api.listSharedSteps(pid).catch(() => [] as SharedStepSummary[])
+        : Promise.resolve([] as SharedStepSummary[]),
     ])
     applyUnlessCancelled(guard, () => {
       applyDetail(data)
@@ -332,6 +404,7 @@ export function CaseDetail({
       setFields(defs)
       setLinked(reqs)
       setAllReqs(all)
+      if (shared.length > 0) rememberSharedNames(shared)
       setOfflineNotice(false)
       setDeleted(false)
     })
@@ -1032,15 +1105,25 @@ export function CaseDetail({
             <div className="detail-header">
               <h3>{t('cases.steps')}</h3>
               {editing && (
-                <button
-                  type="button"
-                  className="btn secondary"
-                  onClick={() => addStepAt()}
-                  aria-keyshortcuts={apple ? 'Meta+Enter' : 'Control+Enter'}
-                  {...testIdProps(TestIds.caseDetailAddStepButton)}
-                >
-                  {t('cases.addStep')}
-                </button>
+                <div className="req-form" style={{ margin: 0 }}>
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    onClick={() => addStepAt()}
+                    aria-keyshortcuts={apple ? 'Meta+Enter' : 'Control+Enter'}
+                    {...testIdProps(TestIds.caseDetailAddStepButton)}
+                  >
+                    {t('cases.addStep')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    onClick={openSharedStepPicker}
+                    {...testIdProps(TestIds.caseDetailInsertSharedStepButton)}
+                  >
+                    {t('cases.insertSharedStep')}
+                  </button>
+                </div>
               )}
             </div>
             {steps.length === 0 ? (
@@ -1049,110 +1132,172 @@ export function CaseDetail({
               <div className="steps">
                 {steps.map((step, idx) => {
                   const isLast = idx === steps.length - 1
+                  const linked = Boolean(step.shared_step_id)
+                  const blockStart = isSharedStepBlockStart(steps, idx)
+                  const linkedReadOnly = editing && linked
+                  const canEditFields = editing && !linked
                   return (
-                    <div
-                      className="step"
-                      key={step.clientKey}
-                      {...listItemProps(TestIds.caseDetailStep, {
-                        entityId: step.clientKey,
-                        index: idx,
-                      })}
-                    >
-                      <div className="step-num">{idx + 1}</div>
-                      <div>
-                        <div className="muted" style={{ fontSize: '0.78rem' }}>
-                          {t('cases.stepAction')}
-                        </div>
-                        {editing ? (
-                          <textarea
-                            className="area"
-                            rows={2}
-                            value={step.action}
-                            ref={(el) => {
-                              actionRefs.current[idx] = el
-                            }}
-                            onChange={(e) => {
-                              const next = [...steps]
-                              next[idx] = { ...step, action: e.target.value }
-                              setSteps(next)
-                            }}
-                            onKeyDown={(e) => onStepKeyDown(e, idx, 'action')}
-                            onFocus={() => setStepHintVisible(isLast)}
-                            onBlur={() => setStepHintVisible(false)}
-                            aria-label={t('cases.stepActionN', { n: idx + 1 })}
-                            {...testIdProps(TestIds.caseDetailStepAction)}
-                          />
-                        ) : (
-                          <div style={{ whiteSpace: 'pre-wrap' }}>
-                            {step.action}
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <div className="muted" style={{ fontSize: '0.78rem' }}>
-                          {t('cases.stepExpected')}
-                        </div>
-                        {editing ? (
-                          <textarea
-                            className="area"
-                            rows={2}
-                            value={step.expected_result}
-                            onChange={(e) => {
-                              const next = [...steps]
-                              next[idx] = {
-                                ...step,
-                                expected_result: e.target.value,
-                              }
-                              setSteps(next)
-                            }}
-                            onKeyDown={(e) => onStepKeyDown(e, idx, 'expected')}
-                            onFocus={() => setStepHintVisible(isLast)}
-                            onBlur={() => setStepHintVisible(false)}
-                            aria-label={t('cases.stepExpectedN', {
-                              n: idx + 1,
+                    <div key={step.clientKey}>
+                      {blockStart && step.shared_step_id ? (
+                        <div
+                          className="shared-step-block-header"
+                          {...listItemProps(TestIds.caseDetailSharedStepBlock, {
+                            entityId: step.shared_step_id,
+                            index: idx,
+                          })}
+                        >
+                          <span className="badge">
+                            {t('cases.sharedStepBadge', {
+                              name:
+                                sharedStepNames[step.shared_step_id] ??
+                                t('cases.sharedStepFallback'),
                             })}
-                            aria-describedby={
-                              isLast && stepHintVisible
-                                ? 'case-detail-step-hint'
-                                : undefined
-                            }
-                            {...testIdProps(TestIds.caseDetailStepExpected)}
-                          />
-                        ) : (
-                          <div style={{ whiteSpace: 'pre-wrap' }}>
-                            {step.expected_result}
+                          </span>
+                          {editing && (
+                            <button
+                              type="button"
+                              className="btn secondary"
+                              onClick={() =>
+                                setSteps((prev) =>
+                                  unlinkSharedStepBlock(prev, idx),
+                                )
+                              }
+                              {...testIdProps(
+                                TestIds.caseDetailSharedStepUnlink,
+                              )}
+                            >
+                              {t('cases.unlinkSharedStep')}
+                            </button>
+                          )}
+                        </div>
+                      ) : null}
+                      <div
+                        className={`step${linked ? ' step-shared' : ''}`}
+                        {...listItemProps(TestIds.caseDetailStep, {
+                          entityId: step.clientKey,
+                          index: idx,
+                        })}
+                      >
+                        <div className="step-num">{idx + 1}</div>
+                        <div>
+                          <div
+                            className="muted"
+                            style={{ fontSize: '0.78rem' }}
+                          >
+                            {t('cases.stepAction')}
                           </div>
-                        )}
-                        {editing && (
-                          <button
-                            type="button"
-                            className="btn secondary"
-                            style={{ marginTop: '0.35rem' }}
-                            onClick={() =>
-                              setSteps((prev) =>
-                                prev.filter((_, i) => i !== idx),
-                              )
-                            }
-                            {...testIdProps(TestIds.caseDetailStepRemove)}
-                          >
-                            {t('cases.removeStep')}
-                          </button>
-                        )}
-                        {editing && isLast && stepHintVisible && (
-                          <p
-                            id="case-detail-step-hint"
-                            className="step-shortcut-hint"
-                            {...testIdProps(TestIds.caseDetailStepHint)}
-                          >
-                            {t('cases.tabAddStepHint', { mod })}
-                            <span className="sr-only">
-                              {' '}
-                              {t('cases.modEnterAddStepHint', {
-                                shortcut: addStepShortcutLabel,
+                          {canEditFields ? (
+                            <textarea
+                              className="area"
+                              rows={2}
+                              value={step.action}
+                              ref={(el) => {
+                                actionRefs.current[idx] = el
+                              }}
+                              onChange={(e) => {
+                                const next = [...steps]
+                                next[idx] = { ...step, action: e.target.value }
+                                setSteps(next)
+                              }}
+                              onKeyDown={(e) => onStepKeyDown(e, idx, 'action')}
+                              onFocus={() => setStepHintVisible(isLast)}
+                              onBlur={() => setStepHintVisible(false)}
+                              aria-label={t('cases.stepActionN', {
+                                n: idx + 1,
                               })}
-                            </span>
-                          </p>
-                        )}
+                              {...testIdProps(TestIds.caseDetailStepAction)}
+                            />
+                          ) : (
+                            <div
+                              style={{ whiteSpace: 'pre-wrap' }}
+                              {...(linkedReadOnly
+                                ? testIdProps(TestIds.caseDetailStepAction)
+                                : {})}
+                            >
+                              {step.action}
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <div
+                            className="muted"
+                            style={{ fontSize: '0.78rem' }}
+                          >
+                            {t('cases.stepExpected')}
+                          </div>
+                          {canEditFields ? (
+                            <textarea
+                              className="area"
+                              rows={2}
+                              value={step.expected_result}
+                              onChange={(e) => {
+                                const next = [...steps]
+                                next[idx] = {
+                                  ...step,
+                                  expected_result: e.target.value,
+                                }
+                                setSteps(next)
+                              }}
+                              onKeyDown={(e) =>
+                                onStepKeyDown(e, idx, 'expected')
+                              }
+                              onFocus={() => setStepHintVisible(isLast)}
+                              onBlur={() => setStepHintVisible(false)}
+                              aria-label={t('cases.stepExpectedN', {
+                                n: idx + 1,
+                              })}
+                              aria-describedby={
+                                isLast && stepHintVisible
+                                  ? 'case-detail-step-hint'
+                                  : undefined
+                              }
+                              {...testIdProps(TestIds.caseDetailStepExpected)}
+                            />
+                          ) : (
+                            <div
+                              style={{ whiteSpace: 'pre-wrap' }}
+                              {...(linkedReadOnly
+                                ? testIdProps(TestIds.caseDetailStepExpected)
+                                : {})}
+                            >
+                              {step.expected_result}
+                            </div>
+                          )}
+                          {editing && (!linked || blockStart) && (
+                            <button
+                              type="button"
+                              className="btn secondary"
+                              style={{ marginTop: '0.35rem' }}
+                              onClick={() =>
+                                setSteps((prev) =>
+                                  linked
+                                    ? removeSharedStepBlock(prev, idx)
+                                    : prev.filter((_, i) => i !== idx),
+                                )
+                              }
+                              {...testIdProps(TestIds.caseDetailStepRemove)}
+                            >
+                              {linked
+                                ? t('cases.removeSharedStep')
+                                : t('cases.removeStep')}
+                            </button>
+                          )}
+                          {editing && isLast && stepHintVisible && !linked && (
+                            <p
+                              id="case-detail-step-hint"
+                              className="step-shortcut-hint"
+                              {...testIdProps(TestIds.caseDetailStepHint)}
+                            >
+                              {t('cases.tabAddStepHint', { mod })}
+                              <span className="sr-only">
+                                {' '}
+                                {t('cases.modEnterAddStepHint', {
+                                  shortcut: addStepShortcutLabel,
+                                })}
+                              </span>
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )
@@ -1543,6 +1688,66 @@ export function CaseDetail({
         </div>
       )}
       {confirmDialog}
+      <Dialog
+        open={pickerOpen}
+        title={t('cases.insertSharedStep')}
+        description={t('cases.insertSharedStepHelp')}
+        onClose={() => setPickerOpen(false)}
+        panelTestId={TestIds.caseDetailSharedStepPickerPanel}
+        footer={
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => setPickerOpen(false)}
+            {...testIdProps(TestIds.caseDetailSharedStepPickerCancel)}
+          >
+            {t('common.cancel')}
+          </button>
+        }
+      >
+        {pickerLoading ? (
+          <p className="muted">{t('common.loading')}</p>
+        ) : pickerError ? (
+          <p
+            className="error"
+            {...testIdProps(TestIds.caseDetailSharedStepPickerError)}
+          >
+            {pickerError}
+          </p>
+        ) : pickerItems.length === 0 ? (
+          <p
+            className="muted"
+            {...testIdProps(TestIds.caseDetailSharedStepPickerEmpty)}
+          >
+            {t('cases.noSharedSteps')}
+          </p>
+        ) : (
+          <ul className="req-list">
+            {pickerItems.map((item, index) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="btn secondary"
+                  style={{ width: '100%', textAlign: 'left' }}
+                  onClick={() => void insertSharedStep(item)}
+                  {...listItemProps(TestIds.caseDetailSharedStepPickerItem, {
+                    entityId: item.id,
+                    index,
+                  })}
+                >
+                  <strong>{item.name}</strong>
+                  <span className="muted" style={{ marginLeft: '0.5rem' }}>
+                    {t('sharedSteps.pickerMeta', {
+                      lines: item.line_count,
+                      usage: item.usage_count,
+                    })}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Dialog>
       <ConfirmDialog
         open={blocker.state === 'blocked'}
         title={t('dialog.confirmTitle')}

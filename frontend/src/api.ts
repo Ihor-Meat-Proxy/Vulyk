@@ -193,6 +193,59 @@ export type TestStep = {
   action: string
   expected_result: string
   data: string
+  /** Set when this step was expanded from a shared step library block. */
+  shared_step_id?: string | null
+}
+
+export type SharedStepLine = {
+  id: string
+  shared_step_id: string
+  position: number
+  action: string
+  expected_result: string
+  data: string
+}
+
+export type SharedStepSummary = {
+  id: string
+  project_id: string
+  name: string
+  description: string
+  created_at: string
+  updated_at: string
+  line_count: number
+  usage_count: number
+}
+
+/** Flattened shared step + lines + usage (matches API serde flatten). */
+export type SharedStepDetail = {
+  id: string
+  project_id: string
+  name: string
+  description: string
+  created_at: string
+  updated_at: string
+  lines: SharedStepLine[]
+  usage_count: number
+}
+
+export type CreateSharedStepLine = {
+  action?: string
+  expected_result?: string
+  data?: string
+}
+
+export type CreateSharedStep = {
+  name: string
+  description?: string
+  lines?: CreateSharedStepLine[]
+}
+
+export type UpdateSharedStep = {
+  name?: string
+  description?: string
+  /** When present, replaces all lines. */
+  lines?: CreateSharedStepLine[]
 }
 
 export type Tag = {
@@ -2773,6 +2826,31 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  listSharedSteps: (projectId: string) =>
+    request<SharedStepSummary[]>(`/api/v1/projects/${projectId}/shared-steps`),
+  getSharedStep: (projectId: string, sharedStepId: string) =>
+    request<SharedStepDetail>(
+      `/api/v1/projects/${projectId}/shared-steps/${sharedStepId}`,
+    ),
+  createSharedStep: (projectId: string, body: CreateSharedStep) =>
+    request<SharedStepDetail>(`/api/v1/projects/${projectId}/shared-steps`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateSharedStep: (
+    projectId: string,
+    sharedStepId: string,
+    body: UpdateSharedStep,
+  ) =>
+    request<SharedStepDetail>(
+      `/api/v1/projects/${projectId}/shared-steps/${sharedStepId}`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  deleteSharedStep: (projectId: string, sharedStepId: string) =>
+    request<void>(
+      `/api/v1/projects/${projectId}/shared-steps/${sharedStepId}`,
+      { method: 'DELETE' },
+    ),
   setRequirementCustomFields: (
     projectId: string,
     requirementId: string,

@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   case (each expanded step keeps `shared_step_id`). Deleting a shared step that
   any case still uses returns 409. Migration `20261123181000_shared_steps.sql`
   (Part of #235).
+- **Shared steps UI** — library page (CRUD, usage count, 409 when in use),
+  case-detail insert picker with linked read-only blocks / unlink / remove
+  block, and draft-step round-trip that preserves `shared_step_id` (Part of
+  #235).
 - **Supply-chain hardening (#294)** — Dependabot cooldown + security fast path,
   locked installs / npm `min-release-age` override, Dependabot dep scan + review
   gate, **keyless cosign + SBOM** on Release GHCR images with opt-in
