@@ -433,6 +433,31 @@ select {
   padding-right: 0.35rem;
 }
 
+.step.step-call-to-test {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border-radius: 0.35rem;
+  padding-left: 0.35rem;
+  padding-right: 0.35rem;
+  align-items: flex-start;
+}
+
+.call-to-test-row-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.call-to-test-title {
+  font-weight: 600;
+}
+
+.call-to-test-hint {
+  font-size: 0.78rem;
+  margin: 0;
+}
+
 .btn {
   border: 1px solid var(--accent);
   background: var(--accent);

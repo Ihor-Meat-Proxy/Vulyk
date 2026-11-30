@@ -195,6 +195,11 @@ export type TestStep = {
   data: string
   /** Set when this step was expanded from a shared step library block. */
   shared_step_id?: string | null
+  /**
+   * Call-to-test placeholder: stores one row; callee steps expand at execute
+   * time. Mutually exclusive with `shared_step_id`.
+   */
+  called_case_id?: string | null
 }
 
 export type SharedStepLine = {

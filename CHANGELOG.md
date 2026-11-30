@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   report fallback) with max depth 5 and cycle detection. Self-call and
   cross-project refs rejected; deleting a case still called by another returns
   409. Migration `20261130210612_call_to_test.sql` (Part of #236).
+- **Call-to-test UI** — case-detail insert picker (excludes current case),
+  single placeholder row with badge + key/title (not expanded lines), draft
+  round-trip for `called_case_id`, coexists with shared-step insert
+  (Closes #236).
 - **Shared steps library API** — project-scoped reusable step blocks under
   `/api/v1/projects/{project_id}/shared-steps` (CRUD with `usage_count`).
   Case steps accept `shared_step_id`, which expands the block's lines into the

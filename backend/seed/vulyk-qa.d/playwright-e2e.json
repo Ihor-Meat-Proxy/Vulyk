@@ -7344,6 +7344,65 @@
             }
           ],
           "key": "VQA-367"
+        },
+        {
+          "title": {
+            "en": "call to test insert, save, and authoring round-trip",
+            "uk": "call to test insert, save, and authoring round-trip",
+            "fr": "call to test insert, save, and authoring round-trip",
+            "es": "call to test insert, save, and authoring round-trip",
+            "de": "call to test insert, save, and authoring round-trip"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: call-to-test.spec.ts — call to test insert, save, and authoring round-trip",
+            "uk": "Покриття Playwright e2e: call-to-test.spec.ts — call to test insert, save, and authoring round-trip",
+            "fr": "Playwright e2e coverage: call-to-test.spec.ts — call to test insert, save, and authoring round-trip",
+            "es": "Playwright e2e coverage: call-to-test.spec.ts — call to test insert, save, and authoring round-trip",
+            "de": "Playwright e2e coverage: call-to-test.spec.ts — call to test insert, save, and authoring round-trip"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI запущені; seed admin / fixtures за вимогами спеки.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa"
+          ],
+          "external_key": "e2e:call-to-test.spec.ts call to test insert, save, and authoring round-trip",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test call-to-test.spec.ts -g \"call to test insert, save, and authoring round-trip\"",
+                "uk": "Run npx playwright test call-to-test.spec.ts -g \"call to test insert, save, and authoring round-trip\"",
+                "fr": "Run npx playwright test call-to-test.spec.ts -g \"call to test insert, save, and authoring round-trip\"",
+                "es": "Run npx playwright test call-to-test.spec.ts -g \"call to test insert, save, and authoring round-trip\"",
+                "de": "Run npx playwright test call-to-test.spec.ts -g \"call to test insert, save, and authoring round-trip\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-368"
         }
       ]
     }

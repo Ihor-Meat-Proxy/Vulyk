@@ -25,6 +25,10 @@ Each step has an **Action** and an **Expected** result. Steps are ordered and ap
 
 Reuse common step sequences from the project **Shared steps** library (`/shared-steps`). On case detail in edit mode, choose **Insert shared step** to expand a library block into the case. Linked lines stay read-only (edit them in the library, or **Unlink** to turn them into ordinary editable steps). **Remove block** deletes the whole linked sequence. A shared step that is still referenced by any case cannot be deleted from the library (HTTP 409).
 
+### Call to test
+
+Insert a step that **calls another case** in the same project (**Insert call to test**). The authoring view keeps a single placeholder row (badge + key/title); action and expected fields are not editable while linked. Callee steps expand when the case is **executed in a run** (and appear in the run report), with a maximum nesting depth of 5 and cycle detection. A case cannot call itself. Removing the call deletes only that placeholder row.
+
 ### Keyboard shortcuts (edit mode only)
 
 Available only while the case is in **Edit** mode:

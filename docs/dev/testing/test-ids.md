@@ -405,6 +405,14 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-detail-actions` | `caseDetailActions` |
 | `case-detail-add-step-button` | `caseDetailAddStepButton` |
 | `case-detail-insert-shared-step-button` | `caseDetailInsertSharedStepButton` |
+| `case-detail-insert-call-to-test-button` | `caseDetailInsertCallToTestButton` |
+| `case-detail-call-to-test-row` | `caseDetailCallToTestRow` |
+| `case-detail-call-to-test-picker-cancel` | `caseDetailCallToTestPickerCancel` |
+| `case-detail-call-to-test-picker-empty` | `caseDetailCallToTestPickerEmpty` |
+| `case-detail-call-to-test-picker-error` | `caseDetailCallToTestPickerError` |
+| `case-detail-call-to-test-picker-item` | `caseDetailCallToTestPickerItem` |
+| `case-detail-call-to-test-picker-panel` | `caseDetailCallToTestPickerPanel` |
+| `case-detail-call-to-test-picker-search` | `caseDetailCallToTestPickerSearch` |
 | `case-detail-shared-step-block` | `caseDetailSharedStepBlock` |
 | `case-detail-shared-step-picker-cancel` | `caseDetailSharedStepPickerCancel` |
 | `case-detail-shared-step-picker-empty` | `caseDetailSharedStepPickerEmpty` |

@@ -6,6 +6,11 @@ export type DraftStep = {
   data: string
   /** Present when this line belongs to an inserted shared-step block. */
   shared_step_id?: string | null
+  /**
+   * Present when this row is a call-to-test placeholder (one row; expansion is
+   * execute-time only). Mutually exclusive with `shared_step_id` in the UI.
+   */
+  called_case_id?: string | null
 }
 
 export type ApiStepInput = {
@@ -13,6 +18,7 @@ export type ApiStepInput = {
   expected_result: string
   data: string
   shared_step_id?: string | null
+  called_case_id?: string | null
 }
 
 export type SharedStepLineInput = {
@@ -47,6 +53,7 @@ export function draftStepsFromApi(
     expected_result: string
     data: string
     shared_step_id?: string | null
+    called_case_id?: string | null
   }>,
 ): DraftStep[] {
   return steps.map((s) => ({
@@ -55,18 +62,30 @@ export function draftStepsFromApi(
     expected_result: s.expected_result,
     data: s.data,
     ...(s.shared_step_id ? { shared_step_id: s.shared_step_id } : {}),
+    ...(s.called_case_id ? { called_case_id: s.called_case_id } : {}),
   }))
 }
 
-/** Strip client-only keys before PATCH/POST; keep shared_step_id when set. */
+/**
+ * Strip client-only keys before PATCH/POST; keep `shared_step_id` or
+ * `called_case_id` when set (mutually exclusive — call wins if both somehow set).
+ */
 export function stepsForApi(steps: DraftStep[]): ApiStepInput[] {
-  return steps.map(({ action, expected_result, data, shared_step_id }) => {
-    const out: ApiStepInput = { action, expected_result, data }
-    if (shared_step_id) {
-      out.shared_step_id = shared_step_id
-    }
-    return out
-  })
+  return steps.map(
+    ({ action, expected_result, data, shared_step_id, called_case_id }) => {
+      const out: ApiStepInput = { action, expected_result, data }
+      if (called_case_id) {
+        out.called_case_id = called_case_id
+        // Placeholder fields are ignored by the API; send empty for clarity.
+        out.action = ''
+        out.expected_result = ''
+        out.data = ''
+      } else if (shared_step_id) {
+        out.shared_step_id = shared_step_id
+      }
+      return out
+    },
+  )
 }
 
 /** Inclusive [start, end] span of consecutive steps sharing `shared_step_id`. */
@@ -146,4 +165,42 @@ export function unlinkSharedStepBlock(
     const { shared_step_id: _, ...rest } = step
     return rest
   })
+}
+
+/** True when the step at `index` is a call-to-test placeholder. */
+export function isCallToTestStep(steps: DraftStep[], index: number): boolean {
+  return Boolean(steps[index]?.called_case_id)
+}
+
+/**
+ * Insert a single call-to-test placeholder after `afterIndex` (or at end).
+ * Does not expand callee steps — expansion is execute-time only.
+ */
+export function insertCallToTestStep(
+  steps: DraftStep[],
+  calledCaseId: string,
+  afterIndex?: number,
+): DraftStep[] {
+  const next = [...steps]
+  const insertAt =
+    afterIndex === undefined
+      ? next.length
+      : Math.min(afterIndex + 1, next.length)
+  next.splice(insertAt, 0, {
+    clientKey: newClientKey(),
+    action: '',
+    expected_result: '',
+    data: '',
+    called_case_id: calledCaseId,
+  })
+  return next
+}
+
+/** Remove the call-to-test placeholder at `index` (no-op if not a call). */
+export function removeCallToTestStep(
+  steps: DraftStep[],
+  index: number,
+): DraftStep[] {
+  if (!steps[index]?.called_case_id) return steps
+  return steps.filter((_, i) => i !== index)
 }

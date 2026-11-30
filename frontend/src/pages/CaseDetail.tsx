@@ -18,6 +18,7 @@ import {
   type Requirement,
   type SharedStepSummary,
   type Suite,
+  type TestCase,
   type TestCaseDetail,
 } from '../api'
 import { useAuth } from '../auth'
@@ -38,8 +39,10 @@ import { enumLabel } from '../i18n/enumLabel'
 import {
   draftStepsFromApi,
   emptyDraftStep,
+  insertCallToTestStep,
   insertSharedStepLines,
   isSharedStepBlockStart,
+  removeCallToTestStep,
   removeSharedStepBlock,
   stepsForApi,
   unlinkSharedStepBlock,
@@ -188,10 +191,18 @@ export function CaseDetail({
   const [sharedStepNames, setSharedStepNames] = useState<
     Record<string, string>
   >({})
+  const [calledCaseLabels, setCalledCaseLabels] = useState<
+    Record<string, { key: string; title: string }>
+  >({})
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerItems, setPickerItems] = useState<SharedStepSummary[]>([])
   const [pickerLoading, setPickerLoading] = useState(false)
   const [pickerError, setPickerError] = useState<string | null>(null)
+  const [callPickerOpen, setCallPickerOpen] = useState(false)
+  const [callPickerItems, setCallPickerItems] = useState<TestCase[]>([])
+  const [callPickerLoading, setCallPickerLoading] = useState(false)
+  const [callPickerError, setCallPickerError] = useState<string | null>(null)
+  const [callPickerSearch, setCallPickerSearch] = useState('')
   const editorRef = useRef<HTMLDivElement | null>(null)
   const actionRefs = useRef<(HTMLTextAreaElement | null)[]>([])
   const { toast } = useToast()
@@ -317,9 +328,55 @@ export function CaseDetail({
     })
   }
 
+  const rememberCalledCaseLabels = (
+    list: Array<{ id: string; key: string; title: string }>,
+  ) => {
+    setCalledCaseLabels((prev) => {
+      const next = { ...prev }
+      for (const item of list) {
+        next[item.id] = { key: item.key, title: item.title }
+      }
+      return next
+    })
+  }
+
+  const resolveCalledCaseLabels = async (
+    pid: string,
+    data: TestCaseDetail,
+  ) => {
+    const ids = [
+      ...new Set(
+        data.steps
+          .map((s) => s.called_case_id)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ]
+    if (ids.length === 0) return
+    const resolved = await Promise.all(
+      ids.map(async (id) => {
+        try {
+          const detailCase = await api.getCase(pid, id)
+          return {
+            id,
+            key: detailCase.case.key,
+            title: detailCase.case.title,
+          }
+        } catch {
+          return null
+        }
+      }),
+    )
+    rememberCalledCaseLabels(
+      resolved.filter((x): x is { id: string; key: string; title: string } =>
+        Boolean(x),
+      ),
+    )
+  }
+
   const openSharedStepPicker = () => {
     const pid = detail?.case.project_id ?? projectId
     if (!pid) return
+    setCallPickerOpen(false)
     setPickerOpen(true)
     setPickerError(null)
     setPickerLoading(true)
@@ -364,6 +421,37 @@ export function CaseDetail({
     }
   }
 
+  const openCallToTestPicker = () => {
+    const pid = detail?.case.project_id ?? projectId
+    if (!pid) return
+    setPickerOpen(false)
+    setCallPickerOpen(true)
+    setCallPickerError(null)
+    setCallPickerSearch('')
+    setCallPickerLoading(true)
+    void api
+      .listCases(pid, { limit: 500 })
+      .then((page) => {
+        const currentId = detail?.case.id
+        setCallPickerItems(
+          page.items.filter((c) => !currentId || c.id !== currentId),
+        )
+      })
+      .catch((err: Error) => {
+        setCallPickerError(err.message)
+        setCallPickerItems([])
+      })
+      .finally(() => setCallPickerLoading(false))
+  }
+
+  const insertCallToTest = (item: TestCase) => {
+    rememberCalledCaseLabels([
+      { id: item.id, key: item.key, title: item.title },
+    ])
+    setSteps((prev) => insertCallToTestStep(prev, item.id))
+    setCallPickerOpen(false)
+  }
+
   const goBack = useCallback(() => {
     void (async () => {
       if (editing && dirty) {
@@ -398,6 +486,7 @@ export function CaseDetail({
         ? api.listSharedSteps(pid).catch(() => [] as SharedStepSummary[])
         : Promise.resolve([] as SharedStepSummary[]),
     ])
+    await resolveCalledCaseLabels(pid, data)
     applyUnlessCancelled(guard, () => {
       applyDetail(data)
       setVersions(vers)
@@ -1123,6 +1212,14 @@ export function CaseDetail({
                   >
                     {t('cases.insertSharedStep')}
                   </button>
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    onClick={openCallToTestPicker}
+                    {...testIdProps(TestIds.caseDetailInsertCallToTestButton)}
+                  >
+                    {t('cases.insertCallToTest')}
+                  </button>
                 </div>
               )}
             </div>
@@ -1132,10 +1229,61 @@ export function CaseDetail({
               <div className="steps">
                 {steps.map((step, idx) => {
                   const isLast = idx === steps.length - 1
+                  const isCall = Boolean(step.called_case_id)
                   const linked = Boolean(step.shared_step_id)
                   const blockStart = isSharedStepBlockStart(steps, idx)
                   const linkedReadOnly = editing && linked
-                  const canEditFields = editing && !linked
+                  const canEditFields = editing && !linked && !isCall
+                  const callLabel = step.called_case_id
+                    ? calledCaseLabels[step.called_case_id]
+                    : undefined
+                  if (isCall && step.called_case_id) {
+                    return (
+                      <div key={step.clientKey}>
+                        <div
+                          className="step step-call-to-test"
+                          {...listItemProps(TestIds.caseDetailCallToTestRow, {
+                            entityId: step.called_case_id,
+                            index: idx,
+                          })}
+                        >
+                          <div className="step-num">{idx + 1}</div>
+                          <div className="call-to-test-row-body">
+                            <span className="badge">
+                              {callLabel?.key
+                                ? t('cases.callToTestBadge', {
+                                    key: callLabel.key,
+                                  })
+                                : t('cases.callToTestFallback')}
+                            </span>
+                            {callLabel?.title ? (
+                              <span className="call-to-test-title">
+                                {callLabel.title}
+                              </span>
+                            ) : null}
+                            <p className="muted call-to-test-hint">
+                              {t('cases.callToTestExpandHint')}
+                            </p>
+                            {editing && (
+                              <button
+                                type="button"
+                                className="btn secondary"
+                                style={{ marginTop: '0.35rem' }}
+                                onClick={() =>
+                                  setSteps((prev) =>
+                                    removeCallToTestStep(prev, idx),
+                                  )
+                                }
+                                {...testIdProps(TestIds.caseDetailStepRemove)}
+                              >
+                                {t('cases.removeCallToTest')}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  }
                   return (
                     <div key={step.clientKey}>
                       {blockStart && step.shared_step_id ? (
@@ -1282,21 +1430,25 @@ export function CaseDetail({
                                 : t('cases.removeStep')}
                             </button>
                           )}
-                          {editing && isLast && stepHintVisible && !linked && (
-                            <p
-                              id="case-detail-step-hint"
-                              className="step-shortcut-hint"
-                              {...testIdProps(TestIds.caseDetailStepHint)}
-                            >
-                              {t('cases.tabAddStepHint', { mod })}
-                              <span className="sr-only">
-                                {' '}
-                                {t('cases.modEnterAddStepHint', {
-                                  shortcut: addStepShortcutLabel,
-                                })}
-                              </span>
-                            </p>
-                          )}
+                          {editing &&
+                            isLast &&
+                            stepHintVisible &&
+                            !linked &&
+                            !isCall && (
+                              <p
+                                id="case-detail-step-hint"
+                                className="step-shortcut-hint"
+                                {...testIdProps(TestIds.caseDetailStepHint)}
+                              >
+                                {t('cases.tabAddStepHint', { mod })}
+                                <span className="sr-only">
+                                  {' '}
+                                  {t('cases.modEnterAddStepHint', {
+                                    shortcut: addStepShortcutLabel,
+                                  })}
+                                </span>
+                              </p>
+                            )}
                         </div>
                       </div>
                     </div>
@@ -1746,6 +1898,93 @@ export function CaseDetail({
               </li>
             ))}
           </ul>
+        )}
+      </Dialog>
+      <Dialog
+        open={callPickerOpen}
+        title={t('cases.insertCallToTest')}
+        description={t('cases.insertCallToTestHelp')}
+        onClose={() => setCallPickerOpen(false)}
+        panelTestId={TestIds.caseDetailCallToTestPickerPanel}
+        footer={
+          <button
+            type="button"
+            className="btn secondary"
+            onClick={() => setCallPickerOpen(false)}
+            {...testIdProps(TestIds.caseDetailCallToTestPickerCancel)}
+          >
+            {t('common.cancel')}
+          </button>
+        }
+      >
+        {callPickerLoading ? (
+          <p className="muted">{t('common.loading')}</p>
+        ) : callPickerError ? (
+          <p
+            className="error"
+            {...testIdProps(TestIds.caseDetailCallToTestPickerError)}
+          >
+            {callPickerError}
+          </p>
+        ) : (
+          <>
+            <label className="field" style={{ display: 'block', marginBottom: '0.75rem' }}>
+              <span className="sr-only">{t('cases.callToTestSearch')}</span>
+              <input
+                type="search"
+                value={callPickerSearch}
+                onChange={(e) => setCallPickerSearch(e.target.value)}
+                placeholder={t('cases.callToTestSearch')}
+                {...testIdProps(TestIds.caseDetailCallToTestPickerSearch)}
+              />
+            </label>
+            {(() => {
+              const q = callPickerSearch.trim().toLowerCase()
+              const filtered = callPickerItems.filter((c) => {
+                if (!q) return true
+                return (
+                  c.key.toLowerCase().includes(q) ||
+                  c.title.toLowerCase().includes(q)
+                )
+              })
+              if (filtered.length === 0) {
+                return (
+                  <p
+                    className="muted"
+                    {...testIdProps(TestIds.caseDetailCallToTestPickerEmpty)}
+                  >
+                    {t('cases.noCallToTestCases')}
+                  </p>
+                )
+              }
+              return (
+                <ul className="req-list">
+                  {filtered.map((item, index) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className="btn secondary"
+                        style={{ width: '100%', textAlign: 'left' }}
+                        onClick={() => insertCallToTest(item)}
+                        {...listItemProps(
+                          TestIds.caseDetailCallToTestPickerItem,
+                          {
+                            entityId: item.id,
+                            index,
+                          },
+                        )}
+                      >
+                        <strong className="badge" style={{ marginRight: '0.5rem' }}>
+                          {item.key}
+                        </strong>
+                        {item.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )
+            })()}
+          </>
         )}
       </Dialog>
       <ConfirmDialog
