@@ -1,0 +1,11 @@
+# Neutral run-report wording (always)
+
+Never name third-party test reporting products anywhere in Vulyk: code,
+comments, README, docs, commit messages, PR titles/bodies, plans, test names,
+or fixtures.
+
+Use neutral wording such as **run report** / **run reports** instead.
+
+For milestone **0.10.0** (issues #316–#327), each issue has a **Report
+behaviour details** section with exact acceptance criteria — implement
+exactly to those; do not invent alternate product vocabulary.

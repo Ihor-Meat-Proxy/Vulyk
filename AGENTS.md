@@ -2,6 +2,11 @@
 
 Cursor agents and humans: read this before opening or updating a PR. Do **not** touch any OpenProject repository — Vulyk↔OpenProject integration docs live only in this repo.
 
+Do **not** name third-party test reporting products in code, comments, docs,
+commits, or PR text — use neutral wording such as **run report**. For
+milestone 0.10.0 (#316–#327), implement exactly to each issue’s **Report
+behaviour details** section.
+
 ## Pre-merge checklist
 
 1. **Rebase onto latest `main` right before you expect to merge** (not only at PR open). Parallel agents land shared-file changes constantly.
