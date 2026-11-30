@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   draftStepsFromApi,
   emptyDraftStep,
+  insertCallToTestStep,
   insertSharedStepLines,
+  isCallToTestStep,
   isSharedStepBlockStart,
+  removeCallToTestStep,
   removeSharedStepBlock,
   stepsForApi,
   unlinkSharedStepBlock,
@@ -157,5 +160,82 @@ describe('draftSteps', () => {
       { action: 'S1', expected_result: '', data: '' },
       { action: 'S2', expected_result: '', data: '' },
     ])
+  })
+
+  it('preserves called_case_id through fromApi → forApi round-trip', () => {
+    const drafts = draftStepsFromApi([
+      { id: 'a', action: 'Before', expected_result: 'ok', data: '' },
+      {
+        id: 'b',
+        action: '',
+        expected_result: '',
+        data: '',
+        called_case_id: 'case-callee',
+      },
+      { id: 'c', action: 'After', expected_result: 'done', data: 'x' },
+    ])
+    expect(drafts[1]?.called_case_id).toBe('case-callee')
+    expect(drafts[1]?.shared_step_id).toBeUndefined()
+    expect(stepsForApi(drafts)).toEqual([
+      { action: 'Before', expected_result: 'ok', data: '' },
+      {
+        action: '',
+        expected_result: '',
+        data: '',
+        called_case_id: 'case-callee',
+      },
+      { action: 'After', expected_result: 'done', data: 'x' },
+    ])
+  })
+
+  it('inserts a single call-to-test placeholder without expanding lines', () => {
+    const base = [emptyDraftStep()]
+    base[0]!.action = 'Before'
+    const next = insertCallToTestStep(base, 'callee-uuid', 0)
+    expect(next).toHaveLength(2)
+    expect(next[0]?.action).toBe('Before')
+    expect(next[1]?.called_case_id).toBe('callee-uuid')
+    expect(next[1]?.shared_step_id).toBeUndefined()
+    expect(next[1]?.action).toBe('')
+    expect(isCallToTestStep(next, 1)).toBe(true)
+    expect(isCallToTestStep(next, 0)).toBe(false)
+    expect(stepsForApi(next)[1]).toEqual({
+      action: '',
+      expected_result: '',
+      data: '',
+      called_case_id: 'callee-uuid',
+    })
+  })
+
+  it('removes a call-to-test placeholder', () => {
+    const drafts = draftStepsFromApi([
+      { id: 'a', action: 'Before', expected_result: '', data: '' },
+      {
+        id: 'b',
+        action: '',
+        expected_result: '',
+        data: '',
+        called_case_id: 'c1',
+      },
+      { id: 'c', action: 'After', expected_result: '', data: '' },
+    ])
+    const removed = removeCallToTestStep(drafts, 1)
+    expect(removed.map((s) => s.clientKey)).toEqual(['a', 'c'])
+    expect(removeCallToTestStep(drafts, 0)).toBe(drafts)
+  })
+
+  it('keeps call and shared inserts mutually exclusive in API payloads', () => {
+    let steps = [emptyDraftStep()]
+    steps[0]!.action = 'Seed'
+    steps = insertSharedStepLines(steps, 'shared-1', [
+      { action: 'S1', expected_result: 'E1', data: '' },
+    ])
+    steps = insertCallToTestStep(steps, 'case-2')
+    const payload = stepsForApi(steps)
+    expect(payload).toHaveLength(3)
+    expect(payload[1]?.shared_step_id).toBe('shared-1')
+    expect(payload[1]?.called_case_id).toBeUndefined()
+    expect(payload[2]?.called_case_id).toBe('case-2')
+    expect(payload[2]?.shared_step_id).toBeUndefined()
   })
 })
