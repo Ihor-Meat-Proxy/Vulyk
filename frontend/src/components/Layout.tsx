@@ -124,6 +124,15 @@ export function Layout({ projects, project, onSelectProject }: Props) {
               {t('nav.sharedSteps')}
             </NavLink>
           ) : null}
+          {can('create_edit_cases') || can('view_project') ? (
+            <NavLink
+              to="/tags"
+              onClick={() => setDrawerOpen(false)}
+              {...testIdProps(TestIds.navLinkTags)}
+            >
+              {t('nav.tags')}
+            </NavLink>
+          ) : null}
           {showImport ? (
             <NavLink
               to="/import"

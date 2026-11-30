@@ -2395,10 +2395,25 @@ export const api = {
     ),
   listTags: (projectId: string) =>
     request<Tag[]>(`/api/v1/projects/${projectId}/tags`),
+  getTag: (projectId: string, tagId: string) =>
+    request<Tag>(`/api/v1/projects/${projectId}/tags/${tagId}`),
   createTag: (projectId: string, body: { name: string; color?: string }) =>
     request<Tag>(`/api/v1/projects/${projectId}/tags`, {
       method: 'POST',
       body: JSON.stringify(body),
+    }),
+  updateTag: (
+    projectId: string,
+    tagId: string,
+    body: { name?: string; color?: string },
+  ) =>
+    request<Tag>(`/api/v1/projects/${projectId}/tags/${tagId}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  deleteTag: (projectId: string, tagId: string) =>
+    request<void>(`/api/v1/projects/${projectId}/tags/${tagId}`, {
+      method: 'DELETE',
     }),
   listCustomFields: (
     projectId: string,

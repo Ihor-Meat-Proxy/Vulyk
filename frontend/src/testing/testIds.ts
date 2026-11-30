@@ -55,6 +55,7 @@ export const TestIds = {
   navLinkCases: 'nav-link-cases',
   navLinkRequirements: 'nav-link-requirements',
   navLinkSharedSteps: 'nav-link-shared-steps',
+  navLinkTags: 'nav-link-tags',
   navLinkImport: 'nav-link-import',
   navLinkGenerate: 'nav-link-generate',
   navLinkChat: 'nav-link-chat',
@@ -410,6 +411,25 @@ export const TestIds = {
   sharedStepsDialogSubmit: 'shared-steps-dialog-submit',
   sharedStepsDialogCancel: 'shared-steps-dialog-cancel',
   sharedStepsDialogError: 'shared-steps-dialog-error',
+
+  // —— Tags ——
+  tagsPage: 'tags-page',
+  tagsList: 'tags-list',
+  tagsEmpty: 'tags-empty',
+  tagsLoading: 'tags-loading',
+  tagsError: 'tags-error',
+  tagsCreateButton: 'tags-create-button',
+  tagRow: 'tag-row',
+  tagRowName: 'tag-row-name',
+  tagRowColor: 'tag-row-color',
+  tagRowEdit: 'tag-row-edit',
+  tagRowDelete: 'tag-row-delete',
+  tagsDialogPanel: 'tags-dialog-panel',
+  tagsDialogName: 'tags-dialog-name',
+  tagsDialogColor: 'tags-dialog-color',
+  tagsDialogSubmit: 'tags-dialog-submit',
+  tagsDialogCancel: 'tags-dialog-cancel',
+  tagsDialogError: 'tags-dialog-error',
 
   // —— Import ——
   importPage: 'import-page',

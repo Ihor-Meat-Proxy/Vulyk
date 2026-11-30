@@ -44,7 +44,7 @@ Available only while the case is in **Edit** mode:
 ## Priority, status, and tags
 
 - Set **priority** and **status** on create or edit (and via bulk actions on the list when permitted).
-- Add **tags** as free-form labels; show them with the Tags column.
+- Add **tags** as free-form labels; show them with the Tags column. Project tags (name and color) can also be managed from the **Tags** page (`/tags`).
 - Custom fields configured by an admin appear on the form and optionally as columns/filters.
 
 ## Case detail tabs
