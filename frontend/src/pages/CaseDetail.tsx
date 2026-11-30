@@ -340,10 +340,7 @@ export function CaseDetail({
     })
   }
 
-  const resolveCalledCaseLabels = async (
-    pid: string,
-    data: TestCaseDetail,
-  ) => {
+  const resolveCalledCaseLabels = async (pid: string, data: TestCaseDetail) => {
     const ids = [
       ...new Set(
         data.steps
@@ -1928,7 +1925,10 @@ export function CaseDetail({
           </p>
         ) : (
           <>
-            <label className="field" style={{ display: 'block', marginBottom: '0.75rem' }}>
+            <label
+              className="field"
+              style={{ display: 'block', marginBottom: '0.75rem' }}
+            >
               <span className="sr-only">{t('cases.callToTestSearch')}</span>
               <input
                 type="search"
@@ -1974,7 +1974,10 @@ export function CaseDetail({
                           },
                         )}
                       >
-                        <strong className="badge" style={{ marginRight: '0.5rem' }}>
+                        <strong
+                          className="badge"
+                          style={{ marginRight: '0.5rem' }}
+                        >
                           {item.key}
                         </strong>
                         {item.title}
