@@ -951,6 +951,7 @@ pub async fn delete_case(
     let Some(key) = key else {
         return Err(AppError::NotFound("case".into()));
     };
+    crate::services::call_to_test::ensure_not_called(&mut *tx, case_id).await?;
     retire_case_key(&mut tx, project_id, &key).await?;
     sqlx::query("DELETE FROM test_cases WHERE project_id = $1 AND id = $2")
         .bind(project_id)
@@ -1011,6 +1012,8 @@ pub async fn bulk_cases(
                     .bind(&body.case_ids)
                     .fetch_all(&mut *tx)
                     .await?;
+            crate::services::call_to_test::ensure_not_called_outside_set(&mut *tx, &body.case_ids)
+                .await?;
             for (key,) in &keys {
                 retire_case_key(&mut tx, project_id, key).await?;
             }

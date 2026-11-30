@@ -4,6 +4,7 @@ pub mod automation_repo_index;
 pub mod automation_repo_poll;
 pub mod automation_repo_remote;
 pub mod backup;
+pub mod call_to_test;
 pub mod campaigns;
 pub mod case_export;
 pub mod case_keys;

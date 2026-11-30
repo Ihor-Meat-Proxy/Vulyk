@@ -59,7 +59,8 @@ pub async fn ensure_case_in_project(
 
 pub async fn load_steps(pool: &sqlx::PgPool, case_id: Uuid) -> AppResult<Vec<TestStep>> {
     let steps = sqlx::query_as::<_, TestStep>(
-        r#"SELECT id, case_id, position, action, expected_result, data, shared_step_id
+        r#"SELECT id, case_id, position, action, expected_result, data,
+                  shared_step_id, called_case_id
            FROM test_steps WHERE case_id = $1 ORDER BY position"#,
     )
     .bind(case_id)
@@ -114,6 +115,10 @@ pub async fn load_case_detail(pool: &sqlx::PgPool, case: TestCase) -> AppResult<
 /// row per shared step line (same project as the case), tagged with that id.
 /// Consecutive entries with the same `shared_step_id` collapse into a single
 /// expansion so echoing back a fetched step list does not duplicate blocks.
+///
+/// A step with `called_case_id` stores **one** placeholder row (action fields
+/// ignored); callee steps are expanded only at execute time (#236). Mutually
+/// exclusive with `shared_step_id`.
 pub async fn replace_steps(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     case_id: Uuid,
@@ -128,11 +133,65 @@ pub async fn replace_steps(
     let mut prev_shared: Option<Uuid> = None;
     let mut out = Vec::with_capacity(steps.len());
     for step in steps {
+        if step.shared_step_id.is_some() && step.called_case_id.is_some() {
+            return Err(AppError::BadRequest(
+                "step cannot set both shared_step_id and called_case_id".into(),
+            ));
+        }
+
         let is_repeat = step.shared_step_id.is_some() && step.shared_step_id == prev_shared;
         prev_shared = step.shared_step_id;
         if is_repeat {
             continue;
         }
+
+        if let Some(called_case_id) = step.called_case_id {
+            let project_id = match project_id {
+                Some(id) => id,
+                None => {
+                    let id: Uuid =
+                        sqlx::query_scalar("SELECT project_id FROM test_cases WHERE id = $1")
+                            .bind(case_id)
+                            .fetch_one(&mut **tx)
+                            .await?;
+                    project_id = Some(id);
+                    id
+                }
+            };
+            if called_case_id == case_id {
+                return Err(AppError::BadRequest(
+                    "case cannot call itself (called_case_id)".into(),
+                ));
+            }
+            let ok: bool = sqlx::query_scalar(
+                r#"SELECT EXISTS(
+                       SELECT 1 FROM test_cases WHERE id = $1 AND project_id = $2
+                   )"#,
+            )
+            .bind(called_case_id)
+            .bind(project_id)
+            .fetch_one(&mut **tx)
+            .await?;
+            if !ok {
+                return Err(AppError::BadRequest(
+                    "called_case_id does not belong to this project".into(),
+                ));
+            }
+            let row = insert_step(
+                tx,
+                case_id,
+                out.len() as i32,
+                "",
+                "",
+                "",
+                None,
+                Some(called_case_id),
+            )
+            .await?;
+            out.push(row);
+            continue;
+        }
+
         let Some(shared_step_id) = step.shared_step_id else {
             let row = insert_step(
                 tx,
@@ -141,6 +200,7 @@ pub async fn replace_steps(
                 &step.action,
                 &step.expected_result,
                 &step.data,
+                None,
                 None,
             )
             .await?;
@@ -171,6 +231,7 @@ pub async fn replace_steps(
                 &line.expected_result,
                 &line.data,
                 Some(shared_step_id),
+                None,
             )
             .await?;
             out.push(row);
@@ -187,12 +248,14 @@ async fn insert_step(
     expected_result: &str,
     data: &str,
     shared_step_id: Option<Uuid>,
+    called_case_id: Option<Uuid>,
 ) -> AppResult<TestStep> {
     Ok(sqlx::query_as::<_, TestStep>(
         r#"INSERT INTO test_steps
-             (case_id, position, action, expected_result, data, shared_step_id)
-           VALUES ($1, $2, $3, $4, $5, $6)
-           RETURNING id, case_id, position, action, expected_result, data, shared_step_id"#,
+             (case_id, position, action, expected_result, data, shared_step_id, called_case_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
+           RETURNING id, case_id, position, action, expected_result, data,
+                     shared_step_id, called_case_id"#,
     )
     .bind(case_id)
     .bind(position)
@@ -200,6 +263,7 @@ async fn insert_step(
     .bind(expected_result)
     .bind(data)
     .bind(shared_step_id)
+    .bind(called_case_id)
     .fetch_one(&mut **tx)
     .await?)
 }
@@ -292,7 +356,8 @@ pub async fn snapshot_case(
     change_summary: &str,
 ) -> AppResult<()> {
     let steps = sqlx::query_as::<_, TestStep>(
-        r#"SELECT id, case_id, position, action, expected_result, data, shared_step_id
+        r#"SELECT id, case_id, position, action, expected_result, data,
+                  shared_step_id, called_case_id
            FROM test_steps WHERE case_id = $1 ORDER BY position"#,
     )
     .bind(case.id)

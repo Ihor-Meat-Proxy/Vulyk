@@ -179,12 +179,14 @@ fn mock_propose(
                     expected_result: "Expected outcome observed".into(),
                     data: String::new(),
                     shared_step_id: None,
+                    called_case_id: None,
                 },
                 CreateStep {
                     action: "Verify side effects".into(),
                     expected_result: "System state matches acceptance".into(),
                     data: String::new(),
                     shared_step_id: None,
+                    called_case_id: None,
                 },
             ],
         }],
@@ -565,6 +567,7 @@ pub async fn confirm_proposal(
                 expected_result: "Expected result".into(),
                 data: String::new(),
                 shared_step_id: None,
+                called_case_id: None,
             }]
         } else {
             draft.steps.clone()
@@ -727,7 +730,8 @@ async fn load_case_detail_tx(
     .fetch_one(&mut **tx)
     .await?;
     let steps = sqlx::query_as(
-        r#"SELECT id, case_id, position, action, expected_result, data, shared_step_id
+        r#"SELECT id, case_id, position, action, expected_result, data,
+                  shared_step_id, called_case_id
            FROM test_steps WHERE case_id = $1 ORDER BY position"#,
     )
     .bind(case_id)

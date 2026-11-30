@@ -703,21 +703,17 @@ pub async fn expand_run_case_result(
             .collect();
     }
 
-    // If no result steps, fall back to case definition steps as untested.
+    // If no result steps, fall back to case definition steps as untested
+    // (call-to-test placeholders expanded — #236).
     if steps.is_empty() {
-        let case_steps = sqlx::query_as::<_, (i32, String, String)>(
-            r#"SELECT position, action, expected_result
-               FROM test_steps WHERE case_id = $1 ORDER BY position"#,
-        )
-        .bind(case_id)
-        .fetch_all(pool)
-        .await?;
+        let case_steps =
+            crate::services::call_to_test::expand_steps_for_execution(pool, case_id).await?;
         steps = case_steps
             .into_iter()
-            .map(|(position, action, expected_result)| RunResultStepRow {
-                position,
-                action,
-                expected_result,
+            .map(|step| RunResultStepRow {
+                position: step.position,
+                action: step.action,
+                expected_result: step.expected_result,
                 actual_result: String::new(),
                 status: "untested".into(),
                 comment: String::new(),
