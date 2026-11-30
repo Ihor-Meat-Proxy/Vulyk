@@ -255,7 +255,7 @@ async fn clone_case_forbidden_for_viewer() {
     let password = format!("clone-{}", Uuid::new_v4());
 
     let admin_email = format!("clone-admin-{}@example.com", Uuid::new_v4().simple());
-    let hash = vulyk_api::auth::hash_password(password).expect("hash");
+    let hash = vulyk_api::auth::hash_password(&password).expect("hash");
     let _: Uuid = sqlx::query_scalar(
         r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
            VALUES ($1, $2, $3, TRUE)
