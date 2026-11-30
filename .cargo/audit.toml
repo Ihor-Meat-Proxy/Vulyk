@@ -12,4 +12,8 @@ ignore = [
     "RUSTSEC-2026-0187",
     # libsqlite3-sys unused (Postgres-only). Review by 2027-02-01.
     "RUSTSEC-2026-0459",
+    # curve25519-dalek via ed25519-dalek / jsonwebtoken 11. AVX-512-only;
+    # we build on stable so the vulnerable backend is not selected. Review by
+    # 2027-05-01 when jsonwebtoken/ed25519-dalek can take dalek 5.1+.
+    "RUSTSEC-2026-0620",
 ]

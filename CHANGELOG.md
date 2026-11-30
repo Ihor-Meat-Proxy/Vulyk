@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skipped** (typescript-eslint peer `<6.1.0`); Dependabot ignores `typescript`
   majors under `/frontend` until peers allow. Cookie 0.18.3 / url 2.5.9 for
   RUSTSEC-2026-0594 / 0592.
+- **RUSTSEC-2026-0620** — ignore `curve25519-dalek` 4.1.3 (via
+  `ed25519-dalek` / `jsonwebtoken` 11); advisory is AVX-512-backend only and
+  Vulyk builds on stable, so that backend is unused. Review by 2027-05-01
+  when jwt/ed25519-dalek can take dalek ≥5.1 (Part of #254).
 
 ## [0.6.0] - 2026-11-17
 

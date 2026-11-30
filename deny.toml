@@ -27,6 +27,10 @@ ignore = [
     # lopdf via genpdf 0.2 (unmaintained PDF export). We generate PDFs; we do not parse untrusted nested PDFs as primary input.
     # Expiry: 2027-02-01 — migrate off genpdf or vendor a patched lopdf.
     { id = "RUSTSEC-2026-0187", reason = "lopdf via genpdf; PDF export only; migrate PDF stack by 2027-02-01" },
+    # curve25519-dalek 4.1.3 via ed25519-dalek / jsonwebtoken 11; patched only in dalek >=5.1.0.
+    # Advisory is AVX-512 backend only; Vulyk builds on stable rustc so that backend is unused.
+    # Expiry: 2027-05-01 — re-check when jwt/ed25519-dalek can take dalek 5.1+.
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek via jsonwebtoken; AVX-512-only, unused on stable (review by 2027-05-01)" },
 ]
 
 [licenses]
