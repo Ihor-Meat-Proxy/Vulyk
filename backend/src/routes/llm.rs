@@ -1171,6 +1171,7 @@ async fn parse_case_drafts(
                             .into(),
                         data: s.get("data").and_then(|v| v.as_str()).unwrap_or("").into(),
                         shared_step_id: None,
+                        called_case_id: None,
                     })
                     .collect::<Vec<_>>()
             })

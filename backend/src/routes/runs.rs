@@ -16,10 +16,10 @@ use crate::error::{AppError, AppResult};
 use crate::models::{
     normalize_result_status, AbandonRunRequest, BulkIngestResults, CreateResult, CreateRun, Page,
     PageQuery, ResultStep, RunItem, RunItemExecution, RunItemView, TestResult, TestResultDetail,
-    TestResultHistoryItem, TestRun, TestRunDetail, TestStep, UpdateRun, UpdateRunItem, UNTESTED,
+    TestResultHistoryItem, TestRun, TestRunDetail, UpdateRun, UpdateRunItem, UNTESTED,
 };
 use crate::routes::AppState;
-use crate::services::cases::{ensure_project, load_steps};
+use crate::services::cases::ensure_project;
 use crate::services::display_ids::{allocate_run_ids, normalize_run_source, resolve_run_id};
 use crate::services::results::{list_run_item_history, list_run_results_history, RESULT_COLS};
 use crate::services::runs::{
@@ -659,7 +659,9 @@ pub async fn get_run_item(
     .bind(item.case_id)
     .fetch_one(&state.pool)
     .await?;
-    let steps = load_steps(&state.pool, item.case_id).await?;
+    let steps =
+        crate::services::call_to_test::expand_steps_for_execution(&state.pool, item.case_id)
+            .await?;
     let history = list_run_item_history(&state.pool, item.id, true).await?;
     let latest_result = history.last().map(|h| TestResultDetail {
         result: h.result.clone(),
@@ -1100,13 +1102,8 @@ pub async fn create_result(
     let mut steps = Vec::new();
     if body.steps.is_empty() {
         if let Some(cid) = case_id {
-            let case_steps = sqlx::query_as::<_, TestStep>(
-                r#"SELECT id, case_id, position, action, expected_result, data, shared_step_id
-                   FROM test_steps WHERE case_id = $1 ORDER BY position"#,
-            )
-            .bind(cid)
-            .fetch_all(&mut *tx)
-            .await?;
+            let case_steps =
+                crate::services::call_to_test::expand_steps_for_execution_tx(&mut tx, cid).await?;
             for step in case_steps {
                 let row = sqlx::query_as::<_, ResultStep>(
                     r#"INSERT INTO result_steps

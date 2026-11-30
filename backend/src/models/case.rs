@@ -43,6 +43,10 @@ pub struct TestStep {
     /// Set when this step was expanded from a shared step library block (#235).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shared_step_id: Option<Uuid>,
+    /// Call-to-test placeholder: another case in the same project (#236).
+    /// Stored as one row at save time; expanded into the callee's steps when executed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub called_case_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -71,6 +75,11 @@ pub struct CreateStep {
     /// Consecutive entries with the same id expand once (safe to echo fetched steps).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shared_step_id: Option<Uuid>,
+    /// Call another case in the same project (#236). Stores one placeholder row;
+    /// `action` / `expected_result` / `data` are ignored. Mutually exclusive with
+    /// `shared_step_id`. Expansion (max depth 5, cycle detection) runs at execute time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub called_case_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

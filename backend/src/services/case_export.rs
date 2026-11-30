@@ -1234,6 +1234,7 @@ mod tests {
                     expected_result: "PDF завантажується".into(),
                     data: String::new(),
                     shared_step_id: None,
+                    called_case_id: None,
                 }],
                 tags: vec![Tag {
                     id: Uuid::nil(),

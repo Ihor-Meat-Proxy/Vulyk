@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Call-to-test API** — case steps accept `called_case_id` (same project;
+  mutually exclusive with `shared_step_id`). Stores one placeholder at save;
+  expands callee steps at execute time (run item, empty result steps, run
+  report fallback) with max depth 5 and cycle detection. Self-call and
+  cross-project refs rejected; deleting a case still called by another returns
+  409. Migration `20261130210612_call_to_test.sql` (Part of #236).
 - **Shared steps library API** — project-scoped reusable step blocks under
   `/api/v1/projects/{project_id}/shared-steps` (CRUD with `usage_count`).
   Case steps accept `shared_step_id`, which expands the block's lines into the
