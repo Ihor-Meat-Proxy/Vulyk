@@ -13,9 +13,9 @@ brand-new or hijacked releases. Implemented for
 | Locked installs (`cargo --locked`, `npm ci`) | CI, Dockerfiles, [`npm-ci-secure.sh`](../../scripts/npm-ci-secure.sh) |
 | Block npm lifecycle scripts (+ allowlist) | `frontend/.npmrc` / `e2e/.npmrc`, allowlist file |
 | `min-release-age=7` with security override | `.npmrc` + `--min-release-age=0` (below) |
-| Dep-PR scans (deny/audit, OSV on changed pkgs, npm heuristics) | [`dependabot-dep-scan.yml`](../../.github/workflows/dependabot-dep-scan.yml) |
-| New package / maintainer / install-script review gate | [`dependabot-review-gate.yml`](../../.github/workflows/dependabot-review-gate.yml) |
-| CI isolation (read-only token, no secrets on dep PRs) | Review gate + dep scan `permissions:` (below) |
+| Dep-PR scans (deny/audit on Cargo changes; OSV/heuristics on Dependabot) | [`dependabot-dep-scan.yml`](../../.github/workflows/dependabot-dep-scan.yml) |
+| New package / maintainer / install-script review gate (**all PRs**) | [`dependabot-review-gate.yml`](../../.github/workflows/dependabot-review-gate.yml) |
+| CI isolation (read-only token, no secrets on these workflows) | Review gate + dep scan `permissions:` (below) |
 | Signed releases (cosign + provenance + SPDX SBOM) | [`release.yml`](../../.github/workflows/release.yml) |
 | Optional verify on upgrade | `install.sh --verify-images` / `VULYK_VERIFY_IMAGES` |
 | Dev Container (toolchain isolated from host) | [`.devcontainer/`](../../.devcontainer/) |
@@ -96,17 +96,24 @@ security event detection returns `1`, and that `npm-ci-secure.sh` only passes
 ## Dependency PR scanning
 
 Every PR already runs cargo-deny (Fast CI), cargo-audit + OSV + npm audit
-(Security). Dependabot PRs get an extra lane
-[`.github/workflows/dependabot-dep-scan.yml`](../../.github/workflows/dependabot-dep-scan.yml):
+(Security). Extra lanes:
+
+**Supply-chain review gate** ([`dependabot-review-gate.yml`](../../.github/workflows/dependabot-review-gate.yml))
+runs on **every** PR (required check; never skipped). It fails when lockfiles
+add packages or npm install scripts (or Dependabot reports maintainer changes)
+unless the owner applies `supply-chain-reviewed`. Agents must not add that
+label. Re-runs on labeled/unlabeled. Also runs npm lock heuristics.
+
+**Dep scan** ([`dependabot-dep-scan.yml`](../../.github/workflows/dependabot-dep-scan.yml)):
 
 | Check | Role |
 | --- | --- |
-| cargo deny + cargo audit | Hard fail on advisory / license / source policy (honors `deny.toml` / `.cargo/audit.toml`) |
-| OSV on changed packages | `scripts/check-osv-changed-deps.sh` fails only if a package whose version changed in the PR has an OSV hit (baseline noise stays in Security SARIF) |
-| npm lock heuristics | `scripts/check-npm-lock-heuristics.py` - new install scripts, registry host flips, typosquat-ish new names |
+| Dependabot cargo deny + audit | Always reports; full deny+audit when `Cargo.lock` / `Cargo.toml` / `deny.toml` change, else fast pass |
+| OSV on changed packages | Dependabot-only; `scripts/check-osv-changed-deps.sh` fails only if a package whose version changed in the PR has an OSV hit |
+| npm lock heuristics | Dependabot-only job here; also run from the review-gate workflow for all PRs |
 
-The Dependabot review gate also runs the npm heuristics alongside the new-package /
-maintainer / install-script gate. Override with label `supply-chain-reviewed`.
+Override new-package / install-script failures with label `supply-chain-reviewed`
+(owner only).
 
 ```bash
 BASE_REF=origin/main HEAD_REF=HEAD ./scripts/check-npm-lock-heuristics.py

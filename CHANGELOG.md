@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Supply-chain review gate on all PRs** — required check
+  `Supply-chain review gate` always reports (not Dependabot-only); new
+  Cargo/npm packages or install scripts need owner `supply-chain-reviewed`
+  (agents must not add the label). **Dependabot cargo deny + audit** always
+  reports too: full scan when Cargo lock/manifest/`deny.toml` change, else
+  fast pass (Part of #254).
 - **sqlx 0.9** — bump from 0.8; wrap audited dynamic SQL (`format!` with fixed
   column lists / QueryBuilder strings) in `sqlx::AssertSqlSafe`, and pass the
   migrator table name into `ensure_migrations_table` /
