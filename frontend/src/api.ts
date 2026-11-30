@@ -2827,18 +2827,16 @@ export const api = {
       body: JSON.stringify(body),
     }),
   listSharedSteps: (projectId: string) =>
-    request<SharedStepSummary[]>(
-      `/api/v1/projects/${projectId}/shared-steps`,
-    ),
+    request<SharedStepSummary[]>(`/api/v1/projects/${projectId}/shared-steps`),
   getSharedStep: (projectId: string, sharedStepId: string) =>
     request<SharedStepDetail>(
       `/api/v1/projects/${projectId}/shared-steps/${sharedStepId}`,
     ),
   createSharedStep: (projectId: string, body: CreateSharedStep) =>
-    request<SharedStepDetail>(
-      `/api/v1/projects/${projectId}/shared-steps`,
-      { method: 'POST', body: JSON.stringify(body) },
-    ),
+    request<SharedStepDetail>(`/api/v1/projects/${projectId}/shared-steps`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   updateSharedStep: (
     projectId: string,
     sharedStepId: string,

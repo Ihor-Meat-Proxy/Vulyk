@@ -1199,9 +1199,7 @@ export function CaseDetail({
                                 next[idx] = { ...step, action: e.target.value }
                                 setSteps(next)
                               }}
-                              onKeyDown={(e) =>
-                                onStepKeyDown(e, idx, 'action')
-                              }
+                              onKeyDown={(e) => onStepKeyDown(e, idx, 'action')}
                               onFocus={() => setStepHintVisible(isLast)}
                               onBlur={() => setStepHintVisible(false)}
                               aria-label={t('cases.stepActionN', {
