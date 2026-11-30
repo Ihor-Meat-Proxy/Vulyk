@@ -42,15 +42,16 @@ jobs:
               Cargo.lock Cargo.toml deny.toml '**/Cargo.toml' \
             | grep -q .; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "Cargo lock/manifest or deny.toml changed — running deny + audit"
+            echo "Cargo lock/manifest or deny.toml changed - running deny + audit"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No Cargo.lock / Cargo.toml / deny.toml changes — fast pass"
+            echo "No Cargo.lock / Cargo.toml / deny.toml changes - fast pass"
           fi
 
       - name: Skip deny + audit (no Cargo changes)
         if: steps.cargo.outputs.changed != 'true'
-        run: echo "OK: Dependabot cargo deny + audit not required for this PR"
+        run: |
+          echo "OK: Dependabot cargo deny + audit not required for this PR"
 
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         if: steps.cargo.outputs.changed == 'true'
@@ -79,7 +80,7 @@ jobs:
         with:
           fetch-depth: 0
       # Install the same scanner binary the action wraps (hard-fail only for
-      # packages whose version changed on this PR — see check-osv-changed-deps.sh).
+      # packages whose version changed on this PR - see check-osv-changed-deps.sh).
       - name: Install osv-scanner
         env:
           OSV_VERSION: "2.7.1"
