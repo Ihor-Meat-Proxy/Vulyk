@@ -417,6 +417,22 @@ select {
   font-weight: 600;
 }
 
+.shared-step-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0;
+}
+
+.step.step-shared {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border-radius: 0.35rem;
+  padding-left: 0.35rem;
+  padding-right: 0.35rem;
+}
+
 .btn {
   border: 1px solid var(--accent);
   background: var(--accent);

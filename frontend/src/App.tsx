@@ -27,6 +27,7 @@ import { CoverageDetail } from './pages/CoverageDetail'
 import { Docs } from './pages/Docs'
 import { Reports } from './pages/Reports'
 import { RequirementsPage } from './pages/RequirementsPage'
+import { SharedStepsPage } from './pages/SharedStepsPage'
 import { RunDetail } from './pages/RunDetail'
 import { RunReportDetail } from './pages/RunReportDetail'
 import { RunsPage } from './pages/RunsPage'
@@ -245,6 +246,10 @@ export default function App() {
           <Route
             path="requirements"
             element={<RequirementsPage projectId={activeProjectId} />}
+          />
+          <Route
+            path="shared-steps"
+            element={<SharedStepsPage projectId={activeProjectId} />}
           />
           <Route
             path="import"

@@ -115,6 +115,15 @@ export function Layout({ projects, project, onSelectProject }: Props) {
               {t('nav.requirements')}
             </NavLink>
           ) : null}
+          {can('create_edit_cases') || can('view_project') ? (
+            <NavLink
+              to="/shared-steps"
+              onClick={() => setDrawerOpen(false)}
+              {...testIdProps(TestIds.navLinkSharedSteps)}
+            >
+              {t('nav.sharedSteps')}
+            </NavLink>
+          ) : null}
           {showImport ? (
             <NavLink
               to="/import"

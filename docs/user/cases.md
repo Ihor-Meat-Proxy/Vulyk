@@ -21,6 +21,10 @@ Deleted keys are never reused.
 
 Each step has an **Action** and an **Expected** result. Steps are ordered and appear in PDF exports and run execution.
 
+### Shared steps
+
+Reuse common step sequences from the project **Shared steps** library (`/shared-steps`). On case detail in edit mode, choose **Insert shared step** to expand a library block into the case. Linked lines stay read-only (edit them in the library, or **Unlink** to turn them into ordinary editable steps). **Remove block** deletes the whole linked sequence. A shared step that is still referenced by any case cannot be deleted from the library (HTTP 409).
+
 ### Keyboard shortcuts (edit mode only)
 
 Available only while the case is in **Edit** mode:

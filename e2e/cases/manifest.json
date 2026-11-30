@@ -54,7 +54,7 @@
     {
       "name": "Projects & cases",
       "file": "projects-cases.json",
-      "count": 23
+      "count": 24
     },
     {
       "name": "PWA & a11y",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 139,
+  "case_count": 140,
   "generated": "2026-11-15T17:55:00.000Z"
 }
