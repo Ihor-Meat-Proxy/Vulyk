@@ -12,8 +12,8 @@ use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
 use crate::models::{
     parse_custom_field_column_id, BulkCasesRequest, BulkCasesResponse, CaseResultsPage,
-    CaseVersion, CaseVersionSummary, CreateCase, Page, PageQuery, SetCustomFieldValue, TestCase,
-    TestCaseDetail, TestCaseListItem, UpdateCase,
+    CaseVersion, CaseVersionSummary, CloneCase, CreateCase, Page, PageQuery, SetCustomFieldValue,
+    TestCase, TestCaseDetail, TestCaseListItem, UpdateCase,
 };
 use crate::routes::AppState;
 use crate::services::case_export::{
@@ -28,8 +28,8 @@ use crate::services::case_list::{
     parse_cf_ids_param, parse_sort_direction, row_to_list_item, AUTOMATED_SQL_EXPR,
 };
 use crate::services::cases::{
-    add_case_tags, load_case_detail, remove_case_tags, replace_case_tags, resolve_tag_ids,
-    snapshot_case,
+    add_case_tags, clone_title, load_case_detail, remove_case_tags, replace_case_tags,
+    resolve_tag_ids, snapshot_case, steps_to_create,
 };
 use crate::services::results::{list_case_results, CaseResultsQuery};
 
@@ -58,6 +58,10 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/projects/{project_id}/cases/{case_id}",
             get(get_case).put(update_case).delete(delete_case),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/cases/{case_id}/clone",
+            post(clone_case),
         )
         .route(
             "/api/v1/projects/{project_id}/cases/{case_id}/versions",
@@ -680,6 +684,137 @@ pub async fn create_case(
             "key": detail.case.key,
             "title": detail.case.title,
             "status": detail.case.status,
+        }),
+    )
+    .await;
+    Ok(Json(detail))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/projects/{project_id}/cases/{case_id}/clone",
+    tag = "cases",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("case_id" = Uuid, Path, description = "Source case id")
+    ),
+    request_body = CloneCase,
+    responses(
+        (status = 200, description = "Cloned case", body = TestCaseDetail),
+        (status = 403, description = "Missing create_edit_cases"),
+        (status = 404, description = "Source case not found")
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn clone_case(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, case_id)): Path<(Uuid, Uuid)>,
+    Json(body): Json<CloneCase>,
+) -> AppResult<Json<TestCaseDetail>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::CreateEditCases,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+
+    let source = sqlx::query_as::<_, TestCase>(
+        r#"SELECT id, project_id, suite_id, key, title, description, precondition,
+                  priority, status, version, external_key, automation_id, sort_order, created_at, updated_at
+           FROM test_cases WHERE project_id = $1 AND id = $2"#,
+    )
+    .bind(project_id)
+    .bind(case_id)
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(|| AppError::NotFound("case".into()))?;
+
+    let source_detail = load_case_detail(&state.pool, source.clone()).await?;
+    let create_steps = steps_to_create(&source_detail.steps);
+    let tag_ids: Vec<Uuid> = source_detail.tags.iter().map(|t| t.id).collect();
+
+    let suite_id = if body.clear_suite {
+        None
+    } else if let Some(sid) = body.suite_id {
+        crate::services::suites::ensure_suite_in_project(&state.pool, project_id, sid).await?;
+        Some(sid)
+    } else {
+        source.suite_id
+    };
+
+    // Skip null JSON values and fields that no longer apply; leave automation_id /
+    // external_key unset (unique / import identity).
+    let mut cf_pairs: Vec<(Uuid, serde_json::Value)> = Vec::new();
+    for cf in &source_detail.custom_fields {
+        if cf.value.is_null() {
+            continue;
+        }
+        if !crate::services::custom_fields::field_applies(&state.pool, project_id, cf.field_id)
+            .await?
+        {
+            continue;
+        }
+        crate::services::custom_fields::validate_value(&state.pool, cf.field_id, &cf.value).await?;
+        cf_pairs.push((cf.field_id, cf.value.clone()));
+    }
+
+    let mut tx = state.pool.begin().await?;
+    let (key, _number) = allocate_case_key(&mut tx, project_id).await?;
+    let title = clone_title(&source.title);
+
+    let case = sqlx::query_as::<_, TestCase>(
+        r#"INSERT INTO test_cases
+             (project_id, suite_id, key, title, description, precondition, priority, status,
+              sort_order)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           RETURNING id, project_id, suite_id, key, title, description, precondition,
+                     priority, status, version, external_key, automation_id, sort_order, created_at, updated_at"#,
+    )
+    .bind(project_id)
+    .bind(suite_id)
+    .bind(&key)
+    .bind(&title)
+    .bind(&source.description)
+    .bind(&source.precondition)
+    .bind(&source.priority)
+    .bind(&source.status)
+    .bind(source.sort_order)
+    .fetch_one(&mut *tx)
+    .await?;
+
+    let _steps = replace_steps(&mut tx, case.id, &create_steps).await?;
+    replace_case_tags(&mut tx, case.id, &tag_ids).await?;
+
+    for (field_id, value) in &cf_pairs {
+        sqlx::query(
+            r#"INSERT INTO custom_field_values (field_id, case_id, value, updated_at)
+               VALUES ($1, $2, $3, NOW())"#,
+        )
+        .bind(field_id)
+        .bind(case.id)
+        .bind(value)
+        .execute(&mut *tx)
+        .await?;
+    }
+
+    snapshot_case(&mut tx, &case, "cloned").await?;
+    tx.commit().await?;
+
+    let detail = load_case_detail(&state.pool, case).await?;
+    crate::services::outbound_webhooks::enqueue_event(
+        &state.pool,
+        project_id,
+        crate::services::outbound_webhooks::EVENT_CASE_CREATED,
+        serde_json::json!({
+            "id": detail.case.id,
+            "key": detail.case.key,
+            "title": detail.case.title,
+            "status": detail.case.status,
+            "cloned_from": case_id,
         }),
     )
     .await;

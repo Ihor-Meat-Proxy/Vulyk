@@ -147,3 +147,14 @@ fn default_priority() -> String {
 fn default_status() -> String {
     "draft".into()
 }
+
+/// Optional overrides when cloning a case (`POST …/cases/{case_id}/clone`).
+#[derive(Debug, Default, Deserialize, ToSchema)]
+pub struct CloneCase {
+    /// Place the clone in this suite. Omit to keep the source case's suite.
+    #[serde(default)]
+    pub suite_id: Option<Uuid>,
+    /// When true, place the clone at project root (unfiled), ignoring `suite_id`.
+    #[serde(default)]
+    pub clear_suite: bool,
+}

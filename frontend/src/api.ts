@@ -2270,6 +2270,16 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  /** Clone a case (new key; copies steps/tags/fields; optional suite override). */
+  cloneCase: (
+    projectId: string,
+    caseId: string,
+    body: { suite_id?: string; clear_suite?: boolean } = {},
+  ) =>
+    request<TestCaseDetail>(
+      `/api/v1/projects/${projectId}/cases/${caseId}/clone`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
   bulkCases: (projectId: string, body: Record<string, unknown>) =>
     request<{ affected: number; action: string }>(
       `/api/v1/projects/${projectId}/cases/bulk`,

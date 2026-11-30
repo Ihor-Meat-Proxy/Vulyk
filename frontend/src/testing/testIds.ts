@@ -220,6 +220,7 @@ export const TestIds = {
   appToast: 'app-toast',
   caseDetailActions: 'case-detail-actions',
   caseDetailExportPdf: 'case-detail-export-pdf',
+  caseDetailCloneButton: 'case-detail-clone-button',
   caseDetailEditButton: 'case-detail-edit-button',
   caseDetailSaveButton: 'case-detail-save-button',
   caseDetailCancelButton: 'case-detail-cancel-button',
