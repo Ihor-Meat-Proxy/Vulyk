@@ -58,7 +58,7 @@ UI loads a vendored `@scalar/api-reference` bundle from
 | Importers | `/api/v1/importers`, `/imports` |
 | LLM | `/api/v1/projects/{id}/llm/*` (incl. `chat`, `chat/confirm`) |
 | Chat tools | `GET /api/v1/llm/chat-tools` |
-| Requirement folders | `/api/v1/projects/{id}/requirement-folders` |
+| Requirement folders | `/api/v1/projects/{id}/requirement-folders` (list/create) and `…/requirement-folders/{folder_id}` (get/update/delete); list returns recursive `requirement_count` + `direct_requirement_count`; delete accepts `on_nonempty=move_to_parent` (default) or `delete_requirements` |
 | Option lists | `/api/v1/admin/option-lists` (system admin) |
 | Custom fields | `/api/v1/admin/custom-fields` (+ project field APIs for values / available-to-add) |
 | Config export / import | `POST /api/v1/admin/config/export`, `/import/preview`, `/import` — also `vulyk-api config export|import` |

@@ -69,7 +69,7 @@
     {
       "name": "Requirements",
       "file": "requirements.json",
-      "count": 2
+      "count": 3
     },
     {
       "name": "Sample data",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 149,
+  "case_count": 150,
   "generated": "2026-11-15T17:55:00.000Z"
 }

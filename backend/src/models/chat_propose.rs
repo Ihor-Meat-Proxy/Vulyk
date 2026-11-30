@@ -144,7 +144,11 @@ pub struct RequirementFolder {
     pub parent_id: Option<Uuid>,
     pub name: String,
     pub sort_order: i32,
+    /// Recursive total: this folder + all descendant folders.
     pub requirement_count: i64,
+    /// Requirements whose `folder_id` is exactly this folder (no descendants).
+    #[serde(default)]
+    pub direct_requirement_count: i64,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
@@ -155,6 +159,29 @@ pub struct CreateRequirementFolder {
     pub parent_id: Option<Uuid>,
     #[serde(default)]
     pub sort_order: i32,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct UpdateRequirementFolder {
+    pub name: Option<String>,
+    pub parent_id: Option<Uuid>,
+    /// When true, move folder to project root (parent_id = NULL).
+    #[serde(default)]
+    pub clear_parent: bool,
+    pub sort_order: Option<i32>,
+}
+
+/// Options when deleting a non-empty requirement folder.
+#[derive(Debug, Clone, Deserialize, ToSchema, Default)]
+pub struct DeleteRequirementFolderQuery {
+    /// `move_to_parent` (default) reparents requirements/children to the deleted folder's parent.
+    /// `delete_requirements` deletes requirements in this folder (and descendants).
+    #[serde(default = "default_req_folder_on_nonempty")]
+    pub on_nonempty: String,
+}
+
+fn default_req_folder_on_nonempty() -> String {
+    "move_to_parent".into()
 }
 
 /// Loose JSON envelope used when the model lacks native tool calling.

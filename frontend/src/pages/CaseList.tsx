@@ -1307,7 +1307,7 @@ export function CaseList({
         busy={folderBusy}
         onCancel={() => setDeleteFolderTarget(null)}
         onConfirm={(strategy) => {
-          if (deleteFolderTarget) {
+          if (deleteFolderTarget && strategy !== 'delete_requirements') {
             void performDeleteFolder(deleteFolderTarget, strategy)
           }
         }}

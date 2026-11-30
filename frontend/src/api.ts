@@ -1401,7 +1401,10 @@ export type RequirementFolder = {
   parent_id: string | null
   name: string
   sort_order: number
+  /** Recursive total: this folder + all descendant folders. */
   requirement_count: number
+  /** Requirements whose folder_id is exactly this folder. */
+  direct_requirement_count?: number
   created_at: string
   updated_at: string
 }
@@ -2850,7 +2853,16 @@ export const api = {
     ),
   createRequirement: (
     projectId: string,
-    body: { title: string; description?: string; source?: string },
+    body: {
+      title: string
+      description?: string
+      source?: string
+      folder_id?: string | null
+      acceptance_criteria?: string
+      external_key?: string | null
+      external_id?: string | null
+      url?: string
+    },
   ) =>
     request<Requirement>(`/api/v1/projects/${projectId}/requirements`, {
       method: 'POST',
@@ -3095,6 +3107,33 @@ export const api = {
     request<RequirementFolder>(
       `/api/v1/projects/${projectId}/requirement-folders`,
       { method: 'POST', body: JSON.stringify(body) },
+    ),
+  getRequirementFolder: (projectId: string, folderId: string) =>
+    request<RequirementFolder>(
+      `/api/v1/projects/${projectId}/requirement-folders/${folderId}`,
+    ),
+  updateRequirementFolder: (
+    projectId: string,
+    folderId: string,
+    body: {
+      name?: string
+      parent_id?: string | null
+      clear_parent?: boolean
+      sort_order?: number
+    },
+  ) =>
+    request<RequirementFolder>(
+      `/api/v1/projects/${projectId}/requirement-folders/${folderId}`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  deleteRequirementFolder: (
+    projectId: string,
+    folderId: string,
+    onNonempty: 'move_to_parent' | 'delete_requirements' = 'move_to_parent',
+  ) =>
+    request<void>(
+      `/api/v1/projects/${projectId}/requirement-folders/${folderId}?on_nonempty=${onNonempty}`,
+      { method: 'DELETE' },
     ),
 
   /** App-level multi-repo automation connections. */
