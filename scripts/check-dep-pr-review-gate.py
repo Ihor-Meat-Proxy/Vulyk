@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Detect Dependabot PR changes that need owner review before auto-merge.
+"""Detect PR lockfile changes that need owner supply-chain review.
 
-Flags (exit 2):
+Applies to all PRs (agents, humans, Dependabot). Flags (exit 2):
   - Newly added packages (Cargo.lock / package-lock.json)
   - Newly introduced npm install scripts (hasInstallScript)
   - Maintainer-change signal (DEPENDABOT_MAINTAINER_CHANGES=true)
 
-Exit 0 when only version bumps of existing packages.
+Exit 0 when only version bumps of existing packages (or no lockfile churn).
 Exit 1 on usage / IO errors.
+
+Override with SUPPLY_CHAIN_REVIEWED=true (label supply-chain-reviewed).
+Agents must not add that label themselves — owner only.
 
 Usage:
   BASE_REF=origin/main HEAD_REF=HEAD ./scripts/check-dep-pr-review-gate.py

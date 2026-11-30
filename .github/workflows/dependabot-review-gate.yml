@@ -1,9 +1,14 @@
-# Required supply-chain review gate for Dependabot PRs that introduce new
-# packages, new npm install scripts, or maintainer changes. Routine version
-# bumps pass. Owner can override with label `supply-chain-reviewed`.
+# Required supply-chain review gate for ALL PRs that introduce new packages,
+# new npm install scripts, or (on Dependabot PRs) maintainer changes. Routine
+# version bumps and PRs with no new packages pass. Owner can override with
+# label `supply-chain-reviewed`.
 #
-# Runs on pull_request (not pull_request_target): Dependabot gets a read-only
-# GITHUB_TOKEN and no repository secrets. Does not enable auto-merge.
+# Job name "Supply-chain review gate" is a required check on main — this job
+# always runs (never skip) so the check is never missing. Re-runs on
+# labeled/unlabeled so adding/removing the override label re-evaluates.
+#
+# Runs on pull_request (not pull_request_target): read-only GITHUB_TOKEN and no
+# repository secrets. Does not enable auto-merge.
 
 name: Dependabot review gate
 
@@ -23,7 +28,6 @@ jobs:
   review-gate:
     name: Supply-chain review gate
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - name: Checkout PR
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,6 +36,7 @@ jobs:
 
       - name: Dependabot metadata
         id: metadata
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ github.token }}
@@ -40,7 +45,7 @@ jobs:
         env:
           BASE_REF: origin/${{ github.base_ref }}
           HEAD_REF: HEAD
-          DEPENDABOT_MAINTAINER_CHANGES: ${{ steps.metadata.outputs.maintainer-changes }}
+          DEPENDABOT_MAINTAINER_CHANGES: ${{ steps.metadata.outputs.maintainer-changes || 'false' }}
           SUPPLY_CHAIN_REVIEWED: ${{ contains(github.event.pull_request.labels.*.name, 'supply-chain-reviewed') }}
         run: |
           chmod +x scripts/check-dep-pr-review-gate.py scripts/check-npm-lock-heuristics.py

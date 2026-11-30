@@ -156,6 +156,18 @@ Justified RustSec ignores live in `deny.toml` and `.cargo/audit.toml` with revie
 dates — prefer upgrades; do not extend ignores without a reason + expiry.
 Details: [`docs/dev/ci-checks.md`](docs/dev/ci-checks.md).
 
+### Supply-chain review gate (all PRs)
+
+The required check **Supply-chain review gate** runs on **every** PR (not only
+Dependabot). It fails when lockfiles add new Cargo/npm packages or new npm
+install scripts (or when Dependabot reports maintainer changes), unless the
+owner has applied the `supply-chain-reviewed` label.
+
+**Agents must never add, remove, or request the `supply-chain-reviewed` label.**
+Flag new crates/packages in the PR body / batch report and wait for owner review.
+Do not merge when this gate (or **Dependabot cargo deny + audit**) is red.
+See [`docs/dev/supply-chain.md`](docs/dev/supply-chain.md).
+
 ## Quick commands
 
 ```bash

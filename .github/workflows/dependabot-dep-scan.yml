@@ -1,8 +1,12 @@
-# Extra scan lane for Dependabot PRs (Part of #294).
-# Runs with read-only permissions / no secrets. Complements Security + Fast CI
-# gates (cargo-deny, cargo-audit, OSV) with a hard OSV gate on dep PRs and npm
-# lockfile malware heuristics. New packages / install scripts / maintainers
-# remain blocked by dependabot-review-gate.yml.
+# Extra scan lane for dependency-related PRs (Part of #294 / #254).
+# Complements Security + Fast CI gates (cargo-deny, cargo-audit, OSV) with a
+# hard OSV gate on Dependabot PRs and npm lockfile malware heuristics.
+# New packages / install scripts / maintainers remain blocked by
+# dependabot-review-gate.yml (all PRs).
+#
+# "Dependabot cargo deny + audit" always reports (required-check safe): fast
+# pass when the PR does not touch Cargo.lock / Cargo.toml / deny.toml; full
+# deny+audit otherwise. OSV + npm heuristics stay Dependabot-only.
 
 name: Dependabot dep scan
 
@@ -22,20 +26,48 @@ jobs:
   rust-deny-audit:
     name: Dependabot cargo deny + audit
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect Cargo / deny.toml changes
+        id: cargo
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" 2>/dev/null || true
+          if git diff --name-only --diff-filter=ACMRD "${BASE_REF}...HEAD" -- \
+              Cargo.lock Cargo.toml deny.toml '**/Cargo.toml' \
+            | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Cargo lock/manifest or deny.toml changed — running deny + audit"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No Cargo.lock / Cargo.toml / deny.toml changes — fast pass"
+          fi
+
+      - name: Skip deny + audit (no Cargo changes)
+        if: steps.cargo.outputs.changed != 'true'
+        run: echo "OK: Dependabot cargo deny + audit not required for this PR"
+
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        if: steps.cargo.outputs.changed == 'true'
         with:
           toolchain: stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.cargo.outputs.changed == 'true'
         with:
           cache-targets: false
       - name: Install cargo-audit + cargo-deny
+        if: steps.cargo.outputs.changed == 'true'
         run: cargo install cargo-audit cargo-deny --locked
       - name: cargo deny check
+        if: steps.cargo.outputs.changed == 'true'
         run: cargo deny check
       - name: cargo audit
+        if: steps.cargo.outputs.changed == 'true'
         run: cargo audit
 
   osv-changed:
