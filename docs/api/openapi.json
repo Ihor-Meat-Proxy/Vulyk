@@ -4773,6 +4773,70 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/cases/{case_id}/clone": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Clone case",
+        "operationId": "clone_case",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "path",
+            "description": "Source case id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneCase"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Cloned case",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestCaseDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/cases/{case_id}/custom-fields": {
       "post": {
         "tags": [
@@ -9407,7 +9471,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "List requirement folders with recursive requirement_count",
             "content": {
               "application/json": {
                 "schema": {
@@ -9464,6 +9528,161 @@
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/requirement-folders/{folder_id}": {
+      "get": {
+        "tags": [
+          "requirements"
+        ],
+        "summary": "Get requirement folder",
+        "operationId": "get_requirement_folder",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "folder_id",
+            "in": "path",
+            "description": "Requirement folder id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequirementFolder"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "requirements"
+        ],
+        "summary": "Update requirement folder",
+        "operationId": "update_requirement_folder",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "folder_id",
+            "in": "path",
+            "description": "Requirement folder id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRequirementFolder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated requirement folder",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequirementFolder"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "requirements"
+        ],
+        "summary": "Delete requirement folder",
+        "operationId": "delete_requirement_folder",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "folder_id",
+            "in": "path",
+            "description": "Requirement folder id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "on_nonempty",
+            "in": "query",
+            "description": "move_to_parent (default) or delete_requirements",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
           }
         },
         "security": [
@@ -14896,6 +15115,24 @@
           "fail_unmatched"
         ]
       },
+      "CloneCase": {
+        "type": "object",
+        "description": "Optional overrides when cloning a case (`POST …/cases/{case_id}/clone`).",
+        "properties": {
+          "clear_suite": {
+            "type": "boolean",
+            "description": "When true, place the clone at project root (unfiled), ignoring `suite_id`."
+          },
+          "suite_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Place the clone in this suite. Omit to keep the source case's suite."
+          }
+        }
+      },
       "CloseCiRunRequest": {
         "type": "object",
         "properties": {
@@ -17339,6 +17576,14 @@
           "action": {
             "type": "string"
           },
+          "called_case_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Call another case in the same project (#236). Stores one placeholder row;\n`action` / `expected_result` / `data` are ignored. Mutually exclusive with\n`shared_step_id`. Expansion (max depth 5, cycle detection) runs at execute time."
+          },
           "data": {
             "type": "string"
           },
@@ -17747,6 +17992,16 @@
           },
           "title": {
             "type": "string"
+          }
+        }
+      },
+      "DeleteRequirementFolderQuery": {
+        "type": "object",
+        "description": "Options when deleting a non-empty requirement folder.",
+        "properties": {
+          "on_nonempty": {
+            "type": "string",
+            "description": "`move_to_parent` (default) reparents requirements/children to the deleted folder's parent.\n`delete_requirements` deletes requirements in this folder (and descendants)."
           }
         }
       },
@@ -22086,6 +22341,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "direct_requirement_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Requirements whose `folder_id` is exactly this folder (no descendants)."
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -22106,7 +22366,8 @@
           },
           "requirement_count": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "Recursive total: this folder + all descendant folders."
           },
           "sort_order": {
             "type": "integer",
@@ -24612,6 +24873,14 @@
           "action": {
             "type": "string"
           },
+          "called_case_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Call-to-test placeholder: another case in the same project (#236).\nStored as one row at save time; expanded into the callee's steps when executed."
+          },
           "case_id": {
             "type": "string",
             "format": "uuid"
@@ -25826,6 +26095,35 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "UpdateRequirementFolder": {
+        "type": "object",
+        "properties": {
+          "clear_parent": {
+            "type": "boolean",
+            "description": "When true, move folder to project root (parent_id = NULL)."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           }
         }
       },

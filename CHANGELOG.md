@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Requirement folder tree** — `PUT`/`DELETE` (and `GET` by id) for
+  `/api/v1/projects/{project_id}/requirement-folders/{folder_id}` with
+  same-project validation, cycle-safe moves, and `on_nonempty=move_to_parent`
+  (default) or `delete_requirements`; list returns recursive counts. Requirements
+  page sidebar tree to filter, create/rename/delete folders, and create into the
+  selected folder (Part of #240).
 - **Clone case** — `POST /api/v1/projects/{project_id}/cases/{case_id}/clone`
   copies title (with `(copy)` suffix), description, preconditions, priority,
   status, steps (shared-step / call-to-test placeholders), tags, and safe

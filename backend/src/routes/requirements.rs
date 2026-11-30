@@ -9,8 +9,9 @@ use uuid::Uuid;
 use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    CaseRequirementLink, CreateRequirement, CreateRequirementFolder, LinkCaseRequirement,
-    Requirement, RequirementFolder, SetCustomFieldValue, UpdateRequirement,
+    CaseRequirementLink, CreateRequirement, CreateRequirementFolder, DeleteRequirementFolderQuery,
+    LinkCaseRequirement, Requirement, RequirementFolder, SetCustomFieldValue, UpdateRequirement,
+    UpdateRequirementFolder,
 };
 use crate::routes::AppState;
 
@@ -48,6 +49,12 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/projects/{project_id}/requirement-folders",
             get(list_requirement_folders).post(create_requirement_folder),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+            get(get_requirement_folder)
+                .put(update_requirement_folder)
+                .delete(delete_requirement_folder),
         )
 }
 
@@ -131,6 +138,9 @@ pub async fn create_requirement(
     ensure_project(&state, project_id).await?;
     if body.title.trim().is_empty() {
         return Err(AppError::BadRequest("title is required".into()));
+    }
+    if let Some(folder_id) = body.folder_id {
+        ensure_requirement_folder_in_project(&state.pool, project_id, folder_id).await?;
     }
     let metadata = if body.metadata.is_null() {
         serde_json::json!({})
@@ -288,6 +298,9 @@ pub async fn update_requirement(
     } else {
         body.folder_id.or(existing.folder_id)
     };
+    if let Some(fid) = folder_id {
+        ensure_requirement_folder_in_project(&state.pool, project_id, fid).await?;
+    }
 
     let row = sqlx::query_as::<_, Requirement>(sqlx::AssertSqlSafe(format!(
         r#"UPDATE requirements SET
@@ -496,7 +509,7 @@ pub async fn list_case_requirements(
     path = "/api/v1/projects/{project_id}/requirement-folders",
     tag = "requirements",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = [RequirementFolder])),
+    responses((status = 200, description = "List requirement folders with recursive requirement_count", body = [RequirementFolder])),
     security(("bearer_auth" = []))
 )]
 pub async fn list_requirement_folders(
@@ -513,29 +526,8 @@ pub async fn list_requirement_folders(
     )
     .await?;
     ensure_project(&state, project_id).await?;
-    let rows = sqlx::query_as::<_, RequirementFolderRow>(
-        r#"SELECT f.id, f.project_id, f.parent_id, f.name, f.sort_order, f.created_at, f.updated_at,
-                  (SELECT COUNT(*)::bigint FROM requirements r WHERE r.folder_id = f.id) AS requirement_count
-           FROM requirement_folders f
-           WHERE f.project_id = $1
-           ORDER BY f.sort_order, f.name"#,
-    )
-    .bind(project_id)
-    .fetch_all(&state.pool)
-    .await?;
     Ok(Json(
-        rows.into_iter()
-            .map(|r| RequirementFolder {
-                id: r.id,
-                project_id: r.project_id,
-                parent_id: r.parent_id,
-                name: r.name,
-                sort_order: r.sort_order,
-                requirement_count: r.requirement_count,
-                created_at: r.created_at,
-                updated_at: r.updated_at,
-            })
-            .collect(),
+        list_requirement_folders_with_counts(&state.pool, project_id).await?,
     ))
 }
 
@@ -566,10 +558,14 @@ pub async fn create_requirement_folder(
     if body.name.trim().is_empty() {
         return Err(AppError::BadRequest("name is required".into()));
     }
+    if let Some(parent_id) = body.parent_id {
+        ensure_requirement_folder_in_project(&state.pool, project_id, parent_id).await?;
+    }
     let row = sqlx::query_as::<_, RequirementFolderRow>(
         r#"INSERT INTO requirement_folders (project_id, parent_id, name, sort_order)
            VALUES ($1, $2, $3, $4)
-           RETURNING id, project_id, parent_id, name, sort_order, created_at, updated_at, 0::bigint AS requirement_count"#,
+           RETURNING id, project_id, parent_id, name, sort_order, created_at, updated_at,
+                     0::bigint AS requirement_count, 0::bigint AS direct_requirement_count"#,
     )
     .bind(project_id)
     .bind(body.parent_id)
@@ -577,16 +573,224 @@ pub async fn create_requirement_folder(
     .bind(body.sort_order)
     .fetch_one(&state.pool)
     .await?;
-    Ok(Json(RequirementFolder {
-        id: row.id,
-        project_id: row.project_id,
-        parent_id: row.parent_id,
-        name: row.name,
-        sort_order: row.sort_order,
-        requirement_count: row.requirement_count,
-        created_at: row.created_at,
-        updated_at: row.updated_at,
-    }))
+    Ok(Json(folder_from_row(row)))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+    tag = "requirements",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("folder_id" = Uuid, Path, description = "Requirement folder id")
+    ),
+    responses((status = 200, body = RequirementFolder), (status = 404, description = "Not found")),
+    security(("bearer_auth" = []))
+)]
+pub async fn get_requirement_folder(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, folder_id)): Path<(Uuid, Uuid)>,
+) -> AppResult<Json<RequirementFolder>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ViewProject,
+    )
+    .await?;
+    let folder = get_requirement_folder_with_counts(&state.pool, project_id, folder_id)
+        .await?
+        .ok_or_else(|| AppError::NotFound("requirement folder".into()))?;
+    Ok(Json(folder))
+}
+
+async fn would_create_req_folder_cycle(
+    pool: &sqlx::PgPool,
+    folder_id: Uuid,
+    new_parent: Uuid,
+) -> AppResult<bool> {
+    if folder_id == new_parent {
+        return Ok(true);
+    }
+    let is_descendant: bool = sqlx::query_scalar(
+        r#"WITH RECURSIVE tree AS (
+             SELECT id FROM requirement_folders WHERE id = $1
+             UNION ALL
+             SELECT f.id FROM requirement_folders f INNER JOIN tree t ON f.parent_id = t.id
+           )
+           SELECT EXISTS(SELECT 1 FROM tree WHERE id = $2)"#,
+    )
+    .bind(folder_id)
+    .bind(new_parent)
+    .fetch_one(pool)
+    .await?;
+    Ok(is_descendant)
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+    tag = "requirements",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("folder_id" = Uuid, Path, description = "Requirement folder id")
+    ),
+    request_body = UpdateRequirementFolder,
+    responses((status = 200, description = "Updated requirement folder", body = RequirementFolder)),
+    security(("bearer_auth" = []))
+)]
+pub async fn update_requirement_folder(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, folder_id)): Path<(Uuid, Uuid)>,
+    Json(body): Json<UpdateRequirementFolder>,
+) -> AppResult<Json<RequirementFolder>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ManageRequirements,
+    )
+    .await?;
+    let existing = get_requirement_folder_with_counts(&state.pool, project_id, folder_id)
+        .await?
+        .ok_or_else(|| AppError::NotFound("requirement folder".into()))?;
+
+    let name = body.name.unwrap_or(existing.name);
+    if name.trim().is_empty() {
+        return Err(AppError::BadRequest("name is required".into()));
+    }
+    let parent_id = if body.clear_parent {
+        None
+    } else {
+        body.parent_id.or(existing.parent_id)
+    };
+    let sort_order = body.sort_order.unwrap_or(existing.sort_order);
+
+    if let Some(pid) = parent_id {
+        if would_create_req_folder_cycle(&state.pool, folder_id, pid).await? {
+            return Err(AppError::BadRequest(
+                "cannot move a folder under itself or a descendant".into(),
+            ));
+        }
+        ensure_requirement_folder_in_project(&state.pool, project_id, pid).await?;
+    }
+
+    sqlx::query(
+        r#"UPDATE requirement_folders
+           SET name = $3, parent_id = $4, sort_order = $5, updated_at = NOW()
+           WHERE project_id = $1 AND id = $2"#,
+    )
+    .bind(project_id)
+    .bind(folder_id)
+    .bind(name.trim())
+    .bind(parent_id)
+    .bind(sort_order)
+    .execute(&state.pool)
+    .await?;
+
+    let folder = get_requirement_folder_with_counts(&state.pool, project_id, folder_id)
+        .await?
+        .ok_or_else(|| AppError::NotFound("requirement folder".into()))?;
+    Ok(Json(folder))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+    tag = "requirements",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("folder_id" = Uuid, Path, description = "Requirement folder id"),
+        ("on_nonempty" = Option<String>, Query, description = "move_to_parent (default) or delete_requirements")
+    ),
+    responses((status = 204, description = "Deleted")),
+    security(("bearer_auth" = []))
+)]
+pub async fn delete_requirement_folder(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, folder_id)): Path<(Uuid, Uuid)>,
+    Query(query): Query<DeleteRequirementFolderQuery>,
+) -> AppResult<axum::http::StatusCode> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ManageRequirements,
+    )
+    .await?;
+
+    let existing = get_requirement_folder_with_counts(&state.pool, project_id, folder_id)
+        .await?
+        .ok_or_else(|| AppError::NotFound("requirement folder".into()))?;
+
+    let mut tx = state.pool.begin().await?;
+
+    let descendant_ids: Vec<Uuid> = sqlx::query_scalar(
+        r#"WITH RECURSIVE tree AS (
+             SELECT id FROM requirement_folders WHERE id = $1
+             UNION ALL
+             SELECT f.id FROM requirement_folders f INNER JOIN tree t ON f.parent_id = t.id
+           )
+           SELECT id FROM tree"#,
+    )
+    .bind(folder_id)
+    .fetch_all(&mut *tx)
+    .await?;
+
+    match query.on_nonempty.as_str() {
+        "delete_requirements" => {
+            sqlx::query("DELETE FROM requirements WHERE project_id = $1 AND folder_id = ANY($2)")
+                .bind(project_id)
+                .bind(&descendant_ids)
+                .execute(&mut *tx)
+                .await?;
+        }
+        "move_to_parent" | "" => {
+            let parent = existing.parent_id;
+            sqlx::query(
+                r#"UPDATE requirements
+                   SET folder_id = $3, updated_at = NOW()
+                   WHERE project_id = $1 AND folder_id = $2"#,
+            )
+            .bind(project_id)
+            .bind(folder_id)
+            .bind(parent)
+            .execute(&mut *tx)
+            .await?;
+            sqlx::query(
+                r#"UPDATE requirement_folders
+                   SET parent_id = $3, updated_at = NOW()
+                   WHERE project_id = $1 AND parent_id = $2"#,
+            )
+            .bind(project_id)
+            .bind(folder_id)
+            .bind(parent)
+            .execute(&mut *tx)
+            .await?;
+        }
+        other => {
+            return Err(AppError::BadRequest(format!(
+                "on_nonempty must be move_to_parent or delete_requirements, got {other}"
+            )));
+        }
+    }
+
+    let result = sqlx::query("DELETE FROM requirement_folders WHERE project_id = $1 AND id = $2")
+        .bind(project_id)
+        .bind(folder_id)
+        .execute(&mut *tx)
+        .await?;
+    if result.rows_affected() == 0 {
+        return Err(AppError::NotFound("requirement folder".into()));
+    }
+    tx.commit().await?;
+    Ok(axum::http::StatusCode::NO_CONTENT)
 }
 
 #[derive(Debug, sqlx::FromRow)]
@@ -597,8 +801,103 @@ struct RequirementFolderRow {
     name: String,
     sort_order: i32,
     requirement_count: i64,
+    direct_requirement_count: i64,
     created_at: chrono::DateTime<chrono::Utc>,
     updated_at: chrono::DateTime<chrono::Utc>,
+}
+
+fn folder_from_row(r: RequirementFolderRow) -> RequirementFolder {
+    RequirementFolder {
+        id: r.id,
+        project_id: r.project_id,
+        parent_id: r.parent_id,
+        name: r.name,
+        sort_order: r.sort_order,
+        requirement_count: r.requirement_count,
+        direct_requirement_count: r.direct_requirement_count,
+        created_at: r.created_at,
+        updated_at: r.updated_at,
+    }
+}
+
+async fn list_requirement_folders_with_counts(
+    pool: &sqlx::PgPool,
+    project_id: Uuid,
+) -> AppResult<Vec<RequirementFolder>> {
+    let rows = sqlx::query_as::<_, RequirementFolderRow>(
+        r#"
+        WITH RECURSIVE folder_desc AS (
+            SELECT id AS root_id, id AS descendant_id
+            FROM requirement_folders
+            WHERE project_id = $1
+            UNION ALL
+            SELECT fd.root_id, f.id
+            FROM requirement_folders f
+            INNER JOIN folder_desc fd ON f.parent_id = fd.descendant_id
+            WHERE f.project_id = $1
+        ),
+        direct AS (
+            SELECT folder_id, COUNT(*)::bigint AS n
+            FROM requirements
+            WHERE project_id = $1 AND folder_id IS NOT NULL
+            GROUP BY folder_id
+        ),
+        totals AS (
+            SELECT fd.root_id, COALESCE(SUM(d.n), 0)::bigint AS total
+            FROM folder_desc fd
+            LEFT JOIN direct d ON d.folder_id = fd.descendant_id
+            GROUP BY fd.root_id
+        )
+        SELECT
+            f.id,
+            f.project_id,
+            f.parent_id,
+            f.name,
+            f.sort_order,
+            f.created_at,
+            f.updated_at,
+            COALESCE(t.total, 0) AS requirement_count,
+            COALESCE(d.n, 0) AS direct_requirement_count
+        FROM requirement_folders f
+        LEFT JOIN totals t ON t.root_id = f.id
+        LEFT JOIN direct d ON d.folder_id = f.id
+        WHERE f.project_id = $1
+        ORDER BY f.sort_order, f.name
+        "#,
+    )
+    .bind(project_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().map(folder_from_row).collect())
+}
+
+async fn get_requirement_folder_with_counts(
+    pool: &sqlx::PgPool,
+    project_id: Uuid,
+    folder_id: Uuid,
+) -> AppResult<Option<RequirementFolder>> {
+    let folders = list_requirement_folders_with_counts(pool, project_id).await?;
+    Ok(folders.into_iter().find(|f| f.id == folder_id))
+}
+
+async fn ensure_requirement_folder_in_project(
+    pool: &sqlx::PgPool,
+    project_id: Uuid,
+    folder_id: Uuid,
+) -> AppResult<()> {
+    let ok: bool = sqlx::query_scalar(
+        r#"SELECT EXISTS(
+               SELECT 1 FROM requirement_folders WHERE id = $1 AND project_id = $2
+           )"#,
+    )
+    .bind(folder_id)
+    .bind(project_id)
+    .fetch_one(pool)
+    .await?;
+    if !ok {
+        return Err(AppError::BadRequest("parent folder not found".into()));
+    }
+    Ok(())
 }
 
 async fn ensure_project(state: &AppState, project_id: Uuid) -> AppResult<()> {

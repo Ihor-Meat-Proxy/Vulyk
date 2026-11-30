@@ -4,6 +4,8 @@ import { TestIds, testIdProps } from '../testing'
 import { Dialog } from './Dialog'
 
 export type FolderDeleteStrategy = 'move_to_parent' | 'delete_cases'
+export type RequirementFolderDeleteStrategy =
+  'move_to_parent' | 'delete_requirements'
 
 export type FolderDeleteDialogProps = {
   open: boolean
@@ -12,7 +14,11 @@ export type FolderDeleteDialogProps = {
   childFolderCount?: number
   canDeleteCases: boolean
   busy?: boolean
-  onConfirm: (strategy: FolderDeleteStrategy) => void
+  /** Defaults to case-suite wording; use `requirements` for requirement folders. */
+  contentKind?: 'cases' | 'requirements'
+  onConfirm: (
+    strategy: FolderDeleteStrategy | RequirementFolderDeleteStrategy,
+  ) => void
   onCancel: () => void
 }
 
@@ -23,39 +29,66 @@ export function FolderDeleteDialog({
   childFolderCount = 0,
   canDeleteCases,
   busy = false,
+  contentKind = 'cases',
   onConfirm,
   onCancel,
 }: FolderDeleteDialogProps) {
   const { t } = useI18n()
   const groupId = useId()
-  const [strategy, setStrategy] =
-    useState<FolderDeleteStrategy>('move_to_parent')
+  const destructiveValue =
+    contentKind === 'requirements' ? 'delete_requirements' : 'delete_cases'
+  const [strategy, setStrategy] = useState<
+    FolderDeleteStrategy | RequirementFolderDeleteStrategy
+  >('move_to_parent')
 
   useEffect(() => {
     if (open) setStrategy('move_to_parent')
   }, [open])
 
   const moveLabel =
-    childFolderCount > 0
-      ? t('folders.deleteMoveToParentWithFolders', {
-          count: caseCount,
-          folders: childFolderCount,
-        })
-      : t('folders.deleteMoveToParent', { count: caseCount })
+    contentKind === 'requirements'
+      ? childFolderCount > 0
+        ? t('requirements.folders.deleteMoveToParentWithFolders', {
+            count: caseCount,
+            folders: childFolderCount,
+          })
+        : t('requirements.folders.deleteMoveToParent', { count: caseCount })
+      : childFolderCount > 0
+        ? t('folders.deleteMoveToParentWithFolders', {
+            count: caseCount,
+            folders: childFolderCount,
+          })
+        : t('folders.deleteMoveToParent', { count: caseCount })
 
   const deleteLabel =
-    childFolderCount > 0
-      ? t('folders.deleteCasesWithFolders', {
-          count: caseCount,
-          folders: childFolderCount,
-        })
-      : t('folders.deleteCases', { count: caseCount })
+    contentKind === 'requirements'
+      ? childFolderCount > 0
+        ? t('requirements.folders.deleteRequirementsWithFolders', {
+            count: caseCount,
+            folders: childFolderCount,
+          })
+        : t('requirements.folders.deleteRequirements', { count: caseCount })
+      : childFolderCount > 0
+        ? t('folders.deleteCasesWithFolders', {
+            count: caseCount,
+            folders: childFolderCount,
+          })
+        : t('folders.deleteCases', { count: caseCount })
+
+  const helpKey =
+    contentKind === 'requirements'
+      ? 'requirements.folders.deleteNonemptyHelp'
+      : 'folders.deleteNonemptyHelp'
+  const forbiddenKey =
+    contentKind === 'requirements'
+      ? 'requirements.folders.deleteRequirementsForbidden'
+      : 'folders.deleteCasesForbidden'
 
   return (
     <Dialog
       open={open}
       title={t('folders.delete')}
-      description={t('folders.deleteNonemptyHelp', { name: folderName })}
+      description={t(helpKey, { name: folderName })}
       onClose={onCancel}
       asForm
       onSubmit={() => {
@@ -76,7 +109,9 @@ export function FolderDeleteDialog({
           <button
             type="submit"
             className="btn danger"
-            disabled={busy || (strategy === 'delete_cases' && !canDeleteCases)}
+            disabled={
+              busy || (strategy === destructiveValue && !canDeleteCases)
+            }
             {...testIdProps(TestIds.folderDeleteDialogConfirm)}
           >
             {t('common.delete')}
@@ -106,10 +141,15 @@ export function FolderDeleteDialog({
           <input
             type="radio"
             name={groupId}
-            value="delete_cases"
-            checked={strategy === 'delete_cases'}
+            value={destructiveValue}
+            checked={strategy === destructiveValue}
             disabled={!canDeleteCases}
-            onChange={() => setStrategy('delete_cases')}
+            onChange={() =>
+              setStrategy(
+                destructiveValue as
+                  FolderDeleteStrategy | RequirementFolderDeleteStrategy,
+              )
+            }
             {...testIdProps(TestIds.folderDeleteDialogDeleteCasesOption)}
           />
           <span {...testIdProps(TestIds.folderDeleteDialogDeleteLabel)}>
@@ -117,9 +157,7 @@ export function FolderDeleteDialog({
           </span>
         </label>
         {!canDeleteCases ? (
-          <p className="muted app-dialog-hint">
-            {t('folders.deleteCasesForbidden')}
-          </p>
+          <p className="muted app-dialog-hint">{t(forbiddenKey)}</p>
         ) : null}
       </fieldset>
     </Dialog>
