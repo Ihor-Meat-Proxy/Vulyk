@@ -158,6 +158,14 @@ async fn jenkins_test_and_dispatch_follow_queue() {
     std::env::set_var("VULYK_EGRESS_ALLOW_PRIVATE", "1");
 
     let (base, pool) = spawn_api().await;
+    // Shared CI DATABASE_URL accumulates pending jobs from earlier binaries
+    // (e.g. api_coverage); drain so follow-up claims the dispatch job.
+    let _ = sqlx::query(
+        "UPDATE jobs SET status = 'cancelled', updated_at = NOW() \
+         WHERE status IN ('pending', 'running')",
+    )
+    .execute(&pool)
+    .await;
     let client = reqwest::Client::new();
     let (mock_base, hits, last_form) = spawn_jenkins_mock().await;
 
@@ -258,7 +266,7 @@ async fn jenkins_test_and_dispatch_follow_queue() {
     // Drive background follow until the build reports SUCCESS.
     let secrets = vulyk_api::crypto::SecretsKey::parse("test-secrets-key");
     let mut terminal = None;
-    for _ in 0..20 {
+    for _ in 0..80 {
         let _ = vulyk_api::jobs::process_one(&pool, &secrets, "test-worker").await;
         let got: Value = client
             .get(format!(

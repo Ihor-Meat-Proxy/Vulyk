@@ -582,6 +582,12 @@
     "POST /api/v1/projects/{project_id}/ingest|status:200": [
       "backend/tests/executions_api.rs"
     ],
+    "POST /api/v1/projects/{project_id}/integrations/{id}/requirements:import|status:200": [
+      "backend/tests/w6_w7_api.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/integrations|status:200": [
+      "backend/tests/w6_w7_api.rs"
+    ],
     "POST /api/v1/projects/{project_id}/llm/ask|status:200": [
       "backend/tests/llm_mock.rs",
       "backend/tests/llm_resolve.rs"
@@ -649,6 +655,9 @@
     "POST /api/v1/projects/{project_id}/runs/{run_id}/results/execute|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
+    "POST /api/v1/projects/{project_id}/runs/{run_id}/trigger|status:200": [
+      "backend/tests/llm_mock.rs"
+    ],
     "POST /api/v1/projects/{project_id}/runs|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
@@ -663,6 +672,9 @@
     ],
     "POST /api/v1/projects|status:200": [
       "backend/tests/api_smoke.rs::health_and_project_case_crud"
+    ],
+    "POST /api/v1/runs/{id}/ingest|status:200": [
+      "backend/tests/ingest_ci.rs"
     ],
     "POST /api/v1/runs/{id}/results:bulk|status:200": [
       "backend/tests/result_history.rs"

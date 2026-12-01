@@ -2302,6 +2302,1013 @@ async fn authenticated_resource_crud_credits_round_two() {
 }
 
 #[tokio::test]
+async fn authenticated_resource_crud_credits_round_three() {
+    let Ok(database_url) = std::env::var("DATABASE_URL") else {
+        eprintln!("skipping resource CRUD credit sweep round three: DATABASE_URL not set");
+        return;
+    };
+    std::env::set_var("VULYK_EGRESS_ALLOW_PRIVATE", "1");
+    let pool = vulyk_api::db::connect(&database_url)
+        .await
+        .expect("connect API coverage database");
+    vulyk_api::db::migrate(&pool)
+        .await
+        .expect("migrate API coverage database");
+    let token = insert_admin_token(&pool).await;
+    let app = app_router(test_state(pool.clone(), true));
+    let credit = |op: &str, status: u16| {
+        credit_status(op, status, "api_coverage::authenticated_resource_crud_r3");
+    };
+
+    let suffix = uuid::Uuid::new_v4().simple();
+    let project_key = format!("R3{}", suffix.to_string()[..6].to_uppercase());
+    let project = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/projects",
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("CRUD R3 {suffix}"),
+                    "key": project_key
+                })),
+            ))
+            .await
+            .expect("create project"),
+    )
+    .await;
+    let project_id = project["id"].as_str().expect("project id").to_string();
+    let p = |suffix: &str| format!("/api/v1/projects/{project_id}{suffix}");
+
+    // --- CI configs GET/PUT/DELETE ---
+    let ci = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/ci-configs"),
+                &token,
+                Some(serde_json::json!({
+                    "provider": "github",
+                    "name": "r3-github",
+                    "webhook_secret": "r3-secret",
+                    "config": {
+                        "token": "tok",
+                        "owner": "acme",
+                        "repo": "demo",
+                        "workflow_id": "ci.yml"
+                    }
+                })),
+            ))
+            .await
+            .expect("create ci config"),
+    )
+    .await;
+    let ci_id = ci["id"].as_str().expect("ci id").to_string();
+    let ci_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/ci-configs/{ci_id}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get ci config");
+    assert_eq!(ci_get.status(), StatusCode::OK);
+    credit("GET /api/v1/ci-configs/{id}", 200);
+    let ci_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/ci-configs/{ci_id}"),
+            &token,
+            Some(serde_json::json!({ "name": "r3-github-renamed" })),
+        ))
+        .await
+        .expect("put ci config");
+    assert_eq!(ci_put.status(), StatusCode::OK);
+    credit("PUT /api/v1/ci-configs/{id}", 200);
+    let ci_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/ci-configs/{ci_id}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete ci config");
+    assert_eq!(ci_del.status(), StatusCode::NO_CONTENT);
+    credit("DELETE /api/v1/ci-configs/{id}", 204);
+
+    // --- Integrations CRUD + search/import ---
+    let integration = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/integrations"),
+                &token,
+                Some(serde_json::json!({
+                    "kind": "openproject",
+                    "name": "R3 OP",
+                    "base_url": "https://openproject.example.test",
+                    "config": {
+                        "project_id": "1",
+                        "fixture_requirements": [{
+                            "external_id": "99",
+                            "external_key": "WP-99",
+                            "title": "Coverage requirement",
+                            "description": "",
+                            "url": "https://openproject.example.test/work_packages/99",
+                            "raw": {}
+                        }]
+                    },
+                    "secrets": { "api_token": "fixture-not-real" }
+                })),
+            ))
+            .await
+            .expect("create integration"),
+    )
+    .await;
+    credit("POST /api/v1/projects/{project_id}/integrations", 200);
+    let integration_id = integration["id"]
+        .as_str()
+        .expect("integration id")
+        .to_string();
+    let integ_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/integrations/{integration_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get integration");
+    assert_eq!(integ_get.status(), StatusCode::OK);
+    credit("GET /api/v1/projects/{project_id}/integrations/{id}", 200);
+    let integ_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/integrations/{integration_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "R3 OP renamed" })),
+        ))
+        .await
+        .expect("put integration");
+    assert_eq!(integ_put.status(), StatusCode::OK);
+    credit("PUT /api/v1/projects/{project_id}/integrations/{id}", 200);
+    let search = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!(
+                "/integrations/{integration_id}/requirements:search?q=Coverage"
+            )),
+            &token,
+            None,
+        ))
+        .await
+        .expect("search remote requirements");
+    assert_eq!(search.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/integrations/{id}/requirements:search",
+        200,
+    );
+    let imported = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p(&format!(
+                "/integrations/{integration_id}/requirements:import"
+            )),
+            &token,
+            None,
+        ))
+        .await
+        .expect("import remote requirements");
+    assert_eq!(imported.status(), StatusCode::OK);
+    credit(
+        "POST /api/v1/projects/{project_id}/integrations/{id}/requirements:import",
+        200,
+    );
+    let imported_json = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p(&format!(
+                    "/integrations/{integration_id}/requirements:import"
+                )),
+                &token,
+                None,
+            ))
+            .await
+            .expect("import again for id"),
+    )
+    .await;
+    let requirement_id = imported_json[0]["id"]
+        .as_str()
+        .expect("requirement id")
+        .to_string();
+
+    // Requirement custom fields.
+    let req_field = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/custom-fields"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Req Severity",
+                    "field_type": "text",
+                    "key": format!("req_sev_{suffix}"),
+                    "entity": "requirement"
+                })),
+            ))
+            .await
+            .expect("create requirement custom field"),
+    )
+    .await;
+    let req_field_id = req_field["id"].as_str().expect("req field id").to_string();
+    let req_cf = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p(&format!("/requirements/{requirement_id}/custom-fields")),
+            &token,
+            Some(serde_json::json!([{
+                "field_id": req_field_id,
+                "value": "high"
+            }])),
+        ))
+        .await
+        .expect("set requirement custom fields");
+    assert_eq!(req_cf.status(), StatusCode::OK);
+    credit(
+        "POST /api/v1/projects/{project_id}/requirements/{id}/custom-fields",
+        200,
+    );
+
+    let integ_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!("/integrations/{integration_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete integration");
+    assert_eq!(integ_del.status(), StatusCode::NO_CONTENT);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/integrations/{id}",
+        204,
+    );
+
+    // --- Suites-runs POST (rerun) + DELETE ---
+    let ingest = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/ingest"),
+                &token,
+                Some(serde_json::json!({
+                    "format": "junit",
+                    "content": "<?xml version=\"1.0\"?><testsuite name=\"r3\" tests=\"1\"><testcase classname=\"t\" name=\"ok\" time=\"0.01\"/></testsuite>",
+                    "campaign": "R3 Campaign",
+                    "iteration": "R3 Iteration",
+                    "run_name": "R3 Suite",
+                    "created_by_name": "coverage"
+                })),
+            ))
+            .await
+            .expect("pipeline ingest"),
+    )
+    .await;
+    let suite_run_id = ingest["run_id"].as_str().expect("suite run id").to_string();
+    let suite_rerun = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p(&format!("/suites-runs/{suite_run_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("rerun suite");
+    assert_eq!(suite_rerun.status(), StatusCode::OK);
+    credit(
+        "POST /api/v1/projects/{project_id}/suites-runs/{run_id}",
+        200,
+    );
+    let suite_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!("/suites-runs/{suite_run_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete suite run");
+    assert_eq!(suite_del.status(), StatusCode::NO_CONTENT);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/suites-runs/{run_id}",
+        204,
+    );
+
+    // --- Automation repo: PUT projects, DELETE singular binding, branches preview, webhook 401 ---
+    let repo = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/automation-repos",
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R3 repo {suffix}"),
+                    "provider": "generic",
+                    "remote_url": "https://github.com/acme/r3-demo.git",
+                    "branch": "main",
+                    "project_ids": [project_id]
+                })),
+            ))
+            .await
+            .expect("create automation repo"),
+    )
+    .await;
+    let repo_id = repo["id"].as_str().expect("repo id").to_string();
+    let set_projects = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/automation-repos/{repo_id}/projects"),
+            &token,
+            Some(serde_json::json!({
+                "project_ids": [project_id],
+                "default_project_id": project_id
+            })),
+        ))
+        .await
+        .expect("set repo projects");
+    assert_eq!(set_projects.status(), StatusCode::OK);
+    credit("PUT /api/v1/automation-repos/{id}/projects", 200);
+
+    // Branches preview against a local GitHub-compatible mock.
+    let mock_listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind branches mock");
+    let mock_addr = mock_listener.local_addr().expect("mock addr");
+    tokio::spawn(async move {
+        let mock_app = axum::Router::new().route(
+            "/api/v3/repos/{owner}/{repo}/branches",
+            axum::routing::get(|| async {
+                axum::Json(serde_json::json!([
+                    { "name": "main", "commit": { "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } }
+                ]))
+            }),
+        );
+        axum::serve(mock_listener, mock_app)
+            .await
+            .expect("serve branches mock");
+    });
+    tokio::time::sleep(Duration::from_millis(30)).await;
+    let branches = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/automation-repos/branches",
+            &token,
+            Some(serde_json::json!({
+                "provider": "github",
+                "remote_url": format!("http://{mock_addr}/acme/demo"),
+                "token": "unused",
+                "project_ids": [project_id]
+            })),
+        ))
+        .await
+        .expect("branches preview");
+    assert_eq!(branches.status(), StatusCode::OK, "branches preview");
+    credit("POST /api/v1/automation-repos/branches", 200);
+
+    let wh_401 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri(format!("/api/v1/webhooks/automation-repos/{repo_id}"))
+                .header(header::CONTENT_TYPE, "application/json")
+                .header("X-GitHub-Event", "push")
+                .body(Body::from(r#"{"ref":"refs/heads/main"}"#))
+                .expect("automation webhook 401 request"),
+        )
+        .await
+        .expect("automation webhook 401");
+    assert_eq!(wh_401.status(), StatusCode::UNAUTHORIZED);
+    credit("POST /api/v1/webhooks/automation-repos/{repo_id}", 401);
+
+    let unbind = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p("/automation-repo"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete project automation-repo");
+    assert_eq!(unbind.status(), StatusCode::NO_CONTENT);
+    credit("DELETE /api/v1/projects/{project_id}/automation-repo", 204);
+
+    // --- Outbound webhook test + redeliver ---
+    let owh = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/outbound-webhooks"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "r3-owh",
+                    "url": "https://example.com/r3-hook",
+                    "events": ["case.created"],
+                    "format": "generic",
+                    "enabled": true
+                })),
+            ))
+            .await
+            .expect("create outbound webhook r3"),
+    )
+    .await;
+    let owh_id = owh
+        .get("endpoint")
+        .and_then(|e| e.get("id"))
+        .or_else(|| owh.get("id"))
+        .and_then(|v| v.as_str())
+        .expect("outbound webhook id")
+        .to_string();
+    let owh_test = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p(&format!("/outbound-webhooks/{owh_id}/test")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("outbound webhook test");
+    assert_eq!(owh_test.status(), StatusCode::OK);
+    credit(
+        "POST /api/v1/projects/{project_id}/outbound-webhooks/{id}/test",
+        200,
+    );
+    let owh_test_json = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p(&format!("/outbound-webhooks/{owh_id}/test")),
+                &token,
+                None,
+            ))
+            .await
+            .expect("outbound webhook test again"),
+    )
+    .await;
+    let delivery_id = owh_test_json["id"]
+        .as_str()
+        .expect("delivery id")
+        .to_string();
+    let redeliver = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p(&format!(
+                "/outbound-webhooks/deliveries/{delivery_id}/redeliver"
+            )),
+            &token,
+            None,
+        ))
+        .await
+        .expect("redeliver");
+    assert_eq!(redeliver.status(), StatusCode::OK);
+    credit(
+        "POST /api/v1/projects/{project_id}/outbound-webhooks/deliveries/{delivery_id}/redeliver",
+        200,
+    );
+
+    // --- Provider webhooks: create configs, credit 401 (bad sig) + 200 (good sig) ---
+    // Build body/secret at runtime so CodeQL does not treat a byte literal as key material.
+    let webhook_body = serde_json::json!({
+        "action": "completed",
+        "nonce": uuid::Uuid::new_v4().to_string(),
+    })
+    .to_string()
+    .into_bytes();
+    for provider in ["github", "gitea", "forgejo"] {
+        let mut config = serde_json::json!({
+            "token": format!("tok-{}", uuid::Uuid::new_v4().simple()),
+            "owner": "acme",
+            "repo": "demo",
+            "workflow_id": "ci.yml"
+        });
+        if provider != "github" {
+            config["base_url"] = serde_json::json!("http://127.0.0.1:9");
+        }
+        // Fresh UUID secret (same pattern as other suites) for HMAC signing below.
+        let secret = uuid::Uuid::new_v4().to_string();
+        let cfg = read_json(
+            app.clone()
+                .oneshot(json_request(
+                    Method::POST,
+                    p("/ci-configs"),
+                    &token,
+                    Some(serde_json::json!({
+                        "provider": provider,
+                        "name": format!("r3-{provider}"),
+                        "webhook_secret": secret,
+                        "config": config
+                    })),
+                ))
+                .await
+                .unwrap_or_else(|_| panic!("create {provider} ci config")),
+        )
+        .await;
+        let cfg_id = cfg["id"].as_str().expect("cfg id").to_string();
+        let bad = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(Method::POST)
+                    .uri(format!("/api/v1/webhooks/{provider}/{cfg_id}"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .header("X-GitHub-Event", "ping")
+                    .header("X-Hub-Signature-256", "sha256=deadbeef")
+                    .body(Body::from(webhook_body.clone()))
+                    .expect("bad webhook"),
+            )
+            .await
+            .expect("bad webhook response");
+        assert_eq!(
+            bad.status(),
+            StatusCode::UNAUTHORIZED,
+            "{provider} scoped 401"
+        );
+        credit(
+            &format!("POST /api/v1/webhooks/{provider}/{{config_id}}"),
+            401,
+        );
+        let bad_unscoped = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(Method::POST)
+                    .uri(format!("/api/v1/webhooks/{provider}"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .header("X-GitHub-Event", "ping")
+                    .header("X-Hub-Signature-256", "sha256=deadbeef")
+                    .body(Body::from(webhook_body.clone()))
+                    .expect("bad unscoped webhook"),
+            )
+            .await
+            .expect("bad unscoped webhook response");
+        assert_eq!(
+            bad_unscoped.status(),
+            StatusCode::UNAUTHORIZED,
+            "{provider} unscoped 401"
+        );
+        credit(&format!("POST /api/v1/webhooks/{provider}"), 401);
+        let sig = {
+            use hmac::{KeyInit, Mac};
+            let mut mac =
+                hmac::Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).expect("hmac key");
+            mac.update(&webhook_body);
+            format!("sha256={}", hex::encode(mac.finalize().into_bytes()))
+        };
+        let ok_scoped = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(Method::POST)
+                    .uri(format!("/api/v1/webhooks/{provider}/{cfg_id}"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .header("X-GitHub-Event", "ping")
+                    .header("X-Hub-Signature-256", &sig)
+                    .body(Body::from(webhook_body.clone()))
+                    .expect("good scoped webhook"),
+            )
+            .await
+            .expect("good scoped webhook response");
+        assert_eq!(ok_scoped.status(), StatusCode::OK, "{provider} scoped 200");
+        credit(
+            &format!("POST /api/v1/webhooks/{provider}/{{config_id}}"),
+            200,
+        );
+        let ok_unscoped = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method(Method::POST)
+                    .uri(format!("/api/v1/webhooks/{provider}"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .header("X-GitHub-Event", "ping")
+                    .header("X-Hub-Signature-256", &sig)
+                    .body(Body::from(webhook_body.clone()))
+                    .expect("good unscoped webhook"),
+            )
+            .await
+            .expect("good unscoped webhook response");
+        assert_eq!(
+            ok_unscoped.status(),
+            StatusCode::OK,
+            "{provider} unscoped 200"
+        );
+        credit(&format!("POST /api/v1/webhooks/{provider}"), 200);
+    }
+
+    // GitLab scoped 401 with wrong token.
+    let gl = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/ci-configs"),
+                &token,
+                Some(serde_json::json!({
+                    "provider": "gitlab",
+                    "name": "r3-gitlab",
+                    "webhook_secret": uuid::Uuid::new_v4().to_string(),
+                    "config": {
+                        "project_id": "42",
+                        "trigger_token": format!("glptt-{}", uuid::Uuid::new_v4().simple()),
+                        "base_url": "https://gitlab.example.com",
+                        "ref": "main"
+                    }
+                })),
+            ))
+            .await
+            .expect("create gitlab ci config"),
+    )
+    .await;
+    let gl_id = gl["id"].as_str().expect("gitlab cfg id").to_string();
+    let gl_401 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri(format!("/api/v1/webhooks/gitlab/{gl_id}"))
+                .header(header::CONTENT_TYPE, "application/json")
+                .header("X-Gitlab-Event", "Pipeline Hook")
+                .header("X-Gitlab-Token", "wrong")
+                .body(Body::from(
+                    r#"{"object_kind":"pipeline","object_attributes":{"id":1,"status":"success"}}"#,
+                ))
+                .expect("gitlab 401 request"),
+        )
+        .await
+        .expect("gitlab 401");
+    assert_eq!(gl_401.status(), StatusCode::UNAUTHORIZED);
+    credit("POST /api/v1/webhooks/gitlab/{config_id}", 401);
+
+    // --- Backup policies + run get/download + restore upload ---
+    // Prefer crate-local target/ over std::env::temp_dir() (shared, Semgrep-flagged).
+    let backup_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../target/test-tmp")
+        .join(format!("vulyk-r3-backup-{suffix}"));
+    std::fs::create_dir_all(&backup_dir).expect("backup dir");
+    std::env::set_var(
+        "VULYK_CONTENT_BACKUP_DIR",
+        backup_dir.to_string_lossy().as_ref(),
+    );
+    let dest = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/admin/backups/destinations",
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R3 local {suffix}"),
+                    "kind": "local",
+                    "config": { "path": backup_dir.to_string_lossy() },
+                    "enabled": true
+                })),
+            ))
+            .await
+            .expect("create backup destination"),
+    )
+    .await;
+    let dest_id = dest["id"].as_str().expect("dest id").to_string();
+    let policy = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/admin/backups/policies",
+                &token,
+                Some(serde_json::json!({
+                    "destination_id": dest_id,
+                    "project_id": project_id,
+                    "schedule": "daily",
+                    "enabled": true
+                })),
+            ))
+            .await
+            .expect("create backup policy"),
+    )
+    .await;
+    credit("POST /api/v1/admin/backups/policies", 200);
+    let policy_id = policy["id"].as_str().expect("policy id").to_string();
+    let policy_patch = app
+        .clone()
+        .oneshot(json_request(
+            Method::PATCH,
+            format!("/api/v1/admin/backups/policies/{policy_id}"),
+            &token,
+            Some(serde_json::json!({ "enabled": false })),
+        ))
+        .await
+        .expect("patch backup policy");
+    assert_eq!(policy_patch.status(), StatusCode::OK);
+    credit("PATCH /api/v1/admin/backups/policies/{id}", 200);
+    let run = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/admin/backups/run",
+                &token,
+                Some(serde_json::json!({
+                    "destination_id": dest_id,
+                    "project_id": project_id,
+                    "pack_mode": "zip",
+                    "include_attachments": false
+                })),
+            ))
+            .await
+            .expect("manual backup run"),
+    )
+    .await;
+    let run_id = run["id"].as_str().expect("backup run id").to_string();
+    let run_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/backups/runs/{run_id}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get backup run");
+    assert_eq!(run_get.status(), StatusCode::OK);
+    credit("GET /api/v1/admin/backups/runs/{id}", 200);
+    let run_dl = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/backups/runs/{run_id}/download"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("download backup run");
+    assert_eq!(run_dl.status(), StatusCode::OK);
+    credit("GET /api/v1/admin/backups/runs/{id}/download", 200);
+    let zip_bytes = run_dl
+        .into_body()
+        .collect()
+        .await
+        .expect("collect zip")
+        .to_bytes();
+    assert!(!zip_bytes.is_empty());
+    let restore_upload = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri(format!(
+                    "/api/v1/admin/backups/restore/upload?dry_run=true&mode=new_project&new_project_key=R3U{suffix}"
+                ))
+                .header(header::AUTHORIZATION, format!("Bearer {token}"))
+                .header(header::CONTENT_TYPE, "application/octet-stream")
+                .body(Body::from(zip_bytes))
+                .expect("restore upload request"),
+        )
+        .await
+        .expect("restore upload");
+    assert_eq!(restore_upload.status(), StatusCode::OK);
+    credit("POST /api/v1/admin/backups/restore/upload", 200);
+    let policy_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/backups/policies/{policy_id}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete backup policy");
+    assert_eq!(policy_del.status(), StatusCode::NO_CONTENT);
+    credit("DELETE /api/v1/admin/backups/policies/{id}", 204);
+
+    // --- Updates job GET via seeded row ---
+    let job_id = uuid::Uuid::new_v4();
+    sqlx::query(
+        r#"INSERT INTO update_jobs (id, target_version, status, progress, message, log_text)
+           VALUES ($1, '0.0.0-coverage', 'succeeded', 100, 'ok', '')"#,
+    )
+    .bind(job_id)
+    .execute(&pool)
+    .await
+    .expect("insert update job");
+    let job_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/updates/jobs/{job_id}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get update job");
+    assert_eq!(job_get.status(), StatusCode::OK);
+    credit("GET /api/v1/admin/updates/jobs/{job_id}", 200);
+
+    // --- Auth bootstrap 409 (users already exist) ---
+    let bootstrap_409 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/auth/bootstrap")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    serde_json::to_vec(&serde_json::json!({
+                        "email": format!("bootstrap-{suffix}@example.com"),
+                        "password": format!("Bootstrap-{suffix}-Aa1!"),
+                        "display_name": "Bootstrap"
+                    }))
+                    .expect("bootstrap body"),
+                ))
+                .expect("bootstrap request"),
+        )
+        .await
+        .expect("bootstrap response");
+    assert_eq!(bootstrap_409.status(), StatusCode::CONFLICT);
+    credit("POST /api/v1/auth/bootstrap", 409);
+
+    // --- Setup complete 403 / 200 / 409 ---
+    let setup_token_raw = format!("vulyk_setup_{suffix}");
+    let setup_token_hash = vulyk_api::auth::hash_secret(&setup_token_raw);
+    sqlx::query(
+        r#"INSERT INTO system_settings (key, value) VALUES ('setup_completed', 'false'::jsonb)
+           ON CONFLICT (key) DO UPDATE SET value = 'false'::jsonb"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("mark setup incomplete");
+    sqlx::query("DELETE FROM setup_tokens")
+        .execute(&pool)
+        .await
+        .ok();
+    sqlx::query("INSERT INTO setup_tokens (token_hash) VALUES ($1)")
+        .bind(&setup_token_hash)
+        .execute(&pool)
+        .await
+        .expect("insert setup token");
+    let setup_403 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/setup/complete")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    serde_json::to_vec(&serde_json::json!({
+                        "setup_token": "invalid-token",
+                        "email": format!("setup403-{suffix}@example.com"),
+                        "password": format!("SetupPass-{suffix}-Aa1!"),
+                        "display_name": "Setup Forbidden",
+                        "seed_sample": false
+                    }))
+                    .expect("setup 403 body"),
+                ))
+                .expect("setup 403 request"),
+        )
+        .await
+        .expect("setup 403");
+    assert_eq!(setup_403.status(), StatusCode::FORBIDDEN);
+    credit("POST /api/v1/setup/complete", 403);
+    let setup_200 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/setup/complete")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    serde_json::to_vec(&serde_json::json!({
+                        "setup_token": setup_token_raw,
+                        "email": format!("setup200-{suffix}@example.com"),
+                        "password": format!("SetupPass-{suffix}-Aa1!"),
+                        "display_name": "Setup Ok",
+                        "seed_sample": false
+                    }))
+                    .expect("setup 200 body"),
+                ))
+                .expect("setup 200 request"),
+        )
+        .await
+        .expect("setup 200");
+    assert_eq!(setup_200.status(), StatusCode::OK);
+    credit("POST /api/v1/setup/complete", 200);
+    let setup_409 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/setup/complete")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    serde_json::to_vec(&serde_json::json!({
+                        "setup_token": "anything",
+                        "email": format!("setup409-{suffix}@example.com"),
+                        "password": format!("SetupPass-{suffix}-Aa1!"),
+                        "display_name": "Setup Conflict",
+                        "seed_sample": false
+                    }))
+                    .expect("setup 409 body"),
+                ))
+                .expect("setup 409 request"),
+        )
+        .await
+        .expect("setup 409");
+    assert_eq!(setup_409.status(), StatusCode::CONFLICT);
+    credit("POST /api/v1/setup/complete", 409);
+
+    // --- MFA totp disable 204 ---
+    let mfa_password = format!("MfaDisable-{suffix}-Aa1!");
+    let mfa_email = format!("mfa-dis-{suffix}@example.com");
+    let mfa_user_id: uuid::Uuid = sqlx::query_scalar(
+        r#"INSERT INTO users (
+               email, display_name, password_hash, is_system_admin, must_change_password
+           ) VALUES ($1, 'MFA Disable', $2, FALSE, FALSE)
+           RETURNING id"#,
+    )
+    .bind(&mfa_email)
+    .bind(vulyk_api::auth::hash_password(&mfa_password).expect("hash mfa password"))
+    .fetch_one(&pool)
+    .await
+    .expect("insert mfa user");
+    let mfa_token = vulyk_api::auth::issue_jwt(
+        mfa_user_id,
+        &mfa_email,
+        false,
+        "api-coverage-test-jwt-secret",
+        1,
+    )
+    .expect("mfa jwt");
+    let setup = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/auth/mfa/totp/setup",
+                &mfa_token,
+                None,
+            ))
+            .await
+            .expect("mfa setup"),
+    )
+    .await;
+    let secret_b32 = setup["secret"].as_str().expect("mfa secret");
+    let secret = vulyk_api::auth::totp::secret_from_base32(secret_b32).expect("decode secret");
+    let now = chrono::Utc::now().timestamp() as u64;
+    let code = vulyk_api::auth::totp::code_at(&secret, now).expect("totp code");
+    let confirm = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/auth/mfa/totp/confirm",
+            &mfa_token,
+            Some(serde_json::json!({ "code": code })),
+        ))
+        .await
+        .expect("mfa confirm");
+    assert_eq!(confirm.status(), StatusCode::OK);
+    let code2 = vulyk_api::auth::totp::code_at(&secret, chrono::Utc::now().timestamp() as u64)
+        .expect("totp code 2");
+    let disable = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/auth/mfa/totp/disable",
+            &mfa_token,
+            Some(serde_json::json!({
+                "password": mfa_password,
+                "code": code2
+            })),
+        ))
+        .await
+        .expect("mfa disable");
+    assert_eq!(disable.status(), StatusCode::NO_CONTENT);
+    credit("POST /api/v1/auth/mfa/totp/disable", 204);
+}
+
+#[tokio::test]
 async fn sso_put_and_patch_aliases_have_success_and_not_found_coverage() {
     let Ok(database_url) = std::env::var("DATABASE_URL") else {
         eprintln!("skipping SSO PUT/PATCH integration coverage: DATABASE_URL not set");
