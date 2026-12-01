@@ -12,7 +12,10 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::auth::{hash_password_async, hash_secret, totp, verify_password_async, RequireAuth};
+use crate::auth::{
+    hash_recovery_code_async, totp, verify_password_async, verify_recovery_code_async, RequireAuth,
+};
+use crate::crypto::hash_token;
 use crate::error::{AppError, AppResult};
 use crate::routes::AppState;
 use crate::settings;
@@ -203,8 +206,8 @@ pub async fn totp_confirm(
         .execute(&mut *tx)
         .await?;
     for code in &recovery_codes {
-        // Argon2id (same as passwords) — recovery codes are low-entropy secrets.
-        let code_hash = hash_password_async(code.clone()).await?;
+        // Argon2id — recovery codes are low-entropy; never SHA-256.
+        let code_hash = hash_recovery_code_async(code.clone()).await?;
         sqlx::query(
             r#"INSERT INTO user_mfa_recovery_codes (user_id, code_hash)
                VALUES ($1, $2)"#,
@@ -302,7 +305,8 @@ pub async fn mfa_verify(
     State(state): State<AppState>,
     Json(body): Json<MfaVerifyRequest>,
 ) -> AppResult<(axum::http::HeaderMap, Json<crate::models::AuthResponse>)> {
-    let token_hash = hash_secret(body.mfa_token.trim());
+    // High-entropy opaque challenge token (UUID); SHA-256 lookup hash like sessions.
+    let token_hash = hash_token(body.mfa_token.trim());
     let challenge = sqlx::query_as::<_, ChallengeRow>(
         r#"SELECT id, user_id, expires_at
            FROM mfa_login_challenges
@@ -371,7 +375,7 @@ pub async fn create_login_challenge(
     user_id: Uuid,
 ) -> AppResult<MfaChallengeResponse> {
     let raw = format!("vulyk_mfa_{}", Uuid::new_v4());
-    let token_hash = hash_secret(&raw);
+    let token_hash = hash_token(&raw);
     let expires_at = Utc::now() + Duration::minutes(MFA_CHALLENGE_TTL_MINUTES);
     sqlx::query(
         r#"INSERT INTO mfa_login_challenges (user_id, token_hash, expires_at)
@@ -422,7 +426,7 @@ async fn consume_recovery_code(state: &AppState, user_id: Uuid, code: &str) -> A
 
     let mut matched_id: Option<Uuid> = None;
     for (id, stored_hash) in rows {
-        if verify_password_async(trimmed.clone(), stored_hash).await? {
+        if verify_recovery_code_async(trimmed.clone(), stored_hash).await? {
             matched_id = Some(id);
             break;
         }
