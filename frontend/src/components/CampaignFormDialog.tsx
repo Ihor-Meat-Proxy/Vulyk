@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react'
-import { ApiError } from '../api'
+import { ApiError, type Milestone } from '../api'
 import { useI18n } from '../i18n'
 import { TestIds, testIdProps } from '../testing'
 import { Dialog } from './Dialog'
@@ -11,6 +11,7 @@ export type CampaignFormValues = {
   description: string
   cadence?: string
   mode?: string
+  milestone_id?: string | null
 }
 
 export type CampaignFormDialogProps = {
@@ -18,6 +19,7 @@ export type CampaignFormDialogProps = {
   mode: CampaignFormMode
   /** Existing names in the same scope (project campaigns, or iterations under a campaign). */
   existingNames: string[]
+  milestones?: Milestone[]
   busy?: boolean
   apiError?: string | null
   onSubmit: (values: CampaignFormValues) => void | Promise<void>
@@ -28,6 +30,7 @@ export function CampaignFormDialog({
   open,
   mode,
   existingNames,
+  milestones = [],
   busy = false,
   apiError = null,
   onSubmit,
@@ -38,12 +41,14 @@ export function CampaignFormDialog({
   const descId = useId()
   const cadenceId = useId()
   const modeId = useId()
+  const milestoneId = useId()
   const errorId = useId()
 
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [cadence, setCadence] = useState('manual')
   const [iterationMode, setIterationMode] = useState('automated')
+  const [milestone, setMilestone] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   const existingLower = useMemo(
@@ -57,6 +62,7 @@ export function CampaignFormDialog({
       setDescription('')
       setCadence('manual')
       setIterationMode('automated')
+      setMilestone('')
       setError(null)
     }
   }, [open])
@@ -112,7 +118,7 @@ export function CampaignFormDialog({
         description: description.trim(),
         ...(mode === 'iteration'
           ? { cadence: cadence.trim() || 'manual', mode: iterationMode }
-          : {}),
+          : { milestone_id: milestone || null }),
       }),
     ).catch((err: unknown) => {
       if (err instanceof ApiError && err.status === 409) {
@@ -184,6 +190,24 @@ export function CampaignFormDialog({
           {...testIdProps(descTestId)}
         />
       </label>
+      {mode === 'campaign' ? (
+        <label className="app-dialog-field" htmlFor={milestoneId}>
+          <span>{t('executions.milestone')}</span>
+          <select
+            id={milestoneId}
+            value={milestone}
+            onChange={(e) => setMilestone(e.target.value)}
+            {...testIdProps(TestIds.campaignDialogMilestoneSelect)}
+          >
+            <option value="">{t('runs.noMilestone')}</option>
+            {milestones.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       {mode === 'iteration' ? (
         <>
           <label className="app-dialog-field" htmlFor={cadenceId}>

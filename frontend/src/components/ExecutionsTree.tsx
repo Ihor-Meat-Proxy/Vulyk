@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { ExecutionsTreeNode } from '../api'
+import type { ExecutionsTreeNode, Milestone } from '../api'
 import { useI18n } from '../i18n'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
 import {
@@ -13,6 +13,7 @@ type Props = {
   selectedIterationId: string | null
   onSelectIteration: (id: string) => void
   canManage?: boolean
+  milestones?: Milestone[]
   onCreateCampaign?: (values: CampaignFormValues) => void | Promise<void>
   onCreateIteration?: (
     campaignId: string,
@@ -123,6 +124,7 @@ export function ExecutionsTree({
   selectedIterationId,
   onSelectIteration,
   canManage,
+  milestones = [],
   onCreateCampaign,
   onCreateIteration,
 }: Props) {
@@ -229,6 +231,7 @@ export function ExecutionsTree({
         open={campaignOpen}
         mode="campaign"
         existingNames={campaignNames}
+        milestones={milestones}
         busy={busy}
         apiError={campaignOpen ? apiError : null}
         onCancel={() => {

@@ -96,6 +96,31 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "milestones-crud-and-report-panel",
+      "key": "VUE-248",
+      "title": "milestones CRUD and report panel",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test milestones.spec.ts -g \"milestones CRUD and report panel\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "milestones.spec.ts",
+      "test": "milestones CRUD and report panel",
+      "external_key": "e2e:milestones.spec.ts milestones CRUD and report panel",
+      "automation_link": "e2e/tests/milestones.spec.ts :: milestones CRUD and report panel",
+      "vqa_key": "VQA-382",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "milestones"
+      ]
     }
   ]
 }

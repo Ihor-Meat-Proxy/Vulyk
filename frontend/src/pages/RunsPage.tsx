@@ -4,6 +4,7 @@ import {
   api,
   isAbortError,
   type ConfigurationGroupDetail,
+  type Milestone,
   type Suite,
   type TestPlan,
   type TestRun,
@@ -72,6 +73,9 @@ export function RunsPage({ projectId, suites }: Props) {
     [],
   )
   const [selectedConfigIds, setSelectedConfigIds] = useState<string[]>([])
+  const [milestones, setMilestones] = useState<Milestone[]>([])
+  const [milestoneId, setMilestoneId] = useState('')
+  const [planMilestoneId, setPlanMilestoneId] = useState('')
 
   const abandonRun = async (runId: string) => {
     if (!projectId) return
@@ -111,6 +115,9 @@ export function RunsPage({ projectId, suites }: Props) {
       setPlans([])
       setConfigGroups([])
       setSelectedConfigIds([])
+      setMilestones([])
+      setMilestoneId('')
+      setPlanMilestoneId('')
       return
     }
     const ac = new AbortController()
@@ -124,13 +131,15 @@ export function RunsPage({ projectId, suites }: Props) {
         )
         return details
       }),
+      api.listMilestones(projectId),
     ])
-      .then(([runPage, planList, groups]) => {
+      .then(([runPage, planList, groups, milestoneList]) => {
         if (ac.signal.aborted) return
         applyRunsPage(runPage, false)
         setPlans(planList)
         setConfigGroups(groups)
         setSelectedConfigIds([])
+        setMilestones(milestoneList)
         setError(null)
       })
       .catch((err: Error) => {
@@ -220,9 +229,11 @@ export function RunsPage({ projectId, suites }: Props) {
       if (selectedConfigIds.length > 0) {
         body.configuration_ids = selectedConfigIds
       }
+      if (milestoneId) body.milestone_id = milestoneId
       const detail = await api.createRun(projectId, body)
       setName('')
       setSelectedConfigIds([])
+      setMilestoneId('')
       const runPage = await api.listRuns(projectId, RUNS_PAGE_SIZE, 0)
       applyRunsPage(runPage, false)
       navigate(runPath(detail.run))
@@ -263,8 +274,12 @@ export function RunsPage({ projectId, suites }: Props) {
   const createPlan = async () => {
     if (!projectId || !planName.trim()) return
     try {
-      await api.createPlan(projectId, { name: planName.trim() })
+      await api.createPlan(projectId, {
+        name: planName.trim(),
+        ...(planMilestoneId ? { milestone_id: planMilestoneId } : {}),
+      })
       setPlanName('')
+      setPlanMilestoneId('')
       setPlans(await api.listPlans(projectId))
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -321,6 +336,20 @@ export function RunsPage({ projectId, suites }: Props) {
               {suites.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
+                </option>
+              ))}
+            </select>
+            <select
+              className="filter-input"
+              value={milestoneId}
+              onChange={(e) => setMilestoneId(e.target.value)}
+              aria-label={t('runs.milestone')}
+              {...testIdProps(TestIds.runsMilestoneSelect)}
+            >
+              <option value="">{t('runs.noMilestone')}</option>
+              {milestones.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
                 </option>
               ))}
             </select>
@@ -482,6 +511,20 @@ export function RunsPage({ projectId, suites }: Props) {
               onChange={(e) => setPlanName(e.target.value)}
               {...testIdProps(TestIds.runsPlanNameInput)}
             />
+            <select
+              className="filter-input"
+              value={planMilestoneId}
+              onChange={(e) => setPlanMilestoneId(e.target.value)}
+              aria-label={t('runs.milestone')}
+              {...testIdProps(TestIds.runsPlanMilestoneSelect)}
+            >
+              <option value="">{t('runs.noMilestone')}</option>
+              {milestones.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               className="btn secondary"

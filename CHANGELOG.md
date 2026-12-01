@@ -9,13 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Milestones / releases (API)** — project-scoped `milestones` with `kind`
+- **Milestones / releases (API + UI)** — project-scoped `milestones` with `kind`
   (`milestone`|`release`) and `status` (`open`|`closed`). CRUD under
   `/api/v1/projects/{id}/milestones`, plus
   `GET …/milestones/{id}/report` (linked plan/campaign/run counts and item
   status aggregates). Optional `milestone_id` on plan/run/campaign create and
   update (`null` clears). Deleting a milestone nulls FKs. Migration
-  `20261201160000_milestones.sql` (Part of #241).
+  `20261201160000_milestones.sql`. **Milestones** nav page with report panel;
+  optional milestone pickers on run/plan create and campaign create (Closes #241).
 
 - **AI review queue (API)** — draft cases with generation provenance are listed
   via `GET …/llm/review-queue` (optional `source` / `model` filters + pagination).

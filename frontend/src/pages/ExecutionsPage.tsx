@@ -5,6 +5,7 @@ import {
   type AutomatedSuite,
   type ExecutionsTreeNode,
   type IterationDashboard as Dashboard,
+  type Milestone,
   type UpdateIteration,
 } from '../api'
 import { AutomatedSuitesTable } from '../components/AutomatedSuitesTable'
@@ -31,6 +32,7 @@ export function ExecutionsPage({ projectId }: Props) {
   const canRerun = can('trigger_ci')
 
   const [tree, setTree] = useState<ExecutionsTreeNode[]>([])
+  const [milestones, setMilestones] = useState<Milestone[]>([])
   const [dashboard, setDashboard] = useState<Dashboard | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(
     routeIterationId ?? null,
@@ -43,10 +45,15 @@ export function ExecutionsPage({ projectId }: Props) {
   const refreshTree = useCallback(async () => {
     if (!projectId) {
       setTree([])
+      setMilestones([])
       return
     }
-    const nodes = await api.executionsTree(projectId)
+    const [nodes, milestoneList] = await Promise.all([
+      api.executionsTree(projectId),
+      api.listMilestones(projectId),
+    ])
     setTree(nodes)
+    setMilestones(milestoneList)
   }, [projectId])
 
   useEffect(() => {
@@ -112,11 +119,13 @@ export function ExecutionsPage({ projectId }: Props) {
   const createCampaign = async (values: {
     name: string
     description: string
+    milestone_id?: string | null
   }) => {
     if (!projectId) return
     await api.createCampaign(projectId, {
       name: values.name,
       description: values.description || undefined,
+      milestone_id: values.milestone_id || undefined,
     })
     await refreshTree()
   }
@@ -183,6 +192,7 @@ export function ExecutionsPage({ projectId }: Props) {
           selectedIterationId={selectedId}
           onSelectIteration={selectIteration}
           canManage={canManage}
+          milestones={milestones}
           onCreateCampaign={createCampaign}
           onCreateIteration={createIteration}
         />
