@@ -27,6 +27,7 @@ import {
   summarizeDatasetValues,
   type DatasetRowLabelInfo,
 } from '../lib/datasetRowLabels'
+import { resolveRunConfigurationLabels } from '../lib/runConfigurationLabels'
 import { applyUnlessCancelled, createStaleGuard } from '../lib/staleGuard'
 import { TestIds, testIdProps } from '../testing'
 import { formatTimestamp } from '../timezone'
@@ -52,6 +53,9 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [datasetRowLabels, setDatasetRowLabels] = useState<
     Record<string, DatasetRowLabelInfo>
+  >({})
+  const [configurationLabels, setConfigurationLabels] = useState<
+    Record<string, string>
   >({})
 
   const fmt = (value: string | null | undefined) =>
@@ -100,6 +104,17 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
             })
         } else {
           setDatasetRowLabels({})
+        }
+        if (detail.items.some((row) => row.item.configuration_id)) {
+          void resolveRunConfigurationLabels(projectId, runId)
+            .then((labels) => {
+              if (!cancelled) setConfigurationLabels(labels)
+            })
+            .catch(() => {
+              /* optional enrichment */
+            })
+        } else {
+          setConfigurationLabels({})
         }
         if (
           runId &&
@@ -344,6 +359,19 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
                 {...testIdProps(TestIds.executionDatasetRow)}
               >
                 {t('executions.datasetRow')}: {label}
+              </span>
+            )
+          })()}
+          {(() => {
+            const cfgId = active.item.item.configuration_id
+            const label = cfgId ? configurationLabels[cfgId] : null
+            if (!label) return null
+            return (
+              <span
+                className="muted"
+                {...testIdProps(TestIds.executionConfiguration)}
+              >
+                {t('executions.configuration')}: {label}
               </span>
             )
           })()}

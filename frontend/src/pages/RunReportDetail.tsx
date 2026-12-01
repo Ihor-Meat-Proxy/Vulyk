@@ -11,6 +11,7 @@ import {
   api,
   type RunCaseResultExpand,
   type RunCaseResultRow,
+  type RunConfigurationView,
   type RunReportDetail as RunReportDetailType,
   type RunResultGroup,
   type RunResultsParams,
@@ -61,6 +62,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const priorityFilter = searchParams.get('priority') ?? ''
   const assigneeFilter = searchParams.get('assignee') ?? ''
   const qFilter = searchParams.get('q') ?? ''
+  const configurationFilter = searchParams.get('configuration_id') ?? ''
   const sort = searchParams.get('sort') ?? 'key_asc'
   const groupBy =
     (searchParams.get('group_by') as 'folder' | 'status' | null) ?? null
@@ -72,6 +74,9 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const [rows, setRows] = useState<RunCaseResultRow[]>([])
   const [total, setTotal] = useState(0)
   const [groups, setGroups] = useState<RunResultGroup[]>([])
+  const [runConfigurations, setRunConfigurations] = useState<
+    RunConfigurationView[]
+  >([])
   const [expanded, setExpanded] = useState<
     Record<string, RunCaseResultExpand | 'loading' | 'error'>
   >({})
@@ -132,6 +137,17 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
       if (!projectId) return
       const d = await api.getRunReportDetail(projectId, runId)
       setDetail(d)
+      const [cells, runDetail] = await Promise.all([
+        api.listRunConfigurations(projectId, runId).catch(() => []),
+        api.getRun(projectId, runId).catch(() => null),
+      ])
+      setRunConfigurations(cells)
+      const map: Record<string, string> = {}
+      for (const row of runDetail?.items ?? []) {
+        if (row.item.configuration_id) {
+          map[row.item.id] = row.item.configuration_id
+        }
+      }
       if (groupBy) {
         const g = await api.getRunResultGroups(projectId, runId, {
           group_by: groupBy,
@@ -146,8 +162,17 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
         setTotal(0)
       } else {
         const page = await api.getRunCaseResults(projectId, runId, listParams)
-        setRows(page.items)
-        setTotal(page.total)
+        const liveFiltered =
+          configurationFilter.length > 0
+            ? page.items.filter((row) => {
+                if (!row.run_item_id) return false
+                return map[row.run_item_id] === configurationFilter
+              })
+            : page.items
+        setRows(liveFiltered)
+        setTotal(
+          configurationFilter.length > 0 ? liveFiltered.length : page.total,
+        )
         setGroups([])
       }
       setError(null)
@@ -156,7 +181,14 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
     } finally {
       setBusy(false)
     }
-  }, [projectId, runId, groupBy, listParams, onEnsureProject])
+  }, [
+    projectId,
+    runId,
+    groupBy,
+    listParams,
+    configurationFilter,
+    onEnsureProject,
+  ])
 
   useEffect(() => {
     void refresh()
@@ -512,6 +544,29 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
               {...testIdProps(TestIds.reportsRunFilterSearch)}
             />
           </label>
+          {runConfigurations.length > 0 && (
+            <label>
+              <span className="sr-only">
+                {t('reports.filterConfiguration')}
+              </span>
+              <select
+                value={configurationFilter}
+                onChange={(e) =>
+                  patchParams({
+                    configuration_id: e.target.value || null,
+                  })
+                }
+                {...testIdProps(TestIds.reportsRunFilterConfiguration)}
+              >
+                <option value="">{t('reports.filterConfigurationAll')}</option>
+                {runConfigurations.map((cell) => (
+                  <option key={cell.id} value={cell.id}>
+                    {cell.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             <span className="sr-only">{t('reports.sort')}</span>
             <select

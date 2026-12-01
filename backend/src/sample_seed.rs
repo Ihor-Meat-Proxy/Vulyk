@@ -218,6 +218,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "datasets-ui",
         include_str!("../seed/vulyk-qa.d/datasets-ui.json"),
     ),
+    (
+        "configurations-ui",
+        include_str!("../seed/vulyk-qa.d/configurations-ui.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

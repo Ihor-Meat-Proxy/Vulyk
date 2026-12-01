@@ -328,6 +328,72 @@ export type BindCaseDataset = {
   dataset_id: string
 }
 
+export type ConfigurationGroup = {
+  id: string
+  project_id: string
+  name: string
+  description: string
+  position: number
+}
+
+export type ConfigurationGroupSummary = ConfigurationGroup & {
+  configuration_count: number
+}
+
+export type Configuration = {
+  id: string
+  group_id: string
+  name: string
+  description: string
+  position: number
+}
+
+export type ConfigurationDetail = Configuration & {
+  variables: Record<string, string>
+}
+
+export type ConfigurationGroupDetail = ConfigurationGroup & {
+  configurations: ConfigurationDetail[]
+}
+
+export type CreateConfigurationGroup = {
+  name: string
+  description?: string
+  position?: number | null
+}
+
+export type UpdateConfigurationGroup = {
+  name?: string
+  description?: string
+  position?: number | null
+}
+
+export type CreateConfiguration = {
+  name: string
+  description?: string
+  position?: number | null
+  variables?: Record<string, string>
+}
+
+export type UpdateConfiguration = {
+  name?: string
+  description?: string
+  position?: number | null
+  variables?: Record<string, string>
+}
+
+/** Run-scoped matrix cell created at CreateRun. */
+export type RunConfiguration = {
+  id: string
+  run_id: string
+  label: string
+  values: Record<string, string> | Record<string, unknown>
+}
+
+export type RunConfigurationView = RunConfiguration & {
+  configuration_ids: string[]
+}
+
 export type Tag = {
   id: string
   project_id: string
@@ -600,6 +666,8 @@ export type RunItem = {
   updated_at: string
   /** Present when CreateRun expanded a dataset-bound case (#237). */
   dataset_row_id?: string | null
+  /** Run matrix cell (`run_configurations.id`) for configuration expansion (#238). */
+  configuration_id?: string | null
 }
 
 export type RunItemView = {
@@ -918,6 +986,10 @@ export type TestResult = {
   dataset_row_id?: string | null
   /** Snapshot of parameter → value at execute time. */
   dataset_values?: Record<string, string> | null
+  /** Run matrix cell used for this result (#238). */
+  configuration_id?: string | null
+  /** Snapshot of configuration variable → value at execute time. */
+  configuration_values?: Record<string, string> | null
 }
 
 export type TestResultDetail = {
@@ -3039,6 +3111,80 @@ export const api = {
     request<void>(`/api/v1/projects/${projectId}/cases/${caseId}/dataset`, {
       method: 'DELETE',
     }),
+  listConfigurationGroups: (projectId: string) =>
+    request<ConfigurationGroupSummary[]>(
+      `/api/v1/projects/${projectId}/configuration-groups`,
+    ),
+  getConfigurationGroup: (projectId: string, groupId: string) =>
+    request<ConfigurationGroupDetail>(
+      `/api/v1/projects/${projectId}/configuration-groups/${groupId}`,
+    ),
+  createConfigurationGroup: (
+    projectId: string,
+    body: CreateConfigurationGroup,
+  ) =>
+    request<ConfigurationGroupDetail>(
+      `/api/v1/projects/${projectId}/configuration-groups`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  updateConfigurationGroup: (
+    projectId: string,
+    groupId: string,
+    body: UpdateConfigurationGroup,
+  ) =>
+    request<ConfigurationGroupDetail>(
+      `/api/v1/projects/${projectId}/configuration-groups/${groupId}`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  deleteConfigurationGroup: (projectId: string, groupId: string) =>
+    request<void>(
+      `/api/v1/projects/${projectId}/configuration-groups/${groupId}`,
+      { method: 'DELETE' },
+    ),
+  listConfigurations: (projectId: string, groupId: string) =>
+    request<ConfigurationDetail[]>(
+      `/api/v1/projects/${projectId}/configuration-groups/${groupId}/configurations`,
+    ),
+  getConfiguration: (
+    projectId: string,
+    groupId: string,
+    configurationId: string,
+  ) =>
+    request<ConfigurationDetail>(
+      `/api/v1/projects/${projectId}/configuration-groups/${groupId}/configurations/${configurationId}`,
+    ),
+  createConfiguration: (
+    projectId: string,
+    groupId: string,
+    body: CreateConfiguration,
+  ) =>
+    request<ConfigurationDetail>(
+      `/api/v1/projects/${projectId}/configuration-groups/${groupId}/configurations`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  updateConfiguration: (
+    projectId: string,
+    groupId: string,
+    configurationId: string,
+    body: UpdateConfiguration,
+  ) =>
+    request<ConfigurationDetail>(
+      `/api/v1/projects/${projectId}/configuration-groups/${groupId}/configurations/${configurationId}`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  deleteConfiguration: (
+    projectId: string,
+    groupId: string,
+    configurationId: string,
+  ) =>
+    request<void>(
+      `/api/v1/projects/${projectId}/configuration-groups/${groupId}/configurations/${configurationId}`,
+      { method: 'DELETE' },
+    ),
+  listRunConfigurations: (projectId: string, runId: string) =>
+    request<RunConfigurationView[]>(
+      `/api/v1/projects/${projectId}/runs/${runId}/configurations`,
+    ),
   setRequirementCustomFields: (
     projectId: string,
     requirementId: string,
@@ -3494,10 +3640,15 @@ export const api = {
   revokeToken: (id: string) =>
     request<void>(`/api/v1/tokens/${id}`, { method: 'DELETE' }),
 
-  listResults: (runId: string, opts?: { limit?: number; offset?: number }) => {
+  listResults: (
+    runId: string,
+    opts?: { limit?: number; offset?: number; configuration_id?: string },
+  ) => {
     const qs = new URLSearchParams()
     qs.set('limit', String(opts?.limit ?? 500))
     if (opts?.offset != null) qs.set('offset', String(opts.offset))
+    if (opts?.configuration_id)
+      qs.set('configuration_id', opts.configuration_id)
     return request<Page<TestResult>>(`/api/v1/runs/${runId}/results?${qs}`)
   },
   ingestRun: (

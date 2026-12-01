@@ -27,6 +27,7 @@ import { CoverageDetail } from './pages/CoverageDetail'
 import { Docs } from './pages/Docs'
 import { Reports } from './pages/Reports'
 import { RequirementsPage } from './pages/RequirementsPage'
+import { ConfigurationsPage } from './pages/ConfigurationsPage'
 import { DatasetsPage } from './pages/DatasetsPage'
 import { SharedStepsPage } from './pages/SharedStepsPage'
 import { TagsPage } from './pages/TagsPage'
@@ -256,6 +257,10 @@ export default function App() {
           <Route
             path="datasets"
             element={<DatasetsPage projectId={activeProjectId} />}
+          />
+          <Route
+            path="configurations"
+            element={<ConfigurationsPage projectId={activeProjectId} />}
           />
           <Route
             path="tags"

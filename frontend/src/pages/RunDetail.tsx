@@ -13,6 +13,7 @@ import {
   summarizeDatasetValues,
   type DatasetRowLabelInfo,
 } from '../lib/datasetRowLabels'
+import { resolveRunConfigurationLabels } from '../lib/runConfigurationLabels'
 import { CiPipelineLink } from '../components/CiRunBadges'
 import { FileDropZone } from '../components/FileDropZone'
 import { StatusActionButton, StatusBadge } from '../components/StatusBadge'
@@ -86,6 +87,10 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   const [datasetRowLabels, setDatasetRowLabels] = useState<
     Record<string, DatasetRowLabelInfo>
   >({})
+  const [configurationLabels, setConfigurationLabels] = useState<
+    Record<string, string>
+  >({})
+  const [configurationFilter, setConfigurationFilter] = useState('')
   const cameraInputRef = useRef<HTMLInputElement>(null)
   /** Skip poll apply while a local save is in flight (avoids clobbering edits). */
   const savingRef = useRef(false)
@@ -112,6 +117,21 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
             })
         } else {
           setDatasetRowLabels({})
+        }
+        const hasConfigCells = data.items.some(
+          (row) => row.item.configuration_id,
+        )
+        if (hasConfigCells) {
+          void resolveRunConfigurationLabels(projectId, runId)
+            .then((labels) => {
+              if (!guard?.isCancelled()) setConfigurationLabels(labels)
+            })
+            .catch(() => {
+              /* keep queue usable without labels */
+            })
+        } else {
+          setConfigurationLabels({})
+          setConfigurationFilter('')
         }
       }
     } catch (err) {
@@ -387,7 +407,15 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   }
   if (!detail) return <p className="muted">{t('runs.notFound')}</p>
 
-  const { run, progress, items } = detail
+  const { run, progress, items: allItems } = detail
+  const configOptions = Object.entries(configurationLabels).sort((a, b) =>
+    a[1].localeCompare(b[1]),
+  )
+  const items = configurationFilter
+    ? allItems.filter(
+        (row) => row.item.configuration_id === configurationFilter,
+      )
+    : allItems
   const currentStep = active?.steps[mobileStep]
 
   const STATUS_ACTION_IDS = {
@@ -496,6 +524,25 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
         )}
         {notice && <p className="notice">{notice}</p>}
 
+        {configOptions.length > 0 && (
+          <div className="form-row" style={{ marginBottom: '0.75rem' }}>
+            <select
+              className="filter-input"
+              value={configurationFilter}
+              onChange={(e) => setConfigurationFilter(e.target.value)}
+              aria-label={t('runs.filterConfiguration')}
+              {...testIdProps(TestIds.runDetailConfigFilter)}
+            >
+              <option value="">{t('runs.filterConfigurationAll')}</option>
+              {configOptions.map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <ul
           className="run-item-list"
           aria-label={t('a11y.runCases')}
@@ -507,6 +554,9 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                 ? datasetRowLabels[row.item.dataset_row_id]
                 : null,
             )
+            const configLabel = row.item.configuration_id
+              ? configurationLabels[row.item.configuration_id]
+              : null
             return (
               <li
                 key={row.item.id}
@@ -532,6 +582,14 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                       {rowLabel}
                     </span>
                   ) : null}
+                  {configLabel ? (
+                    <span
+                      className="muted"
+                      {...testIdProps(TestIds.runDetailConfiguration)}
+                    >
+                      {configLabel}
+                    </span>
+                  ) : null}
                   <StatusBadge status={row.item.status} />
                 </button>
               </li>
@@ -545,6 +603,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
               <tr>
                 <th>{t('runs.colCase')}</th>
                 <th>{t('runs.colDataset')}</th>
+                <th>{t('runs.colConfiguration')}</th>
                 <th>{t('cases.colPriority')}</th>
                 <th>{t('runs.colAssignee')}</th>
                 <th>{t('runs.colStatus')}</th>
@@ -557,6 +616,9 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                     ? datasetRowLabels[row.item.dataset_row_id]
                     : null,
                 )
+                const configLabel = row.item.configuration_id
+                  ? configurationLabels[row.item.configuration_id]
+                  : null
                 return (
                   <tr
                     key={row.item.id}
@@ -578,6 +640,9 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                     </td>
                     <td {...testIdProps(TestIds.runDetailDatasetRow)}>
                       {rowLabel || '—'}
+                    </td>
+                    <td {...testIdProps(TestIds.runDetailConfiguration)}>
+                      {configLabel || '—'}
                     </td>
                     <td>{row.case_priority}</td>
                     <td>{row.item.assignee || '—'}</td>
@@ -626,6 +691,20 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                   {...testIdProps(TestIds.executionDatasetRow)}
                 >
                   {t('runs.datasetRow')}: {label}
+                </p>
+              )
+            })()}
+            {(() => {
+              const cfgId = active.item.item.configuration_id
+              const label = cfgId ? configurationLabels[cfgId] : null
+              if (!label) return null
+              return (
+                <p
+                  className="muted"
+                  style={{ marginTop: 0 }}
+                  {...testIdProps(TestIds.executionConfiguration)}
+                >
+                  {t('runs.configuration')}: {label}
                 </p>
               )
             })()}
