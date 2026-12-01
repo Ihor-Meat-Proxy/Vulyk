@@ -1,0 +1,62 @@
+{
+  "feature": "defects-ui",
+  "suites": [
+    {
+      "name": {
+        "en": "Defects UI",
+        "uk": "UI дефектів",
+        "fr": "UI des défauts",
+        "es": "UI de defectos",
+        "de": "Fehler-UI"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Link existing defect and close it",
+            "uk": "Прив’язати наявний дефект і закрити",
+            "fr": "Lier un défaut existant et le fermer",
+            "es": "Enlazar un defecto existente y cerrarlo",
+            "de": "Vorhandenen Fehler verknüpfen und schließen"
+          },
+          "description": {
+            "en": "UI coverage for the Defects page: link an existing remote issue and close it locally.",
+            "uk": "Покриття UI сторінки дефектів: прив’язка наявної проблеми та локальне закриття.",
+            "fr": "Couverture UI de la page Défauts : liaison d’un problème distant et fermeture locale.",
+            "es": "Cobertura UI de la página Defectos: enlace de incidencia remota y cierre local.",
+            "de": "UI-Abdeckung der Fehlerseite: vorhandenes Remote-Issue verknüpfen und lokal schließen."
+          },
+          "precondition": {
+            "en": "Project with edit permission; defects API available.",
+            "uk": "Проєкт із правом редагування; доступне API дефектів.",
+            "fr": "Projet avec droit d’édition ; API des défauts disponible.",
+            "es": "Proyecto con permiso de edición; API de defectos disponible.",
+            "de": "Projekt mit Bearbeitungsrecht; Fehler-API verfügbar."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["defects", "ui", "type:functional"],
+          "steps": [
+            {
+              "action": {
+                "en": "Open Defects, link an existing issue, then close it",
+                "uk": "Відкрийте «Дефекти», прив’яжіть наявну проблему, потім закрийте",
+                "fr": "Ouvrir Défauts, lier un problème existant, puis le fermer",
+                "es": "Abrir Defectos, enlazar una incidencia existente y cerrarla",
+                "de": "Fehler öffnen, vorhandenes Issue verknüpfen und schließen"
+              },
+              "expected_result": {
+                "en": "Defect appears in the list; status updates to closed",
+                "uk": "Дефект з’являється в списку; статус стає closed",
+                "fr": "Le défaut apparaît dans la liste ; le statut passe à closed",
+                "es": "El defecto aparece en la lista; el estado pasa a closed",
+                "de": "Fehler erscheint in der Liste; Status wechselt zu closed"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

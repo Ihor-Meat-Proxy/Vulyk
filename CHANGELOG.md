@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Defects page + create-from-failure** — nav/route for Defects library
+  (list/filters, link existing, close/reopen), shared file-defect dialog, and
+  Run execution “File defect” CTA on failed/blocked/error results (Closes #242).
+
 - **Defects API (page-ready)** — enriched `DefectView` list/get with filters
   (`status`, `case_id`, `result_id`, `integration_id`, `q`),
   `POST …/defects:link` for existing remote issues, local `PUT` status/title

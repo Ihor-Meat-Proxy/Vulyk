@@ -121,6 +121,31 @@
         "type:positive",
         "milestones"
       ]
+    },
+    {
+      "id": "defects-page-link-existing-and-close",
+      "key": "VUE-249",
+      "title": "defects page link existing and close",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test defects.spec.ts -g \"defects page link existing and close\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "defects.spec.ts",
+      "test": "defects page link existing and close",
+      "external_key": "e2e:defects.spec.ts defects page link existing and close",
+      "automation_link": "e2e/tests/defects.spec.ts :: defects page link existing and close",
+      "vqa_key": "VQA-383",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "defects"
+      ]
     }
   ]
 }

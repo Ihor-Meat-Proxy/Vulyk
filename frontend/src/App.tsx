@@ -31,6 +31,7 @@ import { RequirementsPage } from './pages/RequirementsPage'
 import { ConfigurationsPage } from './pages/ConfigurationsPage'
 import { DatasetsPage } from './pages/DatasetsPage'
 import { SharedStepsPage } from './pages/SharedStepsPage'
+import { DefectsPage } from './pages/DefectsPage'
 import { MilestonesPage } from './pages/MilestonesPage'
 import { TagsPage } from './pages/TagsPage'
 import { RunDetail } from './pages/RunDetail'
@@ -267,6 +268,10 @@ export default function App() {
           <Route
             path="milestones"
             element={<MilestonesPage projectId={activeProjectId} />}
+          />
+          <Route
+            path="defects"
+            element={<DefectsPage projectId={activeProjectId} />}
           />
           <Route
             path="tags"
