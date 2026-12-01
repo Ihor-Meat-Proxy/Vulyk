@@ -7818,6 +7818,68 @@
             }
           ],
           "key": "VQA-379"
+        },
+        {
+          "title": {
+            "en": "Generate context selection shows preview meter",
+            "uk": "Generate context selection shows preview meter",
+            "fr": "Generate context selection shows preview meter",
+            "es": "Generate context selection shows preview meter",
+            "de": "Generate context selection shows preview meter"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: generate-context.spec.ts — Generate context selection shows preview meter",
+            "uk": "Покриття Playwright e2e: generate-context.spec.ts — Generate context selection shows preview meter",
+            "fr": "Playwright e2e coverage: generate-context.spec.ts — Generate context selection shows preview meter",
+            "es": "Playwright e2e coverage: generate-context.spec.ts — Generate context selection shows preview meter",
+            "de": "Playwright e2e coverage: generate-context.spec.ts — Generate context selection shows preview meter"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI запущені; seed admin / fixtures за вимогами спеки.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "ai",
+            "generate",
+            "context"
+          ],
+          "external_key": "e2e:generate-context.spec.ts Generate context selection shows preview meter",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test generate-context.spec.ts -g \"Generate context selection shows preview meter\"",
+                "uk": "Run npx playwright test generate-context.spec.ts -g \"Generate context selection shows preview meter\"",
+                "fr": "Run npx playwright test generate-context.spec.ts -g \"Generate context selection shows preview meter\"",
+                "es": "Run npx playwright test generate-context.spec.ts -g \"Generate context selection shows preview meter\"",
+                "de": "Run npx playwright test generate-context.spec.ts -g \"Generate context selection shows preview meter\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-380"
         }
       ]
     }

@@ -8,7 +8,13 @@ import {
   type DiffPreviewResponse,
   type GeneratedCaseDraft,
   type LlmConfig,
+  type LlmContextPreset,
+  type LlmContextPreviewItem,
+  type LlmContextPreviewResponse,
+  type LlmContextSelection,
+  type ProjectDocument,
   type RemotePullRequest,
+  type Requirement,
   type TestCase,
 } from '../api'
 import {
@@ -25,6 +31,8 @@ type Props = {
   projectId: string | null
 }
 
+const DEFAULT_TOKEN_BUDGET = 8000
+
 function configLabel(
   c: LlmConfig,
   t: (key: string, vars?: Record<string, string | number>) => string,
@@ -40,6 +48,21 @@ function repoOptionLabel(repo: AutomationRepo): string {
   return `${name} (${repo.provider}/${repo.branch})`
 }
 
+function linesToPaths(raw: string): string[] {
+  return raw
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
+function pathsToLines(paths: string[]): string {
+  return paths.join('\n')
+}
+
+function previewItemKey(item: LlmContextPreviewItem): string {
+  return `${item.kind}:${item.id ?? ''}:${item.path ?? ''}`
+}
+
 export function Generate({ projectId }: Props) {
   const { t } = useI18n()
   const { can } = useProjectPermissions(projectId)
@@ -47,6 +70,28 @@ export function Generate({ projectId }: Props) {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [requirements, setRequirements] = useState('')
+  const [projectRequirements, setProjectRequirements] = useState<Requirement[]>(
+    [],
+  )
+  const [selectedRequirementIds, setSelectedRequirementIds] = useState<
+    string[]
+  >([])
+  const [contextCases, setContextCases] = useState<PickedCase[]>([])
+  const [contextRepoId, setContextRepoId] = useState('')
+  const [includePathsText, setIncludePathsText] = useState('')
+  const [excludePathsText, setExcludePathsText] = useState('')
+  const [filePathsText, setFilePathsText] = useState('')
+  const [repoQuery, setRepoQuery] = useState('')
+  const [tokenBudget, setTokenBudget] = useState(String(DEFAULT_TOKEN_BUDGET))
+  const [contextPreview, setContextPreview] =
+    useState<LlmContextPreviewResponse | null>(null)
+  const [documents, setDocuments] = useState<ProjectDocument[]>([])
+  const [selectedDocumentIds, setSelectedDocumentIds] = useState<string[]>([])
+  const [docName, setDocName] = useState('')
+  const [docContent, setDocContent] = useState('')
+  const [presets, setPresets] = useState<LlmContextPreset[]>([])
+  const [presetId, setPresetId] = useState('')
+  const [presetName, setPresetName] = useState('')
   const [drafts, setDrafts] = useState<GeneratedCaseDraft[]>([])
   const [code, setCode] = useState('')
   const [contextFiles, setContextFiles] = useState<ContextFileRef[]>([])
@@ -73,6 +118,15 @@ export function Generate({ projectId }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+
+  const refreshDocumentsAndPresets = async (pid: string) => {
+    const [docs, presetList] = await Promise.all([
+      api.listProjectDocuments(pid).catch(() => [] as ProjectDocument[]),
+      api.listLlmContextPresets(pid).catch(() => [] as LlmContextPreset[]),
+    ])
+    setDocuments(docs)
+    setPresets(presetList)
+  }
 
   useEffect(() => {
     if (!projectId) return
@@ -101,6 +155,10 @@ export function Generate({ projectId }: Props) {
           if (cur && list.some((r) => r.id === cur)) return cur
           return preferred
         })
+        setContextRepoId((cur) => {
+          if (cur && list.some((r) => r.id === cur)) return cur
+          return preferred
+        })
         const def = list.find((r) => r.id === preferred)
         if (def?.branch) setBaseRef(def.branch)
       })
@@ -108,7 +166,13 @@ export function Generate({ projectId }: Props) {
         setLinkedRepos([])
         setRepoId('')
         setDiffRepoId('')
+        setContextRepoId('')
       })
+    void api
+      .listRequirements(projectId)
+      .then(setProjectRequirements)
+      .catch(() => setProjectRequirements([]))
+    void refreshDocumentsAndPresets(projectId)
   }, [projectId])
 
   useEffect(() => {
@@ -192,19 +256,294 @@ export function Generate({ projectId }: Props) {
     return () => {
       cancelled = true
     }
-  }, [projectId, searchParams, setSearchParams])
+  }, [projectId, searchParams, setSearchParams, t])
 
   const modelOptions = useMemo(() => configs, [configs])
 
-  const onGenerateCases = async (e: FormEvent) => {
-    e.preventDefault()
+  const buildContextSelection = (): LlmContextSelection => {
+    const budget = Number(tokenBudget)
+    const filePaths = linesToPaths(filePathsText)
+    return {
+      requirements_text: requirements,
+      requirement_ids: selectedRequirementIds,
+      case_ids: contextCases.map((c) => c.id),
+      repo_id: contextRepoId || null,
+      file_paths: filePaths,
+      include_paths: filePaths.length ? [] : linesToPaths(includePathsText),
+      exclude_paths: filePaths.length ? [] : linesToPaths(excludePathsText),
+      repo_query: repoQuery.trim() || null,
+      document_ids: selectedDocumentIds,
+      token_budget: Number.isFinite(budget) && budget > 0 ? budget : null,
+    }
+  }
+
+  const applyPresetPayload = async (
+    payload: LlmContextSelection,
+    pid: string,
+  ) => {
+    setRequirements(payload.requirements_text ?? '')
+    setSelectedRequirementIds(payload.requirement_ids ?? [])
+    setContextRepoId(payload.repo_id ?? '')
+    setFilePathsText(pathsToLines(payload.file_paths ?? []))
+    setIncludePathsText(pathsToLines(payload.include_paths ?? []))
+    setExcludePathsText(pathsToLines(payload.exclude_paths ?? []))
+    setRepoQuery(payload.repo_query ?? '')
+    setSelectedDocumentIds(payload.document_ids ?? [])
+    setTokenBudget(String(payload.token_budget ?? DEFAULT_TOKEN_BUDGET))
+    setContextPreview(null)
+
+    const caseIds = payload.case_ids ?? []
+    if (caseIds.length === 0) {
+      setContextCases([])
+      return
+    }
+    const next: PickedCase[] = []
+    for (const id of caseIds) {
+      try {
+        const detail = await api.getCase(pid, id)
+        next.push({
+          id: detail.case.id,
+          key: detail.case.key,
+          title: detail.case.title,
+        })
+      } catch {
+        /* skip missing */
+      }
+    }
+    setContextCases(next)
+  }
+
+  const onPreviewContext = async () => {
     if (!projectId) return
     setBusy(true)
     setError(null)
     setNotice(null)
     try {
+      const preview = await api.previewLlmContext(
+        projectId,
+        buildContextSelection(),
+      )
+      setContextPreview(preview)
+      setNotice(
+        t('generate.contextPreviewNotice', {
+          items: String(preview.items.length),
+          tokens: String(preview.selected_approx_tokens),
+          budget: String(preview.token_budget),
+        }),
+      )
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toggleRequirement = (id: string) => {
+    setSelectedRequirementIds((cur) =>
+      cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
+    )
+    setContextPreview(null)
+  }
+
+  const toggleDocument = (id: string) => {
+    setSelectedDocumentIds((cur) =>
+      cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
+    )
+    setContextPreview(null)
+  }
+
+  const togglePreviewItem = (item: LlmContextPreviewItem) => {
+    if (item.kind === 'requirements_text') {
+      if (item.selected) setRequirements('')
+      setContextPreview(null)
+      return
+    }
+    if (item.kind === 'requirement' && item.id) {
+      toggleRequirement(item.id)
+      return
+    }
+    if (item.kind === 'case' && item.id) {
+      setContextCases((cur) => {
+        if (item.selected) return cur.filter((c) => c.id !== item.id)
+        if (cur.some((c) => c.id === item.id)) return cur
+        return [
+          ...cur,
+          {
+            id: item.id!,
+            key: item.path ?? item.id!,
+            title: item.title ?? item.path ?? item.id!,
+          },
+        ]
+      })
+      setContextPreview(null)
+      return
+    }
+    if (item.kind === 'document' && item.id) {
+      toggleDocument(item.id)
+      return
+    }
+    if (item.kind === 'repo_file' && item.path) {
+      const path = item.path
+      if (item.selected) {
+        const explicit = linesToPaths(filePathsText)
+        if (explicit.length > 0) {
+          setFilePathsText(pathsToLines(explicit.filter((p) => p !== path)))
+        } else {
+          const excluded = new Set(linesToPaths(excludePathsText))
+          excluded.add(path)
+          setExcludePathsText(pathsToLines([...excluded]))
+        }
+      } else {
+        const excluded = linesToPaths(excludePathsText).filter(
+          (p) => p !== path,
+        )
+        setExcludePathsText(pathsToLines(excluded))
+        const explicit = linesToPaths(filePathsText)
+        if (explicit.length > 0 && !explicit.includes(path)) {
+          setFilePathsText(pathsToLines([...explicit, path]))
+        }
+      }
+      setContextPreview(null)
+    }
+  }
+
+  const onUploadDocument = async () => {
+    if (!projectId) return
+    const name = docName.trim()
+    const content = docContent.trim()
+    if (!name || !content) {
+      setError(t('generate.documentNeedNameContent'))
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      const lower = name.toLowerCase()
+      const contentType = lower.endsWith('.md') ? 'text/markdown' : 'text/plain'
+      const created = await api.createProjectDocument(projectId, {
+        name,
+        content_type: contentType,
+        content,
+      })
+      setDocuments((cur) => [created, ...cur])
+      setSelectedDocumentIds((cur) =>
+        cur.includes(created.id) ? cur : [...cur, created.id],
+      )
+      setDocName('')
+      setDocContent('')
+      setContextPreview(null)
+      setNotice(t('generate.documentUploaded', { name: created.name }))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onDocumentFile = async (file: File | null) => {
+    if (!file) return
+    const text = await file.text()
+    setDocName(file.name)
+    setDocContent(text)
+  }
+
+  const onDeleteDocument = async (id: string) => {
+    if (!projectId) return
+    setBusy(true)
+    setError(null)
+    try {
+      await api.deleteProjectDocument(projectId, id)
+      setDocuments((cur) => cur.filter((d) => d.id !== id))
+      setSelectedDocumentIds((cur) => cur.filter((x) => x !== id))
+      setContextPreview(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onSavePreset = async () => {
+    if (!projectId) return
+    const name = presetName.trim()
+    if (!name) {
+      setError(t('generate.presetNeedName'))
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      const created = await api.createLlmContextPreset(projectId, {
+        name,
+        payload: buildContextSelection(),
+      })
+      setPresets((cur) =>
+        [...cur.filter((p) => p.id !== created.id), created].sort((a, b) =>
+          a.name.localeCompare(b.name),
+        ),
+      )
+      setPresetId(created.id)
+      setPresetName('')
+      setNotice(t('generate.presetSaved', { name: created.name }))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onLoadPreset = async () => {
+    if (!projectId || !presetId) return
+    const preset = presets.find((p) => p.id === presetId)
+    if (!preset) return
+    setBusy(true)
+    setError(null)
+    try {
+      await applyPresetPayload(preset.payload, projectId)
+      setNotice(t('generate.presetLoaded', { name: preset.name }))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onDeletePreset = async () => {
+    if (!projectId || !presetId) return
+    setBusy(true)
+    setError(null)
+    try {
+      await api.deleteLlmContextPreset(projectId, presetId)
+      setPresets((cur) => cur.filter((p) => p.id !== presetId))
+      setPresetId('')
+      setNotice(t('generate.presetDeleted'))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onGenerateCases = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!projectId) return
+    const selection = buildContextSelection()
+    if (
+      !selection.requirements_text?.trim() &&
+      !selection.requirement_ids?.length &&
+      !selection.case_ids?.length &&
+      !selection.document_ids?.length &&
+      !selection.repo_id
+    ) {
+      setError(t('generate.needContext'))
+      return
+    }
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
       const res = await api.generateCases(projectId, {
-        requirements_text: requirements,
+        ...selection,
         count: 3,
         persist: true,
         config_id: caseConfigId || undefined,
@@ -393,8 +732,12 @@ export function Generate({ projectId }: Props) {
       )}
       {notice && <p className="notice">{notice}</p>}
 
-      <section className="admin-section">
+      <section
+        className="admin-section"
+        {...testIdProps(TestIds.generateContextSection)}
+      >
         <h3>{t('generate.casesFromRequirements')}</h3>
+        <p className="muted">{t('generate.contextHelp')}</p>
         <form className="stack-form" onSubmit={(e) => void onGenerateCases(e)}>
           <label className="field">
             <span>{t('generate.model')}</span>
@@ -414,24 +757,387 @@ export function Generate({ projectId }: Props) {
               ))}
             </select>
           </label>
+
+          <div className="form-row">
+            <label className="field">
+              <span>{t('generate.presetSelect')}</span>
+              <select
+                value={presetId}
+                onChange={(e) => setPresetId(e.target.value)}
+                {...testIdProps(TestIds.generatePresetSelect)}
+              >
+                <option value="">{t('generate.presetNone')}</option>
+                {presets.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>{t('generate.presetName')}</span>
+              <input
+                value={presetName}
+                onChange={(e) => setPresetName(e.target.value)}
+                placeholder={t('generate.presetNamePlaceholder')}
+                {...testIdProps(TestIds.generatePresetNameInput)}
+              />
+            </label>
+          </div>
+          <div className="form-row">
+            <button
+              type="button"
+              className="btn secondary"
+              disabled={busy || !presetId}
+              onClick={() => void onLoadPreset()}
+              {...testIdProps(TestIds.generatePresetLoadButton)}
+            >
+              {t('generate.presetLoad')}
+            </button>
+            <button
+              type="button"
+              className="btn secondary"
+              disabled={busy}
+              onClick={() => void onSavePreset()}
+              {...testIdProps(TestIds.generatePresetSaveButton)}
+            >
+              {t('generate.presetSave')}
+            </button>
+            <button
+              type="button"
+              className="btn secondary"
+              disabled={busy || !presetId}
+              onClick={() => void onDeletePreset()}
+              {...testIdProps(TestIds.generatePresetDeleteButton)}
+            >
+              {t('generate.presetDelete')}
+            </button>
+          </div>
+
           <label className="field">
-            <span>{t('generate.requirements')}</span>
+            <span>{t('generate.requirementsText')}</span>
             <textarea
-              rows={6}
+              rows={5}
               value={requirements}
-              onChange={(e) => setRequirements(e.target.value)}
-              required
+              onChange={(e) => {
+                setRequirements(e.target.value)
+                setContextPreview(null)
+              }}
               placeholder={t('generate.requirementsPlaceholder')}
               {...testIdProps(TestIds.generateRequirementsInput)}
             />
           </label>
-          <button
-            type="submit"
-            disabled={busy}
-            {...testIdProps(TestIds.generateSubmitButton)}
+
+          <div className="field">
+            <span className="field-label">
+              {t('generate.pickRequirements')}
+            </span>
+            {projectRequirements.length === 0 ? (
+              <p className="muted">{t('generate.requirementsNone')}</p>
+            ) : (
+              <ul
+                className="plain-list"
+                {...testIdProps(TestIds.generateRequirementList)}
+              >
+                {projectRequirements.map((req, index) => (
+                  <li key={req.id}>
+                    <label className="check-row">
+                      <input
+                        type="checkbox"
+                        checked={selectedRequirementIds.includes(req.id)}
+                        onChange={() => toggleRequirement(req.id)}
+                        {...listItemProps(TestIds.generateRequirementCheckbox, {
+                          entityId: req.id,
+                          entityKey: req.external_key ?? req.id,
+                          index,
+                        })}
+                      />
+                      <span>
+                        {req.external_key ? (
+                          <code>{req.external_key}</code>
+                        ) : null}{' '}
+                        {req.title}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div
+            className="generate-case-picker"
+            {...testIdProps(TestIds.generateContextCasePicker)}
           >
-            {t('generate.generateDrafts')}
-          </button>
+            <span className="field-label">
+              {t('generate.pickExampleCases')}
+            </span>
+            <CasePicker
+              projectId={projectId}
+              selected={contextCases}
+              onChange={(next) => {
+                setContextCases(next)
+                setContextPreview(null)
+              }}
+              rootTestId={TestIds.generateContextCasesPicker}
+            />
+          </div>
+
+          <label className="field">
+            <span>{t('generate.contextRepo')}</span>
+            <select
+              value={contextRepoId}
+              onChange={(e) => {
+                setContextRepoId(e.target.value)
+                setContextPreview(null)
+              }}
+              {...testIdProps(TestIds.generateContextRepoSelect)}
+            >
+              <option value="">{t('generate.contextRepoNone')}</option>
+              {linkedRepos.map((repo) => (
+                <option key={repo.id} value={repo.id}>
+                  {repoOptionLabel(repo)}
+                </option>
+              ))}
+            </select>
+            <span className="muted" style={{ fontSize: '0.85rem' }}>
+              {t('generate.contextRepoHint')}
+            </span>
+          </label>
+
+          {contextRepoId ? (
+            <>
+              <label className="field">
+                <span>{t('generate.contextFilePaths')}</span>
+                <textarea
+                  rows={3}
+                  value={filePathsText}
+                  onChange={(e) => {
+                    setFilePathsText(e.target.value)
+                    setContextPreview(null)
+                  }}
+                  placeholder={t('generate.contextPathsPlaceholder')}
+                  {...testIdProps(TestIds.generateContextFilePaths)}
+                />
+              </label>
+              <div className="form-row">
+                <label className="field">
+                  <span>{t('generate.contextIncludePaths')}</span>
+                  <textarea
+                    rows={3}
+                    value={includePathsText}
+                    onChange={(e) => {
+                      setIncludePathsText(e.target.value)
+                      setContextPreview(null)
+                    }}
+                    placeholder={t('generate.contextPathsPlaceholder')}
+                    disabled={linesToPaths(filePathsText).length > 0}
+                    {...testIdProps(TestIds.generateContextIncludePaths)}
+                  />
+                </label>
+                <label className="field">
+                  <span>{t('generate.contextExcludePaths')}</span>
+                  <textarea
+                    rows={3}
+                    value={excludePathsText}
+                    onChange={(e) => {
+                      setExcludePathsText(e.target.value)
+                      setContextPreview(null)
+                    }}
+                    placeholder={t('generate.contextPathsPlaceholder')}
+                    disabled={linesToPaths(filePathsText).length > 0}
+                    {...testIdProps(TestIds.generateContextExcludePaths)}
+                  />
+                </label>
+              </div>
+              <label className="field">
+                <span>{t('generate.contextRepoQuery')}</span>
+                <input
+                  value={repoQuery}
+                  onChange={(e) => {
+                    setRepoQuery(e.target.value)
+                    setContextPreview(null)
+                  }}
+                  placeholder={t('generate.contextRepoQueryPlaceholder')}
+                  {...testIdProps(TestIds.generateContextRepoQuery)}
+                />
+              </label>
+            </>
+          ) : null}
+
+          <div className="field">
+            <span className="field-label">{t('generate.documents')}</span>
+            <p className="muted">{t('generate.documentsHelp')}</p>
+            <ul
+              className="plain-list"
+              {...testIdProps(TestIds.generateDocumentList)}
+            >
+              {documents.map((doc, index) => (
+                <li key={doc.id}>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={selectedDocumentIds.includes(doc.id)}
+                      onChange={() => toggleDocument(doc.id)}
+                      {...listItemProps(TestIds.generateDocumentCheckbox, {
+                        entityId: doc.id,
+                        entityKey: doc.name,
+                        index,
+                      })}
+                    />
+                    <span>
+                      {doc.name}{' '}
+                      <span className="muted">
+                        · {doc.content_type} · {doc.size_bytes} B
+                      </span>
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    className="btn secondary tiny"
+                    disabled={busy}
+                    onClick={() => void onDeleteDocument(doc.id)}
+                    {...listItemProps(TestIds.generateDocumentDeleteButton, {
+                      entityId: doc.id,
+                      index,
+                    })}
+                  >
+                    {t('common.delete')}
+                  </button>
+                </li>
+              ))}
+              {documents.length === 0 && (
+                <li className="muted">{t('generate.documentsEmpty')}</li>
+              )}
+            </ul>
+            <div className="form-row">
+              <label className="field">
+                <span>{t('generate.documentName')}</span>
+                <input
+                  value={docName}
+                  onChange={(e) => setDocName(e.target.value)}
+                  {...testIdProps(TestIds.generateDocumentUploadName)}
+                />
+              </label>
+              <label className="field">
+                <span>{t('generate.documentFile')}</span>
+                <input
+                  type="file"
+                  accept=".txt,.md,text/plain,text/markdown"
+                  onChange={(e) =>
+                    void onDocumentFile(e.target.files?.[0] ?? null)
+                  }
+                  {...testIdProps(TestIds.generateDocumentFileInput)}
+                />
+              </label>
+            </div>
+            <label className="field">
+              <span>{t('generate.documentContent')}</span>
+              <textarea
+                rows={4}
+                value={docContent}
+                onChange={(e) => setDocContent(e.target.value)}
+                placeholder={t('generate.documentContentPlaceholder')}
+                {...testIdProps(TestIds.generateDocumentUploadContent)}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn secondary"
+              disabled={busy}
+              onClick={() => void onUploadDocument()}
+              {...testIdProps(TestIds.generateDocumentUploadButton)}
+            >
+              {t('generate.documentUpload')}
+            </button>
+          </div>
+
+          <label className="field">
+            <span>{t('generate.tokenBudget')}</span>
+            <input
+              type="number"
+              min={500}
+              step={500}
+              value={tokenBudget}
+              onChange={(e) => {
+                setTokenBudget(e.target.value)
+                setContextPreview(null)
+              }}
+              {...testIdProps(TestIds.generateContextTokenBudget)}
+            />
+          </label>
+
+          <div className="form-row">
+            <button
+              type="button"
+              className="btn secondary"
+              disabled={busy}
+              onClick={() => void onPreviewContext()}
+              {...testIdProps(TestIds.generateContextPreviewButton)}
+            >
+              {t('generate.contextPreview')}
+            </button>
+            <button
+              type="submit"
+              disabled={busy}
+              {...testIdProps(TestIds.generateSubmitButton)}
+            >
+              {t('generate.generateDrafts')}
+            </button>
+          </div>
+
+          {contextPreview && (
+            <>
+              <p
+                className="muted"
+                {...testIdProps(TestIds.generateContextBudget)}
+              >
+                {t('generate.contextBudget', {
+                  selected: String(contextPreview.selected_approx_tokens),
+                  total: String(contextPreview.total_approx_tokens),
+                  budget: String(contextPreview.token_budget),
+                })}
+              </p>
+              <ul
+                className="plain-list"
+                {...testIdProps(TestIds.generateContextItemList)}
+              >
+                {contextPreview.items.map((item, index) => (
+                  <li key={previewItemKey(item)}>
+                    <label className="check-row">
+                      <input
+                        type="checkbox"
+                        checked={item.selected}
+                        onChange={() => togglePreviewItem(item)}
+                        {...listItemProps(TestIds.generateContextItemCheckbox, {
+                          entityId: item.id ?? item.path ?? item.kind,
+                          entityKey: item.path ?? item.kind,
+                          index,
+                        })}
+                      />
+                      <span>
+                        <code>{item.kind}</code>
+                        {item.path ? (
+                          <>
+                            {' '}
+                            · <code>{item.path}</code>
+                          </>
+                        ) : null}
+                        {item.title ? <> — {item.title}</> : null}
+                        <span className="muted">
+                          {' '}
+                          · ~{item.approx_tokens} tok
+                          {item.truncated
+                            ? ` · ${t('generate.truncated')}`
+                            : ''}
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </form>
         {drafts.length > 0 && (
           <ul className="plain-list">

@@ -1,0 +1,67 @@
+{
+  "feature": "ai-context-ui",
+  "suites": [
+    {
+      "name": {
+        "en": "AI context selection UI",
+        "uk": "UI вибору AI-контексту",
+        "fr": "UI de sélection de contexte IA",
+        "es": "UI de selección de contexto de IA",
+        "de": "UI zur KI-Kontextauswahl"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Generate context panel shows preview meter",
+            "uk": "Панель контексту Generate показує лічильник попереднього перегляду",
+            "fr": "Generate context panel shows preview meter",
+            "es": "Generate context panel shows preview meter",
+            "de": "Generate context panel shows preview meter"
+          },
+          "description": {
+            "en": "On Generate, the cases-from-requirements flow exposes requirements multi-select, example cases, repo path filters, documents, presets, and a context-preview token budget meter.",
+            "uk": "На Generate потік кейсів з вимог показує мультивибір вимог, приклади кейсів, фільтри шляхів репозиторію, документи, пресети та лічильник бюджету токенів попереднього перегляду контексту.",
+            "fr": "On Generate, the cases-from-requirements flow exposes requirements multi-select, example cases, repo path filters, documents, presets, and a context-preview token budget meter.",
+            "es": "On Generate, the cases-from-requirements flow exposes requirements multi-select, example cases, repo path filters, documents, presets, and a context-preview token budget meter.",
+            "de": "On Generate, the cases-from-requirements flow exposes requirements multi-select, example cases, repo path filters, documents, presets, and a context-preview token budget meter."
+          },
+          "precondition": {
+            "en": "Signed in with llm_assist; mock LLM config available.",
+            "uk": "Увійшли з llm_assist; доступна mock LLM-конфігурація.",
+            "fr": "Signed in with llm_assist; mock LLM config available.",
+            "es": "Signed in with llm_assist; mock LLM config available.",
+            "de": "Signed in with llm_assist; mock LLM config available."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["ai", "generate", "context", "e2e"],
+          "steps": [
+            {
+              "action": {
+                "en": "Open Generate and the cases-from-requirements context section",
+                "uk": "Відкрити Generate і секцію контексту кейсів з вимог"
+              },
+              "expected_result": {
+                "en": "Context controls (requirements, cases, documents, presets) are visible",
+                "uk": "Елементи керування контекстом (вимоги, кейси, документи, пресети) видимі"
+              },
+              "data": { "en": "", "uk": "" }
+            },
+            {
+              "action": {
+                "en": "Enter requirements text and click Preview context budget",
+                "uk": "Ввести текст вимог і натиснути Переглянути бюджет контексту"
+              },
+              "expected_result": {
+                "en": "Token budget meter is visible with selected/total/budget counts",
+                "uk": "Лічильник бюджету токенів видимий з selected/total/budget"
+              },
+              "data": { "en": "", "uk": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
