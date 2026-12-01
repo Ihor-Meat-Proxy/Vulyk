@@ -15,7 +15,7 @@ use crate::error::{LegacyErrorDetail, ProblemDetails};
 use crate::integrations::{DefectDraft, RemoteIssue, RemoteRequirement, RequirementLink};
 use crate::models::{
     AbandonRunRequest, AddFieldToProject, ApiTokenPublic, AskTestsRequest, AskTestsResponse,
-    AttachmentMeta, AuthResponse, AuthStatus, AutoCreatedCaseSummary, AutomatedSuite,
+    AttachmentMeta, AuditEvent, AuthResponse, AuthStatus, AutoCreatedCaseSummary, AutomatedSuite,
     AutomatedSuitesQuery, AutomationRepoBranch, AutomationRepoBranchesResponse,
     AutomationRepoIndexResult, AutomationRepoPublic, AutomationRepoTestResult, BackupDestination,
     BackupFieldMapping, BackupPolicy, BackupRun, BackupTestResult, BindCaseDataset,
@@ -122,6 +122,7 @@ use crate::sso::{SsoProviderAdmin, UpdateSsoProviderRequest};
         crate::routes::instance_settings::get_settings,
         crate::routes::instance_settings::put_settings,
         crate::routes::instance_settings::get_role_matrix,
+        crate::routes::audit::list_audit_events,
         crate::routes::updates::get_updates,
         crate::routes::updates::check_updates,
         crate::routes::updates::apply_update,
@@ -689,6 +690,8 @@ use crate::sso::{SsoProviderAdmin, UpdateSsoProviderRequest};
         SampleProjectInfo,
         SampleDataSummary,
         ReseedSampleDataRequest,
+        AuditEvent,
+        Page<AuditEvent>,
         RegistrationMode,
         RoleMatrixRow,
         RoleMatrixResponse,

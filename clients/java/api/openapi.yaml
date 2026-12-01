@@ -123,6 +123,116 @@ paths:
       - system
       x-accepts:
       - application/json
+  /api/v1/admin/audit-events:
+    get:
+      operationId: list_audit_events
+      parameters:
+      - description: "Exact action match (e.g. `instance.rollback`, `user.create`)."
+        explode: true
+        in: query
+        name: action
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter by acting user id.
+        explode: true
+        in: query
+        name: actor_user_id
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - description: Filter by resource_type (exact).
+        explode: true
+        in: query
+        name: resource_type
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Filter by resource_id (exact; typically used with resource_type).
+        explode: true
+        in: query
+        name: resource_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "Inclusive lower bound on `created_at` (alias: `from`)."
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          format: date-time
+          type: string
+        style: form
+      - description: "Inclusive upper bound on `created_at` (alias: `to`)."
+        explode: true
+        in: query
+        name: until
+        required: false
+        schema:
+          format: date-time
+          type: string
+        style: form
+      - description: Alias for `since`.
+        explode: true
+        in: query
+        name: from
+        required: false
+        schema:
+          format: date-time
+          type: string
+        style: form
+      - description: Alias for `until`.
+        explode: true
+        in: query
+        name: to
+        required: false
+        schema:
+          format: date-time
+          type: string
+        style: form
+      - description: "Max rows (default 50, max 500)."
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          format: int64
+          type: integer
+        style: form
+      - description: Rows to skip (default 0).
+        explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          format: int64
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page_AuditEvent"
+          description: Paginated audit events (newest first)
+        "401":
+          $ref: "#/components/responses/ProblemUnauthorized"
+        "403":
+          $ref: "#/components/responses/ProblemForbidden"
+      security:
+      - bearer_auth: []
+      summary: List audit events
+      tags:
+      - admin
+      x-accepts:
+      - application/json
+      - application/problem+json
   /api/v1/admin/backups/destinations:
     get:
       operationId: list_destinations
@@ -10647,6 +10757,33 @@ components:
       - id
       - project_id
       - size_bytes
+    AuditEvent:
+      description: One row from `audit_events` (operator / security trail).
+      properties:
+        action:
+          type: string
+        actor_user_id:
+          format: uuid
+          nullable: true
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        details: {}
+        id:
+          format: uuid
+          type: string
+        resource_id:
+          nullable: true
+          type: string
+        resource_type:
+          nullable: true
+          type: string
+      required:
+      - action
+      - created_at
+      - details
+      - id
     AuthResponse:
       example:
         expires_in_hours: 0
@@ -18872,6 +19009,46 @@ components:
       - project_id
       - updated_at
       - url
+    Page_AuditEvent:
+      example:
+        items:
+        - action: action
+          actor_user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          created_at: 2000-01-23T04:56:07.000+00:00
+          details: ""
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          resource_id: resource_id
+          resource_type: resource_type
+        - action: action
+          actor_user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          created_at: 2000-01-23T04:56:07.000+00:00
+          details: ""
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          resource_id: resource_id
+          resource_type: resource_type
+        limit: 0
+        offset: 6
+        total: 1
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/Page_AuditEvent_items_inner"
+          type: array
+          default: null
+        limit:
+          format: int64
+          type: integer
+        offset:
+          format: int64
+          type: integer
+        total:
+          format: int64
+          type: integer
+      required:
+      - items
+      - limit
+      - offset
+      - total
     Page_AutomatedSuite:
       example:
         items:
@@ -25035,6 +25212,41 @@ components:
       description: Variable key → value for this configuration.
       example: {}
       type: object
+    Page_AuditEvent_items_inner:
+      description: One row from `audit_events` (operator / security trail).
+      example:
+        action: action
+        actor_user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        created_at: 2000-01-23T04:56:07.000+00:00
+        details: ""
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        resource_id: resource_id
+        resource_type: resource_type
+      properties:
+        action:
+          type: string
+        actor_user_id:
+          format: uuid
+          nullable: true
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        details: {}
+        id:
+          format: uuid
+          type: string
+        resource_id:
+          nullable: true
+          type: string
+        resource_type:
+          nullable: true
+          type: string
+      required:
+      - action
+      - created_at
+      - details
+      - id
     Page_AutomatedSuite_items_inner:
       example:
         artifacts: {}

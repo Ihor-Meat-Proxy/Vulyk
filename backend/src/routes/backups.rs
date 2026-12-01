@@ -19,6 +19,7 @@ use crate::models::{
     UpdateBackupDestination, UpdateBackupPolicy,
 };
 use crate::routes::AppState;
+use crate::services::audit;
 use crate::services::backup;
 
 pub fn router() -> Router<AppState> {
@@ -97,12 +98,20 @@ pub async fn list_destinations(
 )]
 pub async fn create_destination(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Json(body): Json<CreateBackupDestination>,
 ) -> AppResult<Json<BackupDestination>> {
-    Ok(Json(
-        backup::create_destination(&state.pool, &state.secrets, body).await?,
-    ))
+    let dest = backup::create_destination(&state.pool, &state.secrets, body).await?;
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "backup.destination.create",
+        "backup_destination",
+        &dest.id.to_string(),
+        serde_json::json!({ "name": dest.name, "kind": dest.kind, "enabled": dest.enabled }),
+    )
+    .await?;
+    Ok(Json(dest))
 }
 
 #[utoipa::path(
@@ -132,13 +141,21 @@ pub async fn get_destination(
 )]
 pub async fn update_destination(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Path(id): Path<Uuid>,
     Json(body): Json<UpdateBackupDestination>,
 ) -> AppResult<Json<BackupDestination>> {
-    Ok(Json(
-        backup::update_destination(&state.pool, &state.secrets, id, body).await?,
-    ))
+    let dest = backup::update_destination(&state.pool, &state.secrets, id, body).await?;
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "backup.destination.update",
+        "backup_destination",
+        &dest.id.to_string(),
+        serde_json::json!({ "name": dest.name, "kind": dest.kind, "enabled": dest.enabled }),
+    )
+    .await?;
+    Ok(Json(dest))
 }
 
 #[utoipa::path(
@@ -151,10 +168,19 @@ pub async fn update_destination(
 )]
 pub async fn delete_destination(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Path(id): Path<Uuid>,
 ) -> AppResult<impl IntoResponse> {
     backup::delete_destination(&state.pool, id).await?;
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "backup.destination.delete",
+        "backup_destination",
+        &id.to_string(),
+        serde_json::json!({}),
+    )
+    .await?;
     Ok(axum::http::StatusCode::NO_CONTENT)
 }
 
@@ -200,10 +226,25 @@ pub async fn list_policies(
 )]
 pub async fn create_policy(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Json(body): Json<CreateBackupPolicy>,
 ) -> AppResult<Json<BackupPolicy>> {
-    Ok(Json(backup::create_policy(&state.pool, body).await?))
+    let policy = backup::create_policy(&state.pool, body).await?;
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "backup.policy.create",
+        "backup_policy",
+        &policy.id.to_string(),
+        serde_json::json!({
+            "destination_id": policy.destination_id,
+            "project_id": policy.project_id,
+            "schedule": policy.schedule,
+            "enabled": policy.enabled,
+        }),
+    )
+    .await?;
+    Ok(Json(policy))
 }
 
 #[utoipa::path(
@@ -217,11 +258,26 @@ pub async fn create_policy(
 )]
 pub async fn update_policy(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Path(id): Path<Uuid>,
     Json(body): Json<UpdateBackupPolicy>,
 ) -> AppResult<Json<BackupPolicy>> {
-    Ok(Json(backup::update_policy(&state.pool, id, body).await?))
+    let policy = backup::update_policy(&state.pool, id, body).await?;
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "backup.policy.update",
+        "backup_policy",
+        &policy.id.to_string(),
+        serde_json::json!({
+            "destination_id": policy.destination_id,
+            "project_id": policy.project_id,
+            "schedule": policy.schedule,
+            "enabled": policy.enabled,
+        }),
+    )
+    .await?;
+    Ok(Json(policy))
 }
 
 #[utoipa::path(
@@ -234,10 +290,19 @@ pub async fn update_policy(
 )]
 pub async fn delete_policy(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Path(id): Path<Uuid>,
 ) -> AppResult<impl IntoResponse> {
     backup::delete_policy(&state.pool, id).await?;
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "backup.policy.delete",
+        "backup_policy",
+        &id.to_string(),
+        serde_json::json!({}),
+    )
+    .await?;
     Ok(axum::http::StatusCode::NO_CONTENT)
 }
 
@@ -251,12 +316,25 @@ pub async fn delete_policy(
 )]
 pub async fn run_manual(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Json(body): Json<ManualBackupRequest>,
 ) -> AppResult<Json<BackupRun>> {
-    Ok(Json(
-        backup::run_manual(&state.pool, &state.secrets, body).await?,
-    ))
+    let run = backup::run_manual(&state.pool, &state.secrets, body).await?;
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "backup.run",
+        "backup_run",
+        &run.id.to_string(),
+        serde_json::json!({
+            "destination_id": run.destination_id,
+            "project_id": run.project_id,
+            "status": run.status,
+            "trigger": run.trigger,
+        }),
+    )
+    .await?;
+    Ok(Json(run))
 }
 
 #[utoipa::path(
@@ -332,12 +410,28 @@ pub async fn download_run(
 )]
 pub async fn restore(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Json(body): Json<RestoreRequest>,
 ) -> AppResult<Json<RestorePreview>> {
-    Ok(Json(
-        backup::restore(&state.pool, &state.secrets, body).await?,
-    ))
+    let dry_run = body.dry_run;
+    let run_id_str = body.run_id.map(|id| id.to_string());
+    let mode = body.mode.clone();
+    let preview = backup::restore(&state.pool, &state.secrets, body).await?;
+    if !dry_run {
+        audit::record_audit(
+            &state.pool,
+            Some(admin.id()),
+            "backup.restore",
+            Some("backup_run"),
+            run_id_str.as_deref(),
+            serde_json::json!({
+                "mode": mode,
+                "dry_run": false,
+            }),
+        )
+        .await?;
+    }
+    Ok(Json(preview))
 }
 
 /// Upload a ZIP/JSON archive body; query params control restore mode.
@@ -381,7 +475,7 @@ fn default_conflict() -> String {
 )]
 pub async fn restore_upload(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Query(q): Query<RestoreUploadQuery>,
     body: Bytes,
 ) -> AppResult<Json<RestorePreview>> {
@@ -392,13 +486,28 @@ pub async fn restore_upload(
     let req = RestoreRequest {
         run_id: None,
         archive: Some(archive),
-        mode: q.mode,
+        mode: q.mode.clone(),
         conflict: q.conflict,
         target_project_id: q.target_project_id,
-        new_project_key: q.new_project_key,
+        new_project_key: q.new_project_key.clone(),
         dry_run: q.dry_run,
     };
-    Ok(Json(
-        backup::restore(&state.pool, &state.secrets, req).await?,
-    ))
+    let preview = backup::restore(&state.pool, &state.secrets, req).await?;
+    if !q.dry_run {
+        audit::record_audit(
+            &state.pool,
+            Some(admin.id()),
+            "backup.restore.upload",
+            Some("backup_archive"),
+            None,
+            serde_json::json!({
+                "mode": q.mode,
+                "target_project_id": q.target_project_id,
+                "new_project_key": q.new_project_key,
+                "dry_run": false,
+            }),
+        )
+        .await?;
+    }
+    Ok(Json(preview))
 }

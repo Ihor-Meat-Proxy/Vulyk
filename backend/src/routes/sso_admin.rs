@@ -8,6 +8,7 @@ use uuid::Uuid;
 use crate::auth::RequireSystemAdmin;
 use crate::error::AppResult;
 use crate::routes::AppState;
+use crate::services::audit;
 use crate::sso::{self, SsoProviderAdmin, UpdateSsoProviderRequest};
 
 pub fn router() -> Router<AppState> {
@@ -45,12 +46,26 @@ pub async fn list_providers(
 )]
 pub async fn update_provider(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Path(id): Path<Uuid>,
     Json(body): Json<UpdateSsoProviderRequest>,
 ) -> AppResult<Json<SsoProviderAdmin>> {
     let updated = sso::update_provider(&state.pool, &state.secrets, id, body).await?;
-    Ok(Json(SsoProviderAdmin::from(&updated)))
+    let public = SsoProviderAdmin::from(&updated);
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "sso.provider.update",
+        "sso_provider",
+        &id.to_string(),
+        serde_json::json!({
+            "provider_key": public.provider_key,
+            "enabled": public.enabled,
+            "display_name": public.display_name,
+        }),
+    )
+    .await?;
+    Ok(Json(public))
 }
 
 /// PATCH is retained as a compatibility alias and is documented separately so

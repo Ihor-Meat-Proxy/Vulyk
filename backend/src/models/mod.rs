@@ -1,4 +1,5 @@
 pub mod attachment;
+pub mod audit;
 pub mod automation_repo;
 pub mod backup;
 pub mod bulk;
@@ -37,6 +38,7 @@ pub mod user;
 pub mod version;
 
 pub use attachment::*;
+pub use audit::*;
 pub use automation_repo::*;
 pub use backup::*;
 pub use bulk::*;

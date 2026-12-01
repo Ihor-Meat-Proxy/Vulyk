@@ -22,6 +22,7 @@ from vulyk_client.models.apply_update_response import ApplyUpdateResponse
 from vulyk_client.models.ask_tests_request import AskTestsRequest
 from vulyk_client.models.ask_tests_response import AskTestsResponse
 from vulyk_client.models.attachment_meta import AttachmentMeta
+from vulyk_client.models.audit_event import AuditEvent
 from vulyk_client.models.auth_response import AuthResponse
 from vulyk_client.models.auth_status import AuthStatus
 from vulyk_client.models.auto_created_case_summary import AutoCreatedCaseSummary
@@ -230,6 +231,8 @@ from vulyk_client.models.option_list_detail import OptionListDetail
 from vulyk_client.models.option_list_item import OptionListItem
 from vulyk_client.models.outbound_webhook_delivery_public import OutboundWebhookDeliveryPublic
 from vulyk_client.models.outbound_webhook_endpoint_public import OutboundWebhookEndpointPublic
+from vulyk_client.models.page_audit_event import PageAuditEvent
+from vulyk_client.models.page_audit_event_items_inner import PageAuditEventItemsInner
 from vulyk_client.models.page_automated_suite import PageAutomatedSuite
 from vulyk_client.models.page_automated_suite_items_inner import PageAutomatedSuiteItemsInner
 from vulyk_client.models.page_outbound_webhook_delivery_public import PageOutboundWebhookDeliveryPublic

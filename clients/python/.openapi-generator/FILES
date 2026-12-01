@@ -15,6 +15,7 @@ docs/AskTestsRequest.md
 docs/AskTestsResponse.md
 docs/AttachmentMeta.md
 docs/AttachmentsApi.md
+docs/AuditEvent.md
 docs/AuthApi.md
 docs/AuthResponse.md
 docs/AuthStatus.md
@@ -242,6 +243,8 @@ docs/OptionListsApi.md
 docs/OutboundWebhookDeliveryPublic.md
 docs/OutboundWebhookEndpointPublic.md
 docs/OutboundWebhooksApi.md
+docs/PageAuditEvent.md
+docs/PageAuditEventItemsInner.md
 docs/PageAutomatedSuite.md
 docs/PageAutomatedSuiteItemsInner.md
 docs/PageOutboundWebhookDeliveryPublic.md
@@ -467,6 +470,7 @@ vulyk_client/models/apply_update_response.py
 vulyk_client/models/ask_tests_request.py
 vulyk_client/models/ask_tests_response.py
 vulyk_client/models/attachment_meta.py
+vulyk_client/models/audit_event.py
 vulyk_client/models/auth_response.py
 vulyk_client/models/auth_status.py
 vulyk_client/models/auto_created_case_summary.py
@@ -675,6 +679,8 @@ vulyk_client/models/option_list_detail.py
 vulyk_client/models/option_list_item.py
 vulyk_client/models/outbound_webhook_delivery_public.py
 vulyk_client/models/outbound_webhook_endpoint_public.py
+vulyk_client/models/page_audit_event.py
+vulyk_client/models/page_audit_event_items_inner.py
 vulyk_client/models/page_automated_suite.py
 vulyk_client/models/page_automated_suite_items_inner.py
 vulyk_client/models/page_outbound_webhook_delivery_public.py

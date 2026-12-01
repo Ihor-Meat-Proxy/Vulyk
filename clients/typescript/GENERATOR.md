@@ -67,6 +67,7 @@ All URIs are relative to *http://localhost*
 *AdminApi* | [**getSampleData**](docs/AdminApi.md#getsampledata) | **GET** /api/v1/admin/sample-data | Get sample data
 *AdminApi* | [**getSettings**](docs/AdminApi.md#getsettings) | **GET** /api/v1/admin/settings | Get settings
 *AdminApi* | [**getUpdates**](docs/AdminApi.md#getupdates) | **GET** /api/v1/admin/updates | Get updates
+*AdminApi* | [**listAuditEvents**](docs/AdminApi.md#listauditevents) | **GET** /api/v1/admin/audit-events | List audit events
 *AdminApi* | [**listIntegrationsAdminIntegrations**](docs/AdminApi.md#listintegrationsadminintegrations) | **GET** /api/v1/admin/integrations | List integrations
 *AdminApi* | [**listInvites**](docs/AdminApi.md#listinvites) | **GET** /api/v1/admin/invites | List invites
 *AdminApi* | [**listJobs**](docs/AdminApi.md#listjobs) | **GET** /api/v1/admin/updates/jobs | List jobs
@@ -380,6 +381,7 @@ All URIs are relative to *http://localhost*
 - [AskTestsRequest](docs/AskTestsRequest.md)
 - [AskTestsResponse](docs/AskTestsResponse.md)
 - [AttachmentMeta](docs/AttachmentMeta.md)
+- [AuditEvent](docs/AuditEvent.md)
 - [AuthResponse](docs/AuthResponse.md)
 - [AuthStatus](docs/AuthStatus.md)
 - [AutoCreatedCaseSummary](docs/AutoCreatedCaseSummary.md)
@@ -588,6 +590,8 @@ All URIs are relative to *http://localhost*
 - [OptionListItem](docs/OptionListItem.md)
 - [OutboundWebhookDeliveryPublic](docs/OutboundWebhookDeliveryPublic.md)
 - [OutboundWebhookEndpointPublic](docs/OutboundWebhookEndpointPublic.md)
+- [PageAuditEvent](docs/PageAuditEvent.md)
+- [PageAuditEventItemsInner](docs/PageAuditEventItemsInner.md)
 - [PageAutomatedSuite](docs/PageAutomatedSuite.md)
 - [PageAutomatedSuiteItemsInner](docs/PageAutomatedSuiteItemsInner.md)
 - [PageOutboundWebhookDeliveryPublic](docs/PageOutboundWebhookDeliveryPublic.md)

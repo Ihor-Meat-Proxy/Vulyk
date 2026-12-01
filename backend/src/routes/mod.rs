@@ -1,6 +1,7 @@
 pub mod admin;
 pub mod api_docs;
 pub mod attachments;
+pub mod audit;
 pub mod auth;
 pub mod automation_repos;
 pub mod backups;
@@ -92,6 +93,7 @@ pub fn app_router(state: AppState) -> Router {
         .merge(memberships::router())
         .merge(invites::router())
         .merge(admin::router())
+        .merge(audit::router())
         .merge(sample_data::router())
         .merge(backups::router())
         .merge(sso_admin::router())

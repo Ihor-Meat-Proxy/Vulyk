@@ -178,6 +178,7 @@
     "GET /api/docs": "Instance system settings/probes are ops-facing, not agent tools.",
     "GET /api/docs/assets/scalar.js": "Instance system settings/probes are ops-facing, not agent tools.",
     "GET /api/openapi.json": "Instance system settings/probes are ops-facing, not agent tools.",
+    "GET /api/v1/admin/audit-events": "Excluded tag surface (admin); keep off MCP tools.",
     "GET /api/v1/admin/backups/destinations": "Excluded tag surface (backups); keep off MCP tools.",
     "GET /api/v1/admin/backups/destinations/{id}": "Excluded tag surface (backups); keep off MCP tools.",
     "GET /api/v1/admin/backups/policies": "Excluded tag surface (backups); keep off MCP tools.",

@@ -9,6 +9,7 @@ use crate::auth::RequireSystemAdmin;
 use crate::error::AppResult;
 use crate::models::{ConfigBundle, ConfigExportRequest, ConfigImportPreview, ConfigImportRequest};
 use crate::routes::AppState;
+use crate::services::audit;
 use crate::services::config_bundle;
 
 pub fn router() -> Router<AppState> {
@@ -82,8 +83,27 @@ pub async fn import_preview(
 )]
 pub async fn import_config(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Json(req): Json<ConfigImportRequest>,
 ) -> AppResult<Json<ConfigImportPreview>> {
-    Ok(Json(config_bundle::import(&state.pool, req).await?))
+    let dry_run = req.dry_run;
+    let preview = config_bundle::import(&state.pool, req).await?;
+    if !dry_run {
+        audit::record_audit(
+            &state.pool,
+            Some(admin.id()),
+            "config.import",
+            Some("config_bundle"),
+            None,
+            serde_json::json!({
+                "dry_run": false,
+                "strategy": preview.strategy,
+                "creates": preview.creates.len(),
+                "updates": preview.updates.len(),
+                "applied": preview.applied,
+            }),
+        )
+        .await?;
+    }
+    Ok(Json(preview))
 }

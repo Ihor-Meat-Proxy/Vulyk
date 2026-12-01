@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Audit log API** — system-admin `GET /api/v1/admin/audit-events` with
+  filters (`action`, `actor_user_id`, `resource_type`, `resource_id`,
+  `since`/`until` or `from`/`to`) and limit/offset pagination. Shared
+  `services::audit::record_audit` writer; indexes on actor and
+  `(resource_type, resource_id)`. Instrumented high-value admin/security
+  mutations: `instance.rollback`, `instance.update.apply`, user
+  create/update/delete, token create/revoke, invite create/revoke, SSO
+  provider update, backup destination/policy CRUD + run/restore, instance
+  settings update, config import, sample-data delete/reseed. Admin UI and
+  project-domain CRUD instrumentation are follow-ups (Part of #244).
+
 - **Expanded `vulyk` CLI** — `cases` (list/get/create/update/delete/search),
   `runs` (list/get/create/update/delete), `ingest` (run + optional `--pipeline`
   project ingest; `report` kept as compat alias), and `export`

@@ -11,6 +11,7 @@ use crate::auth::{
 use crate::error::{AppError, AppResult};
 use crate::models::{ApiTokenPublic, CreateApiToken, CreateApiTokenResponse};
 use crate::routes::AppState;
+use crate::services::audit;
 
 const TOKEN_COLS: &str = "id, name, token_prefix, created_at, last_used_at, revoked_at, \
                           project_id, permissions";
@@ -200,6 +201,21 @@ pub async fn create_token(
     .fetch_one(&state.pool)
     .await?;
 
+    audit::record_audit_resource(
+        &state.pool,
+        Some(user_id),
+        "token.create",
+        "api_token",
+        &row.id.to_string(),
+        serde_json::json!({
+            "name": row.name,
+            "project_id": row.project_id,
+            "token_prefix": row.token_prefix,
+            "permissions": permission_strs,
+        }),
+    )
+    .await?;
+
     Ok(Json(CreateApiTokenResponse { token: row, secret }))
 }
 
@@ -217,6 +233,10 @@ pub async fn revoke_token(
     Path(id): Path<Uuid>,
 ) -> AppResult<StatusNoContent> {
     ensure_can_manage_api_tokens(&state, &auth).await?;
+    let actor = auth
+        .as_ref()
+        .filter(|u| u.id() != Uuid::nil())
+        .map(|u| u.id());
     let res = if let Some(user) = auth.filter(|u| u.id() != Uuid::nil()) {
         // Only unscoped system admins may revoke unbound legacy tokens.
         let q = if user.bypasses_as_system_admin() {
@@ -248,6 +268,15 @@ pub async fn revoke_token(
     if res.rows_affected() == 0 {
         return Err(AppError::NotFound("token".into()));
     }
+    audit::record_audit_resource(
+        &state.pool,
+        actor,
+        "token.revoke",
+        "api_token",
+        &id.to_string(),
+        serde_json::json!({}),
+    )
+    .await?;
     Ok(StatusNoContent)
 }
 

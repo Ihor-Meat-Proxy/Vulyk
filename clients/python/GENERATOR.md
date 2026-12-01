@@ -122,6 +122,7 @@ Class | Method | HTTP request | Description
 *AdminApi* | [**get_sample_data**](docs/AdminApi.md#get_sample_data) | **GET** /api/v1/admin/sample-data | Get sample data
 *AdminApi* | [**get_settings**](docs/AdminApi.md#get_settings) | **GET** /api/v1/admin/settings | Get settings
 *AdminApi* | [**get_updates**](docs/AdminApi.md#get_updates) | **GET** /api/v1/admin/updates | Get updates
+*AdminApi* | [**list_audit_events**](docs/AdminApi.md#list_audit_events) | **GET** /api/v1/admin/audit-events | List audit events
 *AdminApi* | [**list_integrations_admin_integrations**](docs/AdminApi.md#list_integrations_admin_integrations) | **GET** /api/v1/admin/integrations | List integrations
 *AdminApi* | [**list_invites**](docs/AdminApi.md#list_invites) | **GET** /api/v1/admin/invites | List invites
 *AdminApi* | [**list_jobs**](docs/AdminApi.md#list_jobs) | **GET** /api/v1/admin/updates/jobs | List jobs
@@ -435,6 +436,7 @@ Class | Method | HTTP request | Description
  - [AskTestsRequest](docs/AskTestsRequest.md)
  - [AskTestsResponse](docs/AskTestsResponse.md)
  - [AttachmentMeta](docs/AttachmentMeta.md)
+ - [AuditEvent](docs/AuditEvent.md)
  - [AuthResponse](docs/AuthResponse.md)
  - [AuthStatus](docs/AuthStatus.md)
  - [AutoCreatedCaseSummary](docs/AutoCreatedCaseSummary.md)
@@ -643,6 +645,8 @@ Class | Method | HTTP request | Description
  - [OptionListItem](docs/OptionListItem.md)
  - [OutboundWebhookDeliveryPublic](docs/OutboundWebhookDeliveryPublic.md)
  - [OutboundWebhookEndpointPublic](docs/OutboundWebhookEndpointPublic.md)
+ - [PageAuditEvent](docs/PageAuditEvent.md)
+ - [PageAuditEventItemsInner](docs/PageAuditEventItemsInner.md)
  - [PageAutomatedSuite](docs/PageAutomatedSuite.md)
  - [PageAutomatedSuiteItemsInner](docs/PageAutomatedSuiteItemsInner.md)
  - [PageOutboundWebhookDeliveryPublic](docs/PageOutboundWebhookDeliveryPublic.md)

@@ -13,6 +13,7 @@ docs/AskTestsRequest.md
 docs/AskTestsResponse.md
 docs/AttachmentMeta.md
 docs/AttachmentsApi.md
+docs/AuditEvent.md
 docs/AuthApi.md
 docs/AuthResponse.md
 docs/AuthStatus.md
@@ -240,6 +241,8 @@ docs/OptionListsApi.md
 docs/OutboundWebhookDeliveryPublic.md
 docs/OutboundWebhookEndpointPublic.md
 docs/OutboundWebhooksApi.md
+docs/PageAuditEvent.md
+docs/PageAuditEventItemsInner.md
 docs/PageAutomatedSuite.md
 docs/PageAutomatedSuiteItemsInner.md
 docs/PageOutboundWebhookDeliveryPublic.md
@@ -454,6 +457,7 @@ src/models/ApplyUpdateResponse.ts
 src/models/AskTestsRequest.ts
 src/models/AskTestsResponse.ts
 src/models/AttachmentMeta.ts
+src/models/AuditEvent.ts
 src/models/AuthResponse.ts
 src/models/AuthStatus.ts
 src/models/AutoCreatedCaseSummary.ts
@@ -662,6 +666,8 @@ src/models/OptionListDetail.ts
 src/models/OptionListItem.ts
 src/models/OutboundWebhookDeliveryPublic.ts
 src/models/OutboundWebhookEndpointPublic.ts
+src/models/PageAuditEvent.ts
+src/models/PageAuditEventItemsInner.ts
 src/models/PageAutomatedSuite.ts
 src/models/PageAutomatedSuiteItemsInner.ts
 src/models/PageOutboundWebhookDeliveryPublic.ts

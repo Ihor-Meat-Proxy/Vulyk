@@ -17,6 +17,7 @@ docs/AskTestsRequest.md
 docs/AskTestsResponse.md
 docs/AttachmentMeta.md
 docs/AttachmentsApi.md
+docs/AuditEvent.md
 docs/AuthApi.md
 docs/AuthResponse.md
 docs/AuthStatus.md
@@ -244,6 +245,8 @@ docs/OptionListsApi.md
 docs/OutboundWebhookDeliveryPublic.md
 docs/OutboundWebhookEndpointPublic.md
 docs/OutboundWebhooksApi.md
+docs/PageAuditEvent.md
+docs/PageAuditEventItemsInner.md
 docs/PageAutomatedSuite.md
 docs/PageAutomatedSuiteItemsInner.md
 docs/PageOutboundWebhookDeliveryPublic.md
@@ -482,6 +485,7 @@ src/main/java/io/github/vulyk/client/model/ApplyUpdateResponse.java
 src/main/java/io/github/vulyk/client/model/AskTestsRequest.java
 src/main/java/io/github/vulyk/client/model/AskTestsResponse.java
 src/main/java/io/github/vulyk/client/model/AttachmentMeta.java
+src/main/java/io/github/vulyk/client/model/AuditEvent.java
 src/main/java/io/github/vulyk/client/model/AuthResponse.java
 src/main/java/io/github/vulyk/client/model/AuthStatus.java
 src/main/java/io/github/vulyk/client/model/AutoCreatedCaseSummary.java
@@ -690,6 +694,8 @@ src/main/java/io/github/vulyk/client/model/OptionListDetail.java
 src/main/java/io/github/vulyk/client/model/OptionListItem.java
 src/main/java/io/github/vulyk/client/model/OutboundWebhookDeliveryPublic.java
 src/main/java/io/github/vulyk/client/model/OutboundWebhookEndpointPublic.java
+src/main/java/io/github/vulyk/client/model/PageAuditEvent.java
+src/main/java/io/github/vulyk/client/model/PageAuditEventItemsInner.java
 src/main/java/io/github/vulyk/client/model/PageAutomatedSuite.java
 src/main/java/io/github/vulyk/client/model/PageAutomatedSuiteItemsInner.java
 src/main/java/io/github/vulyk/client/model/PageOutboundWebhookDeliveryPublic.java

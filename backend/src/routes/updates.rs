@@ -14,6 +14,7 @@ use uuid::Uuid;
 use crate::auth::RequireSystemAdmin;
 use crate::error::{AppError, AppResult};
 use crate::routes::AppState;
+use crate::services::audit;
 use crate::{db, settings};
 
 pub fn router() -> Router<AppState> {
@@ -370,28 +371,6 @@ fn default_retention() -> VersionBackupRetention {
         rollback_days: days,
         version_count: count,
     }
-}
-
-async fn write_audit(
-    pool: &sqlx::PgPool,
-    actor: Option<Uuid>,
-    action: &str,
-    resource_type: &str,
-    resource_id: &str,
-    details: serde_json::Value,
-) -> AppResult<()> {
-    sqlx::query(
-        r#"INSERT INTO audit_events (actor_user_id, action, resource_type, resource_id, details)
-           VALUES ($1, $2, $3, $4, $5)"#,
-    )
-    .bind(actor)
-    .bind(action)
-    .bind(resource_type)
-    .bind(resource_id)
-    .bind(details)
-    .execute(pool)
-    .await?;
-    Ok(())
 }
 
 async fn fetch_version_backups_from_sidecar(
@@ -969,6 +948,16 @@ pub async fn apply_update(
     .execute(&state.pool)
     .await?;
 
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "instance.update.apply",
+        "update_job",
+        &id.to_string(),
+        serde_json::json!({ "target_version": version }),
+    )
+    .await?;
+
     // Spawn poller to sync sidecar job → DB
     let pool = state.pool.clone();
     let base = base.clone();
@@ -1302,7 +1291,7 @@ pub async fn apply_rollback(
     .execute(&state.pool)
     .await?;
 
-    write_audit(
+    audit::record_audit_resource(
         &state.pool,
         Some(admin.id()),
         "instance.rollback",

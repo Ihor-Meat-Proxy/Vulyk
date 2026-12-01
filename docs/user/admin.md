@@ -79,6 +79,17 @@ See [Concepts](concepts.md#custom-fields-and-option-lists). Only system admins m
 
 CLI wrappers: `./scripts/install.sh config-export` / `config-import`, or `vulyk-api config export|import`.
 
+## Audit events (API)
+
+System admins can list operator/security audit events via
+`GET /api/v1/admin/audit-events` (filters: `action`, `actor_user_id`,
+`resource_type`, `resource_id`, `since`/`until` or `from`/`to`, plus
+`limit`/`offset`). High-value mutations (updates apply/rollback, user and
+invite changes, token create/revoke, SSO provider updates, backups
+run/restore/destination changes, settings, config import, sample-data
+reseed/remove) write rows to `audit_events`. An Admin UI tab is a follow-up;
+project-domain CRUD is not instrumented yet.
+
 ## Updates, backup, and rollback
 
 ### Admin → Updates
