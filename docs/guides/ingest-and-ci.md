@@ -71,17 +71,23 @@ Payloads larger than ~200 results (or `async_mode: true`) are processed by the P
 
 ## CLI
 
+The `vulyk` binary (`vulyk-cli`) also covers cases/runs CRUD and exports; see
+[`cli/README.md`](../../cli/README.md). For result upload:
+
 ```bash
 cargo build -p vulyk-cli --release
-./target/release/vulyk report \
+./target/release/vulyk ingest \
   --file report.xml \
   --create-run \
   --project-key DEMO \
   --api-url http://127.0.0.1:8080 \
   --run-name "local pytest"
+# `vulyk report …` remains a compatibility alias for run ingest.
+# Pipeline ingest (campaign/iteration/suite):
+#   vulyk ingest --file out.json --format playwright_json --pipeline --project DEMO
 ```
 
-Environment: `VULYK_API_URL`, `VULYK_API_TOKEN`, `VULYK_RUN_ID`, `VULYK_PROJECT_KEY`, `VULYK_PROJECT_ID`, `VULYK_RUN_NAME`.
+Environment: `VULYK_API_URL`, `VULYK_API_TOKEN`, `VULYK_RUN_ID`, `VULYK_PROJECT` / `VULYK_PROJECT_KEY`, `VULYK_PROJECT_ID`, `VULYK_RUN_NAME`.
 
 ## Shell uploader (Action / GitLab)
 

@@ -87,6 +87,8 @@ curl -sS -H "Authorization: Bearer $VULYK_API_TOKEN" \
 ```
 
 CI open/upload/close helpers: `scripts/vulyk-upload.sh` and [.github/actions/vulyk-report](cicd.md#github-actions). See also [CI/CD](cicd.md).
+The expanded `vulyk` CLI (`cases`, `runs`, `ingest`, `export`) is documented in
+[`cli/README.md`](../../cli/README.md).
 
 ## Major surfaces
 
