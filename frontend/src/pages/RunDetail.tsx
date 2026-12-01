@@ -7,6 +7,12 @@ import {
   type RunItemExecution,
   type TestRunDetail,
 } from '../api'
+import {
+  displayDatasetRow,
+  resolveDatasetRowLabels,
+  summarizeDatasetValues,
+  type DatasetRowLabelInfo,
+} from '../lib/datasetRowLabels'
 import { CiPipelineLink } from '../components/CiRunBadges'
 import { FileDropZone } from '../components/FileDropZone'
 import { StatusActionButton, StatusBadge } from '../components/StatusBadge'
@@ -77,6 +83,9 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   const [saving, setSaving] = useState(false)
   const [abandoning, setAbandoning] = useState(false)
   const [mobileStep, setMobileStep] = useState(0)
+  const [datasetRowLabels, setDatasetRowLabels] = useState<
+    Record<string, DatasetRowLabelInfo>
+  >({})
   const cameraInputRef = useRef<HTMLInputElement>(null)
   /** Skip poll apply while a local save is in flight (avoids clobbering edits). */
   const savingRef = useRef(false)
@@ -92,6 +101,18 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
       })
       if (!guard?.isCancelled()) {
         void cacheRun(projectId, runId, data)
+        const rowIds = data.items.map((row) => row.item.dataset_row_id)
+        if (rowIds.some(Boolean)) {
+          void resolveDatasetRowLabels(projectId, rowIds)
+            .then((labels) => {
+              if (!guard?.isCancelled()) setDatasetRowLabels(labels)
+            })
+            .catch(() => {
+              /* keep queue usable without labels */
+            })
+        } else {
+          setDatasetRowLabels({})
+        }
       }
     } catch (err) {
       if (isAbortError(err) || guard?.isCancelled()) return
@@ -480,27 +501,42 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
           aria-label={t('a11y.runCases')}
           {...testIdProps(TestIds.runDetailCases)}
         >
-          {items.map((row, index) => (
-            <li
-              key={row.item.id}
-              {...listItemProps(TestIds.runDetailCaseRow, {
-                entityId: row.item.id,
-                entityKey: row.case_key,
-                index,
-              })}
-            >
-              <button
-                type="button"
-                className={`run-item-btn${active?.item.item.id === row.item.id ? ' active' : ''}`}
-                onClick={() => void openItem(row.item.id)}
-                {...listChildProps(TestIds.runDetailCaseRow, 'open')}
+          {items.map((row, index) => {
+            const rowLabel = displayDatasetRow(
+              row.item.dataset_row_id
+                ? datasetRowLabels[row.item.dataset_row_id]
+                : null,
+            )
+            return (
+              <li
+                key={row.item.id}
+                {...listItemProps(TestIds.runDetailCaseRow, {
+                  entityId: row.item.id,
+                  entityKey: row.case_key,
+                  index,
+                })}
               >
-                <span className="badge">{row.case_key}</span>
-                <span className="run-item-title">{row.case_title}</span>
-                <StatusBadge status={row.item.status} />
-              </button>
-            </li>
-          ))}
+                <button
+                  type="button"
+                  className={`run-item-btn${active?.item.item.id === row.item.id ? ' active' : ''}`}
+                  onClick={() => void openItem(row.item.id)}
+                  {...listChildProps(TestIds.runDetailCaseRow, 'open')}
+                >
+                  <span className="badge">{row.case_key}</span>
+                  <span className="run-item-title">{row.case_title}</span>
+                  {rowLabel ? (
+                    <span
+                      className="muted"
+                      {...testIdProps(TestIds.runDetailDatasetRow)}
+                    >
+                      {rowLabel}
+                    </span>
+                  ) : null}
+                  <StatusBadge status={row.item.status} />
+                </button>
+              </li>
+            )
+          })}
         </ul>
 
         <div className="run-table-desktop">
@@ -508,38 +544,49 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
             <thead>
               <tr>
                 <th>{t('runs.colCase')}</th>
+                <th>{t('runs.colDataset')}</th>
                 <th>{t('cases.colPriority')}</th>
                 <th>{t('runs.colAssignee')}</th>
                 <th>{t('runs.colStatus')}</th>
               </tr>
             </thead>
             <tbody>
-              {items.map((row, index) => (
-                <tr
-                  key={row.item.id}
-                  className={
-                    active?.item.item.id === row.item.id
-                      ? 'row-active'
-                      : undefined
-                  }
-                  onClick={() => void openItem(row.item.id)}
-                  {...listItemProps(TestIds.runDetailCaseRow, {
-                    entityId: row.item.id,
-                    entityKey: row.case_key,
-                    index,
-                  })}
-                >
-                  <td>
-                    <span className="badge">{row.case_key}</span>{' '}
-                    {row.case_title}
-                  </td>
-                  <td>{row.case_priority}</td>
-                  <td>{row.item.assignee || '—'}</td>
-                  <td>
-                    <StatusBadge status={row.item.status} />
-                  </td>
-                </tr>
-              ))}
+              {items.map((row, index) => {
+                const rowLabel = displayDatasetRow(
+                  row.item.dataset_row_id
+                    ? datasetRowLabels[row.item.dataset_row_id]
+                    : null,
+                )
+                return (
+                  <tr
+                    key={row.item.id}
+                    className={
+                      active?.item.item.id === row.item.id
+                        ? 'row-active'
+                        : undefined
+                    }
+                    onClick={() => void openItem(row.item.id)}
+                    {...listItemProps(TestIds.runDetailCaseRow, {
+                      entityId: row.item.id,
+                      entityKey: row.case_key,
+                      index,
+                    })}
+                  >
+                    <td>
+                      <span className="badge">{row.case_key}</span>{' '}
+                      {row.case_title}
+                    </td>
+                    <td {...testIdProps(TestIds.runDetailDatasetRow)}>
+                      {rowLabel || '—'}
+                    </td>
+                    <td>{row.case_priority}</td>
+                    <td>{row.item.assignee || '—'}</td>
+                    <td>
+                      <StatusBadge status={row.item.status} />
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -564,6 +611,24 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                 {active.item.case_title}
               </h3>
             </div>
+            {(() => {
+              const rowId = active.item.item.dataset_row_id
+              const fromMap = rowId ? datasetRowLabels[rowId] : null
+              const fromResult = active.latest_result?.result.dataset_values
+              const label =
+                displayDatasetRow(fromMap) ||
+                summarizeDatasetValues(fromResult ?? undefined)
+              if (!label) return null
+              return (
+                <p
+                  className="muted"
+                  style={{ marginTop: 0 }}
+                  {...testIdProps(TestIds.executionDatasetRow)}
+                >
+                  {t('runs.datasetRow')}: {label}
+                </p>
+              )
+            })()}
             <div className="form-row">
               <input
                 className="filter-input"

@@ -21,6 +21,12 @@ import {
   iterationPath,
   runRef,
 } from '../lib/runUrls'
+import {
+  displayDatasetRow,
+  resolveDatasetRowLabels,
+  summarizeDatasetValues,
+  type DatasetRowLabelInfo,
+} from '../lib/datasetRowLabels'
 import { applyUnlessCancelled, createStaleGuard } from '../lib/staleGuard'
 import { TestIds, testIdProps } from '../testing'
 import { formatTimestamp } from '../timezone'
@@ -44,6 +50,9 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
   const [attachments, setAttachments] = useState<AttachmentMeta[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [datasetRowLabels, setDatasetRowLabels] = useState<
+    Record<string, DatasetRowLabelInfo>
+  >({})
 
   const fmt = (value: string | null | undefined) =>
     formatTimestamp(value, {
@@ -80,6 +89,18 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
         setRunDetail(detail)
         setResults(page.items)
         setError(null)
+        const rowIds = detail.items.map((row) => row.item.dataset_row_id)
+        if (rowIds.some(Boolean)) {
+          void resolveDatasetRowLabels(projectId, rowIds)
+            .then((labels) => {
+              if (!cancelled) setDatasetRowLabels(labels)
+            })
+            .catch(() => {
+              /* optional enrichment */
+            })
+        } else {
+          setDatasetRowLabels({})
+        }
         if (
           runId &&
           isEntityUuid(runId) &&
@@ -309,6 +330,23 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
           {active.item.item.executed_at ? (
             <span className="muted">{fmt(active.item.item.executed_at)}</span>
           ) : null}
+          {(() => {
+            const rowId = active.item.item.dataset_row_id
+            const fromMap = rowId ? datasetRowLabels[rowId] : null
+            const fromResult = active.latest_result?.result.dataset_values
+            const label =
+              displayDatasetRow(fromMap) ||
+              summarizeDatasetValues(fromResult ?? undefined)
+            if (!label) return null
+            return (
+              <span
+                className="muted"
+                {...testIdProps(TestIds.executionDatasetRow)}
+              >
+                {t('executions.datasetRow')}: {label}
+              </span>
+            )
+          })()}
         </div>
 
         <section style={{ marginTop: '1rem' }}>

@@ -253,6 +253,81 @@ export type UpdateSharedStep = {
   lines?: CreateSharedStepLine[]
 }
 
+export type DatasetParameter = {
+  id: string
+  dataset_id: string
+  name: string
+  position: number
+}
+
+export type DatasetRowView = {
+  id: string
+  dataset_id: string
+  position: number
+  label: string | null
+  values: Record<string, string>
+}
+
+export type DatasetSummary = {
+  id: string
+  project_id: string
+  name: string
+  description: string
+  created_at: string
+  updated_at: string
+  parameter_count: number
+  row_count: number
+  usage_count: number
+}
+
+/** Flattened dataset + parameters/rows + usage (matches API serde flatten). */
+export type DatasetDetail = {
+  id: string
+  project_id: string
+  name: string
+  description: string
+  created_at: string
+  updated_at: string
+  parameters: DatasetParameter[]
+  rows: DatasetRowView[]
+  usage_count: number
+}
+
+export type CreateDatasetParameter = {
+  name: string
+}
+
+export type CreateDatasetRow = {
+  label?: string | null
+  values?: Record<string, string>
+}
+
+export type CreateDataset = {
+  name: string
+  description?: string
+  parameters?: CreateDatasetParameter[]
+  rows?: CreateDatasetRow[]
+}
+
+export type UpdateDataset = {
+  name?: string
+  description?: string
+  /** When present, replaces all parameters (and rows if also sent). */
+  parameters?: CreateDatasetParameter[]
+  /** When present, replaces all rows. */
+  rows?: CreateDatasetRow[]
+}
+
+export type CaseDatasetBinding = {
+  case_id: string
+  dataset_id: string | null
+  dataset_name: string | null
+}
+
+export type BindCaseDataset = {
+  dataset_id: string
+}
+
 export type Tag = {
   id: string
   project_id: string
@@ -523,6 +598,8 @@ export type RunItem = {
   executed_at: string | null
   created_at: string
   updated_at: string
+  /** Present when CreateRun expanded a dataset-bound case (#237). */
+  dataset_row_id?: string | null
 }
 
 export type RunItemView = {
@@ -837,6 +914,10 @@ export type TestResult = {
   case_version: number | null
   executed_at: string
   created_at?: string
+  /** Dataset row used for this result (#237). Distinct from legacy CI `dataset` TEXT. */
+  dataset_row_id?: string | null
+  /** Snapshot of parameter → value at execute time. */
+  dataset_values?: Record<string, string> | null
 }
 
 export type TestResultDetail = {
@@ -2925,6 +3006,39 @@ export const api = {
       `/api/v1/projects/${projectId}/shared-steps/${sharedStepId}`,
       { method: 'DELETE' },
     ),
+  listDatasets: (projectId: string) =>
+    request<DatasetSummary[]>(`/api/v1/projects/${projectId}/datasets`),
+  getDataset: (projectId: string, datasetId: string) =>
+    request<DatasetDetail>(
+      `/api/v1/projects/${projectId}/datasets/${datasetId}`,
+    ),
+  createDataset: (projectId: string, body: CreateDataset) =>
+    request<DatasetDetail>(`/api/v1/projects/${projectId}/datasets`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateDataset: (projectId: string, datasetId: string, body: UpdateDataset) =>
+    request<DatasetDetail>(
+      `/api/v1/projects/${projectId}/datasets/${datasetId}`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  deleteDataset: (projectId: string, datasetId: string) =>
+    request<void>(`/api/v1/projects/${projectId}/datasets/${datasetId}`, {
+      method: 'DELETE',
+    }),
+  getCaseDataset: (projectId: string, caseId: string) =>
+    request<CaseDatasetBinding>(
+      `/api/v1/projects/${projectId}/cases/${caseId}/dataset`,
+    ),
+  bindCaseDataset: (projectId: string, caseId: string, body: BindCaseDataset) =>
+    request<CaseDatasetBinding>(
+      `/api/v1/projects/${projectId}/cases/${caseId}/dataset`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  unbindCaseDataset: (projectId: string, caseId: string) =>
+    request<void>(`/api/v1/projects/${projectId}/cases/${caseId}/dataset`, {
+      method: 'DELETE',
+    }),
   setRequirementCustomFields: (
     projectId: string,
     requirementId: string,

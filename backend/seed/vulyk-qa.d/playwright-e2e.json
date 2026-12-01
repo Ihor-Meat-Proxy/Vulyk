@@ -7639,6 +7639,65 @@
             }
           ],
           "key": "VQA-376"
+        },
+        {
+          "title": {
+            "en": "datasets library create, bind to case, run expands rows",
+            "uk": "datasets library create, bind to case, run expands rows",
+            "fr": "datasets library create, bind to case, run expands rows",
+            "es": "datasets library create, bind to case, run expands rows",
+            "de": "datasets library create, bind to case, run expands rows"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: datasets.spec.ts — datasets library create, bind to case, run expands rows",
+            "uk": "Покриття Playwright e2e: datasets.spec.ts — datasets library create, bind to case, run expands rows",
+            "fr": "Playwright e2e coverage: datasets.spec.ts — datasets library create, bind to case, run expands rows",
+            "es": "Playwright e2e coverage: datasets.spec.ts — datasets library create, bind to case, run expands rows",
+            "de": "Playwright e2e coverage: datasets.spec.ts — datasets library create, bind to case, run expands rows"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI запущені; seed admin / fixtures за вимогами спеки.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa"
+          ],
+          "external_key": "e2e:datasets.spec.ts datasets library create, bind to case, run expands rows",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test datasets.spec.ts -g \"datasets library create, bind to case, run expands rows\"",
+                "uk": "Run npx playwright test datasets.spec.ts -g \"datasets library create, bind to case, run expands rows\"",
+                "fr": "Run npx playwright test datasets.spec.ts -g \"datasets library create, bind to case, run expands rows\"",
+                "es": "Run npx playwright test datasets.spec.ts -g \"datasets library create, bind to case, run expands rows\"",
+                "de": "Run npx playwright test datasets.spec.ts -g \"datasets library create, bind to case, run expands rows\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-377"
         }
       ]
     }
