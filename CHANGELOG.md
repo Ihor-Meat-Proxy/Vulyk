@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **LLM context selection (API)** — assemble requirements, existing cases,
+  automation-repo files, and uploaded text/markdown project documents with a
+  token-budget preview (`POST .../llm/context-preview`). `GenerateCasesRequest`
+  accepts `case_ids`, `repo_id` + path filters / `file_paths`, `document_ids`,
+  and `token_budget`. Project-scoped context presets CRUD under
+  `.../llm/context-presets`. MVP `project_documents` table + upload/list/get/delete
+  under `/api/v1/projects/{id}/documents` (plain text / markdown only; no PDF).
+  Migration `20261201120000_llm_context_presets_and_documents.sql` (Part of #245).
+
 - **Audit log API and Admin UI** — system-admin `GET /api/v1/admin/audit-events`
   with filters (`action`, `actor_user_id`, `resource_type`, `resource_id`,
   `since`/`until` or `from`/`to`) and limit/offset pagination. Shared

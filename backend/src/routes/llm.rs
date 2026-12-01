@@ -13,13 +13,16 @@ use crate::error::{AppError, AppResult};
 use crate::llm::{build_provider, LlmRequest, ProviderConfig, ProviderKind};
 use crate::models::{
     AskTestsRequest, AskTestsResponse, CaseGenerationSource, CreateCase, CreateLlmConfig,
-    CreateStep, DiffPreviewRequest, DiffPreviewResponse, GenerateCasesFromDiffRequest,
-    GenerateCasesFromDiffResponse, GenerateCasesRequest, GenerateCasesResponse,
-    GenerateCodeRequest, GenerateCodeResponse, GeneratedCaseDraft, LlmConfigPublic, LlmConfigRow,
-    TestCase, TestCaseDetail, UpdateLlmConfig,
+    CreateLlmContextPreset, CreateProjectDocument, CreateStep, DiffPreviewRequest,
+    DiffPreviewResponse, GenerateCasesFromDiffRequest, GenerateCasesFromDiffResponse,
+    GenerateCasesRequest, GenerateCasesResponse, GenerateCodeRequest, GenerateCodeResponse,
+    GeneratedCaseDraft, LlmConfigPublic, LlmConfigRow, LlmContextPreset, LlmContextPreviewResponse,
+    LlmContextSelection, ProjectDocument, TestCase, TestCaseDetail, UpdateLlmConfig,
+    UpdateLlmContextPreset,
 };
 use crate::routes::cases::{ensure_project, load_steps, replace_steps};
 use crate::routes::AppState;
+use crate::services::llm_context::{self, MAX_DOCUMENT_BYTES};
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -34,6 +37,28 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/projects/{project_id}/llm/generate-cases",
             axum::routing::post(generate_cases),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/llm/context-preview",
+            axum::routing::post(context_preview),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/llm/context-presets",
+            get(list_context_presets).post(create_context_preset),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+            get(get_context_preset)
+                .put(update_context_preset)
+                .delete(delete_context_preset),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/documents",
+            get(list_project_documents).post(create_project_document),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/documents/{document_id}",
+            get(get_project_document).delete(delete_project_document),
         )
         .route(
             "/api/v1/projects/{project_id}/llm/diff-preview",
@@ -363,36 +388,26 @@ pub async fn generate_cases(
     ensure_project(&state.pool, project_id).await?;
     let provider = resolve_provider(&state, project_id, body.config_id).await?;
 
-    let mut req_text = body.requirements_text.clone();
-    if !body.requirement_ids.is_empty() {
-        let rows: Vec<(String, String)> = sqlx::query_as(
-            r#"SELECT title, description FROM requirements
-               WHERE project_id = $1 AND id = ANY($2)"#,
-        )
-        .bind(project_id)
-        .bind(&body.requirement_ids)
-        .fetch_all(&state.pool)
-        .await?;
-        for (title, desc) in rows {
-            req_text.push_str(&format!("\n- {title}: {desc}"));
-        }
-    }
-    if req_text.trim().is_empty() {
+    let selection = body.context_selection();
+    let assembled = llm_context::assemble(&state.pool, project_id, &selection).await?;
+    if assembled.prompt_text.trim().is_empty() {
         return Err(AppError::BadRequest(
-            "provide requirements_text or requirement_ids".into(),
+            "provide requirements_text, requirement_ids, case_ids, document_ids, or repo context"
+                .into(),
         ));
     }
 
     let system = format!(
         "You are a senior QA engineer. Generate up to {} test cases as a JSON array. \
          Each object: key_suffix, title, description, precondition, priority, \
-         steps:[{{action, expected_result}}]. Return ONLY JSON.",
+         steps:[{{action, expected_result}}]. Use the provided context (requirements, \
+         existing cases, repository files, documents) as ground truth. Return ONLY JSON.",
         body.count.clamp(1, 20)
     );
     let resp = provider
         .complete(LlmRequest {
             system,
-            user: req_text,
+            user: assembled.prompt_text,
             max_tokens: 4096,
         })
         .await?;
@@ -426,6 +441,440 @@ pub async fn generate_cases(
         drafts,
         persisted,
     }))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/projects/{project_id}/llm/context-preview",
+    tag = "llm",
+    request_body = LlmContextSelection,
+    params(("project_id" = Uuid, Path, description = "Project id")),
+    responses((status = 200, body = LlmContextPreviewResponse)),
+    security(("bearer_auth" = []))
+)]
+pub async fn context_preview(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+    Json(body): Json<LlmContextSelection>,
+) -> AppResult<Json<LlmContextPreviewResponse>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    let assembled = llm_context::assemble(&state.pool, project_id, &body).await?;
+    Ok(Json(LlmContextPreviewResponse {
+        items: llm_context::preview_items(&assembled),
+        total_approx_tokens: assembled.total_approx_tokens,
+        selected_approx_tokens: assembled.selected_approx_tokens,
+        token_budget: assembled.token_budget,
+    }))
+}
+
+const PRESET_NAME_UNIQUE: &str = "llm_context_presets_project_id_name_key";
+
+fn map_preset_name_conflict(err: sqlx::Error) -> AppError {
+    match &err {
+        sqlx::Error::Database(db) if db.constraint() == Some(PRESET_NAME_UNIQUE) => {
+            AppError::Conflict("a context preset with this name already exists".into())
+        }
+        _ => err.into(),
+    }
+}
+
+fn normalize_preset_name(name: &str) -> AppResult<String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(AppError::BadRequest("name required".into()));
+    }
+    if name.len() > 200 {
+        return Err(AppError::BadRequest("name too long (max 200)".into()));
+    }
+    Ok(name.to_string())
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/llm/context-presets",
+    tag = "llm",
+    params(("project_id" = Uuid, Path)),
+    responses((status = 200, body = [LlmContextPreset])),
+    security(("bearer_auth" = []))
+)]
+pub async fn list_context_presets(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+) -> AppResult<Json<Vec<LlmContextPreset>>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    let rows = sqlx::query_as::<_, LlmContextPreset>(
+        r#"SELECT id, project_id, name, payload, created_at, updated_at, created_by
+           FROM llm_context_presets WHERE project_id = $1 ORDER BY name"#,
+    )
+    .bind(project_id)
+    .fetch_all(&state.pool)
+    .await?;
+    Ok(Json(rows))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/projects/{project_id}/llm/context-presets",
+    tag = "llm",
+    request_body = CreateLlmContextPreset,
+    params(("project_id" = Uuid, Path)),
+    responses(
+        (status = 200, body = LlmContextPreset),
+        (status = 409, description = "Name already used in this project"),
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn create_context_preset(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+    Json(body): Json<CreateLlmContextPreset>,
+) -> AppResult<Json<LlmContextPreset>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    let name = normalize_preset_name(&body.name)?;
+    if !body.payload.is_object() {
+        return Err(AppError::BadRequest("payload must be a JSON object".into()));
+    }
+    let created_by = auth
+        .as_ref()
+        .filter(|u| u.id() != Uuid::nil())
+        .map(|u| u.id());
+    let row = sqlx::query_as::<_, LlmContextPreset>(
+        r#"INSERT INTO llm_context_presets (project_id, name, payload, created_by)
+           VALUES ($1, $2, $3, $4)
+           RETURNING id, project_id, name, payload, created_at, updated_at, created_by"#,
+    )
+    .bind(project_id)
+    .bind(&name)
+    .bind(&body.payload)
+    .bind(created_by)
+    .fetch_one(&state.pool)
+    .await
+    .map_err(map_preset_name_conflict)?;
+    Ok(Json(row))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+    tag = "llm",
+    params(("project_id" = Uuid, Path), ("preset_id" = Uuid, Path)),
+    responses((status = 200, body = LlmContextPreset)),
+    security(("bearer_auth" = []))
+)]
+pub async fn get_context_preset(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, preset_id)): Path<(Uuid, Uuid)>,
+) -> AppResult<Json<LlmContextPreset>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    let row = sqlx::query_as::<_, LlmContextPreset>(
+        r#"SELECT id, project_id, name, payload, created_at, updated_at, created_by
+           FROM llm_context_presets WHERE project_id = $1 AND id = $2"#,
+    )
+    .bind(project_id)
+    .bind(preset_id)
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(|| AppError::NotFound("context preset".into()))?;
+    Ok(Json(row))
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+    tag = "llm",
+    request_body = UpdateLlmContextPreset,
+    params(("project_id" = Uuid, Path), ("preset_id" = Uuid, Path)),
+    responses(
+        (status = 200, body = LlmContextPreset),
+        (status = 409, description = "Name already used in this project"),
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn update_context_preset(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, preset_id)): Path<(Uuid, Uuid)>,
+    Json(body): Json<UpdateLlmContextPreset>,
+) -> AppResult<Json<LlmContextPreset>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    let existing = sqlx::query_as::<_, LlmContextPreset>(
+        r#"SELECT id, project_id, name, payload, created_at, updated_at, created_by
+           FROM llm_context_presets WHERE project_id = $1 AND id = $2"#,
+    )
+    .bind(project_id)
+    .bind(preset_id)
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(|| AppError::NotFound("context preset".into()))?;
+
+    let name = if let Some(n) = body.name.as_deref() {
+        normalize_preset_name(n)?
+    } else {
+        existing.name
+    };
+    let payload = if let Some(p) = body.payload {
+        if !p.is_object() {
+            return Err(AppError::BadRequest("payload must be a JSON object".into()));
+        }
+        p
+    } else {
+        existing.payload
+    };
+
+    let row = sqlx::query_as::<_, LlmContextPreset>(
+        r#"UPDATE llm_context_presets
+           SET name = $3, payload = $4, updated_at = NOW()
+           WHERE project_id = $1 AND id = $2
+           RETURNING id, project_id, name, payload, created_at, updated_at, created_by"#,
+    )
+    .bind(project_id)
+    .bind(preset_id)
+    .bind(&name)
+    .bind(&payload)
+    .fetch_one(&state.pool)
+    .await
+    .map_err(map_preset_name_conflict)?;
+    Ok(Json(row))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+    tag = "llm",
+    params(("project_id" = Uuid, Path), ("preset_id" = Uuid, Path)),
+    responses((status = 204, description = "Deleted")),
+    security(("bearer_auth" = []))
+)]
+pub async fn delete_context_preset(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, preset_id)): Path<(Uuid, Uuid)>,
+) -> AppResult<crate::routes::tokens::StatusNoContent> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    let res = sqlx::query("DELETE FROM llm_context_presets WHERE project_id = $1 AND id = $2")
+        .bind(project_id)
+        .bind(preset_id)
+        .execute(&state.pool)
+        .await?;
+    if res.rows_affected() == 0 {
+        return Err(AppError::NotFound("context preset".into()));
+    }
+    Ok(crate::routes::tokens::StatusNoContent)
+}
+
+fn normalize_document_name(name: &str) -> AppResult<String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(AppError::BadRequest("name required".into()));
+    }
+    if name.len() > 260 {
+        return Err(AppError::BadRequest("name too long (max 260)".into()));
+    }
+    Ok(name.to_string())
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/documents",
+    tag = "documents",
+    params(("project_id" = Uuid, Path)),
+    responses((status = 200, body = [ProjectDocument])),
+    security(("bearer_auth" = []))
+)]
+pub async fn list_project_documents(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+) -> AppResult<Json<Vec<ProjectDocument>>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    // List omits content body (empty string) for bandwidth; use GET by id for text.
+    let rows = sqlx::query_as::<_, ProjectDocument>(
+        r#"SELECT id, project_id, name, content_type, ''::text AS content, size_bytes,
+                  created_at, created_by
+           FROM project_documents WHERE project_id = $1 ORDER BY created_at DESC"#,
+    )
+    .bind(project_id)
+    .fetch_all(&state.pool)
+    .await?;
+    Ok(Json(rows))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/projects/{project_id}/documents",
+    tag = "documents",
+    request_body = CreateProjectDocument,
+    params(("project_id" = Uuid, Path)),
+    responses((status = 200, body = ProjectDocument)),
+    security(("bearer_auth" = []))
+)]
+pub async fn create_project_document(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+    Json(body): Json<CreateProjectDocument>,
+) -> AppResult<Json<ProjectDocument>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    let name = normalize_document_name(&body.name)?;
+    let content_type = llm_context::normalize_document_content_type(&body.content_type)?;
+    if body.content.is_empty() {
+        return Err(AppError::BadRequest("content required".into()));
+    }
+    if body.content.len() > MAX_DOCUMENT_BYTES {
+        return Err(AppError::BadRequest(format!(
+            "content too large (max {MAX_DOCUMENT_BYTES} bytes)"
+        )));
+    }
+    let created_by = auth
+        .as_ref()
+        .filter(|u| u.id() != Uuid::nil())
+        .map(|u| u.id());
+    let size_bytes = body.content.len() as i32;
+    let row = sqlx::query_as::<_, ProjectDocument>(
+        r#"INSERT INTO project_documents
+            (project_id, name, content_type, content, size_bytes, created_by)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           RETURNING id, project_id, name, content_type, content, size_bytes, created_at, created_by"#,
+    )
+    .bind(project_id)
+    .bind(&name)
+    .bind(&content_type)
+    .bind(&body.content)
+    .bind(size_bytes)
+    .bind(created_by)
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(row))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/documents/{document_id}",
+    tag = "documents",
+    params(("project_id" = Uuid, Path), ("document_id" = Uuid, Path)),
+    responses((status = 200, body = ProjectDocument)),
+    security(("bearer_auth" = []))
+)]
+pub async fn get_project_document(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, document_id)): Path<(Uuid, Uuid)>,
+) -> AppResult<Json<ProjectDocument>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    let row = sqlx::query_as::<_, ProjectDocument>(
+        r#"SELECT id, project_id, name, content_type, content, size_bytes, created_at, created_by
+           FROM project_documents WHERE project_id = $1 AND id = $2"#,
+    )
+    .bind(project_id)
+    .bind(document_id)
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(|| AppError::NotFound("document".into()))?;
+    Ok(Json(row))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/projects/{project_id}/documents/{document_id}",
+    tag = "documents",
+    params(("project_id" = Uuid, Path), ("document_id" = Uuid, Path)),
+    responses((status = 204, description = "Deleted")),
+    security(("bearer_auth" = []))
+)]
+pub async fn delete_project_document(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, document_id)): Path<(Uuid, Uuid)>,
+) -> AppResult<crate::routes::tokens::StatusNoContent> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::LlmAssist,
+    )
+    .await?;
+    let res = sqlx::query("DELETE FROM project_documents WHERE project_id = $1 AND id = $2")
+        .bind(project_id)
+        .bind(document_id)
+        .execute(&state.pool)
+        .await?;
+    if res.rows_affected() == 0 {
+        return Err(AppError::NotFound("document".into()));
+    }
+    Ok(crate::routes::tokens::StatusNoContent)
 }
 
 const DEFAULT_DIFF_TOKEN_BUDGET: i64 = 8_000;

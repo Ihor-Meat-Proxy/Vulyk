@@ -44,6 +44,8 @@ Open **Generate** (`/generate`).
 3. Review drafts (title, description, preconditions, priority, tags, steps).
 4. Accept/create according to your role permissions.
 
+API note (UI picker follow-up): generate-cases also accepts existing `case_ids`, linked automation-repo file paths, uploaded text/markdown **project documents**, and a `token_budget`, with `POST …/llm/context-preview` and saved **context presets**. See [llm.md](../llm.md#context-selection-245).
+
 ### Cases from a PR or branch diff
 
 1. Link a **GitHub, GitLab, Forgejo, or Gitea** automation repository (Settings → Test automation repositories).

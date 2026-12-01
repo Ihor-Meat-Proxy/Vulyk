@@ -278,6 +278,10 @@ Class | Method | HTTP request | Description
 *DatasetsApi* | [**listDatasets**](docs/DatasetsApi.md#listDatasets) | **GET** /api/v1/projects/{project_id}/datasets | List datasets
 *DatasetsApi* | [**unbindCaseDataset**](docs/DatasetsApi.md#unbindCaseDataset) | **DELETE** /api/v1/projects/{project_id}/cases/{case_id}/dataset | Unbind case dataset
 *DatasetsApi* | [**updateDataset**](docs/DatasetsApi.md#updateDataset) | **PUT** /api/v1/projects/{project_id}/datasets/{dataset_id} | Update dataset
+*DocumentsApi* | [**createProjectDocument**](docs/DocumentsApi.md#createProjectDocument) | **POST** /api/v1/projects/{project_id}/documents | Create project document
+*DocumentsApi* | [**deleteProjectDocument**](docs/DocumentsApi.md#deleteProjectDocument) | **DELETE** /api/v1/projects/{project_id}/documents/{document_id} | Delete project document
+*DocumentsApi* | [**getProjectDocument**](docs/DocumentsApi.md#getProjectDocument) | **GET** /api/v1/projects/{project_id}/documents/{document_id} | Get project document
+*DocumentsApi* | [**listProjectDocuments**](docs/DocumentsApi.md#listProjectDocuments) | **GET** /api/v1/projects/{project_id}/documents | List project documents
 *ExecutionsApi* | [**caseExecutions**](docs/ExecutionsApi.md#caseExecutions) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/executions | Case executions
 *ExecutionsApi* | [**createCampaign**](docs/ExecutionsApi.md#createCampaign) | **POST** /api/v1/projects/{project_id}/campaigns | Create campaign
 *ExecutionsApi* | [**createIteration**](docs/ExecutionsApi.md#createIteration) | **POST** /api/v1/projects/{project_id}/campaigns/{campaign_id}/iterations | Create iteration
@@ -317,17 +321,23 @@ Class | Method | HTTP request | Description
 *LlmApi* | [**askTests**](docs/LlmApi.md#askTests) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests
 *LlmApi* | [**chatConfirm**](docs/LlmApi.md#chatConfirm) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm
 *LlmApi* | [**chatPropose**](docs/LlmApi.md#chatPropose) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose
+*LlmApi* | [**contextPreview**](docs/LlmApi.md#contextPreview) | **POST** /api/v1/projects/{project_id}/llm/context-preview | Context preview
 *LlmApi* | [**createConfig**](docs/LlmApi.md#createConfig) | **POST** /api/v1/projects/{project_id}/llm/configs | Create config
+*LlmApi* | [**createContextPreset**](docs/LlmApi.md#createContextPreset) | **POST** /api/v1/projects/{project_id}/llm/context-presets | Create context preset
 *LlmApi* | [**deleteConfig**](docs/LlmApi.md#deleteConfig) | **DELETE** /api/v1/projects/{project_id}/llm/configs/{config_id} | Delete config
+*LlmApi* | [**deleteContextPreset**](docs/LlmApi.md#deleteContextPreset) | **DELETE** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Delete context preset
 *LlmApi* | [**diffPreview**](docs/LlmApi.md#diffPreview) | **POST** /api/v1/projects/{project_id}/llm/diff-preview | Diff preview
 *LlmApi* | [**generateCases**](docs/LlmApi.md#generateCases) | **POST** /api/v1/projects/{project_id}/llm/generate-cases | Generate cases
 *LlmApi* | [**generateCasesFromDiff**](docs/LlmApi.md#generateCasesFromDiff) | **POST** /api/v1/projects/{project_id}/llm/generate-cases-from-diff | Generate cases from diff
 *LlmApi* | [**generateCode**](docs/LlmApi.md#generateCode) | **POST** /api/v1/projects/{project_id}/llm/generate-code | Generate code
 *LlmApi* | [**getConfig**](docs/LlmApi.md#getConfig) | **GET** /api/v1/projects/{project_id}/llm/configs/{config_id} | Get config
+*LlmApi* | [**getContextPreset**](docs/LlmApi.md#getContextPreset) | **GET** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Get context preset
 *LlmApi* | [**listChatTools**](docs/LlmApi.md#listChatTools) | **GET** /api/v1/llm/chat-tools | List chat tools
 *LlmApi* | [**listConfigs**](docs/LlmApi.md#listConfigs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs
+*LlmApi* | [**listContextPresets**](docs/LlmApi.md#listContextPresets) | **GET** /api/v1/projects/{project_id}/llm/context-presets | List context presets
 *LlmApi* | [**listProviderKinds**](docs/LlmApi.md#listProviderKinds) | **GET** /api/v1/llm/providers | List provider kinds
 *LlmApi* | [**updateConfig**](docs/LlmApi.md#updateConfig) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config
+*LlmApi* | [**updateContextPreset**](docs/LlmApi.md#updateContextPreset) | **PUT** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Update context preset
 *MembershipsApi* | [**deleteMembership**](docs/MembershipsApi.md#deleteMembership) | **DELETE** /api/v1/projects/{project_id}/memberships/{membership_id} | Delete membership
 *MembershipsApi* | [**listMemberships**](docs/MembershipsApi.md#listMemberships) | **GET** /api/v1/projects/{project_id}/memberships | List memberships
 *MembershipsApi* | [**updateMembership**](docs/MembershipsApi.md#updateMembership) | **PUT** /api/v1/projects/{project_id}/memberships/{membership_id} | Update membership
@@ -575,6 +585,7 @@ Class | Method | HTTP request | Description
  - [CreateInviteResponse](docs/CreateInviteResponse.md)
  - [CreateIteration](docs/CreateIteration.md)
  - [CreateLlmConfig](docs/CreateLlmConfig.md)
+ - [CreateLlmContextPreset](docs/CreateLlmContextPreset.md)
  - [CreateOptionList](docs/CreateOptionList.md)
  - [CreateOptionListItem](docs/CreateOptionListItem.md)
  - [CreateOutboundWebhook](docs/CreateOutboundWebhook.md)
@@ -583,6 +594,7 @@ Class | Method | HTTP request | Description
  - [CreateProject](docs/CreateProject.md)
  - [CreateProjectCiToken](docs/CreateProjectCiToken.md)
  - [CreateProjectCiTokenResponse](docs/CreateProjectCiTokenResponse.md)
+ - [CreateProjectDocument](docs/CreateProjectDocument.md)
  - [CreateRequirement](docs/CreateRequirement.md)
  - [CreateRequirementFolder](docs/CreateRequirementFolder.md)
  - [CreateResult](docs/CreateResult.md)
@@ -653,6 +665,11 @@ Class | Method | HTTP request | Description
  - [LinkCaseRequirement](docs/LinkCaseRequirement.md)
  - [ListBranchesBody](docs/ListBranchesBody.md)
  - [LlmConfigPublic](docs/LlmConfigPublic.md)
+ - [LlmContextItemKind](docs/LlmContextItemKind.md)
+ - [LlmContextPreset](docs/LlmContextPreset.md)
+ - [LlmContextPreviewItem](docs/LlmContextPreviewItem.md)
+ - [LlmContextPreviewResponse](docs/LlmContextPreviewResponse.md)
+ - [LlmContextSelection](docs/LlmContextSelection.md)
  - [LoginRequest](docs/LoginRequest.md)
  - [ManualBackupRequest](docs/ManualBackupRequest.md)
  - [Membership](docs/Membership.md)
@@ -693,6 +710,7 @@ Class | Method | HTTP request | Description
  - [Project](docs/Project.md)
  - [ProjectCiTokenPublic](docs/ProjectCiTokenPublic.md)
  - [ProjectDashboard](docs/ProjectDashboard.md)
+ - [ProjectDocument](docs/ProjectDocument.md)
  - [ProjectRole](docs/ProjectRole.md)
  - [ProposedCaseDraft](docs/ProposedCaseDraft.md)
  - [ProposedLinkDraft](docs/ProposedLinkDraft.md)
@@ -791,6 +809,7 @@ Class | Method | HTTP request | Description
  - [UpdateJobList](docs/UpdateJobList.md)
  - [UpdateJobPublic](docs/UpdateJobPublic.md)
  - [UpdateLlmConfig](docs/UpdateLlmConfig.md)
+ - [UpdateLlmContextPreset](docs/UpdateLlmContextPreset.md)
  - [UpdateMeRequest](docs/UpdateMeRequest.md)
  - [UpdateMembership](docs/UpdateMembership.md)
  - [UpdateOptionList](docs/UpdateOptionList.md)

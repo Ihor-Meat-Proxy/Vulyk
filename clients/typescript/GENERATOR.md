@@ -203,6 +203,10 @@ All URIs are relative to *http://localhost*
 *DatasetsApi* | [**listDatasets**](docs/DatasetsApi.md#listdatasets) | **GET** /api/v1/projects/{project_id}/datasets | List datasets
 *DatasetsApi* | [**unbindCaseDataset**](docs/DatasetsApi.md#unbindcasedataset) | **DELETE** /api/v1/projects/{project_id}/cases/{case_id}/dataset | Unbind case dataset
 *DatasetsApi* | [**updateDataset**](docs/DatasetsApi.md#updatedataset) | **PUT** /api/v1/projects/{project_id}/datasets/{dataset_id} | Update dataset
+*DocumentsApi* | [**createProjectDocument**](docs/DocumentsApi.md#createprojectdocument) | **POST** /api/v1/projects/{project_id}/documents | Create project document
+*DocumentsApi* | [**deleteProjectDocument**](docs/DocumentsApi.md#deleteprojectdocument) | **DELETE** /api/v1/projects/{project_id}/documents/{document_id} | Delete project document
+*DocumentsApi* | [**getProjectDocument**](docs/DocumentsApi.md#getprojectdocument) | **GET** /api/v1/projects/{project_id}/documents/{document_id} | Get project document
+*DocumentsApi* | [**listProjectDocuments**](docs/DocumentsApi.md#listprojectdocuments) | **GET** /api/v1/projects/{project_id}/documents | List project documents
 *ExecutionsApi* | [**caseExecutions**](docs/ExecutionsApi.md#caseexecutions) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/executions | Case executions
 *ExecutionsApi* | [**createCampaign**](docs/ExecutionsApi.md#createcampaign) | **POST** /api/v1/projects/{project_id}/campaigns | Create campaign
 *ExecutionsApi* | [**createIteration**](docs/ExecutionsApi.md#createiteration) | **POST** /api/v1/projects/{project_id}/campaigns/{campaign_id}/iterations | Create iteration
@@ -242,17 +246,23 @@ All URIs are relative to *http://localhost*
 *LlmApi* | [**askTests**](docs/LlmApi.md#asktestsoperation) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests
 *LlmApi* | [**chatConfirm**](docs/LlmApi.md#chatconfirmoperation) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm
 *LlmApi* | [**chatPropose**](docs/LlmApi.md#chatproposeoperation) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose
+*LlmApi* | [**contextPreview**](docs/LlmApi.md#contextpreview) | **POST** /api/v1/projects/{project_id}/llm/context-preview | Context preview
 *LlmApi* | [**createConfig**](docs/LlmApi.md#createconfig) | **POST** /api/v1/projects/{project_id}/llm/configs | Create config
+*LlmApi* | [**createContextPreset**](docs/LlmApi.md#createcontextpreset) | **POST** /api/v1/projects/{project_id}/llm/context-presets | Create context preset
 *LlmApi* | [**deleteConfig**](docs/LlmApi.md#deleteconfig) | **DELETE** /api/v1/projects/{project_id}/llm/configs/{config_id} | Delete config
+*LlmApi* | [**deleteContextPreset**](docs/LlmApi.md#deletecontextpreset) | **DELETE** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Delete context preset
 *LlmApi* | [**diffPreview**](docs/LlmApi.md#diffpreviewoperation) | **POST** /api/v1/projects/{project_id}/llm/diff-preview | Diff preview
 *LlmApi* | [**generateCases**](docs/LlmApi.md#generatecasesoperation) | **POST** /api/v1/projects/{project_id}/llm/generate-cases | Generate cases
 *LlmApi* | [**generateCasesFromDiff**](docs/LlmApi.md#generatecasesfromdiffoperation) | **POST** /api/v1/projects/{project_id}/llm/generate-cases-from-diff | Generate cases from diff
 *LlmApi* | [**generateCode**](docs/LlmApi.md#generatecodeoperation) | **POST** /api/v1/projects/{project_id}/llm/generate-code | Generate code
 *LlmApi* | [**getConfig**](docs/LlmApi.md#getconfig) | **GET** /api/v1/projects/{project_id}/llm/configs/{config_id} | Get config
+*LlmApi* | [**getContextPreset**](docs/LlmApi.md#getcontextpreset) | **GET** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Get context preset
 *LlmApi* | [**listChatTools**](docs/LlmApi.md#listchattools) | **GET** /api/v1/llm/chat-tools | List chat tools
 *LlmApi* | [**listConfigs**](docs/LlmApi.md#listconfigs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs
+*LlmApi* | [**listContextPresets**](docs/LlmApi.md#listcontextpresets) | **GET** /api/v1/projects/{project_id}/llm/context-presets | List context presets
 *LlmApi* | [**listProviderKinds**](docs/LlmApi.md#listproviderkinds) | **GET** /api/v1/llm/providers | List provider kinds
 *LlmApi* | [**updateConfig**](docs/LlmApi.md#updateconfig) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config
+*LlmApi* | [**updateContextPreset**](docs/LlmApi.md#updatecontextpreset) | **PUT** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Update context preset
 *MembershipsApi* | [**deleteMembership**](docs/MembershipsApi.md#deletemembership) | **DELETE** /api/v1/projects/{project_id}/memberships/{membership_id} | Delete membership
 *MembershipsApi* | [**listMemberships**](docs/MembershipsApi.md#listmemberships) | **GET** /api/v1/projects/{project_id}/memberships | List memberships
 *MembershipsApi* | [**updateMembership**](docs/MembershipsApi.md#updatemembership) | **PUT** /api/v1/projects/{project_id}/memberships/{membership_id} | Update membership
@@ -500,6 +510,7 @@ All URIs are relative to *http://localhost*
 - [CreateInviteResponse](docs/CreateInviteResponse.md)
 - [CreateIteration](docs/CreateIteration.md)
 - [CreateLlmConfig](docs/CreateLlmConfig.md)
+- [CreateLlmContextPreset](docs/CreateLlmContextPreset.md)
 - [CreateOptionList](docs/CreateOptionList.md)
 - [CreateOptionListItem](docs/CreateOptionListItem.md)
 - [CreateOutboundWebhook](docs/CreateOutboundWebhook.md)
@@ -508,6 +519,7 @@ All URIs are relative to *http://localhost*
 - [CreateProject](docs/CreateProject.md)
 - [CreateProjectCiToken](docs/CreateProjectCiToken.md)
 - [CreateProjectCiTokenResponse](docs/CreateProjectCiTokenResponse.md)
+- [CreateProjectDocument](docs/CreateProjectDocument.md)
 - [CreateRequirement](docs/CreateRequirement.md)
 - [CreateRequirementFolder](docs/CreateRequirementFolder.md)
 - [CreateResult](docs/CreateResult.md)
@@ -578,6 +590,11 @@ All URIs are relative to *http://localhost*
 - [LinkCaseRequirement](docs/LinkCaseRequirement.md)
 - [ListBranchesBody](docs/ListBranchesBody.md)
 - [LlmConfigPublic](docs/LlmConfigPublic.md)
+- [LlmContextItemKind](docs/LlmContextItemKind.md)
+- [LlmContextPreset](docs/LlmContextPreset.md)
+- [LlmContextPreviewItem](docs/LlmContextPreviewItem.md)
+- [LlmContextPreviewResponse](docs/LlmContextPreviewResponse.md)
+- [LlmContextSelection](docs/LlmContextSelection.md)
 - [LoginRequest](docs/LoginRequest.md)
 - [ManualBackupRequest](docs/ManualBackupRequest.md)
 - [Membership](docs/Membership.md)
@@ -618,6 +635,7 @@ All URIs are relative to *http://localhost*
 - [Project](docs/Project.md)
 - [ProjectCiTokenPublic](docs/ProjectCiTokenPublic.md)
 - [ProjectDashboard](docs/ProjectDashboard.md)
+- [ProjectDocument](docs/ProjectDocument.md)
 - [ProjectRole](docs/ProjectRole.md)
 - [ProposedCaseDraft](docs/ProposedCaseDraft.md)
 - [ProposedLinkDraft](docs/ProposedLinkDraft.md)
@@ -716,6 +734,7 @@ All URIs are relative to *http://localhost*
 - [UpdateJobList](docs/UpdateJobList.md)
 - [UpdateJobPublic](docs/UpdateJobPublic.md)
 - [UpdateLlmConfig](docs/UpdateLlmConfig.md)
+- [UpdateLlmContextPreset](docs/UpdateLlmContextPreset.md)
 - [UpdateMeRequest](docs/UpdateMeRequest.md)
 - [UpdateMembership](docs/UpdateMembership.md)
 - [UpdateOptionList](docs/UpdateOptionList.md)

@@ -7,17 +7,23 @@ All URIs are relative to *http://localhost*
 | [**askTests**](LlmApi.md#asktestsoperation) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests |
 | [**chatConfirm**](LlmApi.md#chatconfirmoperation) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm |
 | [**chatPropose**](LlmApi.md#chatproposeoperation) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose |
+| [**contextPreview**](LlmApi.md#contextpreview) | **POST** /api/v1/projects/{project_id}/llm/context-preview | Context preview |
 | [**createConfig**](LlmApi.md#createconfig) | **POST** /api/v1/projects/{project_id}/llm/configs | Create config |
+| [**createContextPreset**](LlmApi.md#createcontextpreset) | **POST** /api/v1/projects/{project_id}/llm/context-presets | Create context preset |
 | [**deleteConfig**](LlmApi.md#deleteconfig) | **DELETE** /api/v1/projects/{project_id}/llm/configs/{config_id} | Delete config |
+| [**deleteContextPreset**](LlmApi.md#deletecontextpreset) | **DELETE** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Delete context preset |
 | [**diffPreview**](LlmApi.md#diffpreviewoperation) | **POST** /api/v1/projects/{project_id}/llm/diff-preview | Diff preview |
 | [**generateCases**](LlmApi.md#generatecasesoperation) | **POST** /api/v1/projects/{project_id}/llm/generate-cases | Generate cases |
 | [**generateCasesFromDiff**](LlmApi.md#generatecasesfromdiffoperation) | **POST** /api/v1/projects/{project_id}/llm/generate-cases-from-diff | Generate cases from diff |
 | [**generateCode**](LlmApi.md#generatecodeoperation) | **POST** /api/v1/projects/{project_id}/llm/generate-code | Generate code |
 | [**getConfig**](LlmApi.md#getconfig) | **GET** /api/v1/projects/{project_id}/llm/configs/{config_id} | Get config |
+| [**getContextPreset**](LlmApi.md#getcontextpreset) | **GET** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Get context preset |
 | [**listChatTools**](LlmApi.md#listchattools) | **GET** /api/v1/llm/chat-tools | List chat tools |
 | [**listConfigs**](LlmApi.md#listconfigs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs |
+| [**listContextPresets**](LlmApi.md#listcontextpresets) | **GET** /api/v1/projects/{project_id}/llm/context-presets | List context presets |
 | [**listProviderKinds**](LlmApi.md#listproviderkinds) | **GET** /api/v1/llm/providers | List provider kinds |
 | [**updateConfig**](LlmApi.md#updateconfig) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config |
+| [**updateContextPreset**](LlmApi.md#updatecontextpreset) | **PUT** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Update context preset |
 
 
 
@@ -237,6 +243,78 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## contextPreview
+
+> LlmContextPreviewResponse contextPreview(projectId, llmContextSelection)
+
+Context preview
+
+### Example
+
+```ts
+import {
+  Configuration,
+  LlmApi,
+} from '@vulyk/client';
+import type { ContextPreviewRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new LlmApi(config);
+
+  const body = {
+    // string | Project id
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // LlmContextSelection
+    llmContextSelection: ...,
+  } satisfies ContextPreviewRequest;
+
+  try {
+    const data = await api.contextPreview(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` | Project id | [Defaults to `undefined`] |
+| **llmContextSelection** | [LlmContextSelection](LlmContextSelection.md) |  | |
+
+### Return type
+
+[**LlmContextPreviewResponse**](LlmContextPreviewResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## createConfig
 
 > LlmConfigPublic createConfig(projectId, createLlmConfig)
@@ -309,6 +387,79 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## createContextPreset
+
+> LlmContextPreset createContextPreset(projectId, createLlmContextPreset)
+
+Create context preset
+
+### Example
+
+```ts
+import {
+  Configuration,
+  LlmApi,
+} from '@vulyk/client';
+import type { CreateContextPresetRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new LlmApi(config);
+
+  const body = {
+    // string
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // CreateLlmContextPreset
+    createLlmContextPreset: ...,
+  } satisfies CreateContextPresetRequest;
+
+  try {
+    const data = await api.createContextPreset(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` |  | [Defaults to `undefined`] |
+| **createLlmContextPreset** | [CreateLlmContextPreset](CreateLlmContextPreset.md) |  | |
+
+### Return type
+
+[**LlmContextPreset**](LlmContextPreset.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **409** | Conflict (RFC 9457 problem+json) |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## deleteConfig
 
 > deleteConfig(projectId, configId)
@@ -358,6 +509,78 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **projectId** | `string` | Project id | [Defaults to `undefined`] |
 | **configId** | `string` | Config id | [Defaults to `undefined`] |
+
+### Return type
+
+`void` (Empty response body)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Deleted |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## deleteContextPreset
+
+> deleteContextPreset(projectId, presetId)
+
+Delete context preset
+
+### Example
+
+```ts
+import {
+  Configuration,
+  LlmApi,
+} from '@vulyk/client';
+import type { DeleteContextPresetRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new LlmApi(config);
+
+  const body = {
+    // string
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string
+    presetId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+  } satisfies DeleteContextPresetRequest;
+
+  try {
+    const data = await api.deleteContextPreset(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` |  | [Defaults to `undefined`] |
+| **presetId** | `string` |  | [Defaults to `undefined`] |
 
 ### Return type
 
@@ -741,6 +964,78 @@ example().catch(console.error);
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
+## getContextPreset
+
+> LlmContextPreset getContextPreset(projectId, presetId)
+
+Get context preset
+
+### Example
+
+```ts
+import {
+  Configuration,
+  LlmApi,
+} from '@vulyk/client';
+import type { GetContextPresetRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new LlmApi(config);
+
+  const body = {
+    // string
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string
+    presetId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+  } satisfies GetContextPresetRequest;
+
+  try {
+    const data = await api.getContextPreset(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` |  | [Defaults to `undefined`] |
+| **presetId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**LlmContextPreset**](LlmContextPreset.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
 ## listChatTools
 
 > listChatTools()
@@ -852,6 +1147,75 @@ example().catch(console.error);
 ### Return type
 
 [**Array&lt;LlmConfigPublic&gt;**](LlmConfigPublic.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listContextPresets
+
+> Array&lt;LlmContextPreset&gt; listContextPresets(projectId)
+
+List context presets
+
+### Example
+
+```ts
+import {
+  Configuration,
+  LlmApi,
+} from '@vulyk/client';
+import type { ListContextPresetsRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new LlmApi(config);
+
+  const body = {
+    // string
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+  } satisfies ListContextPresetsRequest;
+
+  try {
+    const data = await api.listContextPresets(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**Array&lt;LlmContextPreset&gt;**](LlmContextPreset.md)
 
 ### Authorization
 
@@ -1003,6 +1367,82 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## updateContextPreset
+
+> LlmContextPreset updateContextPreset(projectId, presetId, updateLlmContextPreset)
+
+Update context preset
+
+### Example
+
+```ts
+import {
+  Configuration,
+  LlmApi,
+} from '@vulyk/client';
+import type { UpdateContextPresetRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new LlmApi(config);
+
+  const body = {
+    // string
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string
+    presetId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // UpdateLlmContextPreset
+    updateLlmContextPreset: ...,
+  } satisfies UpdateContextPresetRequest;
+
+  try {
+    const data = await api.updateContextPreset(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` |  | [Defaults to `undefined`] |
+| **presetId** | `string` |  | [Defaults to `undefined`] |
+| **updateLlmContextPreset** | [UpdateLlmContextPreset](UpdateLlmContextPreset.md) |  | |
+
+### Return type
+
+[**LlmContextPreset**](LlmContextPreset.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **409** | Conflict (RFC 9457 problem+json) |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

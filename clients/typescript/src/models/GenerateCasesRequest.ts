@@ -20,6 +20,10 @@ import { mapValues } from '../runtime';
  */
 export interface GenerateCasesRequest {
     /**
+     * Existing cases to include as context (#245).
+     */
+    case_ids?: Array<string>;
+    /**
      * 
      */
     config_id?: string | null;
@@ -28,9 +32,33 @@ export interface GenerateCasesRequest {
      */
     count?: number;
     /**
+     * Uploaded project document ids (#245).
+     */
+    document_ids?: Array<string>;
+    /**
+     * 
+     */
+    exclude_paths?: Array<string>;
+    /**
+     * 
+     */
+    file_paths?: Array<string>;
+    /**
+     * 
+     */
+    include_paths?: Array<string>;
+    /**
      * When true, persist generated drafts as cases (still reviewable).
      */
     persist?: boolean;
+    /**
+     * Linked automation repo for indexed file context (#245).
+     */
+    repo_id?: string | null;
+    /**
+     * 
+     */
+    repo_query?: string | null;
     /**
      * 
      */
@@ -43,6 +71,10 @@ export interface GenerateCasesRequest {
      * 
      */
     suite_id?: string | null;
+    /**
+     * Soft token budget when assembling context (default 8000).
+     */
+    token_budget?: number | null;
 }
 
 /**
@@ -62,12 +94,20 @@ export function GenerateCasesRequestFromJSONTyped(json: any, ignoreDiscriminator
     }
     return {
         
+        'case_ids': json['case_ids'] == null ? undefined : json['case_ids'],
         'config_id': json['config_id'] === undefined ? undefined : json['config_id'] === null ? null : json['config_id'],
         'count': json['count'] == null ? undefined : json['count'],
+        'document_ids': json['document_ids'] == null ? undefined : json['document_ids'],
+        'exclude_paths': json['exclude_paths'] == null ? undefined : json['exclude_paths'],
+        'file_paths': json['file_paths'] == null ? undefined : json['file_paths'],
+        'include_paths': json['include_paths'] == null ? undefined : json['include_paths'],
         'persist': json['persist'] == null ? undefined : json['persist'],
+        'repo_id': json['repo_id'] === undefined ? undefined : json['repo_id'] === null ? null : json['repo_id'],
+        'repo_query': json['repo_query'] === undefined ? undefined : json['repo_query'] === null ? null : json['repo_query'],
         'requirement_ids': json['requirement_ids'] == null ? undefined : json['requirement_ids'],
         'requirements_text': json['requirements_text'] == null ? undefined : json['requirements_text'],
         'suite_id': json['suite_id'] === undefined ? undefined : json['suite_id'] === null ? null : json['suite_id'],
+        'token_budget': json['token_budget'] === undefined ? undefined : json['token_budget'] === null ? null : json['token_budget'],
     };
 }
 
@@ -82,12 +122,20 @@ export function GenerateCasesRequestToJSONTyped(value?: GenerateCasesRequest | n
 
     return {
         
+        'case_ids': value['case_ids'],
         'config_id': value['config_id'],
         'count': value['count'],
+        'document_ids': value['document_ids'],
+        'exclude_paths': value['exclude_paths'],
+        'file_paths': value['file_paths'],
+        'include_paths': value['include_paths'],
         'persist': value['persist'],
+        'repo_id': value['repo_id'],
+        'repo_query': value['repo_query'],
         'requirement_ids': value['requirement_ids'],
         'requirements_text': value['requirements_text'],
         'suite_id': value['suite_id'],
+        'token_budget': value['token_budget'],
     };
 }
 

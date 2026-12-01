@@ -13,6 +13,7 @@ from vulyk_client.api.config_api import ConfigApi
 from vulyk_client.api.configurations_api import ConfigurationsApi
 from vulyk_client.api.custom_fields_api import CustomFieldsApi
 from vulyk_client.api.datasets_api import DatasetsApi
+from vulyk_client.api.documents_api import DocumentsApi
 from vulyk_client.api.executions_api import ExecutionsApi
 from vulyk_client.api.imports_api import ImportsApi
 from vulyk_client.api.ingest_api import IngestApi
