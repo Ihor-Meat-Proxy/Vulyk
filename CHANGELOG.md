@@ -14,7 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   project ingest; `report` kept as compat alias), and `export`
   (case PDF / bulk cases / report CSV|PDF). Shared `--api-url` /
   `--token` / `--json` globals and `--project` id-or-key resolution (Part of
-  #239; SDK generation is a follow-up).
+  #239).
+
+- **Generated API clients** — committed TypeScript (`@vulyk/client`), Python
+  (`vulyk_client`), and Java (`io.github.vulyk:vulyk-client`) SDKs under
+  `clients/`, regenerated from `docs/api/openapi.json` via OpenAPI Generator
+  `v7.28.0` (`./scripts/generate-clients.sh`) with CI drift check
+  (`./scripts/check-clients-drift.sh`). AGPL-3.0 scaffolding only — not
+  published to npm/PyPI/Maven in this change (Closes #239).
 
 - **Configurations / matrix runs (API)** — project-scoped configuration groups
   and configurations (with variables) under

@@ -1,0 +1,48 @@
+# Shared OpenAPI Generator settings for Vulyk API clients.
+# Invoked by ./scripts/generate-clients.sh (Docker image or local JAR).
+#
+# Pin: openapitools/openapi-generator-cli:v7.28.0
+# Spec: docs/api/openapi.json (OpenAPI 3.1) — preprocess uniquifies duplicate
+# operationIds before codegen (see scripts/openapi_codegen_preprocess.py).
+
+openapi-generator-version: "7.28.0"
+docker-image: "openapitools/openapi-generator-cli:v7.28.0"
+
+# Generators and package coordinates
+languages:
+  typescript:
+    generator: typescript-fetch
+    output: typescript
+    additional-properties:
+      - npmName=@vulyk/client
+      - supportsES6=true
+      - typescriptThreePlus=true
+      - withInterfaces=true
+      - enumPropertyNaming=original
+      - modelPropertyNaming=original
+      - hideGenerationTimestamp=true
+      - licenseName=AGPL-3.0-only
+  python:
+    generator: python
+    output: python
+    additional-properties:
+      - packageName=vulyk_client
+      - projectName=vulyk-client
+      - packageVersion=FROM_VERSION
+      - hideGenerationTimestamp=true
+      - library=urllib3
+  java:
+    generator: java
+    output: java
+    library: okhttp-gson
+    additional-properties:
+      - groupId=io.github.vulyk
+      - artifactId=vulyk-client
+      - apiPackage=io.github.vulyk.client.api
+      - modelPackage=io.github.vulyk.client.model
+      - invokerPackage=io.github.vulyk.client
+      - hideGenerationTimestamp=true
+      - serializationLibrary=gson
+      - dateLibrary=java8
+      - licenseName=GNU Affero General Public License v3.0
+      - licenseUrl=https://www.gnu.org/licenses/agpl-3.0.html

@@ -48,7 +48,9 @@ SCRIPTS=(
 for optional in \
   scripts/check-openapi-drift.sh \
   scripts/generate-openapi.sh \
-  scripts/check-bundle-size.sh
+  scripts/check-bundle-size.sh \
+  scripts/generate-clients.sh \
+  scripts/check-clients-drift.sh
 do
   if [[ -f "${optional}" ]]; then
     SCRIPTS+=("${optional}")

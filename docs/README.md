@@ -50,6 +50,7 @@ Help rendered in the product at `/docs`:
 | Doc | Topic |
 |-----|-------|
 | [api.md](api.md) | HTTP API overview (OpenAPI at `/api/docs`) |
+| [clients/README.md](../clients/README.md) | Generated TypeScript / Python / Java API clients |
 | [auth-and-rbac.md](auth-and-rbac.md) | Auth modes, JWT/sessions/tokens, RBAC |
 | [guides/ci-integration.md](guides/ci-integration.md) | CI reporting + **Run in CI** |
 | [guides/framework-examples.md](guides/framework-examples.md) | Selenide / pytest / Playwright samples on every CI |

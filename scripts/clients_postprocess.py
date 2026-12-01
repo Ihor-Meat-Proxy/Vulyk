@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Post-process generated API clients (license / private markers)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def patch_typescript_package(path: Path, version: str) -> None:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["name"] = "@vulyk/client"
+    data["version"] = version
+    data["private"] = True
+    data["license"] = "AGPL-3.0-only"
+    data["description"] = (
+        "Generated Vulyk HTTP API client (typescript-fetch). "
+        "Not published to npm from this repository."
+    )
+    data["repository"] = {
+        "type": "git",
+        "url": "https://github.com/Ihor-Meat-Proxy/Vulyk.git",
+        "directory": "clients/typescript",
+    }
+    scripts = data.get("scripts") or {}
+    scripts.pop("prepare", None)
+    data["scripts"] = scripts
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def patch_python_pyproject(path: Path, version: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(
+        r'(?m)^version\s*=\s*["\'].*["\']',
+        f'version = "{version}"',
+        text,
+        count=1,
+    )
+    # Prefer SPDX AGPL-3.0-only; generators often emit AGPL-3.0.
+    text = re.sub(
+        r'(?m)^license\s*=\s*\{\s*text\s*=\s*["\'][^"\']*["\']\s*\}',
+        'license = { text = "AGPL-3.0-only" }',
+        text,
+        count=1,
+    )
+    # README.md is renamed to GENERATOR.md by generate-clients.sh.
+    text = re.sub(
+        r'(?m)^readme\s*=\s*["\']README\.md["\']',
+        'readme = "GENERATOR.md"',
+        text,
+        count=1,
+    )
+    if "Private :: Do Not Upload" not in text:
+        # Insert a classifiers table when the generator omitted one.
+        if "classifiers = [" not in text:
+            text = text.replace(
+                "requires-python",
+                'classifiers = [\n'
+                '  "Private :: Do Not Upload",\n'
+                '  "License :: OSI Approved :: GNU Affero General Public License v3",\n'
+                "]\nrequires-python",
+                1,
+            )
+        else:
+            text = text.replace(
+                "classifiers = [",
+                'classifiers = [\n'
+                '    "Private :: Do Not Upload",\n'
+                '    "License :: OSI Approved :: GNU Affero General Public License v3",',
+                1,
+            )
+    path.write_text(text, encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("kind", choices=("typescript-package", "python-pyproject"))
+    parser.add_argument("path", type=Path)
+    parser.add_argument("version")
+    args = parser.parse_args()
+    if not args.path.is_file():
+        print(f"error: missing {args.path}", file=sys.stderr)
+        return 1
+    if args.kind == "typescript-package":
+        patch_typescript_package(args.path, args.version)
+    else:
+        patch_python_pyproject(args.path, args.version)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
