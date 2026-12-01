@@ -2023,6 +2023,48 @@ export type Defect = {
   external_url: string
   title: string
   status: string
+  metadata?: Record<string, unknown>
+  created_at?: string
+  updated_at?: string
+  case_key?: string | null
+  case_title?: string | null
+  integration_name?: string | null
+  integration_kind?: string | null
+}
+
+export type ListDefectsParams = {
+  status?: string
+  case_id?: string
+  result_id?: string
+  integration_id?: string
+  q?: string
+  limit?: number
+  offset?: number
+}
+
+export type CreateDefectBody = {
+  integration_id: string
+  title: string
+  description?: string
+  steps_to_reproduce?: string
+  result_id?: string | null
+  case_id?: string | null
+}
+
+export type LinkDefectBody = {
+  title: string
+  external_key?: string | null
+  external_url?: string
+  integration_id?: string | null
+  result_id?: string | null
+  case_id?: string | null
+  status?: string | null
+}
+
+export type UpdateDefectBody = {
+  title?: string
+  status?: string
+  metadata?: Record<string, unknown>
 }
 
 export type StatusCounts = {
@@ -3492,8 +3534,37 @@ export const api = {
     ),
   listIntegrations: (projectId: string) =>
     request<IntegrationPublic[]>(`/api/v1/projects/${projectId}/integrations`),
-  listDefects: (projectId: string) =>
-    request<Defect[]>(`/api/v1/projects/${projectId}/defects`),
+  listDefects: (projectId: string, params: ListDefectsParams = {}) => {
+    const q = new URLSearchParams()
+    if (params.status) q.set('status', params.status)
+    if (params.case_id) q.set('case_id', params.case_id)
+    if (params.result_id) q.set('result_id', params.result_id)
+    if (params.integration_id) q.set('integration_id', params.integration_id)
+    if (params.q) q.set('q', params.q)
+    if (params.limit != null) q.set('limit', String(params.limit))
+    if (params.offset != null) q.set('offset', String(params.offset))
+    const qs = q.toString()
+    return request<Defect[]>(
+      `/api/v1/projects/${projectId}/defects${qs ? `?${qs}` : ''}`,
+    )
+  },
+  getDefect: (projectId: string, defectId: string) =>
+    request<Defect>(`/api/v1/projects/${projectId}/defects/${defectId}`),
+  createDefect: (projectId: string, body: CreateDefectBody) =>
+    request<Defect>(`/api/v1/projects/${projectId}/defects`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  linkDefect: (projectId: string, body: LinkDefectBody) =>
+    request<Defect>(`/api/v1/projects/${projectId}/defects:link`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateDefect: (projectId: string, defectId: string, body: UpdateDefectBody) =>
+    request<Defect>(`/api/v1/projects/${projectId}/defects/${defectId}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
 
   listLlmProviders: () => request<ProviderKindInfo[]>('/api/v1/llm/providers'),
   listLlmConfigs: (projectId: string) =>

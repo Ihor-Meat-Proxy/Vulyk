@@ -15,6 +15,10 @@ import {
 } from '../lib/datasetRowLabels'
 import { resolveRunConfigurationLabels } from '../lib/runConfigurationLabels'
 import { CiPipelineLink } from '../components/CiRunBadges'
+import {
+  FileDefectDialog,
+  type FileDefectPrefill,
+} from '../components/FileDefectDialog'
 import { FileDropZone } from '../components/FileDropZone'
 import { StatusActionButton, StatusBadge } from '../components/StatusBadge'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
@@ -70,6 +74,10 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   const navigate = useNavigate()
   const { t } = useI18n()
   const { confirmAsync, confirmDialog } = useConfirmDialog()
+  const [defectDialogOpen, setDefectDialogOpen] = useState(false)
+  const [defectPrefill, setDefectPrefill] = useState<
+    FileDefectPrefill | undefined
+  >()
   const { can } = useProjectPermissions(projectId)
   const canAbandon = can('delete_project')
   const [detail, setDetail] = useState<TestRunDetail | null>(null)
@@ -919,10 +927,46 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                   {t('runs.attachNote')}
                 </button>
               )}
+              {active.latest_result &&
+              ['failed', 'blocked', 'error'].includes(
+                active.latest_result.result.status.toLowerCase(),
+              ) &&
+              can('create_edit_cases') ? (
+                <button
+                  type="button"
+                  className="btn secondary"
+                  onClick={() => {
+                    const result = active.latest_result!.result
+                    setDefectPrefill({
+                      title: `${active.item.case_key}: ${active.item.case_title}`,
+                      steps_to_reproduce: result.message || '',
+                      result_id: result.id,
+                      case_id: result.case_id ?? active.item.item.case_id,
+                      case_key: active.item.case_key,
+                    })
+                    setDefectDialogOpen(true)
+                  }}
+                  {...testIdProps(TestIds.executionFileDefectButton)}
+                >
+                  {t('defects.fileFromFailure')}
+                </button>
+              ) : null}
             </div>
           </>
         )}
       </div>
+      {projectId ? (
+        <FileDefectDialog
+          projectId={projectId}
+          open={defectDialogOpen}
+          mode="create"
+          prefill={defectPrefill}
+          onClose={() => setDefectDialogOpen(false)}
+          onSaved={() => {
+            setNotice(t('defects.fileFromFailure'))
+          }}
+        />
+      ) : null}
       {confirmDialog}
     </div>
   )

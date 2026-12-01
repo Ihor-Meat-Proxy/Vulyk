@@ -7999,6 +7999,65 @@
             }
           ],
           "key": "VQA-382"
+        },
+        {
+          "title": {
+            "en": "Defects page: link existing and close",
+            "uk": "Defects page: link existing and close",
+            "fr": "Defects page: link existing and close",
+            "es": "Defects page: link existing and close",
+            "de": "Defects page: link existing and close"
+          },
+          "description": {
+            "en": "Playwright: defects.spec.ts — link existing defect and close it.",
+            "uk": "Playwright: defects.spec.ts — link existing defect and close it.",
+            "fr": "Playwright: defects.spec.ts — link existing defect and close it.",
+            "es": "Playwright: defects.spec.ts — link existing defect and close it.",
+            "de": "Playwright: defects.spec.ts — link existing defect and close it."
+          },
+          "precondition": {
+            "en": "Isolated e2e stack; seeded admin.",
+            "uk": "Isolated e2e stack; seeded admin.",
+            "fr": "Isolated e2e stack; seeded admin.",
+            "es": "Isolated e2e stack; seeded admin.",
+            "de": "Isolated e2e stack; seeded admin."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "defects"
+          ],
+          "external_key": "e2e:defects.spec.ts defects page link existing and close",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test defects.spec.ts -g \"defects page link existing and close\"",
+                "uk": "Run npx playwright test defects.spec.ts -g \"defects page link existing and close\"",
+                "fr": "Run npx playwright test defects.spec.ts -g \"defects page link existing and close\"",
+                "es": "Run npx playwright test defects.spec.ts -g \"defects page link existing and close\"",
+                "de": "Run npx playwright test defects.spec.ts -g \"defects page link existing and close\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-383"
         }
       ]
     }
