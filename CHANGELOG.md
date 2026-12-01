@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Defects API (page-ready)** — enriched `DefectView` list/get with filters
+  (`status`, `case_id`, `result_id`, `integration_id`, `q`),
+  `POST …/defects:link` for existing remote issues, local `PUT` status/title
+  update, and hardened create-from-failure (`result_id` must belong to the
+  project; auto-fills `case_id` + steps from the result message). Dedicated
+  `defects` OpenAPI tag. Migration `20261201154500_defects_list_indexes.sql`
+  (Part of #242).
+
 - **Milestones / releases (API + UI)** — project-scoped `milestones` with `kind`
   (`milestone`|`release`) and `status` (`open`|`closed`). CRUD under
   `/api/v1/projects/{id}/milestones`, plus

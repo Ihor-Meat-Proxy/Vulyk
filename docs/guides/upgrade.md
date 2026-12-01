@@ -464,6 +464,14 @@ and nullable `milestone_id` on `test_plans`, `test_runs`, and `campaigns`
 `install.sh upgrade` / Helm migrate Job. Existing plans/runs/campaigns remain
 valid with `milestone_id` NULL.
 
+### Defects list indexes (#242)
+
+Forward migration `20261201154500_defects_list_indexes.sql` adds filter indexes
+on the existing `defects` table (`status`, `case_id`, `integration_id`) and a
+partial unique index on `(project_id, integration_id, external_key)` when a key
+is present. No new `.env` keys. Applied automatically by `install.sh upgrade` /
+Helm migrate Job.
+
 ## Web image build context
 
 The `vulyk-web` image is built from the **repository root** (`docker build -f frontend/Dockerfile .`)

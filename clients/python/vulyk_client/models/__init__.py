@@ -177,6 +177,7 @@ from vulyk_client.models.dataset_row_view import DatasetRowView
 from vulyk_client.models.dataset_summary import DatasetSummary
 from vulyk_client.models.defect import Defect
 from vulyk_client.models.defect_draft import DefectDraft
+from vulyk_client.models.defect_view import DefectView
 from vulyk_client.models.delete_requirement_folder_query import DeleteRequirementFolderQuery
 from vulyk_client.models.delete_suite_query import DeleteSuiteQuery
 from vulyk_client.models.diff_compare_result import DiffCompareResult
@@ -222,7 +223,9 @@ from vulyk_client.models.iteration_status_counts import IterationStatusCounts
 from vulyk_client.models.job import Job
 from vulyk_client.models.legacy_error_detail import LegacyErrorDetail
 from vulyk_client.models.link_case_requirement import LinkCaseRequirement
+from vulyk_client.models.link_defect_request import LinkDefectRequest
 from vulyk_client.models.list_branches_body import ListBranchesBody
+from vulyk_client.models.list_defects_query import ListDefectsQuery
 from vulyk_client.models.llm_config_public import LlmConfigPublic
 from vulyk_client.models.llm_context_item_kind import LlmContextItemKind
 from vulyk_client.models.llm_context_preset import LlmContextPreset
@@ -370,6 +373,7 @@ from vulyk_client.models.update_configuration_group import UpdateConfigurationGr
 from vulyk_client.models.update_custom_field import UpdateCustomField
 from vulyk_client.models.update_custom_field_definition import UpdateCustomFieldDefinition
 from vulyk_client.models.update_dataset import UpdateDataset
+from vulyk_client.models.update_defect_request import UpdateDefectRequest
 from vulyk_client.models.update_field_response import UpdateFieldResponse
 from vulyk_client.models.update_instance_settings import UpdateInstanceSettings
 from vulyk_client.models.update_integration import UpdateIntegration

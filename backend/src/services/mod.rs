@@ -18,6 +18,7 @@ pub mod config_bundle;
 pub mod configurations;
 pub mod custom_fields;
 pub mod datasets;
+pub mod defects;
 pub mod display_ids;
 pub mod egress;
 pub mod ingest;

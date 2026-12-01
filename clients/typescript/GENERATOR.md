@@ -204,6 +204,11 @@ All URIs are relative to *http://localhost*
 *DatasetsApi* | [**listDatasets**](docs/DatasetsApi.md#listdatasets) | **GET** /api/v1/projects/{project_id}/datasets | List datasets
 *DatasetsApi* | [**unbindCaseDataset**](docs/DatasetsApi.md#unbindcasedataset) | **DELETE** /api/v1/projects/{project_id}/cases/{case_id}/dataset | Unbind case dataset
 *DatasetsApi* | [**updateDataset**](docs/DatasetsApi.md#updatedataset) | **PUT** /api/v1/projects/{project_id}/datasets/{dataset_id} | Update dataset
+*DefectsApi* | [**createDefect**](docs/DefectsApi.md#createdefectoperation) | **POST** /api/v1/projects/{project_id}/defects | Create defect
+*DefectsApi* | [**getDefect**](docs/DefectsApi.md#getdefect) | **GET** /api/v1/projects/{project_id}/defects/{defect_id} | Get defect
+*DefectsApi* | [**linkDefect**](docs/DefectsApi.md#linkdefectoperation) | **POST** /api/v1/projects/{project_id}/defects:link | Link defect
+*DefectsApi* | [**listDefects**](docs/DefectsApi.md#listdefects) | **GET** /api/v1/projects/{project_id}/defects | List defects
+*DefectsApi* | [**updateDefect**](docs/DefectsApi.md#updatedefectoperation) | **PUT** /api/v1/projects/{project_id}/defects/{defect_id} | Update defect
 *DocumentsApi* | [**createProjectDocument**](docs/DocumentsApi.md#createprojectdocument) | **POST** /api/v1/projects/{project_id}/documents | Create project document
 *DocumentsApi* | [**deleteProjectDocument**](docs/DocumentsApi.md#deleteprojectdocument) | **DELETE** /api/v1/projects/{project_id}/documents/{document_id} | Delete project document
 *DocumentsApi* | [**getProjectDocument**](docs/DocumentsApi.md#getprojectdocument) | **GET** /api/v1/projects/{project_id}/documents/{document_id} | Get project document
@@ -234,12 +239,10 @@ All URIs are relative to *http://localhost*
 *IngestApi* | [**bulkResults**](docs/IngestApi.md#bulkresultsoperation) | **POST** /api/v1/runs/{id}/results:bulk | Bulk results
 *IngestApi* | [**ingest**](docs/IngestApi.md#ingestoperation) | **POST** /api/v1/runs/{id}/ingest | Ingest
 *IngestApi* | [**pipelineIngest**](docs/IngestApi.md#pipelineingestoperation) | **POST** /api/v1/projects/{project_id}/ingest | Pipeline ingest
-*IntegrationsApi* | [**createDefect**](docs/IntegrationsApi.md#createdefectoperation) | **POST** /api/v1/projects/{project_id}/defects | Create defect
 *IntegrationsApi* | [**createIntegrationProjectsIntegrations**](docs/IntegrationsApi.md#createintegrationprojectsintegrations) | **POST** /api/v1/projects/{project_id}/integrations | Create integration
 *IntegrationsApi* | [**deleteIntegrationProjectsIntegrations**](docs/IntegrationsApi.md#deleteintegrationprojectsintegrations) | **DELETE** /api/v1/projects/{project_id}/integrations/{id} | Delete integration
 *IntegrationsApi* | [**getIntegration**](docs/IntegrationsApi.md#getintegration) | **GET** /api/v1/projects/{project_id}/integrations/{id} | Get integration
 *IntegrationsApi* | [**importRemoteRequirements**](docs/IntegrationsApi.md#importremoterequirements) | **POST** /api/v1/projects/{project_id}/integrations/{id}/requirements:import | Import remote requirements
-*IntegrationsApi* | [**listDefects**](docs/IntegrationsApi.md#listdefects) | **GET** /api/v1/projects/{project_id}/defects | List defects
 *IntegrationsApi* | [**listIntegrationsProjectsIntegrations**](docs/IntegrationsApi.md#listintegrationsprojectsintegrations) | **GET** /api/v1/projects/{project_id}/integrations | List integrations
 *IntegrationsApi* | [**searchRemoteRequirements**](docs/IntegrationsApi.md#searchremoterequirements) | **GET** /api/v1/projects/{project_id}/integrations/{id}/requirements:search | Search remote requirements
 *IntegrationsApi* | [**updateIntegration**](docs/IntegrationsApi.md#updateintegration) | **PUT** /api/v1/projects/{project_id}/integrations/{id} | Update integration
@@ -554,6 +557,7 @@ All URIs are relative to *http://localhost*
 - [DatasetSummary](docs/DatasetSummary.md)
 - [Defect](docs/Defect.md)
 - [DefectDraft](docs/DefectDraft.md)
+- [DefectView](docs/DefectView.md)
 - [DeleteRequirementFolderQuery](docs/DeleteRequirementFolderQuery.md)
 - [DeleteSuiteQuery](docs/DeleteSuiteQuery.md)
 - [DiffCompareResult](docs/DiffCompareResult.md)
@@ -599,7 +603,9 @@ All URIs are relative to *http://localhost*
 - [Job](docs/Job.md)
 - [LegacyErrorDetail](docs/LegacyErrorDetail.md)
 - [LinkCaseRequirement](docs/LinkCaseRequirement.md)
+- [LinkDefectRequest](docs/LinkDefectRequest.md)
 - [ListBranchesBody](docs/ListBranchesBody.md)
+- [ListDefectsQuery](docs/ListDefectsQuery.md)
 - [LlmConfigPublic](docs/LlmConfigPublic.md)
 - [LlmContextItemKind](docs/LlmContextItemKind.md)
 - [LlmContextPreset](docs/LlmContextPreset.md)
@@ -748,6 +754,7 @@ All URIs are relative to *http://localhost*
 - [UpdateCustomField](docs/UpdateCustomField.md)
 - [UpdateCustomFieldDefinition](docs/UpdateCustomFieldDefinition.md)
 - [UpdateDataset](docs/UpdateDataset.md)
+- [UpdateDefectRequest](docs/UpdateDefectRequest.md)
 - [UpdateFieldResponse](docs/UpdateFieldResponse.md)
 - [UpdateInstanceSettings](docs/UpdateInstanceSettings.md)
 - [UpdateIntegration](docs/UpdateIntegration.md)

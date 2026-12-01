@@ -57,8 +57,10 @@ tags:
   name: webhooks
 - description: Requirements and traceability
   name: requirements
-- description: ALM integrations and defects
+- description: ALM integrations
   name: integrations
+- description: Defects linked to results/cases; create via ALM or link existing (#242)
+  name: defects
 - description: Case importers
   name: imports
 - description: Case tags
@@ -5552,8 +5554,7 @@ paths:
     get:
       operationId: list_defects
       parameters:
-      - description: Project id
-        explode: false
+      - explode: false
         in: path
         name: project_id
         required: true
@@ -5561,28 +5562,81 @@ paths:
           format: uuid
           type: string
         style: simple
+      - explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: case_id
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: result_id
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: integration_id
+        required: false
+        schema:
+          format: uuid
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: q
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          format: int64
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          format: int64
+          type: integer
+        style: form
       responses:
         "200":
           content:
             application/json:
               schema:
                 items:
-                  $ref: "#/components/schemas/Defect"
+                  $ref: "#/components/schemas/DefectView"
                 type: array
                 default: null
-          description: OK
+          description: Defects
       security:
       - bearer_auth: []
       summary: List defects
       tags:
-      - integrations
+      - defects
       x-accepts:
       - application/json
     post:
       operationId: create_defect
       parameters:
-      - description: Project id
-        explode: false
+      - explode: false
         in: path
         name: project_id
         required: true
@@ -5601,13 +5655,120 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Defect"
-          description: OK
+                $ref: "#/components/schemas/DefectView"
+          description: Created
       security:
       - bearer_auth: []
       summary: Create defect
       tags:
-      - integrations
+      - defects
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/projects/{project_id}/defects/{defect_id}:
+    get:
+      operationId: get_defect
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: defect_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DefectView"
+          description: Defect
+      security:
+      - bearer_auth: []
+      summary: Get defect
+      tags:
+      - defects
+      x-accepts:
+      - application/json
+    put:
+      operationId: update_defect
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: defect_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDefectRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DefectView"
+          description: Updated
+      security:
+      - bearer_auth: []
+      summary: Update defect
+      tags:
+      - defects
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/projects/{project_id}/defects:link:
+    post:
+      operationId: link_defect
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LinkDefectRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DefectView"
+          description: Linked
+      security:
+      - bearer_auth: []
+      summary: Link defect
+      tags:
+      - defects
       x-content-type: application/json
       x-accepts:
       - application/json
@@ -17030,19 +17191,6 @@ components:
       - updated_at
       - usage_count
     Defect:
-      example:
-        case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        created_at: 2000-01-23T04:56:07.000+00:00
-        external_key: external_key
-        external_url: external_url
-        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        integration_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        metadata: ""
-        project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        result_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        status: status
-        title: title
-        updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
         case_id:
           format: uuid
@@ -17103,6 +17251,81 @@ components:
           type: string
       required:
       - title
+    DefectView:
+      description: Enriched defect row for the Defects page (#242).
+      example:
+        case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        case_key: case_key
+        case_title: case_title
+        created_at: 2000-01-23T04:56:07.000+00:00
+        external_key: external_key
+        external_url: external_url
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        integration_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        integration_kind: integration_kind
+        integration_name: integration_name
+        metadata: ""
+        project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        result_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        status: status
+        title: title
+        updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        case_id:
+          format: uuid
+          nullable: true
+          type: string
+        case_key:
+          nullable: true
+          type: string
+        case_title:
+          nullable: true
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        external_key:
+          nullable: true
+          type: string
+        external_url:
+          type: string
+        id:
+          format: uuid
+          type: string
+        integration_id:
+          format: uuid
+          nullable: true
+          type: string
+        integration_kind:
+          nullable: true
+          type: string
+        integration_name:
+          nullable: true
+          type: string
+        metadata: {}
+        project_id:
+          format: uuid
+          type: string
+        result_id:
+          format: uuid
+          nullable: true
+          type: string
+        status:
+          type: string
+        title:
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - external_url
+      - id
+      - metadata
+      - project_id
+      - status
+      - title
+      - updated_at
     DeleteRequirementFolderQuery:
       description: Options when deleting a non-empty requirement folder.
       properties:
@@ -19291,6 +19514,41 @@ components:
       required:
       - case_id
       - requirement_id
+    LinkDefectRequest:
+      description: Record an existing remote issue without calling ALM create (#242).
+      example:
+        case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        external_key: external_key
+        external_url: external_url
+        integration_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        result_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        status: status
+        title: title
+      properties:
+        case_id:
+          format: uuid
+          nullable: true
+          type: string
+        external_key:
+          nullable: true
+          type: string
+        external_url:
+          type: string
+        integration_id:
+          format: uuid
+          nullable: true
+          type: string
+        result_id:
+          format: uuid
+          nullable: true
+          type: string
+        status:
+          nullable: true
+          type: string
+        title:
+          type: string
+      required:
+      - title
     ListBranchesBody:
       description: List branches from unsaved form values.
       example:
@@ -19317,6 +19575,32 @@ components:
       required:
       - provider
       - remote_url
+    ListDefectsQuery:
+      properties:
+        case_id:
+          format: uuid
+          nullable: true
+          type: string
+        integration_id:
+          format: uuid
+          nullable: true
+          type: string
+        limit:
+          format: int64
+          type: integer
+        offset:
+          format: int64
+          type: integer
+        q:
+          nullable: true
+          type: string
+        result_id:
+          format: uuid
+          nullable: true
+          type: string
+        status:
+          nullable: true
+          type: string
     LlmConfigPublic:
       example:
         base_url: base_url
@@ -25732,6 +26016,22 @@ components:
           nullable: true
           type: array
           default: null
+    UpdateDefectRequest:
+      example:
+        metadata: {}
+        status: status
+        title: title
+      properties:
+        metadata:
+          type: object
+        status:
+          nullable: true
+          type: string
+        title:
+          nullable: true
+          type: string
+      required:
+      - metadata
     UpdateFieldResponse:
       example:
         field:

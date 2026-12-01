@@ -279,6 +279,11 @@ Class | Method | HTTP request | Description
 *DatasetsApi* | [**listDatasets**](docs/DatasetsApi.md#listDatasets) | **GET** /api/v1/projects/{project_id}/datasets | List datasets
 *DatasetsApi* | [**unbindCaseDataset**](docs/DatasetsApi.md#unbindCaseDataset) | **DELETE** /api/v1/projects/{project_id}/cases/{case_id}/dataset | Unbind case dataset
 *DatasetsApi* | [**updateDataset**](docs/DatasetsApi.md#updateDataset) | **PUT** /api/v1/projects/{project_id}/datasets/{dataset_id} | Update dataset
+*DefectsApi* | [**createDefect**](docs/DefectsApi.md#createDefect) | **POST** /api/v1/projects/{project_id}/defects | Create defect
+*DefectsApi* | [**getDefect**](docs/DefectsApi.md#getDefect) | **GET** /api/v1/projects/{project_id}/defects/{defect_id} | Get defect
+*DefectsApi* | [**linkDefect**](docs/DefectsApi.md#linkDefect) | **POST** /api/v1/projects/{project_id}/defects:link | Link defect
+*DefectsApi* | [**listDefects**](docs/DefectsApi.md#listDefects) | **GET** /api/v1/projects/{project_id}/defects | List defects
+*DefectsApi* | [**updateDefect**](docs/DefectsApi.md#updateDefect) | **PUT** /api/v1/projects/{project_id}/defects/{defect_id} | Update defect
 *DocumentsApi* | [**createProjectDocument**](docs/DocumentsApi.md#createProjectDocument) | **POST** /api/v1/projects/{project_id}/documents | Create project document
 *DocumentsApi* | [**deleteProjectDocument**](docs/DocumentsApi.md#deleteProjectDocument) | **DELETE** /api/v1/projects/{project_id}/documents/{document_id} | Delete project document
 *DocumentsApi* | [**getProjectDocument**](docs/DocumentsApi.md#getProjectDocument) | **GET** /api/v1/projects/{project_id}/documents/{document_id} | Get project document
@@ -309,12 +314,10 @@ Class | Method | HTTP request | Description
 *IngestApi* | [**bulkResults**](docs/IngestApi.md#bulkResults) | **POST** /api/v1/runs/{id}/results:bulk | Bulk results
 *IngestApi* | [**ingest**](docs/IngestApi.md#ingest) | **POST** /api/v1/runs/{id}/ingest | Ingest
 *IngestApi* | [**pipelineIngest**](docs/IngestApi.md#pipelineIngest) | **POST** /api/v1/projects/{project_id}/ingest | Pipeline ingest
-*IntegrationsApi* | [**createDefect**](docs/IntegrationsApi.md#createDefect) | **POST** /api/v1/projects/{project_id}/defects | Create defect
 *IntegrationsApi* | [**createIntegrationProjectsIntegrations**](docs/IntegrationsApi.md#createIntegrationProjectsIntegrations) | **POST** /api/v1/projects/{project_id}/integrations | Create integration
 *IntegrationsApi* | [**deleteIntegrationProjectsIntegrations**](docs/IntegrationsApi.md#deleteIntegrationProjectsIntegrations) | **DELETE** /api/v1/projects/{project_id}/integrations/{id} | Delete integration
 *IntegrationsApi* | [**getIntegration**](docs/IntegrationsApi.md#getIntegration) | **GET** /api/v1/projects/{project_id}/integrations/{id} | Get integration
 *IntegrationsApi* | [**importRemoteRequirements**](docs/IntegrationsApi.md#importRemoteRequirements) | **POST** /api/v1/projects/{project_id}/integrations/{id}/requirements:import | Import remote requirements
-*IntegrationsApi* | [**listDefects**](docs/IntegrationsApi.md#listDefects) | **GET** /api/v1/projects/{project_id}/defects | List defects
 *IntegrationsApi* | [**listIntegrationsProjectsIntegrations**](docs/IntegrationsApi.md#listIntegrationsProjectsIntegrations) | **GET** /api/v1/projects/{project_id}/integrations | List integrations
 *IntegrationsApi* | [**searchRemoteRequirements**](docs/IntegrationsApi.md#searchRemoteRequirements) | **GET** /api/v1/projects/{project_id}/integrations/{id}/requirements:search | Search remote requirements
 *IntegrationsApi* | [**updateIntegration**](docs/IntegrationsApi.md#updateIntegration) | **PUT** /api/v1/projects/{project_id}/integrations/{id} | Update integration
@@ -629,6 +632,7 @@ Class | Method | HTTP request | Description
  - [DatasetSummary](docs/DatasetSummary.md)
  - [Defect](docs/Defect.md)
  - [DefectDraft](docs/DefectDraft.md)
+ - [DefectView](docs/DefectView.md)
  - [DeleteRequirementFolderQuery](docs/DeleteRequirementFolderQuery.md)
  - [DeleteSuiteQuery](docs/DeleteSuiteQuery.md)
  - [DiffCompareResult](docs/DiffCompareResult.md)
@@ -674,7 +678,9 @@ Class | Method | HTTP request | Description
  - [Job](docs/Job.md)
  - [LegacyErrorDetail](docs/LegacyErrorDetail.md)
  - [LinkCaseRequirement](docs/LinkCaseRequirement.md)
+ - [LinkDefectRequest](docs/LinkDefectRequest.md)
  - [ListBranchesBody](docs/ListBranchesBody.md)
+ - [ListDefectsQuery](docs/ListDefectsQuery.md)
  - [LlmConfigPublic](docs/LlmConfigPublic.md)
  - [LlmContextItemKind](docs/LlmContextItemKind.md)
  - [LlmContextPreset](docs/LlmContextPreset.md)
@@ -823,6 +829,7 @@ Class | Method | HTTP request | Description
  - [UpdateCustomField](docs/UpdateCustomField.md)
  - [UpdateCustomFieldDefinition](docs/UpdateCustomFieldDefinition.md)
  - [UpdateDataset](docs/UpdateDataset.md)
+ - [UpdateDefectRequest](docs/UpdateDefectRequest.md)
  - [UpdateFieldResponse](docs/UpdateFieldResponse.md)
  - [UpdateInstanceSettings](docs/UpdateInstanceSettings.md)
  - [UpdateIntegration](docs/UpdateIntegration.md)

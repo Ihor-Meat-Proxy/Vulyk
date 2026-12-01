@@ -107,6 +107,75 @@ pub struct CreateDefectRequest {
     pub steps_to_reproduce: String,
 }
 
+/// Enriched defect row for the Defects page (#242).
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct DefectView {
+    pub id: Uuid,
+    pub project_id: Uuid,
+    pub integration_id: Option<Uuid>,
+    pub result_id: Option<Uuid>,
+    pub case_id: Option<Uuid>,
+    pub external_key: Option<String>,
+    pub external_url: String,
+    pub title: String,
+    pub status: String,
+    pub metadata: Value,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub case_key: Option<String>,
+    pub case_title: Option<String>,
+    pub integration_name: Option<String>,
+    pub integration_kind: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ListDefectsQuery {
+    pub status: Option<String>,
+    pub case_id: Option<Uuid>,
+    pub result_id: Option<Uuid>,
+    pub integration_id: Option<Uuid>,
+    pub q: Option<String>,
+    #[serde(default = "default_defect_limit")]
+    pub limit: i64,
+    #[serde(default)]
+    pub offset: i64,
+}
+
+fn default_defect_limit() -> i64 {
+    100
+}
+
+impl ListDefectsQuery {
+    pub fn limit(&self) -> i64 {
+        self.limit.clamp(1, 500)
+    }
+
+    pub fn offset(&self) -> i64 {
+        self.offset.max(0)
+    }
+}
+
+/// Record an existing remote issue without calling ALM create (#242).
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct LinkDefectRequest {
+    pub title: String,
+    pub external_key: Option<String>,
+    #[serde(default)]
+    pub external_url: String,
+    pub integration_id: Option<Uuid>,
+    pub result_id: Option<Uuid>,
+    pub case_id: Option<Uuid>,
+    pub status: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct UpdateDefectRequest {
+    pub title: Option<String>,
+    pub status: Option<String>,
+    #[schema(value_type = Object)]
+    pub metadata: Option<Value>,
+}
+
 fn empty_object() -> Value {
     json!({})
 }

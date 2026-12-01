@@ -30,6 +30,7 @@ __all__ = [
     "ConfigurationsApi",
     "CustomFieldsApi",
     "DatasetsApi",
+    "DefectsApi",
     "DocumentsApi",
     "ExecutionsApi",
     "ImportsApi",
@@ -227,6 +228,7 @@ __all__ = [
     "DatasetSummary",
     "Defect",
     "DefectDraft",
+    "DefectView",
     "DeleteRequirementFolderQuery",
     "DeleteSuiteQuery",
     "DiffCompareResult",
@@ -272,7 +274,9 @@ __all__ = [
     "Job",
     "LegacyErrorDetail",
     "LinkCaseRequirement",
+    "LinkDefectRequest",
     "ListBranchesBody",
+    "ListDefectsQuery",
     "LlmConfigPublic",
     "LlmContextItemKind",
     "LlmContextPreset",
@@ -420,6 +424,7 @@ __all__ = [
     "UpdateCustomField",
     "UpdateCustomFieldDefinition",
     "UpdateDataset",
+    "UpdateDefectRequest",
     "UpdateFieldResponse",
     "UpdateInstanceSettings",
     "UpdateIntegration",
@@ -475,6 +480,7 @@ from vulyk_client.api.config_api import ConfigApi as ConfigApi
 from vulyk_client.api.configurations_api import ConfigurationsApi as ConfigurationsApi
 from vulyk_client.api.custom_fields_api import CustomFieldsApi as CustomFieldsApi
 from vulyk_client.api.datasets_api import DatasetsApi as DatasetsApi
+from vulyk_client.api.defects_api import DefectsApi as DefectsApi
 from vulyk_client.api.documents_api import DocumentsApi as DocumentsApi
 from vulyk_client.api.executions_api import ExecutionsApi as ExecutionsApi
 from vulyk_client.api.imports_api import ImportsApi as ImportsApi
@@ -676,6 +682,7 @@ from vulyk_client.models.dataset_row_view import DatasetRowView as DatasetRowVie
 from vulyk_client.models.dataset_summary import DatasetSummary as DatasetSummary
 from vulyk_client.models.defect import Defect as Defect
 from vulyk_client.models.defect_draft import DefectDraft as DefectDraft
+from vulyk_client.models.defect_view import DefectView as DefectView
 from vulyk_client.models.delete_requirement_folder_query import DeleteRequirementFolderQuery as DeleteRequirementFolderQuery
 from vulyk_client.models.delete_suite_query import DeleteSuiteQuery as DeleteSuiteQuery
 from vulyk_client.models.diff_compare_result import DiffCompareResult as DiffCompareResult
@@ -721,7 +728,9 @@ from vulyk_client.models.iteration_status_counts import IterationStatusCounts as
 from vulyk_client.models.job import Job as Job
 from vulyk_client.models.legacy_error_detail import LegacyErrorDetail as LegacyErrorDetail
 from vulyk_client.models.link_case_requirement import LinkCaseRequirement as LinkCaseRequirement
+from vulyk_client.models.link_defect_request import LinkDefectRequest as LinkDefectRequest
 from vulyk_client.models.list_branches_body import ListBranchesBody as ListBranchesBody
+from vulyk_client.models.list_defects_query import ListDefectsQuery as ListDefectsQuery
 from vulyk_client.models.llm_config_public import LlmConfigPublic as LlmConfigPublic
 from vulyk_client.models.llm_context_item_kind import LlmContextItemKind as LlmContextItemKind
 from vulyk_client.models.llm_context_preset import LlmContextPreset as LlmContextPreset
@@ -869,6 +878,7 @@ from vulyk_client.models.update_configuration_group import UpdateConfigurationGr
 from vulyk_client.models.update_custom_field import UpdateCustomField as UpdateCustomField
 from vulyk_client.models.update_custom_field_definition import UpdateCustomFieldDefinition as UpdateCustomFieldDefinition
 from vulyk_client.models.update_dataset import UpdateDataset as UpdateDataset
+from vulyk_client.models.update_defect_request import UpdateDefectRequest as UpdateDefectRequest
 from vulyk_client.models.update_field_response import UpdateFieldResponse as UpdateFieldResponse
 from vulyk_client.models.update_instance_settings import UpdateInstanceSettings as UpdateInstanceSettings
 from vulyk_client.models.update_integration import UpdateIntegration as UpdateIntegration
