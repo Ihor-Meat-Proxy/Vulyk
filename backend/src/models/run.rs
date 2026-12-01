@@ -76,6 +76,10 @@ pub struct RunItem {
     /// Dataset row for data-driven expansion (#237). Null when the case has no dataset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dataset_row_id: Option<Uuid>,
+    /// Run matrix cell (`run_configurations.id`) for configuration expansion (#238).
+    /// Null when CreateRun omits `configuration_ids`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub configuration_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -135,6 +139,11 @@ pub struct CreateRun {
     /// Start the run immediately (status=in_progress) when creating with items.
     #[serde(default)]
     pub start: bool,
+    /// Library configuration ids for matrix expansion (#238). Empty = no matrix
+    /// (run items keep `configuration_id` NULL). Selected configs are grouped by
+    /// group; the cartesian product across groups becomes run_configurations.
+    #[serde(default)]
+    pub configuration_ids: Vec<Uuid>,
 }
 
 fn default_run_source() -> String {
@@ -195,6 +204,14 @@ pub struct TestResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Object>)]
     pub dataset_values: Option<Value>,
+    /// Run matrix cell used for this result (#238). Distinct from legacy
+    /// `environment` / `environment_vars` TEXT columns.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub configuration_id: Option<Uuid>,
+    /// Snapshot of configuration variable → value at execute time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Object>)]
+    pub configuration_values: Option<Value>,
 }
 
 /// A result row enriched for history timelines (run name, executor, counts).

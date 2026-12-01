@@ -436,8 +436,24 @@ row with `dataset_row_id` NULL). Requires Postgres 15+ (Compose/CI use 16).
 No new `.env` keys. Applied automatically by `install.sh upgrade` / Helm migrate
 Job. Existing run items remain valid (NULL dataset row). Deleting a dataset that
 is still bound to cases/plans or referenced by run items/results returns 409
-(row FKs use `ON DELETE RESTRICT` so uniqueness is preserved). Configurations
-(#238) may extend uniqueness further later.
+(row FKs use `ON DELETE RESTRICT` so uniqueness is preserved).
+
+### Configurations / matrix runs (#238)
+
+Forward migration `20261201020000_configurations.sql` adds project-scoped
+`configuration_groups` / `configurations` / `configuration_variables`, run-scoped
+`run_configurations` (+ `run_configuration_members`), and nullable
+`run_items.configuration_id` / `test_results.configuration_id` +
+`configuration_values`. **Note:** `run_items.configuration_id` references
+`run_configurations` (the matrix cell), not the library `configurations` table.
+**Breaking uniqueness:** drops
+`UNIQUE (run_id, case_id, dataset_row_id)` and adds
+`UNIQUE NULLS NOT DISTINCT (run_id, case_id, dataset_row_id, configuration_id)`.
+Requires Postgres 15+ (Compose/CI use 16). No new `.env` keys. Applied
+automatically by `install.sh upgrade` / Helm migrate Job. Existing run items
+remain valid (`configuration_id` NULL). Deleting a library configuration or
+group still referenced by `run_configuration_members` returns 409 (`ON DELETE
+RESTRICT`). CreateRun rejects matrices that would exceed 5000 run items.
 
 ## Web image build context
 

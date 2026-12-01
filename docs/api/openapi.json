@@ -6113,6 +6113,513 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/configuration-groups": {
+      "get": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "List configuration groups",
+        "operationId": "list_configuration_groups",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configuration groups",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConfigurationGroupSummary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "Create configuration group",
+        "operationId": "create_configuration_group",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConfigurationGroup"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationGroupDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/configuration-groups/{group_id}": {
+      "get": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "Get configuration group",
+        "operationId": "get_configuration_group",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Group with configurations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationGroupDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "Update configuration group",
+        "operationId": "update_configuration_group",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConfigurationGroup"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationGroupDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "Delete configuration group",
+        "operationId": "delete_configuration_group",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations": {
+      "get": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "List configurations",
+        "operationId": "list_configurations",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configurations in group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConfigurationDetail"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "Create configuration",
+        "operationId": "create_configuration",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConfiguration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}": {
+      "get": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "Get configuration",
+        "operationId": "get_configuration",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "configuration_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configuration with variables",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "Update configuration",
+        "operationId": "update_configuration",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "configuration_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConfiguration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "Delete configuration",
+        "operationId": "delete_configuration",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "configuration_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/custom-fields": {
       "get": {
         "tags": [
@@ -10919,6 +11426,55 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/runs/{run_id}/configurations": {
+      "get": {
+        "tags": [
+          "configurations"
+        ],
+        "summary": "List run configurations",
+        "operationId": "list_run_configurations",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Run UUID, display_id, or slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Run matrix cells for report filters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RunConfigurationView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/runs/{run_id}/items": {
       "get": {
         "tags": [
@@ -11203,6 +11759,16 @@
             "schema": {
               "type": "integer",
               "format": "int64"
+            }
+          },
+          {
+            "name": "configuration_id",
+            "in": "query",
+            "description": "Filter by run matrix cell",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -16356,6 +16922,125 @@
           }
         }
       },
+      "Configuration": {
+        "type": "object",
+        "required": [
+          "id",
+          "group_id",
+          "name",
+          "description",
+          "position"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "group_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ConfigurationDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Configuration"
+          },
+          {
+            "type": "object",
+            "required": [
+              "variables"
+            ],
+            "properties": {
+              "variables": {
+                "type": "object",
+                "description": "Variable key → value for this configuration."
+              }
+            }
+          }
+        ]
+      },
+      "ConfigurationGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "description",
+          "position"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ConfigurationGroupDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ConfigurationGroup"
+          },
+          {
+            "type": "object",
+            "required": [
+              "configurations"
+            ],
+            "properties": {
+              "configurations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ConfigurationDetail"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ConfigurationGroupSummary": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ConfigurationGroup"
+          },
+          {
+            "type": "object",
+            "required": [
+              "configuration_count"
+            ],
+            "properties": {
+              "configuration_count": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          }
+        ]
+      },
       "ContentArchive": {
         "type": "object",
         "required": [
@@ -17361,6 +18046,51 @@
           }
         }
       },
+      "CreateConfiguration": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "variables": {
+            "type": "object"
+          }
+        }
+      },
+      "CreateConfigurationGroup": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "CreateCustomField": {
         "type": "object",
         "description": "Legacy create body kept for project-scoped API compatibility.",
@@ -18106,6 +18836,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "configuration_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Library configuration ids for matrix expansion (#238). Empty = no matrix\n(run items keep `configuration_id` NULL). Selected configs are grouped by\ngroup; the cartesian product across groups becomes run_configurations."
           },
           "description": {
             "type": "string"
@@ -21942,6 +22680,21 @@
                   "format": "int32",
                   "description": "Case version at the time of execution."
                 },
+                "configuration_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Run matrix cell used for this result (#238). Distinct from legacy\n`environment` / `environment_vars` TEXT columns."
+                },
+                "configuration_values": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Snapshot of configuration variable → value at execute time."
+                },
                 "created_at": {
                   "type": "string",
                   "format": "date-time"
@@ -23796,6 +24549,56 @@
           }
         }
       },
+      "RunConfiguration": {
+        "type": "object",
+        "description": "Run-scoped matrix cell created at CreateRun from a cartesian product of\nselected library configurations.",
+        "required": [
+          "id",
+          "run_id",
+          "label",
+          "values"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "values": {
+            "type": "object",
+            "description": "Merged key→value snapshot at create-run (later groups override same keys)."
+          }
+        }
+      },
+      "RunConfigurationView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RunConfiguration"
+          },
+          {
+            "type": "object",
+            "required": [
+              "configuration_ids"
+            ],
+            "properties": {
+              "configuration_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Library configuration ids that form this matrix cell."
+              }
+            }
+          }
+        ]
+      },
       "RunInCiRequest": {
         "type": "object",
         "description": "Trigger a GitHub workflow_dispatch for selected cases / a prior suite.",
@@ -23886,6 +24689,14 @@
           },
           "comment": {
             "type": "string"
+          },
+          "configuration_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Run matrix cell (`run_configurations.id`) for configuration expansion (#238).\nNull when CreateRun omits `configuration_ids`."
           },
           "created_at": {
             "type": "string",
@@ -25415,6 +26226,21 @@
             "format": "int32",
             "description": "Case version at the time of execution."
           },
+          "configuration_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Run matrix cell used for this result (#238). Distinct from legacy\n`environment` / `environment_vars` TEXT columns."
+          },
+          "configuration_values": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Snapshot of configuration variable → value at execute time."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -26223,6 +27049,61 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "UpdateConfiguration": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "variables": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "When present, replaces the full variable map."
+          }
+        }
+      },
+      "UpdateConfigurationGroup": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -28123,6 +29004,10 @@
     {
       "name": "datasets",
       "description": "Parameters and datasets for data-driven tests (project-scoped)"
+    },
+    {
+      "name": "configurations",
+      "description": "Configuration groups and matrix cells for multi-environment runs (project-scoped)"
     },
     {
       "name": "custom_fields",

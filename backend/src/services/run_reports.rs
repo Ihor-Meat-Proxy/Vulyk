@@ -710,27 +710,45 @@ pub async fn expand_run_case_result(
     }
 
     // If no result steps, fall back to case definition steps as untested
-    // (call-to-test placeholders expanded — #236; dataset params after — #237).
+    // (call-to-test placeholders expanded — #236; config then dataset params — #237/#238).
     if steps.is_empty() {
         let mut case_steps =
             crate::services::call_to_test::expand_steps_for_execution(pool, case_id).await?;
         if let Some(ri) = run_item_id {
-            let row_id: Option<Uuid> =
-                sqlx::query_scalar(r#"SELECT dataset_row_id FROM run_items WHERE id = $1"#)
-                    .bind(ri)
-                    .fetch_optional(pool)
-                    .await?
-                    .flatten();
-            if let Some(row_id) = row_id {
-                let values = crate::services::datasets::row_values_map(pool, row_id).await?;
-                for step in &mut case_steps {
-                    step.action =
-                        crate::services::datasets::interpolate_params(&step.action, &values);
-                    step.expected_result = crate::services::datasets::interpolate_params(
-                        &step.expected_result,
-                        &values,
-                    );
-                    step.data = crate::services::datasets::interpolate_params(&step.data, &values);
+            let row: Option<(Option<Uuid>, Option<Uuid>)> = sqlx::query_as(
+                r#"SELECT dataset_row_id, configuration_id FROM run_items WHERE id = $1"#,
+            )
+            .bind(ri)
+            .fetch_optional(pool)
+            .await?;
+            if let Some((dataset_row_id, configuration_id)) = row {
+                let mut config_values = std::collections::HashMap::new();
+                if let Some(cfg_id) = configuration_id {
+                    config_values = crate::services::configurations::load_run_configuration_values(
+                        pool, cfg_id,
+                    )
+                    .await?;
+                }
+                let mut dataset_values = std::collections::HashMap::new();
+                if let Some(row_id) = dataset_row_id {
+                    dataset_values =
+                        crate::services::datasets::row_values_map(pool, row_id).await?;
+                }
+                let values = crate::services::configurations::merge_interpolation_values(
+                    &config_values,
+                    &dataset_values,
+                );
+                if !values.is_empty() {
+                    for step in &mut case_steps {
+                        step.action =
+                            crate::services::datasets::interpolate_params(&step.action, &values);
+                        step.expected_result = crate::services::datasets::interpolate_params(
+                            &step.expected_result,
+                            &values,
+                        );
+                        step.data =
+                            crate::services::datasets::interpolate_params(&step.data, &values);
+                    }
                 }
             }
         }

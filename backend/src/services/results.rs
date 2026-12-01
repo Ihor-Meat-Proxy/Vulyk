@@ -11,7 +11,7 @@ use crate::models::{
     TestResultHistoryItem,
 };
 
-pub const RESULT_COLS: &str = "id, run_id, case_id, run_item_id, status, message, source, external_id, duration_ms, raw, assignee, elapsed_ms, executed_by, case_version, executed_at, created_at, dataset_row_id, dataset_values";
+pub const RESULT_COLS: &str = "id, run_id, case_id, run_item_id, status, message, source, external_id, duration_ms, raw, assignee, elapsed_ms, executed_by, case_version, executed_at, created_at, dataset_row_id, dataset_values, configuration_id, configuration_values";
 
 #[derive(Debug, Default, Deserialize)]
 pub struct CaseResultsQuery {
@@ -122,6 +122,7 @@ pub async fn list_case_results(
              tr.external_id, tr.duration_ms, tr.raw, tr.assignee, tr.elapsed_ms,
              tr.executed_by, tr.case_version, tr.executed_at, tr.created_at,
              tr.dataset_row_id, tr.dataset_values,
+             tr.configuration_id, tr.configuration_values,
              r.name AS run_name,
              u.display_name AS executed_by_name,
              u.email AS executed_by_email,
@@ -192,6 +193,7 @@ pub async fn list_run_item_history(
              tr.external_id, tr.duration_ms, tr.raw, tr.assignee, tr.elapsed_ms,
              tr.executed_by, tr.case_version, tr.executed_at, tr.created_at,
              tr.dataset_row_id, tr.dataset_values,
+             tr.configuration_id, tr.configuration_values,
              r.name AS run_name,
              u.display_name AS executed_by_name,
              u.email AS executed_by_email,
@@ -240,6 +242,7 @@ pub async fn list_run_results_history(
              tr.external_id, tr.duration_ms, tr.raw, tr.assignee, tr.elapsed_ms,
              tr.executed_by, tr.case_version, tr.executed_at, tr.created_at,
              tr.dataset_row_id, tr.dataset_values,
+             tr.configuration_id, tr.configuration_values,
              r.name AS run_name,
              u.display_name AS executed_by_name,
              u.email AS executed_by_email,
@@ -293,6 +296,8 @@ fn map_result_row(row: &sqlx::postgres::PgRow) -> AppResult<TestResult> {
         created_at: row.try_get("created_at")?,
         dataset_row_id: row.try_get("dataset_row_id")?,
         dataset_values: row.try_get("dataset_values")?,
+        configuration_id: row.try_get("configuration_id")?,
+        configuration_values: row.try_get("configuration_values")?,
     })
 }
 

@@ -263,9 +263,56 @@ pub async fn create_run(
     .fetch_one(&mut *tx)
     .await?;
 
-    // Expand dataset-bound cases into one run_item per row (#237).
-    crate::services::datasets::insert_expanded_run_items(&mut tx, run.id, &case_ids, body.plan_id)
+    // Matrix cells from selected library configs (#238), then expand
+    // case × dataset row × run_configuration (#237 + #238).
+    let run_configuration_ids = if body.configuration_ids.is_empty() {
+        Vec::new()
+    } else {
+        let combos = crate::services::configurations::materialize_run_matrix(
+            &mut tx,
+            project_id,
+            run.id,
+            &body.configuration_ids,
+        )
         .await?;
+        let estimated = crate::services::configurations::estimate_matrix_item_count(
+            &mut tx,
+            &case_ids,
+            body.plan_id,
+            combos.len(),
+        )
+        .await?;
+        if estimated > crate::services::configurations::MAX_MATRIX_ITEMS {
+            return Err(AppError::BadRequest(format!(
+                "configuration matrix would create {estimated} run items (max {})",
+                crate::services::configurations::MAX_MATRIX_ITEMS
+            )));
+        }
+        combos
+    };
+    if body.configuration_ids.is_empty() {
+        let estimated = crate::services::configurations::estimate_matrix_item_count(
+            &mut tx,
+            &case_ids,
+            body.plan_id,
+            1,
+        )
+        .await?;
+        if estimated > crate::services::configurations::MAX_MATRIX_ITEMS {
+            return Err(AppError::BadRequest(format!(
+                "dataset expansion would create {estimated} run items (max {})",
+                crate::services::configurations::MAX_MATRIX_ITEMS
+            )));
+        }
+    }
+    crate::services::datasets::insert_expanded_run_items(
+        &mut tx,
+        run.id,
+        &case_ids,
+        body.plan_id,
+        &run_configuration_ids,
+    )
+    .await?;
     tx.commit().await?;
 
     let progress = run_progress(&state.pool, run.id).await?;
@@ -606,7 +653,7 @@ pub async fn list_run_items(
 async fn load_item(pool: &sqlx::PgPool, run_id: Uuid, item_id: Uuid) -> AppResult<RunItem> {
     sqlx::query_as::<_, RunItem>(
         r#"SELECT id, run_id, case_id, assignee, status, sort_order, comment,
-                  executed_at, created_at, updated_at, dataset_row_id
+                  executed_at, created_at, updated_at, dataset_row_id, configuration_id
            FROM run_items WHERE run_id = $1 AND id = $2"#,
     )
     .bind(run_id)
@@ -653,14 +700,30 @@ pub async fn get_run_item(
     let mut steps =
         crate::services::call_to_test::expand_steps_for_execution(&state.pool, item.case_id)
             .await?;
-    // Interpolate {{param}} after call-to-test expansion (#237).
-    if let Some(row_id) = item.dataset_row_id {
-        let values = crate::services::datasets::row_values_map(&state.pool, row_id).await?;
-        for step in &mut steps {
-            step.action = crate::services::datasets::interpolate_params(&step.action, &values);
-            step.expected_result =
-                crate::services::datasets::interpolate_params(&step.expected_result, &values);
-            step.data = crate::services::datasets::interpolate_params(&step.data, &values);
+    // Interpolate {{param}} after call-to-test expansion.
+    // Precedence: config values first, then dataset params override (#237 + #238).
+    {
+        let mut config_values = std::collections::HashMap::new();
+        if let Some(cfg_id) = item.configuration_id {
+            config_values =
+                crate::services::configurations::load_run_configuration_values(&state.pool, cfg_id)
+                    .await?;
+        }
+        let mut dataset_values = std::collections::HashMap::new();
+        if let Some(row_id) = item.dataset_row_id {
+            dataset_values = crate::services::datasets::row_values_map(&state.pool, row_id).await?;
+        }
+        let values = crate::services::configurations::merge_interpolation_values(
+            &config_values,
+            &dataset_values,
+        );
+        if !values.is_empty() {
+            for step in &mut steps {
+                step.action = crate::services::datasets::interpolate_params(&step.action, &values);
+                step.expected_result =
+                    crate::services::datasets::interpolate_params(&step.expected_result, &values);
+                step.data = crate::services::datasets::interpolate_params(&step.data, &values);
+            }
         }
     }
     let history = list_run_item_history(&state.pool, item.id, true).await?;
@@ -801,7 +864,7 @@ pub async fn update_run_item(
                comment = COALESCE($5, comment), executed_at = $6, updated_at = NOW()
            WHERE run_id = $1 AND id = $2
            RETURNING id, run_id, case_id, assignee, status, sort_order, comment,
-                     executed_at, created_at, updated_at, dataset_row_id"#,
+                     executed_at, created_at, updated_at, dataset_row_id, configuration_id"#,
     )
     .bind(run_id)
     .bind(item_id)
@@ -848,6 +911,23 @@ pub async fn update_run_item(
     }))
 }
 
+#[derive(Debug, Deserialize)]
+pub struct ListResultsQuery {
+    pub limit: Option<i64>,
+    pub offset: Option<i64>,
+    /// Filter by run matrix cell (`run_configurations.id`).
+    pub configuration_id: Option<Uuid>,
+}
+
+impl ListResultsQuery {
+    fn page(&self) -> PageQuery {
+        PageQuery {
+            limit: self.limit,
+            offset: self.offset,
+        }
+    }
+}
+
 #[utoipa::path(
     get,
     path = "/api/v1/projects/{project_id}/runs/{run_id}/results",
@@ -856,7 +936,8 @@ pub async fn update_run_item(
         ("project_id" = Uuid, Path),
         ("run_id" = String, Path, description = "Run UUID, display_id, or slug"),
         ("limit" = Option<i64>, Query, description = "Page size (default 50, max 500)"),
-        ("offset" = Option<i64>, Query)
+        ("offset" = Option<i64>, Query),
+        ("configuration_id" = Option<Uuid>, Query, description = "Filter by run matrix cell")
     ),
     responses((status = 200, description = "Results", body = Page<TestResult>)),
     security(("bearer_auth" = []))
@@ -865,7 +946,7 @@ pub async fn list_results(
     State(state): State<AppState>,
     OptionalAuthUser(auth): OptionalAuthUser,
     Path((project_id, run_id_param)): Path<(Uuid, String)>,
-    Query(page): Query<PageQuery>,
+    Query(query): Query<ListResultsQuery>,
 ) -> AppResult<Json<Page<TestResult>>> {
     let run_id = resolve_run_id(&state.pool, Some(project_id), &run_id_param).await?;
     require_permission(
@@ -877,20 +958,28 @@ pub async fn list_results(
     )
     .await?;
     let _ = load_run(&state.pool, project_id, run_id).await?;
+    let page = query.page();
     let limit = page.limit();
     let offset = page.offset();
-    let total: i64 =
-        sqlx::query_scalar("SELECT COUNT(*)::bigint FROM test_results WHERE run_id = $1")
-            .bind(run_id)
-            .fetch_one(&state.pool)
-            .await?;
+    let total: i64 = sqlx::query_scalar(
+        r#"SELECT COUNT(*)::bigint FROM test_results
+           WHERE run_id = $1
+             AND ($2::uuid IS NULL OR configuration_id = $2)"#,
+    )
+    .bind(run_id)
+    .bind(query.configuration_id)
+    .fetch_one(&state.pool)
+    .await?;
     let results = sqlx::query_as::<_, TestResult>(sqlx::AssertSqlSafe(format!(
         r#"SELECT {RESULT_COLS}
-           FROM test_results WHERE run_id = $1
+           FROM test_results
+           WHERE run_id = $1
+             AND ($2::uuid IS NULL OR configuration_id = $2)
            ORDER BY executed_at DESC
-           LIMIT $2 OFFSET $3"#
+           LIMIT $3 OFFSET $4"#
     )))
     .bind(run_id)
+    .bind(query.configuration_id)
     .bind(limit)
     .bind(offset)
     .fetch_all(&state.pool)
@@ -1060,6 +1149,8 @@ pub async fn create_result(
     let mut case_id = body.case_id;
     let mut dataset_row_id: Option<Uuid> = None;
     let mut dataset_values: Option<serde_json::Value> = None;
+    let mut configuration_id: Option<Uuid> = None;
+    let mut configuration_values: Option<serde_json::Value> = None;
     if let Some(run_item_id) = body.run_item_id {
         let item = load_item(&state.pool, run_id, run_item_id).await?;
         case_id = Some(item.case_id);
@@ -1067,6 +1158,13 @@ pub async fn create_result(
         if let Some(row_id) = item.dataset_row_id {
             let values = crate::services::datasets::row_values_map(&state.pool, row_id).await?;
             dataset_values = Some(crate::services::datasets::values_to_json(&values));
+        }
+        configuration_id = item.configuration_id;
+        if let Some(cfg_id) = item.configuration_id {
+            let values =
+                crate::services::configurations::load_run_configuration_values(&state.pool, cfg_id)
+                    .await?;
+            configuration_values = Some(crate::services::configurations::values_to_json(&values));
         }
     }
     if let Some(cid) = case_id {
@@ -1089,8 +1187,9 @@ pub async fn create_result(
     let result = sqlx::query_as::<_, TestResult>(sqlx::AssertSqlSafe(format!(
         r#"INSERT INTO test_results
              (run_id, case_id, run_item_id, status, message, source, raw, assignee, elapsed_ms,
-              executed_by, case_version, dataset_row_id, dataset_values)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+              executed_by, case_version, dataset_row_id, dataset_values,
+              configuration_id, configuration_values)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
            RETURNING {RESULT_COLS}"#
     )))
     .bind(run_id)
@@ -1106,14 +1205,25 @@ pub async fn create_result(
     .bind(case_version)
     .bind(dataset_row_id)
     .bind(&dataset_values)
+    .bind(configuration_id)
+    .bind(&configuration_values)
     .fetch_one(&mut *tx)
     .await?;
 
-    let param_values = if let Some(row_id) = dataset_row_id {
+    // Config values first; dataset params override same keys (#238).
+    let mut config_map = std::collections::HashMap::new();
+    if let Some(cfg_id) = configuration_id {
+        config_map =
+            crate::services::configurations::load_run_configuration_values_tx(&mut tx, cfg_id)
+                .await?;
+    }
+    let dataset_map = if let Some(row_id) = dataset_row_id {
         crate::services::datasets::row_values_map_tx(&mut tx, row_id).await?
     } else {
         std::collections::HashMap::new()
     };
+    let param_values =
+        crate::services::configurations::merge_interpolation_values(&config_map, &dataset_map);
 
     let mut steps = Vec::new();
     if body.steps.is_empty() {
@@ -1198,16 +1308,19 @@ pub async fn create_result(
             .execute(&mut *tx)
             .await?;
         } else if let Some(cid) = case_id {
-            // No run_item_id: upsert by case (NULL dataset_row_id) so progress stays aligned.
+            // No run_item_id: upsert by case (NULL dataset_row_id + configuration_id)
+            // so progress stays aligned for non-matrix paths (CI ingest).
             sqlx::query(
                 r#"
-                INSERT INTO run_items (run_id, case_id, status, sort_order, comment, executed_at, dataset_row_id)
+                INSERT INTO run_items
+                  (run_id, case_id, status, sort_order, comment, executed_at,
+                   dataset_row_id, configuration_id)
                 VALUES (
                     $1, $2, $3,
                     COALESCE((SELECT MAX(sort_order) FROM run_items WHERE run_id = $1), -1) + 1,
-                    $4, NOW(), NULL
+                    $4, NOW(), NULL, NULL
                 )
-                ON CONFLICT (run_id, case_id, dataset_row_id) DO UPDATE SET
+                ON CONFLICT (run_id, case_id, dataset_row_id, configuration_id) DO UPDATE SET
                     status = EXCLUDED.status,
                     comment = CASE
                         WHEN EXCLUDED.comment <> '' THEN EXCLUDED.comment
