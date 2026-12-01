@@ -51,6 +51,7 @@ from vulyk_client.models.campaign import Campaign
 from vulyk_client.models.case_dataset_binding import CaseDatasetBinding
 from vulyk_client.models.case_execution_history_item import CaseExecutionHistoryItem
 from vulyk_client.models.case_execution_history_page import CaseExecutionHistoryPage
+from vulyk_client.models.case_field_diff import CaseFieldDiff
 from vulyk_client.models.case_generation_source import CaseGenerationSource
 from vulyk_client.models.case_list_column_pref import CaseListColumnPref
 from vulyk_client.models.case_list_columns_config import CaseListColumnsConfig
@@ -244,6 +245,8 @@ from vulyk_client.models.page_automated_suite import PageAutomatedSuite
 from vulyk_client.models.page_automated_suite_items_inner import PageAutomatedSuiteItemsInner
 from vulyk_client.models.page_outbound_webhook_delivery_public import PageOutboundWebhookDeliveryPublic
 from vulyk_client.models.page_outbound_webhook_delivery_public_items_inner import PageOutboundWebhookDeliveryPublicItemsInner
+from vulyk_client.models.page_review_queue_item import PageReviewQueueItem
+from vulyk_client.models.page_review_queue_item_items_inner import PageReviewQueueItemItemsInner
 from vulyk_client.models.page_run_item_view import PageRunItemView
 from vulyk_client.models.page_run_item_view_items_inner import PageRunItemViewItemsInner
 from vulyk_client.models.page_suite_result_row import PageSuiteResultRow
@@ -291,6 +294,10 @@ from vulyk_client.models.restore_counts import RestoreCounts
 from vulyk_client.models.restore_preview import RestorePreview
 from vulyk_client.models.restore_request import RestoreRequest
 from vulyk_client.models.result_step import ResultStep
+from vulyk_client.models.review_queue_bulk_item import ReviewQueueBulkItem
+from vulyk_client.models.review_queue_bulk_request import ReviewQueueBulkRequest
+from vulyk_client.models.review_queue_bulk_response import ReviewQueueBulkResponse
+from vulyk_client.models.review_queue_item import ReviewQueueItem
 from vulyk_client.models.role_matrix_response import RoleMatrixResponse
 from vulyk_client.models.role_matrix_row import RoleMatrixRow
 from vulyk_client.models.rollback_point_info import RollbackPointInfo
@@ -325,6 +332,8 @@ from vulyk_client.models.shared_step import SharedStep
 from vulyk_client.models.shared_step_detail import SharedStepDetail
 from vulyk_client.models.shared_step_line import SharedStepLine
 from vulyk_client.models.shared_step_summary import SharedStepSummary
+from vulyk_client.models.similar_case_neighbor import SimilarCaseNeighbor
+from vulyk_client.models.similar_cases_response import SimilarCasesResponse
 from vulyk_client.models.slow_test_summary import SlowTestSummary
 from vulyk_client.models.sso_provider_admin import SsoProviderAdmin
 from vulyk_client.models.sso_provider_public import SsoProviderPublic

@@ -17,6 +17,7 @@ All URIs are relative to *http://localhost*
 | [**listCaseResultsById**](CasesApi.md#listcaseresultsbyid) | **GET** /api/v1/cases/{case_id}/results | List case results by id |
 | [**listCaseResultsProject**](CasesApi.md#listcaseresultsproject) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/results | List case results project |
 | [**listCases**](CasesApi.md#listcases) | **GET** /api/v1/projects/{project_id}/cases | List cases |
+| [**listSimilarCases**](CasesApi.md#listsimilarcases) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/similar | List similar cases |
 | [**listVersions**](CasesApi.md#listversions) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/versions | List versions |
 | [**searchCases**](CasesApi.md#searchcases) | **GET** /api/v1/projects/{project_id}/cases/search | Search cases |
 | [**setCustomFields**](CasesApi.md#setcustomfields) | **POST** /api/v1/projects/{project_id}/cases/{case_id}/custom-fields | Set custom fields |
@@ -1059,6 +1060,81 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Paginated cases |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listSimilarCases
+
+> SimilarCasesResponse listSimilarCases(projectId, caseId, limit)
+
+List similar cases
+
+### Example
+
+```ts
+import {
+  Configuration,
+  CasesApi,
+} from '@vulyk/client';
+import type { ListSimilarCasesRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new CasesApi(config);
+
+  const body = {
+    // string | Project id
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string | Case id
+    caseId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // number | Max neighbors (default 10, max 50) (optional)
+    limit: 789,
+  } satisfies ListSimilarCasesRequest;
+
+  try {
+    const data = await api.listSimilarCases(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` | Project id | [Defaults to `undefined`] |
+| **caseId** | `string` | Case id | [Defaults to `undefined`] |
+| **limit** | `number` | Max neighbors (default 10, max 50) | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**SimilarCasesResponse**](SimilarCasesResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Similar cases with field diffs |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

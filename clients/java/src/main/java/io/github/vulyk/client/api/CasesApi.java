@@ -38,6 +38,7 @@ import io.github.vulyk.client.model.CreateCase;
 import io.github.vulyk.client.model.PageTestCaseListItem;
 import io.github.vulyk.client.model.ProblemDetails;
 import io.github.vulyk.client.model.SetCustomFieldValue;
+import io.github.vulyk.client.model.SimilarCasesResponse;
 import io.github.vulyk.client.model.TestCaseDetail;
 import java.util.UUID;
 import io.github.vulyk.client.model.UpdateCase;
@@ -2128,6 +2129,151 @@ public class CasesApi {
 
         okhttp3.Call localVarCall = listCasesValidateBeforeCall(projectId, suiteId, directOnly, unfiledOnly, q, tag, status, priority, automated, sort, order, cfIds, cf, limit, offset, _callback);
         Type localVarReturnType = new TypeToken<PageTestCaseListItem>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for listSimilarCases
+     * @param projectId Project id (required)
+     * @param caseId Case id (required)
+     * @param limit Max neighbors (default 10, max 50) (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> Similar cases with field diffs </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call listSimilarCasesCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID caseId, @javax.annotation.Nullable Long limit, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/cases/{case_id}/similar"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()))
+            .replace("{" + "case_id" + "}", localVarApiClient.escapeString(caseId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (limit != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("limit", limit));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call listSimilarCasesValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID caseId, @javax.annotation.Nullable Long limit, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling listSimilarCases(Async)");
+        }
+
+        // verify the required parameter 'caseId' is set
+        if (caseId == null) {
+            throw new ApiException("Missing the required parameter 'caseId' when calling listSimilarCases(Async)");
+        }
+
+        return listSimilarCasesCall(projectId, caseId, limit, _callback);
+
+    }
+
+    /**
+     * List similar cases
+     * 
+     * @param projectId Project id (required)
+     * @param caseId Case id (required)
+     * @param limit Max neighbors (default 10, max 50) (optional)
+     * @return SimilarCasesResponse
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> Similar cases with field diffs </td><td>  -  </td></tr>
+     </table>
+     */
+    public SimilarCasesResponse listSimilarCases(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID caseId, @javax.annotation.Nullable Long limit) throws ApiException {
+        ApiResponse<SimilarCasesResponse> localVarResp = listSimilarCasesWithHttpInfo(projectId, caseId, limit);
+        return localVarResp.getData();
+    }
+
+    /**
+     * List similar cases
+     * 
+     * @param projectId Project id (required)
+     * @param caseId Case id (required)
+     * @param limit Max neighbors (default 10, max 50) (optional)
+     * @return ApiResponse&lt;SimilarCasesResponse&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> Similar cases with field diffs </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<SimilarCasesResponse> listSimilarCasesWithHttpInfo(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID caseId, @javax.annotation.Nullable Long limit) throws ApiException {
+        okhttp3.Call localVarCall = listSimilarCasesValidateBeforeCall(projectId, caseId, limit, null);
+        Type localVarReturnType = new TypeToken<SimilarCasesResponse>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * List similar cases (asynchronously)
+     * 
+     * @param projectId Project id (required)
+     * @param caseId Case id (required)
+     * @param limit Max neighbors (default 10, max 50) (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> Similar cases with field diffs </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call listSimilarCasesAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID caseId, @javax.annotation.Nullable Long limit, final ApiCallback<SimilarCasesResponse> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = listSimilarCasesValidateBeforeCall(projectId, caseId, limit, _callback);
+        Type localVarReturnType = new TypeToken<SimilarCasesResponse>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

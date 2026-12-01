@@ -33,8 +33,15 @@ Configure per project under gear → **Admin settings** → **LLM providers**, o
 - `POST /api/v1/projects/{id}/llm/generate-code`
 - `POST /api/v1/projects/{id}/llm/ask` — plain Q&A
 - `POST /api/v1/projects/{id}/llm/chat` — Q&A **or** propose cases/requirements (JSON-schema / tool fallback)
-- `POST /api/v1/projects/{id}/llm/chat/confirm` — persist an edited proposal (RBAC gated)
+- `POST /api/v1/projects/{id}/llm/chat/confirm` — persist an edited proposal (RBAC gated); also records `case_generation_sources` with `source=chat` + LLM attribution
+- `GET /api/v1/projects/{id}/llm/review-queue` — draft AI-generated cases with provenance (optional `source` / `model`, limit/offset)
+- `POST /api/v1/projects/{id}/llm/review-queue/bulk` — `accept` (set `ready`, optional per-item title/steps patch) or `reject` (**delete** drafts); RBAC `create_edit_cases` / `delete_cases`
+- `GET /api/v1/projects/{id}/cases/{case_id}/similar` — FTS / trigram neighbors with structured field diffs + `duplicate_warning`
 - `GET /api/v1/llm/chat-tools` — tool catalog (`list_folders`, `search_cases`, `propose_test_cases`, `propose_requirements`)
+
+### Review queue (#246)
+
+Persisted AI drafts (requirements, diff, or chat) write a `case_generation_sources` row. **LLM attribution** uses `llm_provider` / `llm_model` / optional `llm_config_id`. The existing `provider` column remains the **git host** for the diff path (`github` / `gitlab` / …) and is left empty for requirements/chat. Reject deletes the draft (clear “discard from queue” semantics); accepted cases that later need removal use normal case delete/deprecate APIs.
 
 ### Context selection (#245)
 
@@ -64,7 +71,8 @@ Mark a config **Global (all projects)** in Admin → LLM providers to share one 
 
 - **Model** dropdown on “Cases from requirements”, “Cases from a PR or branch diff”, and “Automation code” (default preselected).
 - **Context selection** on “Cases from requirements”: multi-select requirements, example cases, repo path include/exclude or exact paths, project documents (text/markdown), token budget, `context-preview` meter with toggles, and save/load/delete context presets.
-- **Diff generation**: pick a linked GitHub / GitLab / Forgejo / Gitea repo, an open PR/MR or `base…head` branch compare, preview changed files with an approximate token budget, include/exclude paths, then generate. Saved cases store provenance in `case_generation_sources` (repo, PR number/URL, base/head refs, commit SHA, included paths) and expose it on `TestCaseDetail.generation`.
+- **Diff generation**: pick a linked GitHub / GitLab / Forgejo / Gitea repo, an open PR/MR or `base…head` branch compare, preview changed files with an approximate token budget, include/exclude paths, then generate. Saved cases store provenance in `case_generation_sources` (repo, PR number/URL, base/head refs, commit SHA, included paths, plus LLM vendor/model) and expose it on `TestCaseDetail.generation`.
+- **Review queue** (API; UI follow-up): list draft AI cases, compare against similar existing cases, then bulk accept/reject.
 - **Case picker** (search by key/title, folder tree, multi-select, folder select, chips). Cases page bulk action **Generate automation** opens Generate with the selection.
 - **Automation repo** (Settings → Test automation repositories): connect GitHub / GitLab / Bitbucket / Forgejo / Gitea / generic HTTPS (token encrypted). Hosted providers re-index via REST archive download; generic remotes still shallow-clone. Generate-code retrieves BM25 context and returns `context_files` for preview. See [automation-repo.md](./automation-repo.md) and [Run in CI](./guides/ci-integration.md#two-way-trigger-run-in-ci).
 

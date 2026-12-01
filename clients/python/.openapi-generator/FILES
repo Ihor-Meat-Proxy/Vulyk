@@ -47,6 +47,7 @@ docs/Campaign.md
 docs/CaseDatasetBinding.md
 docs/CaseExecutionHistoryItem.md
 docs/CaseExecutionHistoryPage.md
+docs/CaseFieldDiff.md
 docs/CaseGenerationSource.md
 docs/CaseListColumnPref.md
 docs/CaseListColumnsConfig.md
@@ -257,6 +258,8 @@ docs/PageAutomatedSuite.md
 docs/PageAutomatedSuiteItemsInner.md
 docs/PageOutboundWebhookDeliveryPublic.md
 docs/PageOutboundWebhookDeliveryPublicItemsInner.md
+docs/PageReviewQueueItem.md
+docs/PageReviewQueueItemItemsInner.md
 docs/PageRunItemView.md
 docs/PageRunItemViewItemsInner.md
 docs/PageSuiteResultRow.md
@@ -309,6 +312,10 @@ docs/RestoreCounts.md
 docs/RestorePreview.md
 docs/RestoreRequest.md
 docs/ResultStep.md
+docs/ReviewQueueBulkItem.md
+docs/ReviewQueueBulkRequest.md
+docs/ReviewQueueBulkResponse.md
+docs/ReviewQueueItem.md
 docs/RoleMatrixResponse.md
 docs/RoleMatrixRow.md
 docs/RollbackPointInfo.md
@@ -345,6 +352,8 @@ docs/SharedStepDetail.md
 docs/SharedStepLine.md
 docs/SharedStepSummary.md
 docs/SharedStepsApi.md
+docs/SimilarCaseNeighbor.md
+docs/SimilarCasesResponse.md
 docs/SlowTestSummary.md
 docs/SsoProviderAdmin.md
 docs/SsoProviderPublic.md
@@ -510,6 +519,7 @@ vulyk_client/models/campaign.py
 vulyk_client/models/case_dataset_binding.py
 vulyk_client/models/case_execution_history_item.py
 vulyk_client/models/case_execution_history_page.py
+vulyk_client/models/case_field_diff.py
 vulyk_client/models/case_generation_source.py
 vulyk_client/models/case_list_column_pref.py
 vulyk_client/models/case_list_columns_config.py
@@ -703,6 +713,8 @@ vulyk_client/models/page_automated_suite.py
 vulyk_client/models/page_automated_suite_items_inner.py
 vulyk_client/models/page_outbound_webhook_delivery_public.py
 vulyk_client/models/page_outbound_webhook_delivery_public_items_inner.py
+vulyk_client/models/page_review_queue_item.py
+vulyk_client/models/page_review_queue_item_items_inner.py
 vulyk_client/models/page_run_item_view.py
 vulyk_client/models/page_run_item_view_items_inner.py
 vulyk_client/models/page_suite_result_row.py
@@ -750,6 +762,10 @@ vulyk_client/models/restore_counts.py
 vulyk_client/models/restore_preview.py
 vulyk_client/models/restore_request.py
 vulyk_client/models/result_step.py
+vulyk_client/models/review_queue_bulk_item.py
+vulyk_client/models/review_queue_bulk_request.py
+vulyk_client/models/review_queue_bulk_response.py
+vulyk_client/models/review_queue_item.py
 vulyk_client/models/role_matrix_response.py
 vulyk_client/models/role_matrix_row.py
 vulyk_client/models/rollback_point_info.py
@@ -784,6 +800,8 @@ vulyk_client/models/shared_step.py
 vulyk_client/models/shared_step_detail.py
 vulyk_client/models/shared_step_line.py
 vulyk_client/models/shared_step_summary.py
+vulyk_client/models/similar_case_neighbor.py
+vulyk_client/models/similar_cases_response.py
 vulyk_client/models/slow_test_summary.py
 vulyk_client/models/sso_provider_admin.py
 vulyk_client/models/sso_provider_public.py

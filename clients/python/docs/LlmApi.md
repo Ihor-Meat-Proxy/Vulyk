@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**ask_tests**](LlmApi.md#ask_tests) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests
+[**bulk_review_queue**](LlmApi.md#bulk_review_queue) | **POST** /api/v1/projects/{project_id}/llm/review-queue/bulk | Bulk review queue
 [**chat_confirm**](LlmApi.md#chat_confirm) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm
 [**chat_propose**](LlmApi.md#chat_propose) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose
 [**context_preview**](LlmApi.md#context_preview) | **POST** /api/v1/projects/{project_id}/llm/context-preview | Context preview
@@ -22,6 +23,7 @@ Method | HTTP request | Description
 [**list_configs**](LlmApi.md#list_configs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs
 [**list_context_presets**](LlmApi.md#list_context_presets) | **GET** /api/v1/projects/{project_id}/llm/context-presets | List context presets
 [**list_provider_kinds**](LlmApi.md#list_provider_kinds) | **GET** /api/v1/llm/providers | List provider kinds
+[**list_review_queue**](LlmApi.md#list_review_queue) | **GET** /api/v1/projects/{project_id}/llm/review-queue | List review queue
 [**update_config**](LlmApi.md#update_config) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config
 [**update_context_preset**](LlmApi.md#update_context_preset) | **PUT** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Update context preset
 
@@ -87,6 +89,85 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**AskTestsResponse**](AskTestsResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulk_review_queue**
+> ReviewQueueBulkResponse bulk_review_queue(project_id, review_queue_bulk_request)
+
+Bulk review queue
+
+### Example
+
+* Bearer (JWT or API token) Authentication (bearer_auth):
+
+```python
+import vulyk_client
+from vulyk_client.models.review_queue_bulk_request import ReviewQueueBulkRequest
+from vulyk_client.models.review_queue_bulk_response import ReviewQueueBulkResponse
+from vulyk_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = vulyk_client.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT or API token): bearer_auth
+configuration = vulyk_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with vulyk_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = vulyk_client.LlmApi(api_client)
+    project_id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | Project id
+    review_queue_bulk_request = vulyk_client.ReviewQueueBulkRequest() # ReviewQueueBulkRequest | 
+
+    try:
+        # Bulk review queue
+        api_response = api_instance.bulk_review_queue(project_id, review_queue_bulk_request)
+        print("The response of LlmApi->bulk_review_queue:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling LlmApi->bulk_review_queue: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **project_id** | **UUID**| Project id | 
+ **review_queue_bulk_request** | [**ReviewQueueBulkRequest**](ReviewQueueBulkRequest.md)|  | 
+
+### Return type
+
+[**ReviewQueueBulkResponse**](ReviewQueueBulkResponse.md)
 
 ### Authorization
 
@@ -1398,6 +1479,90 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**List[ProviderKindInfo]**](ProviderKindInfo.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_review_queue**
+> PageReviewQueueItem list_review_queue(project_id, source=source, model=model, limit=limit, offset=offset)
+
+List review queue
+
+### Example
+
+* Bearer (JWT or API token) Authentication (bearer_auth):
+
+```python
+import vulyk_client
+from vulyk_client.models.page_review_queue_item import PageReviewQueueItem
+from vulyk_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = vulyk_client.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT or API token): bearer_auth
+configuration = vulyk_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with vulyk_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = vulyk_client.LlmApi(api_client)
+    project_id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | Project id
+    source = 'source_example' # str | Filter by generation source: `requirements` | `diff` | `chat` | `other`. (optional)
+    model = 'model_example' # str | Filter by exact `llm_model`. (optional)
+    limit = 56 # int |  (optional)
+    offset = 56 # int |  (optional)
+
+    try:
+        # List review queue
+        api_response = api_instance.list_review_queue(project_id, source=source, model=model, limit=limit, offset=offset)
+        print("The response of LlmApi->list_review_queue:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling LlmApi->list_review_queue: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **project_id** | **UUID**| Project id | 
+ **source** | **str**| Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;. | [optional] 
+ **model** | **str**| Filter by exact &#x60;llm_model&#x60;. | [optional] 
+ **limit** | **int**|  | [optional] 
+ **offset** | **int**|  | [optional] 
+
+### Return type
+
+[**PageReviewQueueItem**](PageReviewQueueItem.md)
 
 ### Authorization
 

@@ -13,7 +13,7 @@ use crate::error::{AppError, AppResult};
 use crate::models::{
     parse_custom_field_column_id, BulkCasesRequest, BulkCasesResponse, CaseResultsPage,
     CaseVersion, CaseVersionSummary, CloneCase, CreateCase, Page, PageQuery, SetCustomFieldValue,
-    TestCase, TestCaseDetail, TestCaseListItem, UpdateCase,
+    SimilarCasesResponse, TestCase, TestCaseDetail, TestCaseListItem, UpdateCase,
 };
 use crate::routes::AppState;
 use crate::services::case_export::{
@@ -58,6 +58,10 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/projects/{project_id}/cases/{case_id}",
             get(get_case).put(update_case).delete(delete_case),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/cases/{case_id}/similar",
+            get(list_similar_cases),
         )
         .route(
             "/api/v1/projects/{project_id}/cases/{case_id}/clone",
@@ -857,6 +861,48 @@ pub async fn get_case(
     .ok_or_else(|| AppError::NotFound("case".into()))?;
 
     Ok(Json(load_case_detail(&state.pool, case).await?))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SimilarCasesQuery {
+    pub limit: Option<i64>,
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/cases/{case_id}/similar",
+    tag = "cases",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("case_id" = Uuid, Path, description = "Case id"),
+        ("limit" = Option<i64>, Query, description = "Max neighbors (default 10, max 50)")
+    ),
+    responses((status = 200, description = "Similar cases with field diffs", body = SimilarCasesResponse)),
+    security(("bearer_auth" = []))
+)]
+pub async fn list_similar_cases(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, case_id)): Path<(Uuid, Uuid)>,
+    Query(query): Query<SimilarCasesQuery>,
+) -> AppResult<Json<SimilarCasesResponse>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ViewProject,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    let resp = crate::services::case_generation::find_similar_cases(
+        &state.pool,
+        project_id,
+        case_id,
+        query.limit,
+    )
+    .await?;
+    Ok(Json(resp))
 }
 
 #[utoipa::path(

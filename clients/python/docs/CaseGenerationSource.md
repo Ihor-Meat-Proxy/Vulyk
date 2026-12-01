@@ -8,10 +8,14 @@ Name | Type | Description | Notes
 **base_ref** | **str** |  | 
 **case_id** | **UUID** |  | 
 **commit_sha** | **str** |  | [optional] 
+**created_at** | **datetime** |  | 
 **head_ref** | **str** |  | 
 **included_paths** | **List[str]** |  | 
+**llm_config_id** | **UUID** | Optional FK to the project/global &#x60;llm_configs&#x60; row used at generation time. | [optional] 
+**llm_model** | **str** | Model id that produced the case. | [optional] 
+**llm_provider** | **str** | LLM vendor id (&#x60;mock&#x60;, &#x60;openai&#x60;, &#x60;openrouter&#x60;, …). | [optional] 
 **meta** | **object** |  | [optional] 
-**provider** | **str** |  | 
+**provider** | **str** | Git host for the diff path (&#x60;github&#x60; / &#x60;gitlab&#x60; / …). Not the LLM vendor. | 
 **pull_number** | **int** |  | [optional] 
 **pull_url** | **str** |  | [optional] 
 **repo_id** | **UUID** |  | [optional] 

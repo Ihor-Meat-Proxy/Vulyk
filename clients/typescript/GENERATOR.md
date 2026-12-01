@@ -145,6 +145,7 @@ All URIs are relative to *http://localhost*
 *CasesApi* | [**listCaseResultsById**](docs/CasesApi.md#listcaseresultsbyid) | **GET** /api/v1/cases/{case_id}/results | List case results by id
 *CasesApi* | [**listCaseResultsProject**](docs/CasesApi.md#listcaseresultsproject) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/results | List case results project
 *CasesApi* | [**listCases**](docs/CasesApi.md#listcases) | **GET** /api/v1/projects/{project_id}/cases | List cases
+*CasesApi* | [**listSimilarCases**](docs/CasesApi.md#listsimilarcases) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/similar | List similar cases
 *CasesApi* | [**listVersions**](docs/CasesApi.md#listversions) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/versions | List versions
 *CasesApi* | [**searchCases**](docs/CasesApi.md#searchcases) | **GET** /api/v1/projects/{project_id}/cases/search | Search cases
 *CasesApi* | [**setCustomFields**](docs/CasesApi.md#setcustomfields) | **POST** /api/v1/projects/{project_id}/cases/{case_id}/custom-fields | Set custom fields
@@ -244,6 +245,7 @@ All URIs are relative to *http://localhost*
 *IntegrationsApi* | [**updateIntegration**](docs/IntegrationsApi.md#updateintegration) | **PUT** /api/v1/projects/{project_id}/integrations/{id} | Update integration
 *JobsApi* | [**getJobJobs**](docs/JobsApi.md#getjobjobs) | **GET** /api/v1/jobs/{id} | Get job
 *LlmApi* | [**askTests**](docs/LlmApi.md#asktestsoperation) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests
+*LlmApi* | [**bulkReviewQueue**](docs/LlmApi.md#bulkreviewqueue) | **POST** /api/v1/projects/{project_id}/llm/review-queue/bulk | Bulk review queue
 *LlmApi* | [**chatConfirm**](docs/LlmApi.md#chatconfirmoperation) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm
 *LlmApi* | [**chatPropose**](docs/LlmApi.md#chatproposeoperation) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose
 *LlmApi* | [**contextPreview**](docs/LlmApi.md#contextpreview) | **POST** /api/v1/projects/{project_id}/llm/context-preview | Context preview
@@ -261,6 +263,7 @@ All URIs are relative to *http://localhost*
 *LlmApi* | [**listConfigs**](docs/LlmApi.md#listconfigs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs
 *LlmApi* | [**listContextPresets**](docs/LlmApi.md#listcontextpresets) | **GET** /api/v1/projects/{project_id}/llm/context-presets | List context presets
 *LlmApi* | [**listProviderKinds**](docs/LlmApi.md#listproviderkinds) | **GET** /api/v1/llm/providers | List provider kinds
+*LlmApi* | [**listReviewQueue**](docs/LlmApi.md#listreviewqueue) | **GET** /api/v1/projects/{project_id}/llm/review-queue | List review queue
 *LlmApi* | [**updateConfig**](docs/LlmApi.md#updateconfig) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config
 *LlmApi* | [**updateContextPreset**](docs/LlmApi.md#updatecontextpreset) | **PUT** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Update context preset
 *MembershipsApi* | [**deleteMembership**](docs/MembershipsApi.md#deletemembership) | **DELETE** /api/v1/projects/{project_id}/memberships/{membership_id} | Delete membership
@@ -420,6 +423,7 @@ All URIs are relative to *http://localhost*
 - [CaseDatasetBinding](docs/CaseDatasetBinding.md)
 - [CaseExecutionHistoryItem](docs/CaseExecutionHistoryItem.md)
 - [CaseExecutionHistoryPage](docs/CaseExecutionHistoryPage.md)
+- [CaseFieldDiff](docs/CaseFieldDiff.md)
 - [CaseGenerationSource](docs/CaseGenerationSource.md)
 - [CaseListColumnPref](docs/CaseListColumnPref.md)
 - [CaseListColumnsConfig](docs/CaseListColumnsConfig.md)
@@ -613,6 +617,8 @@ All URIs are relative to *http://localhost*
 - [PageAutomatedSuiteItemsInner](docs/PageAutomatedSuiteItemsInner.md)
 - [PageOutboundWebhookDeliveryPublic](docs/PageOutboundWebhookDeliveryPublic.md)
 - [PageOutboundWebhookDeliveryPublicItemsInner](docs/PageOutboundWebhookDeliveryPublicItemsInner.md)
+- [PageReviewQueueItem](docs/PageReviewQueueItem.md)
+- [PageReviewQueueItemItemsInner](docs/PageReviewQueueItemItemsInner.md)
 - [PageRunItemView](docs/PageRunItemView.md)
 - [PageRunItemViewItemsInner](docs/PageRunItemViewItemsInner.md)
 - [PageSuiteResultRow](docs/PageSuiteResultRow.md)
@@ -660,6 +666,10 @@ All URIs are relative to *http://localhost*
 - [RestorePreview](docs/RestorePreview.md)
 - [RestoreRequest](docs/RestoreRequest.md)
 - [ResultStep](docs/ResultStep.md)
+- [ReviewQueueBulkItem](docs/ReviewQueueBulkItem.md)
+- [ReviewQueueBulkRequest](docs/ReviewQueueBulkRequest.md)
+- [ReviewQueueBulkResponse](docs/ReviewQueueBulkResponse.md)
+- [ReviewQueueItem](docs/ReviewQueueItem.md)
 - [RoleMatrixResponse](docs/RoleMatrixResponse.md)
 - [RoleMatrixRow](docs/RoleMatrixRow.md)
 - [RollbackPointInfo](docs/RollbackPointInfo.md)
@@ -694,6 +704,8 @@ All URIs are relative to *http://localhost*
 - [SharedStepDetail](docs/SharedStepDetail.md)
 - [SharedStepLine](docs/SharedStepLine.md)
 - [SharedStepSummary](docs/SharedStepSummary.md)
+- [SimilarCaseNeighbor](docs/SimilarCaseNeighbor.md)
+- [SimilarCasesResponse](docs/SimilarCasesResponse.md)
 - [SlowTestSummary](docs/SlowTestSummary.md)
 - [SsoProviderAdmin](docs/SsoProviderAdmin.md)
 - [SsoProviderPublic](docs/SsoProviderPublic.md)

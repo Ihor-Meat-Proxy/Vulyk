@@ -20,6 +20,7 @@ import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -70,6 +71,11 @@ public class CaseGenerationSource {
   @javax.annotation.Nullable
   private String commitSha;
 
+  public static final String SERIALIZED_NAME_CREATED_AT = "created_at";
+  @SerializedName(SERIALIZED_NAME_CREATED_AT)
+  @javax.annotation.Nonnull
+  private OffsetDateTime createdAt;
+
   public static final String SERIALIZED_NAME_HEAD_REF = "head_ref";
   @SerializedName(SERIALIZED_NAME_HEAD_REF)
   @javax.annotation.Nonnull
@@ -79,6 +85,21 @@ public class CaseGenerationSource {
   @SerializedName(SERIALIZED_NAME_INCLUDED_PATHS)
   @javax.annotation.Nonnull
   private List<String> includedPaths = new ArrayList<>();
+
+  public static final String SERIALIZED_NAME_LLM_CONFIG_ID = "llm_config_id";
+  @SerializedName(SERIALIZED_NAME_LLM_CONFIG_ID)
+  @javax.annotation.Nullable
+  private UUID llmConfigId;
+
+  public static final String SERIALIZED_NAME_LLM_MODEL = "llm_model";
+  @SerializedName(SERIALIZED_NAME_LLM_MODEL)
+  @javax.annotation.Nullable
+  private String llmModel;
+
+  public static final String SERIALIZED_NAME_LLM_PROVIDER = "llm_provider";
+  @SerializedName(SERIALIZED_NAME_LLM_PROVIDER)
+  @javax.annotation.Nullable
+  private String llmProvider;
 
   public static final String SERIALIZED_NAME_META = "meta";
   @SerializedName(SERIALIZED_NAME_META)
@@ -170,6 +191,25 @@ public class CaseGenerationSource {
   }
 
 
+  public CaseGenerationSource createdAt(@javax.annotation.Nonnull OffsetDateTime createdAt) {
+    this.createdAt = createdAt;
+    return this;
+  }
+
+  /**
+   * Get createdAt
+   * @return createdAt
+   */
+  @javax.annotation.Nonnull
+  public OffsetDateTime getCreatedAt() {
+    return createdAt;
+  }
+
+  public void setCreatedAt(@javax.annotation.Nonnull OffsetDateTime createdAt) {
+    this.createdAt = createdAt;
+  }
+
+
   public CaseGenerationSource headRef(@javax.annotation.Nonnull String headRef) {
     this.headRef = headRef;
     return this;
@@ -216,6 +256,63 @@ public class CaseGenerationSource {
   }
 
 
+  public CaseGenerationSource llmConfigId(@javax.annotation.Nullable UUID llmConfigId) {
+    this.llmConfigId = llmConfigId;
+    return this;
+  }
+
+  /**
+   * Optional FK to the project/global &#x60;llm_configs&#x60; row used at generation time.
+   * @return llmConfigId
+   */
+  @javax.annotation.Nullable
+  public UUID getLlmConfigId() {
+    return llmConfigId;
+  }
+
+  public void setLlmConfigId(@javax.annotation.Nullable UUID llmConfigId) {
+    this.llmConfigId = llmConfigId;
+  }
+
+
+  public CaseGenerationSource llmModel(@javax.annotation.Nullable String llmModel) {
+    this.llmModel = llmModel;
+    return this;
+  }
+
+  /**
+   * Model id that produced the case.
+   * @return llmModel
+   */
+  @javax.annotation.Nullable
+  public String getLlmModel() {
+    return llmModel;
+  }
+
+  public void setLlmModel(@javax.annotation.Nullable String llmModel) {
+    this.llmModel = llmModel;
+  }
+
+
+  public CaseGenerationSource llmProvider(@javax.annotation.Nullable String llmProvider) {
+    this.llmProvider = llmProvider;
+    return this;
+  }
+
+  /**
+   * LLM vendor id (&#x60;mock&#x60;, &#x60;openai&#x60;, &#x60;openrouter&#x60;, …).
+   * @return llmProvider
+   */
+  @javax.annotation.Nullable
+  public String getLlmProvider() {
+    return llmProvider;
+  }
+
+  public void setLlmProvider(@javax.annotation.Nullable String llmProvider) {
+    this.llmProvider = llmProvider;
+  }
+
+
   public CaseGenerationSource meta(@javax.annotation.Nullable Object meta) {
     this.meta = meta;
     return this;
@@ -241,7 +338,7 @@ public class CaseGenerationSource {
   }
 
   /**
-   * Get provider
+   * Git host for the diff path (&#x60;github&#x60; / &#x60;gitlab&#x60; / …). Not the LLM vendor.
    * @return provider
    */
   @javax.annotation.Nonnull
@@ -343,8 +440,12 @@ public class CaseGenerationSource {
     return Objects.equals(this.baseRef, caseGenerationSource.baseRef) &&
         Objects.equals(this.caseId, caseGenerationSource.caseId) &&
         Objects.equals(this.commitSha, caseGenerationSource.commitSha) &&
+        Objects.equals(this.createdAt, caseGenerationSource.createdAt) &&
         Objects.equals(this.headRef, caseGenerationSource.headRef) &&
         Objects.equals(this.includedPaths, caseGenerationSource.includedPaths) &&
+        Objects.equals(this.llmConfigId, caseGenerationSource.llmConfigId) &&
+        Objects.equals(this.llmModel, caseGenerationSource.llmModel) &&
+        Objects.equals(this.llmProvider, caseGenerationSource.llmProvider) &&
         Objects.equals(this.meta, caseGenerationSource.meta) &&
         Objects.equals(this.provider, caseGenerationSource.provider) &&
         Objects.equals(this.pullNumber, caseGenerationSource.pullNumber) &&
@@ -359,7 +460,7 @@ public class CaseGenerationSource {
 
   @Override
   public int hashCode() {
-    return Objects.hash(baseRef, caseId, commitSha, headRef, includedPaths, meta, provider, pullNumber, pullUrl, repoId, source);
+    return Objects.hash(baseRef, caseId, commitSha, createdAt, headRef, includedPaths, llmConfigId, llmModel, llmProvider, meta, provider, pullNumber, pullUrl, repoId, source);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -376,8 +477,12 @@ public class CaseGenerationSource {
     sb.append("    baseRef: ").append(toIndentedString(baseRef)).append("\n");
     sb.append("    caseId: ").append(toIndentedString(caseId)).append("\n");
     sb.append("    commitSha: ").append(toIndentedString(commitSha)).append("\n");
+    sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    headRef: ").append(toIndentedString(headRef)).append("\n");
     sb.append("    includedPaths: ").append(toIndentedString(includedPaths)).append("\n");
+    sb.append("    llmConfigId: ").append(toIndentedString(llmConfigId)).append("\n");
+    sb.append("    llmModel: ").append(toIndentedString(llmModel)).append("\n");
+    sb.append("    llmProvider: ").append(toIndentedString(llmProvider)).append("\n");
     sb.append("    meta: ").append(toIndentedString(meta)).append("\n");
     sb.append("    provider: ").append(toIndentedString(provider)).append("\n");
     sb.append("    pullNumber: ").append(toIndentedString(pullNumber)).append("\n");
@@ -402,10 +507,10 @@ public class CaseGenerationSource {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("base_ref", "case_id", "commit_sha", "head_ref", "included_paths", "meta", "provider", "pull_number", "pull_url", "repo_id", "source"));
+    openapiFields = new HashSet<String>(Arrays.asList("base_ref", "case_id", "commit_sha", "created_at", "head_ref", "included_paths", "llm_config_id", "llm_model", "llm_provider", "meta", "provider", "pull_number", "pull_url", "repo_id", "source"));
 
     // a set of required properties/fields (JSON key names)
-    openapiRequiredFields = new HashSet<String>(Arrays.asList("base_ref", "case_id", "head_ref", "included_paths", "provider", "source"));
+    openapiRequiredFields = new HashSet<String>(Arrays.asList("base_ref", "case_id", "created_at", "head_ref", "included_paths", "provider", "source"));
   }
 
   /**
@@ -453,6 +558,15 @@ public class CaseGenerationSource {
         throw new IllegalArgumentException("Expected the field `linkedContent` to be an array in the JSON string but got `null`");
       } else if (!jsonObj.get("included_paths").isJsonArray()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `included_paths` to be an array in the JSON string but got `%s`", jsonObj.get("included_paths").toString()));
+      }
+      if ((jsonObj.get("llm_config_id") != null && !jsonObj.get("llm_config_id").isJsonNull()) && !jsonObj.get("llm_config_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `llm_config_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("llm_config_id").toString()));
+      }
+      if ((jsonObj.get("llm_model") != null && !jsonObj.get("llm_model").isJsonNull()) && !jsonObj.get("llm_model").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `llm_model` to be a primitive type in the JSON string but got `%s`", jsonObj.get("llm_model").toString()));
+      }
+      if ((jsonObj.get("llm_provider") != null && !jsonObj.get("llm_provider").isJsonNull()) && !jsonObj.get("llm_provider").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `llm_provider` to be a primitive type in the JSON string but got `%s`", jsonObj.get("llm_provider").toString()));
       }
       if (!jsonObj.get("provider").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `provider` to be a primitive type in the JSON string but got `%s`", jsonObj.get("provider").toString()));

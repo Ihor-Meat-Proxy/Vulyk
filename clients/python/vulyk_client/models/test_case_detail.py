@@ -34,7 +34,7 @@ class TestCaseDetail(BaseModel):
     """ # noqa: E501
     case: TestCase
     custom_fields: Optional[List[CustomFieldValue]] = None
-    generation: Optional[CaseGenerationSource] = Field(default=None, description="Present when the case was AI-generated from a PR/branch diff (#256).")
+    generation: Optional[CaseGenerationSource] = Field(default=None, description="Present when the case was AI-generated (requirements / diff / chat) (#246/#256).")
     steps: List[TestStep]
     tags: Optional[List[Tag]] = None
     __properties: ClassVar[List[str]] = ["case", "custom_fields", "generation", "steps", "tags"]

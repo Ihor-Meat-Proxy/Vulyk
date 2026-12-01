@@ -45,6 +45,7 @@ docs/Campaign.md
 docs/CaseDatasetBinding.md
 docs/CaseExecutionHistoryItem.md
 docs/CaseExecutionHistoryPage.md
+docs/CaseFieldDiff.md
 docs/CaseGenerationSource.md
 docs/CaseListColumnPref.md
 docs/CaseListColumnsConfig.md
@@ -255,6 +256,8 @@ docs/PageAutomatedSuite.md
 docs/PageAutomatedSuiteItemsInner.md
 docs/PageOutboundWebhookDeliveryPublic.md
 docs/PageOutboundWebhookDeliveryPublicItemsInner.md
+docs/PageReviewQueueItem.md
+docs/PageReviewQueueItemItemsInner.md
 docs/PageRunItemView.md
 docs/PageRunItemViewItemsInner.md
 docs/PageSuiteResultRow.md
@@ -307,6 +310,10 @@ docs/RestoreCounts.md
 docs/RestorePreview.md
 docs/RestoreRequest.md
 docs/ResultStep.md
+docs/ReviewQueueBulkItem.md
+docs/ReviewQueueBulkRequest.md
+docs/ReviewQueueBulkResponse.md
+docs/ReviewQueueItem.md
 docs/RoleMatrixResponse.md
 docs/RoleMatrixRow.md
 docs/RollbackPointInfo.md
@@ -343,6 +350,8 @@ docs/SharedStepDetail.md
 docs/SharedStepLine.md
 docs/SharedStepSummary.md
 docs/SharedStepsApi.md
+docs/SimilarCaseNeighbor.md
+docs/SimilarCasesResponse.md
 docs/SlowTestSummary.md
 docs/SsoProviderAdmin.md
 docs/SsoProviderPublic.md
@@ -497,6 +506,7 @@ src/models/Campaign.ts
 src/models/CaseDatasetBinding.ts
 src/models/CaseExecutionHistoryItem.ts
 src/models/CaseExecutionHistoryPage.ts
+src/models/CaseFieldDiff.ts
 src/models/CaseGenerationSource.ts
 src/models/CaseListColumnPref.ts
 src/models/CaseListColumnsConfig.ts
@@ -690,6 +700,8 @@ src/models/PageAutomatedSuite.ts
 src/models/PageAutomatedSuiteItemsInner.ts
 src/models/PageOutboundWebhookDeliveryPublic.ts
 src/models/PageOutboundWebhookDeliveryPublicItemsInner.ts
+src/models/PageReviewQueueItem.ts
+src/models/PageReviewQueueItemItemsInner.ts
 src/models/PageRunItemView.ts
 src/models/PageRunItemViewItemsInner.ts
 src/models/PageSuiteResultRow.ts
@@ -737,6 +749,10 @@ src/models/RestoreCounts.ts
 src/models/RestorePreview.ts
 src/models/RestoreRequest.ts
 src/models/ResultStep.ts
+src/models/ReviewQueueBulkItem.ts
+src/models/ReviewQueueBulkRequest.ts
+src/models/ReviewQueueBulkResponse.ts
+src/models/ReviewQueueItem.ts
 src/models/RoleMatrixResponse.ts
 src/models/RoleMatrixRow.ts
 src/models/RollbackPointInfo.ts
@@ -771,6 +787,8 @@ src/models/SharedStep.ts
 src/models/SharedStepDetail.ts
 src/models/SharedStepLine.ts
 src/models/SharedStepSummary.ts
+src/models/SimilarCaseNeighbor.ts
+src/models/SimilarCasesResponse.ts
 src/models/SlowTestSummary.ts
 src/models/SsoProviderAdmin.ts
 src/models/SsoProviderPublic.ts

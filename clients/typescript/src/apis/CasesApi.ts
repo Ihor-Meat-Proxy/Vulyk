@@ -69,6 +69,11 @@ import {
     SetCustomFieldValueToJSON,
 } from '../models/SetCustomFieldValue';
 import {
+    type SimilarCasesResponse,
+    SimilarCasesResponseFromJSON,
+    SimilarCasesResponseToJSON,
+} from '../models/SimilarCasesResponse';
+import {
     type TestCaseDetail,
     TestCaseDetailFromJSON,
     TestCaseDetailToJSON,
@@ -348,6 +353,21 @@ export interface ListCasesRequest {
      * Offset (default 0)
      */
     offset?: number;
+}
+
+export interface ListSimilarCasesRequest {
+    /**
+     * Project id
+     */
+    projectId: string;
+    /**
+     * Case id
+     */
+    caseId: string;
+    /**
+     * Max neighbors (default 10, max 50)
+     */
+    limit?: number;
 }
 
 export interface ListVersionsRequest {
@@ -805,6 +825,33 @@ export interface CasesApiInterface {
      * List cases
      */
     listCases(requestParameters: ListCasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PageTestCaseListItem>;
+
+    /**
+     * Creates request options for listSimilarCases without sending the request
+     * @param {string} projectId Project id
+     * @param {string} caseId Case id
+     * @param {number} [limit] Max neighbors (default 10, max 50)
+     * @throws {RequiredError}
+     * @memberof CasesApiInterface
+     */
+    listSimilarCasesRequestOpts(requestParameters: ListSimilarCasesRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary List similar cases
+     * @param {string} projectId Project id
+     * @param {string} caseId Case id
+     * @param {number} [limit] Max neighbors (default 10, max 50)
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CasesApiInterface
+     */
+    listSimilarCasesRaw(requestParameters: ListSimilarCasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SimilarCasesResponse>>;
+
+    /**
+     * List similar cases
+     */
+    listSimilarCases(requestParameters: ListSimilarCasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SimilarCasesResponse>;
 
     /**
      * Creates request options for listVersions without sending the request
@@ -1835,6 +1882,71 @@ export class CasesApi extends runtime.BaseAPI implements CasesApiInterface {
      */
     async listCases(requestParameters: ListCasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PageTestCaseListItem> {
         const response = await this.listCasesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listSimilarCases without sending the request
+     */
+    async listSimilarCasesRequestOpts(requestParameters: ListSimilarCasesRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling listSimilarCases().'
+            );
+        }
+
+        if (requestParameters['caseId'] == null) {
+            throw new runtime.RequiredError(
+                'caseId',
+                'Required parameter "caseId" was null or undefined when calling listSimilarCases().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/cases/{case_id}/similar`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+        urlPath = urlPath.replace('{case_id}', encodeURIComponent(String(requestParameters['caseId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * List similar cases
+     */
+    async listSimilarCasesRaw(requestParameters: ListSimilarCasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SimilarCasesResponse>> {
+        const requestOptions = await this.listSimilarCasesRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => SimilarCasesResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * List similar cases
+     */
+    async listSimilarCases(requestParameters: ListSimilarCasesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SimilarCasesResponse> {
+        const response = await this.listSimilarCasesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

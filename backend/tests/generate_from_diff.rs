@@ -206,6 +206,10 @@ async fn preview_and_generate_from_pull_diff() {
     assert_eq!(gen["pull_number"], 12);
     assert_eq!(gen["base_ref"], "main");
     assert_eq!(gen["head_ref"], "feature/login");
+    // Git host stays on `provider`; LLM attribution is separate.
+    assert_eq!(gen["provider"], "github");
+    assert_eq!(gen["llm_provider"], "mock");
+    assert!(!gen["llm_model"].as_str().unwrap_or("").is_empty());
     assert!(gen["included_paths"]
         .as_array()
         .unwrap()

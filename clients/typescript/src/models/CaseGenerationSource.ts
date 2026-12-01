@@ -12,7 +12,7 @@
  * Do not edit the class manually.
  */
 
-import { mapValues } from '../runtime';
+import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
 /**
  * 
  * @export
@@ -34,17 +34,33 @@ export interface CaseGenerationSource {
     /**
      * 
      */
+    created_at: Date;
+    /**
+     * 
+     */
     head_ref: string;
     /**
      * 
      */
     included_paths: Array<string>;
     /**
+     * Optional FK to the project/global `llm_configs` row used at generation time.
+     */
+    llm_config_id?: string | null;
+    /**
+     * Model id that produced the case.
+     */
+    llm_model?: string;
+    /**
+     * LLM vendor id (`mock`, `openai`, `openrouter`, …).
+     */
+    llm_provider?: string;
+    /**
      * 
      */
     meta?: object;
     /**
-     * 
+     * Git host for the diff path (`github` / `gitlab` / …). Not the LLM vendor.
      */
     provider: string;
     /**
@@ -71,6 +87,7 @@ export interface CaseGenerationSource {
 export function instanceOfCaseGenerationSource(value: object): value is CaseGenerationSource {
     if (!('base_ref' in value) || value['base_ref'] === undefined) return false;
     if (!('case_id' in value) || value['case_id'] === undefined) return false;
+    if (!('created_at' in value) || value['created_at'] === undefined) return false;
     if (!('head_ref' in value) || value['head_ref'] === undefined) return false;
     if (!('included_paths' in value) || value['included_paths'] === undefined) return false;
     if (!('provider' in value) || value['provider'] === undefined) return false;
@@ -91,8 +108,12 @@ export function CaseGenerationSourceFromJSONTyped(json: any, ignoreDiscriminator
         'base_ref': json['base_ref'],
         'case_id': json['case_id'],
         'commit_sha': json['commit_sha'] === undefined ? undefined : json['commit_sha'] === null ? null : json['commit_sha'],
+        'created_at': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'head_ref': json['head_ref'],
         'included_paths': json['included_paths'],
+        'llm_config_id': json['llm_config_id'] === undefined ? undefined : json['llm_config_id'] === null ? null : json['llm_config_id'],
+        'llm_model': json['llm_model'] == null ? undefined : json['llm_model'],
+        'llm_provider': json['llm_provider'] == null ? undefined : json['llm_provider'],
         'meta': json['meta'] == null ? undefined : json['meta'],
         'provider': json['provider'],
         'pull_number': json['pull_number'] === undefined ? undefined : json['pull_number'] === null ? null : json['pull_number'],
@@ -116,8 +137,12 @@ export function CaseGenerationSourceToJSONTyped(value?: CaseGenerationSource | n
         'base_ref': value['base_ref'],
         'case_id': value['case_id'],
         'commit_sha': value['commit_sha'],
+        'created_at': value['created_at'] == null ? value['created_at'] : serializeDateTime(value['created_at']),
         'head_ref': value['head_ref'],
         'included_paths': value['included_paths'],
+        'llm_config_id': value['llm_config_id'],
+        'llm_model': value['llm_model'],
+        'llm_provider': value['llm_provider'],
         'meta': value['meta'],
         'provider': value['provider'],
         'pull_number': value['pull_number'],

@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **AI review queue (API)** — draft cases with generation provenance are listed
+  via `GET …/llm/review-queue` (optional `source` / `model` filters + pagination).
+  `GET …/cases/{id}/similar` returns FTS/trgm neighbors with field diffs and a
+  duplicate warning. `POST …/llm/review-queue/bulk` accepts (`status=ready`,
+  optional title/steps patch) or rejects (**deletes** drafts). `case_generation_sources`
+  gains durable `llm_provider` / `llm_model` / `llm_config_id` (git `provider`
+  stays host-only). Requirements + chat confirm writers now insert provenance
+  rows (`source=requirements|chat`); diff path adds LLM fields. Migration
+  `20261201143000_case_generation_llm_attribution.sql` (Part of #246).
+
 - **LLM context selection (API)** — assemble requirements, existing cases,
   automation-repo files, and uploaded text/markdown project documents with a
   token-budget preview (`POST .../llm/context-preview`). `GenerateCasesRequest`
