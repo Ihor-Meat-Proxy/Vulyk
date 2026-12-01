@@ -18,8 +18,9 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from uuid import UUID
 from typing import Optional, Set
 from typing_extensions import Self
 from pydantic_core import to_jsonable_python
@@ -32,10 +33,11 @@ class UpdateRun(BaseModel):
     external_ref: Optional[StrictStr] = None
     finished_at: Optional[datetime] = None
     meta: Dict[str, Any]
+    milestone_id: Optional[UUID] = Field(default=None, description="Set to link; `null` clears. Omit to leave unchanged (#241).")
     name: Optional[StrictStr] = None
     started_at: Optional[datetime] = None
     status: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["description", "external_ref", "finished_at", "meta", "name", "started_at", "status"]
+    __properties: ClassVar[List[str]] = ["description", "external_ref", "finished_at", "meta", "milestone_id", "name", "started_at", "status"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -91,6 +93,11 @@ class UpdateRun(BaseModel):
         if self.finished_at is None and "finished_at" in self.model_fields_set:
             _dict['finished_at'] = None
 
+        # set to None if milestone_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.milestone_id is None and "milestone_id" in self.model_fields_set:
+            _dict['milestone_id'] = None
+
         # set to None if name (nullable) is None
         # and model_fields_set contains the field
         if self.name is None and "name" in self.model_fields_set:
@@ -122,6 +129,7 @@ class UpdateRun(BaseModel):
             "external_ref": obj.get("external_ref"),
             "finished_at": obj.get("finished_at"),
             "meta": obj.get("meta"),
+            "milestone_id": obj.get("milestone_id"),
             "name": obj.get("name"),
             "started_at": obj.get("started_at"),
             "status": obj.get("status")

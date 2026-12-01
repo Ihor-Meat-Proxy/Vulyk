@@ -22,6 +22,7 @@ import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
+import java.util.UUID;
 import org.openapitools.jackson.nullable.JsonNullable;
 
 import com.google.gson.Gson;
@@ -72,6 +73,11 @@ public class UpdateRun {
   @SerializedName(SERIALIZED_NAME_META)
   @javax.annotation.Nonnull
   private Object meta;
+
+  public static final String SERIALIZED_NAME_MILESTONE_ID = "milestone_id";
+  @SerializedName(SERIALIZED_NAME_MILESTONE_ID)
+  @javax.annotation.Nullable
+  private UUID milestoneId;
 
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
@@ -167,6 +173,25 @@ public class UpdateRun {
   }
 
 
+  public UpdateRun milestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+    return this;
+  }
+
+  /**
+   * Set to link; &#x60;null&#x60; clears. Omit to leave unchanged (#241).
+   * @return milestoneId
+   */
+  @javax.annotation.Nullable
+  public UUID getMilestoneId() {
+    return milestoneId;
+  }
+
+  public void setMilestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+  }
+
+
   public UpdateRun name(@javax.annotation.Nullable String name) {
     this.name = name;
     return this;
@@ -238,6 +263,7 @@ public class UpdateRun {
         Objects.equals(this.externalRef, updateRun.externalRef) &&
         Objects.equals(this.finishedAt, updateRun.finishedAt) &&
         Objects.equals(this.meta, updateRun.meta) &&
+        Objects.equals(this.milestoneId, updateRun.milestoneId) &&
         Objects.equals(this.name, updateRun.name) &&
         Objects.equals(this.startedAt, updateRun.startedAt) &&
         Objects.equals(this.status, updateRun.status);
@@ -249,7 +275,7 @@ public class UpdateRun {
 
   @Override
   public int hashCode() {
-    return Objects.hash(description, externalRef, finishedAt, meta, name, startedAt, status);
+    return Objects.hash(description, externalRef, finishedAt, meta, milestoneId, name, startedAt, status);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -267,6 +293,7 @@ public class UpdateRun {
     sb.append("    externalRef: ").append(toIndentedString(externalRef)).append("\n");
     sb.append("    finishedAt: ").append(toIndentedString(finishedAt)).append("\n");
     sb.append("    meta: ").append(toIndentedString(meta)).append("\n");
+    sb.append("    milestoneId: ").append(toIndentedString(milestoneId)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    startedAt: ").append(toIndentedString(startedAt)).append("\n");
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
@@ -288,7 +315,7 @@ public class UpdateRun {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("description", "external_ref", "finished_at", "meta", "name", "started_at", "status"));
+    openapiFields = new HashSet<String>(Arrays.asList("description", "external_ref", "finished_at", "meta", "milestone_id", "name", "started_at", "status"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("meta"));
@@ -327,6 +354,9 @@ public class UpdateRun {
       }
       if ((jsonObj.get("external_ref") != null && !jsonObj.get("external_ref").isJsonNull()) && !jsonObj.get("external_ref").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `external_ref` to be a primitive type in the JSON string but got `%s`", jsonObj.get("external_ref").toString()));
+      }
+      if ((jsonObj.get("milestone_id") != null && !jsonObj.get("milestone_id").isJsonNull()) && !jsonObj.get("milestone_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `milestone_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("milestone_id").toString()));
       }
       if ((jsonObj.get("name") != null && !jsonObj.get("name").isJsonNull()) && !jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));

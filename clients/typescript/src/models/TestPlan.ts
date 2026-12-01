@@ -32,6 +32,10 @@ export interface TestPlan {
      */
     id: string;
     /**
+     * Optional milestone / release link (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name: string;
@@ -71,6 +75,7 @@ export function TestPlanFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'created_at': (json['created_at'] == null ? json['created_at'] : parseDateTime(json['created_at'])),
         'description': json['description'],
         'id': json['id'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'],
         'project_id': json['project_id'],
         'updated_at': (json['updated_at'] == null ? json['updated_at'] : parseDateTime(json['updated_at'])),
@@ -91,6 +96,7 @@ export function TestPlanToJSONTyped(value?: TestPlan | null, ignoreDiscriminator
         'created_at': value['created_at'] == null ? value['created_at'] : serializeDateTime(value['created_at']),
         'description': value['description'],
         'id': value['id'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
         'project_id': value['project_id'],
         'updated_at': value['updated_at'] == null ? value['updated_at'] : serializeDateTime(value['updated_at']),

@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **external_ref** | **str** |  | [optional] 
 **include_all_cases** | **bool** | When true, include every project case if no other selectors are set. | [optional] 
 **meta** | **object** |  | [optional] 
+**milestone_id** | **UUID** | Optional milestone / release (#241). | [optional] 
 **name** | **str** |  | 
 **plan_id** | **UUID** |  | [optional] 
 **source** | **str** |  | [optional] 

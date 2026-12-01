@@ -18,8 +18,8 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, StrictStr
-from typing import Any, ClassVar, Dict, List
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,10 +32,11 @@ class TestPlan(BaseModel):
     created_at: datetime
     description: StrictStr
     id: UUID
+    milestone_id: Optional[UUID] = Field(default=None, description="Optional milestone / release link (#241).")
     name: StrictStr
     project_id: UUID
     updated_at: datetime
-    __properties: ClassVar[List[str]] = ["created_at", "description", "id", "name", "project_id", "updated_at"]
+    __properties: ClassVar[List[str]] = ["created_at", "description", "id", "milestone_id", "name", "project_id", "updated_at"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -76,6 +77,11 @@ class TestPlan(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if milestone_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.milestone_id is None and "milestone_id" in self.model_fields_set:
+            _dict['milestone_id'] = None
+
         return _dict
 
     @classmethod
@@ -91,6 +97,7 @@ class TestPlan(BaseModel):
             "created_at": obj.get("created_at"),
             "description": obj.get("description"),
             "id": obj.get("id"),
+            "milestone_id": obj.get("milestone_id"),
             "name": obj.get("name"),
             "project_id": obj.get("project_id"),
             "updated_at": obj.get("updated_at")

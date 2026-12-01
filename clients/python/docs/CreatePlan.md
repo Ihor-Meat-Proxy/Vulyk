@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **case_ids** | **List[UUID]** |  | [optional] 
 **cases** | [**List[PlanCaseBinding]**](PlanCaseBinding.md) | Optional bindings with dataset overrides. When non-empty, preferred over &#x60;case_ids&#x60;. | [optional] 
 **description** | **str** |  | [optional] 
+**milestone_id** | **UUID** | Optional milestone / release (#241). | [optional] 
 **name** | **str** |  | 
 
 ## Example

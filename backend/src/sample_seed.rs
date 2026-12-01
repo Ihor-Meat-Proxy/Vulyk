@@ -1162,6 +1162,7 @@ async fn ensure_sample_executions(pool: &PgPool, project_id: Uuid) -> AppResult<
             description: "Sample nightly and on-push automation for concert stack".into(),
             parent_id: None,
             sort_order: 0,
+            milestone_id: None,
         },
     )
     .await?;
@@ -1173,6 +1174,7 @@ async fn ensure_sample_executions(pool: &PgPool, project_id: Uuid) -> AppResult<
             description: String::new(),
             parent_id: None,
             sort_order: 1,
+            milestone_id: None,
         },
     )
     .await?;
@@ -1184,6 +1186,7 @@ async fn ensure_sample_executions(pool: &PgPool, project_id: Uuid) -> AppResult<
             description: String::new(),
             parent_id: None,
             sort_order: 2,
+            milestone_id: None,
         },
     )
     .await?;

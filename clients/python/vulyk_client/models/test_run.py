@@ -50,6 +50,7 @@ class TestRun(BaseModel):
     job_url: Optional[StrictStr] = None
     lifecycle: Optional[StrictStr] = Field(default=None, description="`legacy` (auto-close on ingest) or `ci` (open → in_progress → closed).")
     meta: Dict[str, Any]
+    milestone_id: Optional[UUID] = Field(default=None, description="Optional milestone / release link (#241).")
     name: StrictStr
     pass_count: StrictInt
     pipeline_url: Optional[StrictStr] = None
@@ -63,7 +64,7 @@ class TestRun(BaseModel):
     status: StrictStr
     suite_name: Optional[StrictStr] = None
     updated_at: datetime
-    __properties: ClassVar[List[str]] = ["artifacts", "blocked_count", "ci_branch", "ci_commit", "ci_provider", "ci_repo", "created_at", "created_by_name", "description", "display_id", "duration_ms", "environment", "external_ref", "fail_count", "finished_at", "id", "is_sample", "iteration_id", "job_url", "lifecycle", "meta", "name", "pass_count", "pipeline_url", "plan_id", "project_id", "seq_number", "skip_count", "slug", "source", "started_at", "status", "suite_name", "updated_at"]
+    __properties: ClassVar[List[str]] = ["artifacts", "blocked_count", "ci_branch", "ci_commit", "ci_provider", "ci_repo", "created_at", "created_by_name", "description", "display_id", "duration_ms", "environment", "external_ref", "fail_count", "finished_at", "id", "is_sample", "iteration_id", "job_url", "lifecycle", "meta", "milestone_id", "name", "pass_count", "pipeline_url", "plan_id", "project_id", "seq_number", "skip_count", "slug", "source", "started_at", "status", "suite_name", "updated_at"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -154,6 +155,11 @@ class TestRun(BaseModel):
         if self.job_url is None and "job_url" in self.model_fields_set:
             _dict['job_url'] = None
 
+        # set to None if milestone_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.milestone_id is None and "milestone_id" in self.model_fields_set:
+            _dict['milestone_id'] = None
+
         # set to None if pipeline_url (nullable) is None
         # and model_fields_set contains the field
         if self.pipeline_url is None and "pipeline_url" in self.model_fields_set:
@@ -207,6 +213,7 @@ class TestRun(BaseModel):
             "job_url": obj.get("job_url"),
             "lifecycle": obj.get("lifecycle"),
             "meta": obj.get("meta"),
+            "milestone_id": obj.get("milestone_id"),
             "name": obj.get("name"),
             "pass_count": obj.get("pass_count"),
             "pipeline_url": obj.get("pipeline_url"),

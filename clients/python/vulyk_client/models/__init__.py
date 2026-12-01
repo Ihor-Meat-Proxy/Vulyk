@@ -144,6 +144,7 @@ from vulyk_client.models.create_invite_response import CreateInviteResponse
 from vulyk_client.models.create_iteration import CreateIteration
 from vulyk_client.models.create_llm_config import CreateLlmConfig
 from vulyk_client.models.create_llm_context_preset import CreateLlmContextPreset
+from vulyk_client.models.create_milestone import CreateMilestone
 from vulyk_client.models.create_option_list import CreateOptionList
 from vulyk_client.models.create_option_list_item import CreateOptionListItem
 from vulyk_client.models.create_outbound_webhook import CreateOutboundWebhook
@@ -232,6 +233,8 @@ from vulyk_client.models.login_request import LoginRequest
 from vulyk_client.models.manual_backup_request import ManualBackupRequest
 from vulyk_client.models.membership import Membership
 from vulyk_client.models.membership_view import MembershipView
+from vulyk_client.models.milestone import Milestone
+from vulyk_client.models.milestone_report import MilestoneReport
 from vulyk_client.models.open_ci_run_request import OpenCiRunRequest
 from vulyk_client.models.open_ci_run_response import OpenCiRunResponse
 from vulyk_client.models.option_list import OptionList
@@ -377,6 +380,7 @@ from vulyk_client.models.update_llm_config import UpdateLlmConfig
 from vulyk_client.models.update_llm_context_preset import UpdateLlmContextPreset
 from vulyk_client.models.update_me_request import UpdateMeRequest
 from vulyk_client.models.update_membership import UpdateMembership
+from vulyk_client.models.update_milestone import UpdateMilestone
 from vulyk_client.models.update_option_list import UpdateOptionList
 from vulyk_client.models.update_option_list_item import UpdateOptionListItem
 from vulyk_client.models.update_outbound_webhook import UpdateOutboundWebhook

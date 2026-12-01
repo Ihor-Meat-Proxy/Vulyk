@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **created_at** | **datetime** |  | 
 **description** | **str** |  | 
 **id** | **UUID** |  | 
+**milestone_id** | **UUID** | Optional milestone / release link (#241). | [optional] 
 **name** | **str** |  | 
 **project_id** | **UUID** |  | 
 **updated_at** | **datetime** |  | 

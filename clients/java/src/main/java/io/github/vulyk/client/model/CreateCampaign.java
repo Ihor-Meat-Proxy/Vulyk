@@ -58,6 +58,11 @@ public class CreateCampaign {
   @javax.annotation.Nullable
   private String description;
 
+  public static final String SERIALIZED_NAME_MILESTONE_ID = "milestone_id";
+  @SerializedName(SERIALIZED_NAME_MILESTONE_ID)
+  @javax.annotation.Nullable
+  private UUID milestoneId;
+
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
   @javax.annotation.Nonnull
@@ -92,6 +97,25 @@ public class CreateCampaign {
 
   public void setDescription(@javax.annotation.Nullable String description) {
     this.description = description;
+  }
+
+
+  public CreateCampaign milestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+    return this;
+  }
+
+  /**
+   * Optional milestone / release (#241).
+   * @return milestoneId
+   */
+  @javax.annotation.Nullable
+  public UUID getMilestoneId() {
+    return milestoneId;
+  }
+
+  public void setMilestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
   }
 
 
@@ -163,6 +187,7 @@ public class CreateCampaign {
     }
     CreateCampaign createCampaign = (CreateCampaign) o;
     return Objects.equals(this.description, createCampaign.description) &&
+        Objects.equals(this.milestoneId, createCampaign.milestoneId) &&
         Objects.equals(this.name, createCampaign.name) &&
         Objects.equals(this.parentId, createCampaign.parentId) &&
         Objects.equals(this.sortOrder, createCampaign.sortOrder);
@@ -174,7 +199,7 @@ public class CreateCampaign {
 
   @Override
   public int hashCode() {
-    return Objects.hash(description, name, parentId, sortOrder);
+    return Objects.hash(description, milestoneId, name, parentId, sortOrder);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -189,6 +214,7 @@ public class CreateCampaign {
     StringBuilder sb = new StringBuilder();
     sb.append("class CreateCampaign {\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
+    sb.append("    milestoneId: ").append(toIndentedString(milestoneId)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    parentId: ").append(toIndentedString(parentId)).append("\n");
     sb.append("    sortOrder: ").append(toIndentedString(sortOrder)).append("\n");
@@ -210,7 +236,7 @@ public class CreateCampaign {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("description", "name", "parent_id", "sort_order"));
+    openapiFields = new HashSet<String>(Arrays.asList("description", "milestone_id", "name", "parent_id", "sort_order"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("name"));
@@ -246,6 +272,9 @@ public class CreateCampaign {
         JsonObject jsonObj = jsonElement.getAsJsonObject();
       if ((jsonObj.get("description") != null && !jsonObj.get("description").isJsonNull()) && !jsonObj.get("description").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `description` to be a primitive type in the JSON string but got `%s`", jsonObj.get("description").toString()));
+      }
+      if ((jsonObj.get("milestone_id") != null && !jsonObj.get("milestone_id").isJsonNull()) && !jsonObj.get("milestone_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `milestone_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("milestone_id").toString()));
       }
       if (!jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));

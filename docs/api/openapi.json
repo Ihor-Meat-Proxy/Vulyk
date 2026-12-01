@@ -9762,6 +9762,274 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/milestones": {
+      "get": {
+        "tags": [
+          "milestones"
+        ],
+        "summary": "List milestones",
+        "operationId": "list_milestones",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Milestones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Milestone"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "milestones"
+        ],
+        "summary": "Create milestone",
+        "operationId": "create_milestone",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMilestone"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Milestone"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/milestones/{milestone_id}": {
+      "get": {
+        "tags": [
+          "milestones"
+        ],
+        "summary": "Get milestone",
+        "operationId": "get_milestone",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "milestone_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Milestone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Milestone"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "milestones"
+        ],
+        "summary": "Update milestone",
+        "operationId": "update_milestone",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "milestone_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMilestone"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Milestone"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "milestones"
+        ],
+        "summary": "Delete milestone",
+        "operationId": "delete_milestone",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "milestone_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/milestones/{milestone_id}/report": {
+      "get": {
+        "tags": [
+          "milestones"
+        ],
+        "summary": "Get milestone report",
+        "operationId": "get_milestone_report",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "milestone_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Milestone report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestoneReport"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/outbound-webhooks": {
       "get": {
         "tags": [
@@ -16024,6 +16292,14 @@
             "type": "string",
             "format": "uuid"
           },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional milestone / release link (#241)."
+          },
           "name": {
             "type": "string"
           },
@@ -18780,6 +19056,14 @@
           "description": {
             "type": "string"
           },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional milestone / release (#241)."
+          },
           "name": {
             "type": "string"
           },
@@ -19337,6 +19621,40 @@
           }
         }
       },
+      "CreateMilestone": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
       "CreateOptionList": {
         "type": "object",
         "required": [
@@ -19468,6 +19786,14 @@
           },
           "description": {
             "type": "string"
+          },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional milestone / release (#241)."
           },
           "name": {
             "type": "string"
@@ -19751,6 +20077,14 @@
           },
           "meta": {
             "type": "object"
+          },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional milestone / release (#241)."
           },
           "name": {
             "type": "string"
@@ -22707,6 +23041,137 @@
           }
         }
       },
+      "Milestone": {
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "description",
+          "kind",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`milestone` or `release`."
+          },
+          "name": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "description": "`open` or `closed`."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MilestoneReport": {
+        "type": "object",
+        "description": "Aggregated counts for a milestone's linked entities and run outcomes.",
+        "required": [
+          "milestone",
+          "plan_count",
+          "campaign_count",
+          "run_count",
+          "runs_passed",
+          "runs_failed",
+          "runs_other",
+          "items_total",
+          "items_passed",
+          "items_failed",
+          "items_blocked",
+          "items_skipped",
+          "items_untested"
+        ],
+        "properties": {
+          "campaign_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items_blocked": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items_failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items_passed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items_skipped": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items_total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "items_untested": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "milestone": {
+            "$ref": "#/components/schemas/Milestone"
+          },
+          "plan_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "run_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "runs_failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "runs_other": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "runs_passed": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "OpenCiRunRequest": {
         "type": "object",
         "properties": {
@@ -24196,6 +24661,14 @@
                 },
                 "meta": {
                   "type": "object"
+                },
+                "milestone_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Optional milestone / release link (#241)."
                 },
                 "name": {
                   "type": "string"
@@ -27622,6 +28095,14 @@
             "type": "string",
             "format": "uuid"
           },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional milestone / release link (#241)."
+          },
           "name": {
             "type": "string"
           },
@@ -27987,6 +28468,14 @@
           },
           "meta": {
             "type": "object"
+          },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional milestone / release link (#241)."
           },
           "name": {
             "type": "string"
@@ -28365,6 +28854,14 @@
               "string",
               "null"
             ]
+          },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Set to link; `null` clears. Omit to leave unchanged (#241)."
           },
           "name": {
             "type": [
@@ -29123,6 +29620,49 @@
           }
         }
       },
+      "UpdateMilestone": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "UpdateOptionList": {
         "type": "object",
         "properties": {
@@ -29269,6 +29809,14 @@
               "string",
               "null"
             ]
+          },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Set to link; `null` clears. Omit to leave unchanged (#241)."
           },
           "name": {
             "type": [
@@ -29485,6 +30033,14 @@
           },
           "meta": {
             "type": "object"
+          },
+          "milestone_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Set to link; `null` clears. Omit to leave unchanged (#241)."
           },
           "name": {
             "type": [
@@ -30498,6 +31054,10 @@
     {
       "name": "configurations",
       "description": "Configuration groups and matrix cells for multi-environment runs (project-scoped)"
+    },
+    {
+      "name": "milestones",
+      "description": "Project milestones and releases; link plans, runs, and campaigns (#241)"
     },
     {
       "name": "custom_fields",

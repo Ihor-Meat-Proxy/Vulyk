@@ -27,6 +27,7 @@ Name | Type
 `job_url` | string
 `lifecycle` | string
 `meta` | object
+`milestone_id` | string
 `name` | string
 `pass_count` | number
 `pipeline_url` | string
@@ -69,6 +70,7 @@ const example = {
   "job_url": null,
   "lifecycle": null,
   "meta": null,
+  "milestone_id": null,
   "name": null,
   "pass_count": null,
   "pipeline_url": null,

@@ -24,6 +24,10 @@ export interface CreateCampaign {
      */
     description?: string;
     /**
+     * Optional milestone / release (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name: string;
@@ -56,6 +60,7 @@ export function CreateCampaignFromJSONTyped(json: any, ignoreDiscriminator: bool
     return {
         
         'description': json['description'] == null ? undefined : json['description'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'],
         'parent_id': json['parent_id'] === undefined ? undefined : json['parent_id'] === null ? null : json['parent_id'],
         'sort_order': json['sort_order'] == null ? undefined : json['sort_order'],
@@ -74,6 +79,7 @@ export function CreateCampaignToJSONTyped(value?: CreateCampaign | null, ignoreD
     return {
         
         'description': value['description'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
         'parent_id': value['parent_id'],
         'sort_order': value['sort_order'],

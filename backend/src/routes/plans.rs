@@ -135,7 +135,7 @@ pub async fn list_plans(
     .await?;
     ensure_project(&state.pool, project_id).await?;
     let plans = sqlx::query_as::<_, TestPlan>(
-        r#"SELECT id, project_id, name, description, created_at, updated_at
+        r#"SELECT id, project_id, name, description, created_at, updated_at, milestone_id
            FROM test_plans WHERE project_id = $1 ORDER BY updated_at DESC"#,
     )
     .bind(project_id)
@@ -171,15 +171,22 @@ pub async fn create_plan(
     if body.name.trim().is_empty() {
         return Err(AppError::BadRequest("name required".into()));
     }
+    crate::services::milestones::ensure_milestone_in_project(
+        &state.pool,
+        project_id,
+        body.milestone_id,
+    )
+    .await?;
     let mut tx = state.pool.begin().await?;
     let plan = sqlx::query_as::<_, TestPlan>(
-        r#"INSERT INTO test_plans (project_id, name, description)
-           VALUES ($1, $2, $3)
-           RETURNING id, project_id, name, description, created_at, updated_at"#,
+        r#"INSERT INTO test_plans (project_id, name, description, milestone_id)
+           VALUES ($1, $2, $3, $4)
+           RETURNING id, project_id, name, description, created_at, updated_at, milestone_id"#,
     )
     .bind(project_id)
     .bind(body.name.trim())
     .bind(&body.description)
+    .bind(body.milestone_id)
     .fetch_one(&mut *tx)
     .await?;
     let bindings = resolve_plan_bindings(&body.cases, &body.case_ids);
@@ -210,7 +217,7 @@ pub async fn get_plan(
     )
     .await?;
     let plan = sqlx::query_as::<_, TestPlan>(
-        r#"SELECT id, project_id, name, description, created_at, updated_at
+        r#"SELECT id, project_id, name, description, created_at, updated_at, milestone_id
            FROM test_plans WHERE project_id = $1 AND id = $2"#,
     )
     .bind(project_id)
@@ -245,7 +252,7 @@ pub async fn update_plan(
     )
     .await?;
     let existing = sqlx::query_as::<_, TestPlan>(
-        r#"SELECT id, project_id, name, description, created_at, updated_at
+        r#"SELECT id, project_id, name, description, created_at, updated_at, milestone_id
            FROM test_plans WHERE project_id = $1 AND id = $2"#,
     )
     .bind(project_id)
@@ -254,17 +261,25 @@ pub async fn update_plan(
     .await?
     .ok_or_else(|| AppError::NotFound("plan".into()))?;
 
+    let milestone_id = match &body.milestone_id {
+        Some(v) => *v,
+        None => existing.milestone_id,
+    };
+    crate::services::milestones::ensure_milestone_in_project(&state.pool, project_id, milestone_id)
+        .await?;
+
     let mut tx = state.pool.begin().await?;
     let plan = sqlx::query_as::<_, TestPlan>(
         r#"UPDATE test_plans
-           SET name = $3, description = $4, updated_at = NOW()
+           SET name = $3, description = $4, milestone_id = $5, updated_at = NOW()
            WHERE project_id = $1 AND id = $2
-           RETURNING id, project_id, name, description, created_at, updated_at"#,
+           RETURNING id, project_id, name, description, created_at, updated_at, milestone_id"#,
     )
     .bind(project_id)
     .bind(plan_id)
     .bind(body.name.unwrap_or(existing.name))
     .bind(body.description.unwrap_or(existing.description))
+    .bind(milestone_id)
     .fetch_one(&mut *tx)
     .await?;
 

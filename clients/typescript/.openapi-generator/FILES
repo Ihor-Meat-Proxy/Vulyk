@@ -142,6 +142,7 @@ docs/CreateInviteResponse.md
 docs/CreateIteration.md
 docs/CreateLlmConfig.md
 docs/CreateLlmContextPreset.md
+docs/CreateMilestone.md
 docs/CreateOptionList.md
 docs/CreateOptionListItem.md
 docs/CreateOutboundWebhook.md
@@ -240,6 +241,9 @@ docs/ManualBackupRequest.md
 docs/Membership.md
 docs/MembershipView.md
 docs/MembershipsApi.md
+docs/Milestone.md
+docs/MilestoneReport.md
+docs/MilestonesApi.md
 docs/ModelConfiguration.md
 docs/OpenCiRunRequest.md
 docs/OpenCiRunResponse.md
@@ -399,6 +403,7 @@ docs/UpdateLlmConfig.md
 docs/UpdateLlmContextPreset.md
 docs/UpdateMeRequest.md
 docs/UpdateMembership.md
+docs/UpdateMilestone.md
 docs/UpdateOptionList.md
 docs/UpdateOptionListItem.md
 docs/UpdateOutboundWebhook.md
@@ -451,6 +456,7 @@ src/apis/IntegrationsApi.ts
 src/apis/JobsApi.ts
 src/apis/LlmApi.ts
 src/apis/MembershipsApi.ts
+src/apis/MilestonesApi.ts
 src/apis/OptionListsApi.ts
 src/apis/OutboundWebhooksApi.ts
 src/apis/PlansApi.ts
@@ -598,6 +604,7 @@ src/models/CreateInviteResponse.ts
 src/models/CreateIteration.ts
 src/models/CreateLlmConfig.ts
 src/models/CreateLlmContextPreset.ts
+src/models/CreateMilestone.ts
 src/models/CreateOptionList.ts
 src/models/CreateOptionListItem.ts
 src/models/CreateOutboundWebhook.ts
@@ -686,6 +693,8 @@ src/models/LoginRequest.ts
 src/models/ManualBackupRequest.ts
 src/models/Membership.ts
 src/models/MembershipView.ts
+src/models/Milestone.ts
+src/models/MilestoneReport.ts
 src/models/ModelConfiguration.ts
 src/models/OpenCiRunRequest.ts
 src/models/OpenCiRunResponse.ts
@@ -832,6 +841,7 @@ src/models/UpdateLlmConfig.ts
 src/models/UpdateLlmContextPreset.ts
 src/models/UpdateMeRequest.ts
 src/models/UpdateMembership.ts
+src/models/UpdateMilestone.ts
 src/models/UpdateOptionList.ts
 src/models/UpdateOptionListItem.ts
 src/models/UpdateOutboundWebhook.ts

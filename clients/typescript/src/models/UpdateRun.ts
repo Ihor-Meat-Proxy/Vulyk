@@ -36,6 +36,10 @@ export interface UpdateRun {
      */
     meta: object;
     /**
+     * Set to link; `null` clears. Omit to leave unchanged (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name?: string | null;
@@ -71,6 +75,7 @@ export function UpdateRunFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'external_ref': json['external_ref'] === undefined ? undefined : json['external_ref'] === null ? null : json['external_ref'],
         'finished_at': json['finished_at'] === undefined ? undefined : json['finished_at'] === null ? null : (parseDateTime(json['finished_at'])),
         'meta': json['meta'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'] === undefined ? undefined : json['name'] === null ? null : json['name'],
         'started_at': json['started_at'] === undefined ? undefined : json['started_at'] === null ? null : (parseDateTime(json['started_at'])),
         'status': json['status'] === undefined ? undefined : json['status'] === null ? null : json['status'],
@@ -92,6 +97,7 @@ export function UpdateRunToJSONTyped(value?: UpdateRun | null, ignoreDiscriminat
         'external_ref': value['external_ref'],
         'finished_at': value['finished_at'] == null ? value['finished_at'] : serializeDateTime(value['finished_at']),
         'meta': value['meta'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
         'started_at': value['started_at'] == null ? value['started_at'] : serializeDateTime(value['started_at']),
         'status': value['status'],

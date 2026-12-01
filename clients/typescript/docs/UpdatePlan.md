@@ -9,6 +9,7 @@ Name | Type
 `case_ids` | Array&lt;string&gt;
 `cases` | [Array&lt;PlanCaseBinding&gt;](PlanCaseBinding.md)
 `description` | string
+`milestone_id` | string
 `name` | string
 
 ## Example
@@ -21,6 +22,7 @@ const example = {
   "case_ids": null,
   "cases": null,
   "description": null,
+  "milestone_id": null,
   "name": null,
 } satisfies UpdatePlan
 

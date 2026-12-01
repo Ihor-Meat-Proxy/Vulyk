@@ -33,13 +33,14 @@ class Campaign(BaseModel):
     description: StrictStr
     display_id: StrictStr = Field(description="Human-readable never-reused id, e.g. `VQA-C-3`.")
     id: UUID
+    milestone_id: Optional[UUID] = Field(default=None, description="Optional milestone / release link (#241).")
     name: StrictStr
     parent_id: Optional[UUID] = None
     project_id: UUID
     seq_number: StrictInt = Field(description="Per-project monotonic sequence (never reused after delete).")
     sort_order: StrictInt
     updated_at: datetime
-    __properties: ClassVar[List[str]] = ["created_at", "description", "display_id", "id", "name", "parent_id", "project_id", "seq_number", "sort_order", "updated_at"]
+    __properties: ClassVar[List[str]] = ["created_at", "description", "display_id", "id", "milestone_id", "name", "parent_id", "project_id", "seq_number", "sort_order", "updated_at"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -80,6 +81,11 @@ class Campaign(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if milestone_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.milestone_id is None and "milestone_id" in self.model_fields_set:
+            _dict['milestone_id'] = None
+
         # set to None if parent_id (nullable) is None
         # and model_fields_set contains the field
         if self.parent_id is None and "parent_id" in self.model_fields_set:
@@ -101,6 +107,7 @@ class Campaign(BaseModel):
             "description": obj.get("description"),
             "display_id": obj.get("display_id"),
             "id": obj.get("id"),
+            "milestone_id": obj.get("milestone_id"),
             "name": obj.get("name"),
             "parent_id": obj.get("parent_id"),
             "project_id": obj.get("project_id"),

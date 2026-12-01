@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `description` | string
+`milestone_id` | string
 `name` | string
 `parent_id` | string
 `sort_order` | number
@@ -19,6 +20,7 @@ import type { CreateCampaign } from '@vulyk/client'
 // TODO: Update the object below with actual values
 const example = {
   "description": null,
+  "milestone_id": null,
   "name": null,
   "parent_id": null,
   "sort_order": null,

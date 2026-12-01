@@ -50,6 +50,10 @@ export interface CreateRun {
      */
     meta?: object;
     /**
+     * Optional milestone / release (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name: string;
@@ -104,6 +108,7 @@ export function CreateRunFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'external_ref': json['external_ref'] === undefined ? undefined : json['external_ref'] === null ? null : json['external_ref'],
         'include_all_cases': json['include_all_cases'] == null ? undefined : json['include_all_cases'],
         'meta': json['meta'] == null ? undefined : json['meta'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'],
         'plan_id': json['plan_id'] === undefined ? undefined : json['plan_id'] === null ? null : json['plan_id'],
         'source': json['source'] == null ? undefined : json['source'],
@@ -132,6 +137,7 @@ export function CreateRunToJSONTyped(value?: CreateRun | null, ignoreDiscriminat
         'external_ref': value['external_ref'],
         'include_all_cases': value['include_all_cases'],
         'meta': value['meta'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
         'plan_id': value['plan_id'],
         'source': value['source'],

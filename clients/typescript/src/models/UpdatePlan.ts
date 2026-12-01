@@ -40,6 +40,10 @@ export interface UpdatePlan {
      */
     description?: string | null;
     /**
+     * Set to link; `null` clears. Omit to leave unchanged (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name?: string | null;
@@ -65,6 +69,7 @@ export function UpdatePlanFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'case_ids': json['case_ids'] === undefined ? undefined : json['case_ids'] === null ? null : json['case_ids'],
         'cases': json['cases'] === undefined ? undefined : json['cases'] === null ? null : ((json['cases'] as Array<any>).map(PlanCaseBindingFromJSON)),
         'description': json['description'] === undefined ? undefined : json['description'] === null ? null : json['description'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'] === undefined ? undefined : json['name'] === null ? null : json['name'],
     };
 }
@@ -83,6 +88,7 @@ export function UpdatePlanToJSONTyped(value?: UpdatePlan | null, ignoreDiscrimin
         'case_ids': value['case_ids'],
         'cases': value['cases'] == null ? undefined : ((value['cases'] as Array<any>).map(PlanCaseBindingToJSON)),
         'description': value['description'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
     };
 }

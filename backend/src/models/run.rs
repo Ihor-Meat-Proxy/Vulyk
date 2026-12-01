@@ -52,6 +52,9 @@ pub struct TestRun {
     pub slug: String,
     /// Per-project monotonic sequence (never reused after delete).
     pub seq_number: i32,
+    /// Optional milestone / release link (#241).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub milestone_id: Option<Uuid>,
 }
 
 fn default_lifecycle() -> String {
@@ -59,7 +62,7 @@ fn default_lifecycle() -> String {
 }
 
 /// Shared SELECT / RETURNING column list for `test_runs` → [`TestRun`].
-pub const TEST_RUN_COLS: &str = "id, project_id, plan_id, iteration_id, name, description, status, source, external_ref, meta, created_by_name, environment, artifacts, pass_count, fail_count, skip_count, blocked_count, duration_ms, started_at, finished_at, created_at, updated_at, suite_name, ci_provider, ci_repo, ci_branch, ci_commit, pipeline_url, job_url, lifecycle, is_sample, display_id, slug, seq_number";
+pub const TEST_RUN_COLS: &str = "id, project_id, plan_id, iteration_id, name, description, status, source, external_ref, meta, created_by_name, environment, artifacts, pass_count, fail_count, skip_count, blocked_count, duration_ms, started_at, finished_at, created_at, updated_at, suite_name, ci_provider, ci_repo, ci_branch, ci_commit, pipeline_url, job_url, lifecycle, is_sample, display_id, slug, seq_number, milestone_id";
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow, ToSchema)]
 pub struct RunItem {
@@ -144,6 +147,9 @@ pub struct CreateRun {
     /// group; the cartesian product across groups becomes run_configurations.
     #[serde(default)]
     pub configuration_ids: Vec<Uuid>,
+    /// Optional milestone / release (#241).
+    #[serde(default)]
+    pub milestone_id: Option<Uuid>,
 }
 
 fn default_run_source() -> String {
@@ -160,6 +166,8 @@ pub struct UpdateRun {
     pub meta: Option<Value>,
     pub started_at: Option<DateTime<Utc>>,
     pub finished_at: Option<DateTime<Utc>>,
+    /// Set to link; `null` clears. Omit to leave unchanged (#241).
+    pub milestone_id: Option<Option<Uuid>>,
 }
 
 /// Admin abandon of a stuck `in_progress` / `running` run.

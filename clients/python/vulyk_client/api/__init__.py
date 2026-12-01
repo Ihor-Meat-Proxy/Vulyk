@@ -21,6 +21,7 @@ from vulyk_client.api.integrations_api import IntegrationsApi
 from vulyk_client.api.jobs_api import JobsApi
 from vulyk_client.api.llm_api import LlmApi
 from vulyk_client.api.memberships_api import MembershipsApi
+from vulyk_client.api.milestones_api import MilestonesApi
 from vulyk_client.api.option_lists_api import OptionListsApi
 from vulyk_client.api.outbound_webhooks_api import OutboundWebhooksApi
 from vulyk_client.api.plans_api import PlansApi

@@ -58,6 +58,11 @@ public class UpdateCampaign {
   @javax.annotation.Nullable
   private String description;
 
+  public static final String SERIALIZED_NAME_MILESTONE_ID = "milestone_id";
+  @SerializedName(SERIALIZED_NAME_MILESTONE_ID)
+  @javax.annotation.Nullable
+  private UUID milestoneId;
+
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
   @javax.annotation.Nullable
@@ -92,6 +97,25 @@ public class UpdateCampaign {
 
   public void setDescription(@javax.annotation.Nullable String description) {
     this.description = description;
+  }
+
+
+  public UpdateCampaign milestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+    return this;
+  }
+
+  /**
+   * Set to link; &#x60;null&#x60; clears. Omit to leave unchanged (#241).
+   * @return milestoneId
+   */
+  @javax.annotation.Nullable
+  public UUID getMilestoneId() {
+    return milestoneId;
+  }
+
+  public void setMilestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
   }
 
 
@@ -163,6 +187,7 @@ public class UpdateCampaign {
     }
     UpdateCampaign updateCampaign = (UpdateCampaign) o;
     return Objects.equals(this.description, updateCampaign.description) &&
+        Objects.equals(this.milestoneId, updateCampaign.milestoneId) &&
         Objects.equals(this.name, updateCampaign.name) &&
         Objects.equals(this.parentId, updateCampaign.parentId) &&
         Objects.equals(this.sortOrder, updateCampaign.sortOrder);
@@ -174,7 +199,7 @@ public class UpdateCampaign {
 
   @Override
   public int hashCode() {
-    return Objects.hash(description, name, parentId, sortOrder);
+    return Objects.hash(description, milestoneId, name, parentId, sortOrder);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -189,6 +214,7 @@ public class UpdateCampaign {
     StringBuilder sb = new StringBuilder();
     sb.append("class UpdateCampaign {\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
+    sb.append("    milestoneId: ").append(toIndentedString(milestoneId)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    parentId: ").append(toIndentedString(parentId)).append("\n");
     sb.append("    sortOrder: ").append(toIndentedString(sortOrder)).append("\n");
@@ -210,7 +236,7 @@ public class UpdateCampaign {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("description", "name", "parent_id", "sort_order"));
+    openapiFields = new HashSet<String>(Arrays.asList("description", "milestone_id", "name", "parent_id", "sort_order"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(0);
@@ -239,6 +265,9 @@ public class UpdateCampaign {
         JsonObject jsonObj = jsonElement.getAsJsonObject();
       if ((jsonObj.get("description") != null && !jsonObj.get("description").isJsonNull()) && !jsonObj.get("description").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `description` to be a primitive type in the JSON string but got `%s`", jsonObj.get("description").toString()));
+      }
+      if ((jsonObj.get("milestone_id") != null && !jsonObj.get("milestone_id").isJsonNull()) && !jsonObj.get("milestone_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `milestone_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("milestone_id").toString()));
       }
       if ((jsonObj.get("name") != null && !jsonObj.get("name").isJsonNull()) && !jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));

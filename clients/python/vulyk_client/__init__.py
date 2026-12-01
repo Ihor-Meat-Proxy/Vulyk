@@ -38,6 +38,7 @@ __all__ = [
     "JobsApi",
     "LlmApi",
     "MembershipsApi",
+    "MilestonesApi",
     "OptionListsApi",
     "OutboundWebhooksApi",
     "PlansApi",
@@ -193,6 +194,7 @@ __all__ = [
     "CreateIteration",
     "CreateLlmConfig",
     "CreateLlmContextPreset",
+    "CreateMilestone",
     "CreateOptionList",
     "CreateOptionListItem",
     "CreateOutboundWebhook",
@@ -281,6 +283,8 @@ __all__ = [
     "ManualBackupRequest",
     "Membership",
     "MembershipView",
+    "Milestone",
+    "MilestoneReport",
     "OpenCiRunRequest",
     "OpenCiRunResponse",
     "OptionList",
@@ -426,6 +430,7 @@ __all__ = [
     "UpdateLlmContextPreset",
     "UpdateMeRequest",
     "UpdateMembership",
+    "UpdateMilestone",
     "UpdateOptionList",
     "UpdateOptionListItem",
     "UpdateOutboundWebhook",
@@ -478,6 +483,7 @@ from vulyk_client.api.integrations_api import IntegrationsApi as IntegrationsApi
 from vulyk_client.api.jobs_api import JobsApi as JobsApi
 from vulyk_client.api.llm_api import LlmApi as LlmApi
 from vulyk_client.api.memberships_api import MembershipsApi as MembershipsApi
+from vulyk_client.api.milestones_api import MilestonesApi as MilestonesApi
 from vulyk_client.api.option_lists_api import OptionListsApi as OptionListsApi
 from vulyk_client.api.outbound_webhooks_api import OutboundWebhooksApi as OutboundWebhooksApi
 from vulyk_client.api.plans_api import PlansApi as PlansApi
@@ -637,6 +643,7 @@ from vulyk_client.models.create_invite_response import CreateInviteResponse as C
 from vulyk_client.models.create_iteration import CreateIteration as CreateIteration
 from vulyk_client.models.create_llm_config import CreateLlmConfig as CreateLlmConfig
 from vulyk_client.models.create_llm_context_preset import CreateLlmContextPreset as CreateLlmContextPreset
+from vulyk_client.models.create_milestone import CreateMilestone as CreateMilestone
 from vulyk_client.models.create_option_list import CreateOptionList as CreateOptionList
 from vulyk_client.models.create_option_list_item import CreateOptionListItem as CreateOptionListItem
 from vulyk_client.models.create_outbound_webhook import CreateOutboundWebhook as CreateOutboundWebhook
@@ -725,6 +732,8 @@ from vulyk_client.models.login_request import LoginRequest as LoginRequest
 from vulyk_client.models.manual_backup_request import ManualBackupRequest as ManualBackupRequest
 from vulyk_client.models.membership import Membership as Membership
 from vulyk_client.models.membership_view import MembershipView as MembershipView
+from vulyk_client.models.milestone import Milestone as Milestone
+from vulyk_client.models.milestone_report import MilestoneReport as MilestoneReport
 from vulyk_client.models.open_ci_run_request import OpenCiRunRequest as OpenCiRunRequest
 from vulyk_client.models.open_ci_run_response import OpenCiRunResponse as OpenCiRunResponse
 from vulyk_client.models.option_list import OptionList as OptionList
@@ -870,6 +879,7 @@ from vulyk_client.models.update_llm_config import UpdateLlmConfig as UpdateLlmCo
 from vulyk_client.models.update_llm_context_preset import UpdateLlmContextPreset as UpdateLlmContextPreset
 from vulyk_client.models.update_me_request import UpdateMeRequest as UpdateMeRequest
 from vulyk_client.models.update_membership import UpdateMembership as UpdateMembership
+from vulyk_client.models.update_milestone import UpdateMilestone as UpdateMilestone
 from vulyk_client.models.update_option_list import UpdateOptionList as UpdateOptionList
 from vulyk_client.models.update_option_list_item import UpdateOptionListItem as UpdateOptionListItem
 from vulyk_client.models.update_outbound_webhook import UpdateOutboundWebhook as UpdateOutboundWebhook

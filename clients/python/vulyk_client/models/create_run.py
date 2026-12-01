@@ -35,6 +35,7 @@ class CreateRun(BaseModel):
     external_ref: Optional[StrictStr] = None
     include_all_cases: Optional[StrictBool] = Field(default=None, description="When true, include every project case if no other selectors are set.")
     meta: Optional[Dict[str, Any]] = None
+    milestone_id: Optional[UUID] = Field(default=None, description="Optional milestone / release (#241).")
     name: StrictStr
     plan_id: Optional[UUID] = None
     source: Optional[StrictStr] = None
@@ -42,7 +43,7 @@ class CreateRun(BaseModel):
     status: Optional[StrictStr] = Field(default=None, description="MCP/CLI-compatible initial status (default draft; ignored when `start` is true).")
     suite_ids: Optional[List[UUID]] = None
     tag_names: Optional[List[StrictStr]] = None
-    __properties: ClassVar[List[str]] = ["case_ids", "case_statuses", "configuration_ids", "description", "external_ref", "include_all_cases", "meta", "name", "plan_id", "source", "start", "status", "suite_ids", "tag_names"]
+    __properties: ClassVar[List[str]] = ["case_ids", "case_statuses", "configuration_ids", "description", "external_ref", "include_all_cases", "meta", "milestone_id", "name", "plan_id", "source", "start", "status", "suite_ids", "tag_names"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -88,6 +89,11 @@ class CreateRun(BaseModel):
         if self.external_ref is None and "external_ref" in self.model_fields_set:
             _dict['external_ref'] = None
 
+        # set to None if milestone_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.milestone_id is None and "milestone_id" in self.model_fields_set:
+            _dict['milestone_id'] = None
+
         # set to None if plan_id (nullable) is None
         # and model_fields_set contains the field
         if self.plan_id is None and "plan_id" in self.model_fields_set:
@@ -117,6 +123,7 @@ class CreateRun(BaseModel):
             "external_ref": obj.get("external_ref"),
             "include_all_cases": obj.get("include_all_cases"),
             "meta": obj.get("meta"),
+            "milestone_id": obj.get("milestone_id"),
             "name": obj.get("name"),
             "plan_id": obj.get("plan_id"),
             "source": obj.get("source"),

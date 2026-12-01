@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **description** | **str** |  | 
 **display_id** | **str** | Human-readable never-reused id, e.g. &#x60;VQA-C-3&#x60;. | 
 **id** | **UUID** |  | 
+**milestone_id** | **UUID** | Optional milestone / release link (#241). | [optional] 
 **name** | **str** |  | 
 **parent_id** | **UUID** |  | [optional] 
 **project_id** | **UUID** |  | 

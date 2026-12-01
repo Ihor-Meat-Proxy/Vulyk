@@ -145,6 +145,7 @@ docs/CreateInviteResponse.md
 docs/CreateIteration.md
 docs/CreateLlmConfig.md
 docs/CreateLlmContextPreset.md
+docs/CreateMilestone.md
 docs/CreateOptionList.md
 docs/CreateOptionListItem.md
 docs/CreateOutboundWebhook.md
@@ -243,6 +244,9 @@ docs/ManualBackupRequest.md
 docs/Membership.md
 docs/MembershipView.md
 docs/MembershipsApi.md
+docs/Milestone.md
+docs/MilestoneReport.md
+docs/MilestonesApi.md
 docs/OpenCiRunRequest.md
 docs/OpenCiRunResponse.md
 docs/OptionList.md
@@ -401,6 +405,7 @@ docs/UpdateLlmConfig.md
 docs/UpdateLlmContextPreset.md
 docs/UpdateMeRequest.md
 docs/UpdateMembership.md
+docs/UpdateMilestone.md
 docs/UpdateOptionList.md
 docs/UpdateOptionListItem.md
 docs/UpdateOutboundWebhook.md
@@ -461,6 +466,7 @@ vulyk_client/api/integrations_api.py
 vulyk_client/api/jobs_api.py
 vulyk_client/api/llm_api.py
 vulyk_client/api/memberships_api.py
+vulyk_client/api/milestones_api.py
 vulyk_client/api/option_lists_api.py
 vulyk_client/api/outbound_webhooks_api.py
 vulyk_client/api/plans_api.py
@@ -612,6 +618,7 @@ vulyk_client/models/create_invite_response.py
 vulyk_client/models/create_iteration.py
 vulyk_client/models/create_llm_config.py
 vulyk_client/models/create_llm_context_preset.py
+vulyk_client/models/create_milestone.py
 vulyk_client/models/create_option_list.py
 vulyk_client/models/create_option_list_item.py
 vulyk_client/models/create_outbound_webhook.py
@@ -700,6 +707,8 @@ vulyk_client/models/login_request.py
 vulyk_client/models/manual_backup_request.py
 vulyk_client/models/membership.py
 vulyk_client/models/membership_view.py
+vulyk_client/models/milestone.py
+vulyk_client/models/milestone_report.py
 vulyk_client/models/open_ci_run_request.py
 vulyk_client/models/open_ci_run_response.py
 vulyk_client/models/option_list.py
@@ -845,6 +854,7 @@ vulyk_client/models/update_llm_config.py
 vulyk_client/models/update_llm_context_preset.py
 vulyk_client/models/update_me_request.py
 vulyk_client/models/update_membership.py
+vulyk_client/models/update_milestone.py
 vulyk_client/models/update_option_list.py
 vulyk_client/models/update_option_list_item.py
 vulyk_client/models/update_outbound_webhook.py

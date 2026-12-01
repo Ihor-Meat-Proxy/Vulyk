@@ -71,6 +71,11 @@ public class UpdatePlan {
   @javax.annotation.Nullable
   private String description;
 
+  public static final String SERIALIZED_NAME_MILESTONE_ID = "milestone_id";
+  @SerializedName(SERIALIZED_NAME_MILESTONE_ID)
+  @javax.annotation.Nullable
+  private UUID milestoneId;
+
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
   @javax.annotation.Nullable
@@ -152,6 +157,25 @@ public class UpdatePlan {
   }
 
 
+  public UpdatePlan milestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+    return this;
+  }
+
+  /**
+   * Set to link; &#x60;null&#x60; clears. Omit to leave unchanged (#241).
+   * @return milestoneId
+   */
+  @javax.annotation.Nullable
+  public UUID getMilestoneId() {
+    return milestoneId;
+  }
+
+  public void setMilestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+  }
+
+
   public UpdatePlan name(@javax.annotation.Nullable String name) {
     this.name = name;
     return this;
@@ -184,6 +208,7 @@ public class UpdatePlan {
     return Objects.equals(this.caseIds, updatePlan.caseIds) &&
         Objects.equals(this.cases, updatePlan.cases) &&
         Objects.equals(this.description, updatePlan.description) &&
+        Objects.equals(this.milestoneId, updatePlan.milestoneId) &&
         Objects.equals(this.name, updatePlan.name);
   }
 
@@ -193,7 +218,7 @@ public class UpdatePlan {
 
   @Override
   public int hashCode() {
-    return Objects.hash(caseIds, cases, description, name);
+    return Objects.hash(caseIds, cases, description, milestoneId, name);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -210,6 +235,7 @@ public class UpdatePlan {
     sb.append("    caseIds: ").append(toIndentedString(caseIds)).append("\n");
     sb.append("    cases: ").append(toIndentedString(cases)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
+    sb.append("    milestoneId: ").append(toIndentedString(milestoneId)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -229,7 +255,7 @@ public class UpdatePlan {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("case_ids", "cases", "description", "name"));
+    openapiFields = new HashSet<String>(Arrays.asList("case_ids", "cases", "description", "milestone_id", "name"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(0);
@@ -276,6 +302,9 @@ public class UpdatePlan {
       }
       if ((jsonObj.get("description") != null && !jsonObj.get("description").isJsonNull()) && !jsonObj.get("description").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `description` to be a primitive type in the JSON string but got `%s`", jsonObj.get("description").toString()));
+      }
+      if ((jsonObj.get("milestone_id") != null && !jsonObj.get("milestone_id").isJsonNull()) && !jsonObj.get("milestone_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `milestone_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("milestone_id").toString()));
       }
       if ((jsonObj.get("name") != null && !jsonObj.get("name").isJsonNull()) && !jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));

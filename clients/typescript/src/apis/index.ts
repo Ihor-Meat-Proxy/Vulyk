@@ -20,6 +20,7 @@ export * from './IntegrationsApi';
 export * from './JobsApi';
 export * from './LlmApi';
 export * from './MembershipsApi';
+export * from './MilestonesApi';
 export * from './OptionListsApi';
 export * from './OutboundWebhooksApi';
 export * from './PlansApi';
