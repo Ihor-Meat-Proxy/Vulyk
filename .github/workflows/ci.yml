@@ -125,6 +125,9 @@ jobs:
           path: |
             target/api-coverage/api-coverage-report.json
             target/api-coverage/api-coverage-summary.md
+            target/api-coverage/matrix-report.json
+            target/api-coverage/matrix-summary.md
+            target/api-coverage/credits.jsonl
           if-no-files-found: error
 
   migrations:

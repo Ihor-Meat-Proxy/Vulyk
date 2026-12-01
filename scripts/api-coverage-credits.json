@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "credits": {
+    "mcp:list_projects|auth_fail": [
+      "mcp/tests/tool_coverage.rs::pattern (client must map 401 to Err)"
+    ]
+  }
+}

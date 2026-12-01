@@ -111,7 +111,11 @@ When a PR adds or changes a **user-visible UI flow**:
   and a DB-backed random-ID error sweep when `DATABASE_URL` is set.
 - Public operations and inapplicable error classes require a justification in
   `scripts/api-coverage-manifest.json`; stale entries fail the gate.
-- CI uploads JSON and Markdown reports from `target/api-coverage/`.
+- Matrix cells (`|status:N`, `|auth`, `mcp:tool|success` / `|auth_fail`) are
+  credited via JSONL / `scripts/api-coverage-credits.json`; uncovered cells use
+  the shrinking `scripts/api-coverage-baseline.json` allowlist (effective 100%).
+- CI uploads JSON and Markdown reports from `target/api-coverage/` (do not
+  commit them).
 - Add endpoint-specific integration assertions for normal success and its main
   `400`/`403`/`404` behavior; the generic inventory sweep does not replace
   business-behavior tests.

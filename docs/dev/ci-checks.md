@@ -166,11 +166,22 @@ cargo install cargo-audit cargo-deny --locked
 5. Every operation must declare a successful `2xx` response (or the `3xx`
    redirect that is the successful browser contract for SSO). Reports are uploaded
    as `api-coverage-report.json` and `api-coverage-summary.md`.
+6. **Matrix gate** (operation × documented status + protected `|auth` + MCP
+   `success`/`auth_fail`): sweeps and focused tests append credits to
+   `target/api-coverage/credits.jsonl` (plus optional
+   `scripts/api-coverage-credits.json`). Uncovered cells must appear in the
+   shrinking allowlist `scripts/api-coverage-baseline.json`. Effective coverage
+   (credited ∪ baseline) must stay **100%**; never grow the baseline without
+   shrinking elsewhere in the same PR. Do **not** commit generated
+   `target/api-coverage/` reports.
 
 Run the same gate locally:
 
 ```bash
 ./scripts/check-api-coverage.sh
+# After adding credits locally, shrink baseline:
+# SEED_API_COVERAGE_BASELINE=1 API_COVERAGE_OUTPUT_DIR=$PWD/target/api-coverage \
+#   cargo test -p vulyk-api --test api_coverage writes_matrix_coverage_report -- --exact --test-threads=1
 ```
 
 The DB-free inventory, drift, authentication, and public validation checks
@@ -179,8 +190,9 @@ random-ID database sweep print explicit skips when `DATABASE_URL` is unset.
 
 When adding or changing an endpoint, update the Axum registration and
 `ApiDoc`/`#[utoipa::path]` together. Add a focused success/error integration
-test for its business behavior. Only add a manifest exception when an error
-class is genuinely inapplicable; include a concrete justification.
+test for its business behavior and credit matrix cells (or temporarily baseline
+them). Only add a manifest exception when an error class is genuinely
+inapplicable; include a concrete justification.
 
 ## Migrations
 

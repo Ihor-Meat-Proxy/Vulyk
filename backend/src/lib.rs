@@ -1,4 +1,5 @@
 pub mod api_coverage;
+pub mod api_coverage_matrix;
 pub mod auth;
 pub mod config_cli;
 pub mod cors;
