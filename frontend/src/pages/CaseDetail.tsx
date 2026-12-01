@@ -1421,9 +1421,7 @@ export function CaseDetail({
                       onClick={() => {
                         const idx = steps.length === 0 ? 0 : steps.length - 1
                         if (steps.length === 0) {
-                          setSteps([
-                            { ...emptyDraftStep(), action: `${kw} ` },
-                          ])
+                          setSteps([{ ...emptyDraftStep(), action: `${kw} ` }])
                           return
                         }
                         const next = [...steps]
