@@ -11,7 +11,7 @@ This document describes the **current** system shape. Operator and user workflow
 | Repository | Projects (optional key, case prefix + monotonic counter), nested folders, cases with steps, tags, option lists + custom fields, versioning, key tombstones; UI URLs `/cases/{KEY}` |
 | Execution | Plans, runs, step results, campaigns/iterations, attachments |
 | CI ingest | GitHub / GitLab → JUnit / Playwright / pytest / Vulyk JSON; project CI tokens; multi-repo dispatch + webhooks (secrets required) |
-| Traceability | Requirements + case links; OpenProject / Jira / GitHub Issues adapters |
+| Traceability | Requirements + case links; OpenProject / Jira / GitHub·GitLab Issues / Linear / Azure Boards adapters |
 | Reporting | Dashboards, trends, coverage, flaky, CSV/PDF; case PDF export |
 | Admin | Users, RBAC, SSO, LLM, lists/fields, config export/import, content backups, in-app updates/rollback |
 | Scale | Bulk ingest, Postgres FTS + `pg_trgm`, background jobs (`SKIP LOCKED`) |
