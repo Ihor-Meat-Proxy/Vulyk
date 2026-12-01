@@ -174,6 +174,7 @@ erDiagram
     uuid run_id FK
     uuid case_id FK
     uuid dataset_row_id FK
+    uuid configuration_id FK
     text status
     int sort_order
   }
@@ -184,6 +185,8 @@ erDiagram
     uuid case_id FK
     uuid dataset_row_id FK
     jsonb dataset_values
+    uuid configuration_id FK
+    jsonb configuration_values
     text status
     text source
     jsonb raw
@@ -196,6 +199,25 @@ erDiagram
     text name
   }
 
+  configuration_groups {
+    uuid id PK
+    uuid project_id FK
+    text name
+  }
+
+  configurations {
+    uuid id PK
+    uuid group_id FK
+    text name
+  }
+
+  run_configurations {
+    uuid id PK
+    uuid run_id FK
+    text label
+    jsonb values
+  }
+
   jobs {
     uuid id PK
     text kind
@@ -206,7 +228,7 @@ erDiagram
   }
 ```
 
-**Run counters SoT:** `run_items` holds UI progress status — historically one row per case; with datasets (#237) a case may expand to one `run_item` per dataset row (`UNIQUE (run_id, case_id, dataset_row_id) NULLS NOT DISTINCT`). Append-only `test_results` is history/flaky and may snapshot `dataset_row_id` / `dataset_values`. Denormalized `test_runs.pass_count` / `fail_count` / `skip_count` / `blocked_count` and Reports run-summary status bars are aggregated from `run_items` via `compute_run_status_counts` / `refresh_run_counters` (lazy `ensure_run_items_from_results` for historical CI).
+**Run counters SoT:** `run_items` holds UI progress status — historically one row per case; with datasets (#237) and configurations (#238) a case may expand to one `run_item` per dataset row × matrix cell (`UNIQUE (run_id, case_id, dataset_row_id, configuration_id) NULLS NOT DISTINCT`). `run_items.configuration_id` points at `run_configurations` (the create-run matrix cell), not the library `configurations` table. Append-only `test_results` is history/flaky and may snapshot `dataset_row_id` / `dataset_values` and `configuration_id` / `configuration_values`. Step `{{param}}` interpolation applies configuration values first, then dataset params override. Denormalized `test_runs.pass_count` / `fail_count` / `skip_count` / `blocked_count` and Reports run-summary status bars are aggregated from `run_items` via `compute_run_status_counts` / `refresh_run_counters` (lazy `ensure_run_items_from_results` for historical CI).
 
 ## API conventions
 

@@ -568,13 +568,26 @@ pub fn values_to_json(values: &HashMap<String, String>) -> Value {
 }
 
 /// Insert run_items for selected cases, expanding dataset-bound cases into one
-/// item per dataset row. Cases without a dataset stay 1:1 with `dataset_row_id` NULL.
+/// item per dataset row, and optionally crossing with run matrix cells (#238).
+///
+/// `run_configuration_ids`:
+/// - empty → insert with `configuration_id` NULL (backward compatible)
+/// - non-empty → one item per (case × row_or_null × run_configuration)
+///
+/// Cases without a dataset stay 1:1 on the dataset axis (`dataset_row_id` NULL).
 pub async fn insert_expanded_run_items(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     run_id: Uuid,
     case_ids: &[Uuid],
     plan_id: Option<Uuid>,
+    run_configuration_ids: &[Uuid],
 ) -> AppResult<i32> {
+    let config_slots: Vec<Option<Uuid>> = if run_configuration_ids.is_empty() {
+        vec![None]
+    } else {
+        run_configuration_ids.iter().copied().map(Some).collect()
+    };
+
     let mut sort_order: i32 = 0;
     for case_id in case_ids {
         let dataset_id = resolve_dataset_for_case(tx, *case_id, plan_id).await?;
@@ -583,30 +596,26 @@ pub async fn insert_expanded_run_items(
         } else {
             Vec::new()
         };
-
-        if row_ids.is_empty() {
-            sqlx::query(
-                r#"INSERT INTO run_items (run_id, case_id, sort_order, dataset_row_id)
-                   VALUES ($1, $2, $3, NULL)
-                   ON CONFLICT (run_id, case_id, dataset_row_id) DO NOTHING"#,
-            )
-            .bind(run_id)
-            .bind(case_id)
-            .bind(sort_order)
-            .execute(&mut **tx)
-            .await?;
-            sort_order += 1;
+        let row_slots: Vec<Option<Uuid>> = if row_ids.is_empty() {
+            vec![None]
         } else {
-            for row_id in row_ids {
+            row_ids.into_iter().map(Some).collect()
+        };
+
+        for row_id in &row_slots {
+            for configuration_id in &config_slots {
                 sqlx::query(
-                    r#"INSERT INTO run_items (run_id, case_id, sort_order, dataset_row_id)
-                       VALUES ($1, $2, $3, $4)
-                       ON CONFLICT (run_id, case_id, dataset_row_id) DO NOTHING"#,
+                    r#"INSERT INTO run_items
+                         (run_id, case_id, sort_order, dataset_row_id, configuration_id)
+                       VALUES ($1, $2, $3, $4, $5)
+                       ON CONFLICT (run_id, case_id, dataset_row_id, configuration_id)
+                       DO NOTHING"#,
                 )
                 .bind(run_id)
                 .bind(case_id)
                 .bind(sort_order)
                 .bind(row_id)
+                .bind(configuration_id)
                 .execute(&mut **tx)
                 .await?;
                 sort_order += 1;

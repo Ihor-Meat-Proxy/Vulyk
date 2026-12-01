@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Configurations / matrix runs (API)** — project-scoped configuration groups
+  and configurations (with variables) under
+  `/api/v1/projects/{project_id}/configuration-groups`. `CreateRun` accepts
+  `configuration_ids`; selected configs are grouped and expanded as a cartesian
+  product into `run_configurations` (matrix cells). Run items gain optional
+  `configuration_id` (FK to the matrix cell); execute snapshots
+  `configuration_id` + `configuration_values`. Step interpolation applies config
+  values first, then dataset params override same keys. List results accepts
+  `?configuration_id=` filter; `GET .../runs/{run_id}/configurations` lists
+  matrix cells for report filters. Migration `20261201020000_configurations.sql`
+  (Part of #238).
+
 - **Datasets / data-driven tests (API)** — project-scoped datasets with
   parameters and rows under `/api/v1/projects/{project_id}/datasets`; bind via
   `PUT`/`DELETE` `.../cases/{case_id}/dataset`. Creating a run expands
@@ -63,6 +75,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`run_items` uniqueness (configurations)** — uniqueness is now
+  `(run_id, case_id, dataset_row_id, configuration_id)` with
+  `NULLS NOT DISTINCT` so dataset × configuration matrices expand cleanly;
+  empty `configuration_ids` keeps `configuration_id` NULL (Part of #238; see
+  upgrade guide).
 - **`run_items` uniqueness (datasets)** — uniqueness is now
   `(run_id, case_id, dataset_row_id)` with `NULLS NOT DISTINCT` so data-driven
   cases expand to multiple run items; existing NULL-row items keep working
