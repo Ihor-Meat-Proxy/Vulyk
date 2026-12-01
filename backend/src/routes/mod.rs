@@ -24,6 +24,7 @@ pub mod invites;
 pub mod jobs;
 pub mod llm;
 pub mod memberships;
+pub mod mfa;
 pub mod milestones;
 pub mod option_lists;
 pub mod outbound_webhooks;

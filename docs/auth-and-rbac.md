@@ -17,11 +17,12 @@ Bearer auth accepts **JWT**, **session secrets** (`vulyk_s_…`), or **API token
 1. **Env seed** (preferred for Compose/Helm): set `VULYK_ADMIN_EMAIL` + `VULYK_ADMIN_PASSWORD` — on API boot, creates the system admin and marks setup complete. See [guides/first-run-setup.md](guides/first-run-setup.md).
 2. **CLI**: `vulyk-api setup` (interactive or `--yes` with flags).
 3. **Web wizard**: when setup is incomplete, use the one-time setup token printed in API logs (`vulyk_setup_…`).
-4. **Login**: `POST /api/v1/auth/login` → JWT + session cookie.
+4. **Login**: `POST /api/v1/auth/login` → JWT + session cookie. If the account has TOTP MFA enabled, the response is **202** with `{ mfa_required, mfa_token, expires_in_seconds }`; complete with `POST /api/v1/auth/mfa/verify`.
 5. **Register**: subject to [registration modes](#registration-modes).
 6. **Personal API tokens**: `POST /api/v1/tokens` with `project_id` + nonempty `permissions` → secret shown once. Use as `VULYK_API_TOKEN` for MCP/CLI. Tokens are limited to that project and allowlisted permissions (intersected with the owner’s membership).
 7. **Logout**: `POST /api/v1/auth/logout`.
-8. **SSO**: see [guides/sso.md](guides/sso.md).
+8. **SSO**: see [guides/sso.md](guides/sso.md). Prefer OIDC (including Entra) for enterprise IdP login; SAML SP is deferred.
+9. **MFA (TOTP)**: optional for **password** accounts — `POST /api/v1/auth/mfa/totp/setup` → confirm with a code → recovery codes once; disable with password + code. Secrets encrypted with `VULYK_SECRETS_KEY`. UI enrollment ships in a follow-up.
 
 Password hashes use **Argon2id**. Session and API token secrets are stored as **SHA-256** hashes.
 

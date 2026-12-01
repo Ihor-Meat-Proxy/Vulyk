@@ -131,10 +131,19 @@ pub struct PasswordPolicyPublic {
 }
 
 pub fn hash_password(password: &str) -> AppResult<String> {
+    argon2_phc(password.as_bytes())
+}
+
+/// Argon2id PHC for MFA recovery codes (low-entropy; not a login password).
+pub fn hash_recovery_code(code: &str) -> AppResult<String> {
+    argon2_phc(code.as_bytes())
+}
+
+fn argon2_phc(bytes: &[u8]) -> AppResult<String> {
     Argon2::default()
-        .hash_password(password.as_bytes())
+        .hash_password(bytes)
         .map(|h| h.to_string())
-        .map_err(|e| AppError::Internal(format!("password hash failed: {e}")))
+        .map_err(|e| AppError::Internal(format!("argon2 hash failed: {e}")))
 }
 
 /// Hash on a blocking pool so Argon2 does not stall Tokio workers.
@@ -144,19 +153,35 @@ pub async fn hash_password_async(password: String) -> AppResult<String> {
         .map_err(|e| AppError::Internal(format!("password hash join: {e}")))?
 }
 
+/// Hash a recovery code on a blocking pool.
+pub async fn hash_recovery_code_async(code: String) -> AppResult<String> {
+    tokio::task::spawn_blocking(move || hash_recovery_code(&code))
+        .await
+        .map_err(|e| AppError::Internal(format!("recovery hash join: {e}")))?
+}
+
 /// Verify `password` against a PHC hash. Returns false on mismatch or bad hash.
 pub fn verify_password(password: &str, password_hash: &str) -> AppResult<bool> {
-    let parsed = match PasswordHash::new(password_hash) {
+    verify_argon2_phc(password.as_bytes(), password_hash, true)
+}
+
+/// Verify an MFA recovery code against a stored Argon2id PHC hash.
+pub fn verify_recovery_code(code: &str, code_hash: &str) -> AppResult<bool> {
+    verify_argon2_phc(code.as_bytes(), code_hash, false)
+}
+
+fn verify_argon2_phc(bytes: &[u8], phc: &str, burn_dummy_on_parse_fail: bool) -> AppResult<bool> {
+    let parsed = match PasswordHash::new(phc) {
         Ok(p) => p,
         Err(_) => {
-            // Still burn a verify against the dummy hash for more uniform timing.
-            let _ = verify_password_raw(password, DUMMY_PASSWORD_HASH);
+            if burn_dummy_on_parse_fail {
+                // Still burn a verify against the dummy hash for more uniform timing.
+                let _ = verify_password_raw_bytes(bytes, DUMMY_PASSWORD_HASH);
+            }
             return Ok(false);
         }
     };
-    Ok(Argon2::default()
-        .verify_password(password.as_bytes(), &parsed)
-        .is_ok())
+    Ok(Argon2::default().verify_password(bytes, &parsed).is_ok())
 }
 
 /// Verify on a blocking pool (request-path companion to [`hash_password_async`]).
@@ -166,14 +191,20 @@ pub async fn verify_password_async(password: String, password_hash: String) -> A
         .map_err(|e| AppError::Internal(format!("password verify join: {e}")))?
 }
 
+pub async fn verify_recovery_code_async(code: String, code_hash: String) -> AppResult<bool> {
+    tokio::task::spawn_blocking(move || verify_recovery_code(&code, &code_hash))
+        .await
+        .map_err(|e| AppError::Internal(format!("recovery verify join: {e}")))?
+}
+
 fn verify_password_raw(password: &str, password_hash: &str) -> bool {
+    verify_password_raw_bytes(password.as_bytes(), password_hash)
+}
+
+fn verify_password_raw_bytes(bytes: &[u8], password_hash: &str) -> bool {
     PasswordHash::new(password_hash)
         .ok()
-        .and_then(|parsed| {
-            Argon2::default()
-                .verify_password(password.as_bytes(), &parsed)
-                .ok()
-        })
+        .and_then(|parsed| Argon2::default().verify_password(bytes, &parsed).ok())
         .is_some()
 }
 
