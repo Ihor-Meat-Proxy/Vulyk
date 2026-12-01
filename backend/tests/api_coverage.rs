@@ -541,7 +541,7 @@ async fn authenticated_project_scoped_gets_return_success() {
             &token,
             Some(serde_json::json!({
                 "name": format!("Coverage Project {suffix}"),
-                "key": format!("CV{}", &suffix.to_string()[..6].to_uppercase())
+                "key": format!("CV{}", suffix.to_string()[..6].to_uppercase())
             })),
         ))
         .await
@@ -653,7 +653,7 @@ async fn authenticated_resource_crud_credits_easy_wins() {
             &token,
             Some(serde_json::json!({
                 "name": format!("CRUD Coverage {suffix}"),
-                "key": format!("CR{}", &suffix.to_string()[..6].to_uppercase())
+                "key": format!("CR{}", suffix.to_string()[..6].to_uppercase())
             })),
         ))
         .await
@@ -1053,7 +1053,7 @@ async fn authenticated_resource_crud_credits_round_two() {
     };
 
     let suffix = uuid::Uuid::new_v4().simple();
-    let project_key = format!("R2{}", &suffix.to_string()[..6].to_uppercase());
+    let project_key = format!("R2{}", suffix.to_string()[..6].to_uppercase());
     let project_resp = app
         .clone()
         .oneshot(json_request(
@@ -1977,7 +1977,7 @@ async fn authenticated_resource_crud_credits_round_two() {
                 &token,
                 Some(serde_json::json!({
                     "name": format!("CRUD R2 other {suffix}"),
-                    "key": format!("O2{}", &suffix.to_string()[..6].to_uppercase())
+                    "key": format!("O2{}", suffix.to_string()[..6].to_uppercase())
                 })),
             ))
             .await
