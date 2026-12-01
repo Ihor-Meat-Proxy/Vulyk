@@ -2962,7 +2962,10 @@ async fn authenticated_resource_crud_credits_round_three() {
     credit("POST /api/v1/webhooks/gitlab/{config_id}", 401);
 
     // --- Backup policies + run get/download + restore upload ---
-    let backup_dir = std::env::temp_dir().join(format!("vulyk-r3-backup-{suffix}"));
+    // Prefer crate-local target/ over std::env::temp_dir() (shared, Semgrep-flagged).
+    let backup_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../target/test-tmp")
+        .join(format!("vulyk-r3-backup-{suffix}"));
     std::fs::create_dir_all(&backup_dir).expect("backup dir");
     std::env::set_var(
         "VULYK_CONTENT_BACKUP_DIR",
