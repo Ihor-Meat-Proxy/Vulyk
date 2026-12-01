@@ -11,7 +11,7 @@ This document describes the **current** system shape. Operator and user workflow
 | Repository | Projects (optional key, case prefix + monotonic counter), nested folders, cases with steps, tags, option lists + custom fields, versioning, key tombstones; UI URLs `/cases/{KEY}` |
 | Execution | Plans, runs, step results, campaigns/iterations, attachments |
 | CI ingest | GitHub / GitLab → JUnit / Playwright / pytest / Vulyk JSON; project CI tokens; multi-repo dispatch + webhooks (secrets required) |
-| Traceability | Requirements + case links; OpenProject / Jira adapters |
+| Traceability | Requirements + case links; OpenProject / Jira / GitHub Issues adapters |
 | Reporting | Dashboards, trends, coverage, flaky, CSV/PDF; case PDF export |
 | Admin | Users, RBAC, SSO, LLM, lists/fields, config export/import, content backups, in-app updates/rollback |
 | Scale | Bulk ingest, Postgres FTS + `pg_trgm`, background jobs (`SKIP LOCKED`) |
@@ -63,7 +63,7 @@ action/ + ci/     # GitHub Action / GitLab helpers for result upload
 | `services` | Domain logic, transactions (cases, jobs, egress, backup, config_bundle, option_lists, custom_fields, case_export, …) | HTTP types |
 | migrations | Schema | HTTP |
 | `importers` | Pluggable import adapters | Persist without services |
-| `integrations` | OpenProject / Jira / CI clients | UI concerns |
+| `integrations` | OpenProject / Jira / GitHub Issues / CI clients | UI concerns |
 | `llm` | Provider trait + adapters | Unreviewed direct DB writes of generated content |
 | `jobs` | Queue workers (ingest, import, LLM, backup, reclaim) | Sync long work on request path |
 | `egress` | URL allowlist / SSRF guards for outbound HTTP and git | Bypass for “convenience” in prod |

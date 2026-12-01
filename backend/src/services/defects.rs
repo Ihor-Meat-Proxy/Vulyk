@@ -11,6 +11,7 @@ use crate::models::{
     UpdateDefectRequest,
 };
 use crate::routes::AppState;
+use crate::services::external_links::{self, ExternalLinkWrite};
 
 const DEFECT_COLS: &str = "id, project_id, integration_id, result_id, case_id, external_key, external_url, title, status, metadata, created_at, updated_at";
 
@@ -257,6 +258,14 @@ pub async fn create_defect(
         _ => err.into(),
     })?;
 
+    dual_write_defect_link(
+        &state.pool,
+        &defect,
+        &integration.kind,
+        Some(remote.external_id),
+    )
+    .await?;
+
     enrich_view(&state.pool, defect).await
 }
 
@@ -280,8 +289,10 @@ pub async fn link_defect(
             "external_key or external_url is required".into(),
         ));
     }
+    let mut provider = String::new();
     if let Some(integration_id) = body.integration_id {
-        let _ = load_integration(pool, project_id, integration_id).await?;
+        let integration = load_integration(pool, project_id, integration_id).await?;
+        provider = integration.kind;
     }
     if let Some(case_id) = body.case_id {
         let ok: bool = sqlx::query_scalar(
@@ -349,6 +360,8 @@ pub async fn link_defect(
         _ => err.into(),
     })?;
 
+    dual_write_defect_link(pool, &defect, &provider, key.clone()).await?;
+
     enrich_view(pool, defect).await
 }
 
@@ -395,5 +408,41 @@ pub async fn update_defect(
     .fetch_one(pool)
     .await?;
 
+    external_links::sync_defect_link_fields(
+        pool,
+        project_id,
+        defect_id,
+        &defect.title,
+        &defect.status,
+        &defect.metadata,
+    )
+    .await?;
+
     enrich_view(pool, defect).await
+}
+
+async fn dual_write_defect_link(
+    pool: &sqlx::PgPool,
+    defect: &Defect,
+    provider: &str,
+    external_id: Option<String>,
+) -> AppResult<()> {
+    let external_id = external_id.or_else(|| defect.external_key.clone());
+    external_links::upsert_entity_link(
+        pool,
+        &ExternalLinkWrite {
+            project_id: defect.project_id,
+            integration_id: defect.integration_id,
+            entity_type: "defect",
+            entity_id: defect.id,
+            provider: provider.to_string(),
+            external_id,
+            external_key: defect.external_key.clone(),
+            external_url: defect.external_url.clone(),
+            title: defect.title.clone(),
+            status: defect.status.clone(),
+            metadata: defect.metadata.clone(),
+        },
+    )
+    .await
 }

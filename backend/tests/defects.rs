@@ -243,3 +243,102 @@ async fn defects_link_list_get_update_and_create_from_result() {
         .unwrap();
     assert_eq!(bad.status(), StatusCode::BAD_REQUEST);
 }
+
+#[tokio::test]
+async fn github_issues_create_dual_writes_external_links() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skipping: DATABASE_URL not set");
+        return;
+    }
+    let (base, pool) = spawn_app(false).await;
+    let client = reqwest::Client::new();
+    let project_id = create_project(&client, &base).await;
+
+    let integration: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/integrations"))
+        .json(&json!({
+            "kind": "github_issues",
+            "name": "GH fixture",
+            "base_url": "",
+            "config": {
+                "owner": "acme",
+                "repo": "app",
+                "fixture_defect": {
+                    "number": 7,
+                    "html_url": "https://github.com/acme/app/issues/7"
+                }
+            },
+            "secrets": { "token": "fixture-not-real" }
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(integration["kind"], "github_issues");
+
+    let created: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/defects"))
+        .json(&json!({
+            "integration_id": integration["id"],
+            "title": "GitHub filed bug"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(created["external_key"], "#7");
+    assert_eq!(
+        created["external_url"],
+        "https://github.com/acme/app/issues/7"
+    );
+    let defect_id = Uuid::parse_str(created["id"].as_str().unwrap()).unwrap();
+    let project_uuid = Uuid::parse_str(&project_id).unwrap();
+
+    let link_count: i64 = sqlx::query_scalar(
+        r#"SELECT COUNT(*)::bigint FROM external_links
+           WHERE project_id = $1 AND entity_type = 'defect' AND entity_id = $2
+             AND external_key = '#7'"#,
+    )
+    .bind(project_uuid)
+    .bind(defect_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(link_count, 1);
+
+    let linked: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/defects:link"))
+        .json(&json!({
+            "integration_id": integration["id"],
+            "title": "Existing GH issue",
+            "external_key": "#99",
+            "external_url": "https://github.com/acme/app/issues/99"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let linked_id = Uuid::parse_str(linked["id"].as_str().unwrap()).unwrap();
+    let linked_count: i64 = sqlx::query_scalar(
+        r#"SELECT COUNT(*)::bigint FROM external_links
+           WHERE project_id = $1 AND entity_type = 'defect' AND entity_id = $2"#,
+    )
+    .bind(project_uuid)
+    .bind(linked_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(linked_count, 1);
+}
