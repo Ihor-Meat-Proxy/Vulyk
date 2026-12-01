@@ -14,20 +14,10 @@
 
 import * as runtime from '../runtime';
 import {
-    type CreateDefectRequest,
-    CreateDefectRequestFromJSON,
-    CreateDefectRequestToJSON,
-} from '../models/CreateDefectRequest';
-import {
     type CreateIntegration,
     CreateIntegrationFromJSON,
     CreateIntegrationToJSON,
 } from '../models/CreateIntegration';
-import {
-    type Defect,
-    DefectFromJSON,
-    DefectToJSON,
-} from '../models/Defect';
 import {
     type IntegrationPublic,
     IntegrationPublicFromJSON,
@@ -43,17 +33,6 @@ import {
     UpdateIntegrationFromJSON,
     UpdateIntegrationToJSON,
 } from '../models/UpdateIntegration';
-
-export interface CreateDefectOperationRequest {
-    /**
-     * Project id
-     */
-    projectId: string;
-    /**
-     * 
-     */
-    createDefectRequest: CreateDefectRequest;
-}
 
 export interface CreateIntegrationProjectsIntegrationsRequest {
     /**
@@ -97,13 +76,6 @@ export interface ImportRemoteRequirementsRequest {
      * Integration id
      */
     id: string;
-}
-
-export interface ListDefectsRequest {
-    /**
-     * Project id
-     */
-    projectId: string;
 }
 
 export interface ListIntegrationsProjectsIntegrationsRequest {
@@ -150,31 +122,6 @@ export interface UpdateIntegrationRequest {
  * @interface IntegrationsApiInterface
  */
 export interface IntegrationsApiInterface {
-    /**
-     * Creates request options for createDefect without sending the request
-     * @param {string} projectId Project id
-     * @param {CreateDefectRequest} createDefectRequest 
-     * @throws {RequiredError}
-     * @memberof IntegrationsApiInterface
-     */
-    createDefectRequestOpts(requestParameters: CreateDefectOperationRequest): Promise<runtime.RequestOpts>;
-
-    /**
-     * 
-     * @summary Create defect
-     * @param {string} projectId Project id
-     * @param {CreateDefectRequest} createDefectRequest 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof IntegrationsApiInterface
-     */
-    createDefectRaw(requestParameters: CreateDefectOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Defect>>;
-
-    /**
-     * Create defect
-     */
-    createDefect(requestParameters: CreateDefectOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Defect>;
-
     /**
      * Creates request options for createIntegrationProjectsIntegrations without sending the request
      * @param {string} projectId Project id
@@ -276,29 +223,6 @@ export interface IntegrationsApiInterface {
     importRemoteRequirements(requestParameters: ImportRemoteRequirementsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Requirement>>;
 
     /**
-     * Creates request options for listDefects without sending the request
-     * @param {string} projectId Project id
-     * @throws {RequiredError}
-     * @memberof IntegrationsApiInterface
-     */
-    listDefectsRequestOpts(requestParameters: ListDefectsRequest): Promise<runtime.RequestOpts>;
-
-    /**
-     * 
-     * @summary List defects
-     * @param {string} projectId Project id
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof IntegrationsApiInterface
-     */
-    listDefectsRaw(requestParameters: ListDefectsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Defect>>>;
-
-    /**
-     * List defects
-     */
-    listDefects(requestParameters: ListDefectsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Defect>>;
-
-    /**
      * Creates request options for listIntegrationsProjectsIntegrations without sending the request
      * @param {string} projectId Project id
      * @throws {RequiredError}
@@ -381,69 +305,6 @@ export interface IntegrationsApiInterface {
  * 
  */
 export class IntegrationsApi extends runtime.BaseAPI implements IntegrationsApiInterface {
-
-    /**
-     * Creates request options for createDefect without sending the request
-     */
-    async createDefectRequestOpts(requestParameters: CreateDefectOperationRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['projectId'] == null) {
-            throw new runtime.RequiredError(
-                'projectId',
-                'Required parameter "projectId" was null or undefined when calling createDefect().'
-            );
-        }
-
-        if (requestParameters['createDefectRequest'] == null) {
-            throw new runtime.RequiredError(
-                'createDefectRequest',
-                'Required parameter "createDefectRequest" was null or undefined when calling createDefect().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        headerParameters['Content-Type'] = 'application/json';
-
-        if (this.configuration && this.configuration.accessToken) {
-            const token = this.configuration.accessToken;
-            const tokenString = await token("bearer_auth", []);
-
-            if (tokenString) {
-                headerParameters["Authorization"] = `Bearer ${tokenString}`;
-            }
-        }
-
-        let urlPath = `/api/v1/projects/{project_id}/defects`;
-        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
-
-        return {
-            path: urlPath,
-            method: 'POST',
-            headers: headerParameters,
-            query: queryParameters,
-            body: CreateDefectRequestToJSON(requestParameters['createDefectRequest']),
-        };
-    }
-
-    /**
-     * Create defect
-     */
-    async createDefectRaw(requestParameters: CreateDefectOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Defect>> {
-        const requestOptions = await this.createDefectRequestOpts(requestParameters);
-        const response = await this.request(requestOptions, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => DefectFromJSON(jsonValue));
-    }
-
-    /**
-     * Create defect
-     */
-    async createDefect(requestParameters: CreateDefectOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Defect> {
-        const response = await this.createDefectRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
 
     /**
      * Creates request options for createIntegrationProjectsIntegrations without sending the request
@@ -687,59 +548,6 @@ export class IntegrationsApi extends runtime.BaseAPI implements IntegrationsApiI
      */
     async importRemoteRequirements(requestParameters: ImportRemoteRequirementsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Requirement>> {
         const response = await this.importRemoteRequirementsRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-
-    /**
-     * Creates request options for listDefects without sending the request
-     */
-    async listDefectsRequestOpts(requestParameters: ListDefectsRequest): Promise<runtime.RequestOpts> {
-        if (requestParameters['projectId'] == null) {
-            throw new runtime.RequiredError(
-                'projectId',
-                'Required parameter "projectId" was null or undefined when calling listDefects().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        if (this.configuration && this.configuration.accessToken) {
-            const token = this.configuration.accessToken;
-            const tokenString = await token("bearer_auth", []);
-
-            if (tokenString) {
-                headerParameters["Authorization"] = `Bearer ${tokenString}`;
-            }
-        }
-
-        let urlPath = `/api/v1/projects/{project_id}/defects`;
-        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
-
-        return {
-            path: urlPath,
-            method: 'GET',
-            headers: headerParameters,
-            query: queryParameters,
-        };
-    }
-
-    /**
-     * List defects
-     */
-    async listDefectsRaw(requestParameters: ListDefectsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Defect>>> {
-        const requestOptions = await this.listDefectsRequestOpts(requestParameters);
-        const response = await this.request(requestOptions, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(DefectFromJSON));
-    }
-
-    /**
-     * List defects
-     */
-    async listDefects(requestParameters: ListDefectsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Defect>> {
-        const response = await this.listDefectsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

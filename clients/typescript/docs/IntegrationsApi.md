@@ -4,88 +4,14 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**createDefect**](IntegrationsApi.md#createdefectoperation) | **POST** /api/v1/projects/{project_id}/defects | Create defect |
 | [**createIntegrationProjectsIntegrations**](IntegrationsApi.md#createintegrationprojectsintegrations) | **POST** /api/v1/projects/{project_id}/integrations | Create integration |
 | [**deleteIntegrationProjectsIntegrations**](IntegrationsApi.md#deleteintegrationprojectsintegrations) | **DELETE** /api/v1/projects/{project_id}/integrations/{id} | Delete integration |
 | [**getIntegration**](IntegrationsApi.md#getintegration) | **GET** /api/v1/projects/{project_id}/integrations/{id} | Get integration |
 | [**importRemoteRequirements**](IntegrationsApi.md#importremoterequirements) | **POST** /api/v1/projects/{project_id}/integrations/{id}/requirements:import | Import remote requirements |
-| [**listDefects**](IntegrationsApi.md#listdefects) | **GET** /api/v1/projects/{project_id}/defects | List defects |
 | [**listIntegrationsProjectsIntegrations**](IntegrationsApi.md#listintegrationsprojectsintegrations) | **GET** /api/v1/projects/{project_id}/integrations | List integrations |
 | [**searchRemoteRequirements**](IntegrationsApi.md#searchremoterequirements) | **GET** /api/v1/projects/{project_id}/integrations/{id}/requirements:search | Search remote requirements |
 | [**updateIntegration**](IntegrationsApi.md#updateintegration) | **PUT** /api/v1/projects/{project_id}/integrations/{id} | Update integration |
 
-
-
-## createDefect
-
-> Defect createDefect(projectId, createDefectRequest)
-
-Create defect
-
-### Example
-
-```ts
-import {
-  Configuration,
-  IntegrationsApi,
-} from '@vulyk/client';
-import type { CreateDefectOperationRequest } from '@vulyk/client';
-
-async function example() {
-  console.log("🚀 Testing @vulyk/client SDK...");
-  const config = new Configuration({ 
-    // Configure HTTP bearer authorization: bearer_auth
-    accessToken: "YOUR <VULYK_API_TOKEN>",
-  });
-  const api = new IntegrationsApi(config);
-
-  const body = {
-    // string | Project id
-    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
-    // CreateDefectRequest
-    createDefectRequest: ...,
-  } satisfies CreateDefectOperationRequest;
-
-  try {
-    const data = await api.createDefect(body);
-    console.log(data);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-// Run the test
-example().catch(console.error);
-```
-
-### Parameters
-
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **projectId** | `string` | Project id | [Defaults to `undefined`] |
-| **createDefectRequest** | [CreateDefectRequest](CreateDefectRequest.md) |  | |
-
-### Return type
-
-[**Defect**](Defect.md)
-
-### Authorization
-
-[bearer_auth](../README.md#bearer_auth)
-
-### HTTP request headers
-
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
 
 ## createIntegrationProjectsIntegrations
@@ -357,75 +283,6 @@ example().catch(console.error);
 ### Return type
 
 [**Array&lt;Requirement&gt;**](Requirement.md)
-
-### Authorization
-
-[bearer_auth](../README.md#bearer_auth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: `application/json`
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-
-## listDefects
-
-> Array&lt;Defect&gt; listDefects(projectId)
-
-List defects
-
-### Example
-
-```ts
-import {
-  Configuration,
-  IntegrationsApi,
-} from '@vulyk/client';
-import type { ListDefectsRequest } from '@vulyk/client';
-
-async function example() {
-  console.log("🚀 Testing @vulyk/client SDK...");
-  const config = new Configuration({ 
-    // Configure HTTP bearer authorization: bearer_auth
-    accessToken: "YOUR <VULYK_API_TOKEN>",
-  });
-  const api = new IntegrationsApi(config);
-
-  const body = {
-    // string | Project id
-    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
-  } satisfies ListDefectsRequest;
-
-  try {
-    const data = await api.listDefects(body);
-    console.log(data);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-// Run the test
-example().catch(console.error);
-```
-
-### Parameters
-
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **projectId** | `string` | Project id | [Defaults to `undefined`] |
-
-### Return type
-
-[**Array&lt;Defect&gt;**](Defect.md)
 
 ### Authorization
 

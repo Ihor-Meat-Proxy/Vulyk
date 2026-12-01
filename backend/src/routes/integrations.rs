@@ -9,10 +9,10 @@ use uuid::Uuid;
 
 use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
-use crate::integrations::{self, DefectDraft, IntegrationConfig, RequirementLink};
+use crate::integrations::{self, IntegrationConfig, RequirementLink};
 use crate::models::{
-    CreateDefectRequest, CreateIntegration, CreateRequirement, Defect, Integration,
-    IntegrationPublic, Requirement, UpdateIntegration,
+    CreateIntegration, CreateRequirement, Integration, IntegrationPublic, Requirement,
+    UpdateIntegration,
 };
 use crate::routes::AppState;
 
@@ -35,10 +35,6 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/projects/{project_id}/integrations/{id}/requirements:search",
             get(search_remote_requirements),
-        )
-        .route(
-            "/api/v1/projects/{project_id}/defects",
-            get(list_defects).post(create_defect),
         )
 }
 
@@ -330,136 +326,6 @@ pub async fn import_remote_requirements(
         saved.push(row);
     }
     Ok(Json(saved))
-}
-
-#[utoipa::path(
-    get,
-    path = "/api/v1/projects/{project_id}/defects",
-    tag = "integrations",
-    params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = [Defect])),
-    security(("bearer_auth" = []))
-)]
-pub async fn list_defects(
-    State(state): State<AppState>,
-    OptionalAuthUser(auth): OptionalAuthUser,
-    Path(project_id): Path<Uuid>,
-) -> AppResult<Json<Vec<Defect>>> {
-    require_permission(
-        &state.pool,
-        &auth,
-        state.auth.required,
-        project_id,
-        Permission::ViewProject,
-    )
-    .await?;
-    ensure_project(&state, project_id).await?;
-    let rows = sqlx::query_as::<_, Defect>(
-        r#"SELECT id, project_id, integration_id, result_id, case_id, external_key, external_url,
-                  title, status, metadata, created_at, updated_at
-           FROM defects WHERE project_id = $1 ORDER BY created_at DESC"#,
-    )
-    .bind(project_id)
-    .fetch_all(&state.pool)
-    .await?;
-    Ok(Json(rows))
-}
-
-#[utoipa::path(
-    post,
-    path = "/api/v1/projects/{project_id}/defects",
-    tag = "integrations",
-    params(("project_id" = Uuid, Path, description = "Project id")),
-    request_body = CreateDefectRequest,
-    responses((status = 200, body = Defect)),
-    security(("bearer_auth" = []))
-)]
-pub async fn create_defect(
-    State(state): State<AppState>,
-    OptionalAuthUser(auth): OptionalAuthUser,
-    Path(project_id): Path<Uuid>,
-    Json(body): Json<CreateDefectRequest>,
-) -> AppResult<Json<Defect>> {
-    require_permission(
-        &state.pool,
-        &auth,
-        state.auth.required,
-        project_id,
-        Permission::UpdateProject,
-    )
-    .await?;
-    ensure_project(&state, project_id).await?;
-    if body.title.trim().is_empty() {
-        return Err(AppError::BadRequest("title is required".into()));
-    }
-    let integration = load_integration(&state, project_id, body.integration_id).await?;
-    let adapter = integrations::adapter_for(&integration.kind)?;
-    let cfg = config_from(&integration);
-
-    let mut case_key = None;
-    let mut result_status = None;
-    let mut steps = body.steps_to_reproduce.clone();
-
-    if let Some(result_id) = body.result_id {
-        let row: Option<(String, Option<String>, Option<String>)> = sqlx::query_as(
-            r#"SELECT r.status, c.key, r.message
-               FROM test_results r
-               LEFT JOIN test_cases c ON c.id = r.case_id
-               JOIN test_runs tr ON tr.id = r.run_id
-               WHERE r.id = $1 AND tr.project_id = $2"#,
-        )
-        .bind(result_id)
-        .bind(project_id)
-        .fetch_optional(&state.pool)
-        .await?;
-        if let Some((status, key, message)) = row {
-            result_status = Some(status);
-            case_key = key;
-            if steps.is_empty() {
-                steps = message.unwrap_or_default();
-            }
-        }
-    } else if let Some(case_id) = body.case_id {
-        let key: Option<(String,)> =
-            sqlx::query_as("SELECT key FROM test_cases WHERE id = $1 AND project_id = $2")
-                .bind(case_id)
-                .bind(project_id)
-                .fetch_optional(&state.pool)
-                .await?;
-        case_key = key.map(|k| k.0);
-    }
-
-    let remote = adapter
-        .create_defect(
-            &cfg,
-            DefectDraft {
-                title: body.title.trim().to_string(),
-                description: body.description.clone(),
-                steps_to_reproduce: steps,
-                case_key,
-                result_status,
-            },
-        )
-        .await?;
-
-    let defect = sqlx::query_as::<_, Defect>(
-        r#"INSERT INTO defects
-           (project_id, integration_id, result_id, case_id, external_key, external_url, title, status, metadata)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, 'open', $8)
-           RETURNING id, project_id, integration_id, result_id, case_id, external_key, external_url,
-                     title, status, metadata, created_at, updated_at"#,
-    )
-    .bind(project_id)
-    .bind(body.integration_id)
-    .bind(body.result_id)
-    .bind(body.case_id)
-    .bind(&remote.external_key)
-    .bind(&remote.url)
-    .bind(body.title.trim())
-    .bind(remote.raw)
-    .fetch_one(&state.pool)
-    .await?;
-    Ok(Json(defect))
 }
 
 async fn upsert_requirement(

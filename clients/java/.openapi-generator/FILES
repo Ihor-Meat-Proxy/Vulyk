@@ -181,6 +181,8 @@ docs/DatasetSummary.md
 docs/DatasetsApi.md
 docs/Defect.md
 docs/DefectDraft.md
+docs/DefectView.md
+docs/DefectsApi.md
 docs/DeleteRequirementFolderQuery.md
 docs/DeleteSuiteQuery.md
 docs/DiffCompareResult.md
@@ -232,7 +234,9 @@ docs/Job.md
 docs/JobsApi.md
 docs/LegacyErrorDetail.md
 docs/LinkCaseRequirement.md
+docs/LinkDefectRequest.md
 docs/ListBranchesBody.md
+docs/ListDefectsQuery.md
 docs/LlmApi.md
 docs/LlmConfigPublic.md
 docs/LlmContextItemKind.md
@@ -397,6 +401,7 @@ docs/UpdateConfigurationGroup.md
 docs/UpdateCustomField.md
 docs/UpdateCustomFieldDefinition.md
 docs/UpdateDataset.md
+docs/UpdateDefectRequest.md
 docs/UpdateFieldResponse.md
 docs/UpdateInstanceSettings.md
 docs/UpdateIntegration.md
@@ -473,6 +478,7 @@ src/main/java/io/github/vulyk/client/api/ConfigApi.java
 src/main/java/io/github/vulyk/client/api/ConfigurationsApi.java
 src/main/java/io/github/vulyk/client/api/CustomFieldsApi.java
 src/main/java/io/github/vulyk/client/api/DatasetsApi.java
+src/main/java/io/github/vulyk/client/api/DefectsApi.java
 src/main/java/io/github/vulyk/client/api/DocumentsApi.java
 src/main/java/io/github/vulyk/client/api/ExecutionsApi.java
 src/main/java/io/github/vulyk/client/api/ImportsApi.java
@@ -665,6 +671,7 @@ src/main/java/io/github/vulyk/client/model/DatasetRowView.java
 src/main/java/io/github/vulyk/client/model/DatasetSummary.java
 src/main/java/io/github/vulyk/client/model/Defect.java
 src/main/java/io/github/vulyk/client/model/DefectDraft.java
+src/main/java/io/github/vulyk/client/model/DefectView.java
 src/main/java/io/github/vulyk/client/model/DeleteRequirementFolderQuery.java
 src/main/java/io/github/vulyk/client/model/DeleteSuiteQuery.java
 src/main/java/io/github/vulyk/client/model/DiffCompareResult.java
@@ -710,7 +717,9 @@ src/main/java/io/github/vulyk/client/model/IterationStatusCounts.java
 src/main/java/io/github/vulyk/client/model/Job.java
 src/main/java/io/github/vulyk/client/model/LegacyErrorDetail.java
 src/main/java/io/github/vulyk/client/model/LinkCaseRequirement.java
+src/main/java/io/github/vulyk/client/model/LinkDefectRequest.java
 src/main/java/io/github/vulyk/client/model/ListBranchesBody.java
+src/main/java/io/github/vulyk/client/model/ListDefectsQuery.java
 src/main/java/io/github/vulyk/client/model/LlmConfigPublic.java
 src/main/java/io/github/vulyk/client/model/LlmContextItemKind.java
 src/main/java/io/github/vulyk/client/model/LlmContextPreset.java
@@ -859,6 +868,7 @@ src/main/java/io/github/vulyk/client/model/UpdateConfigurationGroup.java
 src/main/java/io/github/vulyk/client/model/UpdateCustomField.java
 src/main/java/io/github/vulyk/client/model/UpdateCustomFieldDefinition.java
 src/main/java/io/github/vulyk/client/model/UpdateDataset.java
+src/main/java/io/github/vulyk/client/model/UpdateDefectRequest.java
 src/main/java/io/github/vulyk/client/model/UpdateFieldResponse.java
 src/main/java/io/github/vulyk/client/model/UpdateInstanceSettings.java
 src/main/java/io/github/vulyk/client/model/UpdateIntegration.java

@@ -180,6 +180,8 @@ docs/DatasetSummary.md
 docs/DatasetsApi.md
 docs/Defect.md
 docs/DefectDraft.md
+docs/DefectView.md
+docs/DefectsApi.md
 docs/DeleteRequirementFolderQuery.md
 docs/DeleteSuiteQuery.md
 docs/DiffCompareResult.md
@@ -231,7 +233,9 @@ docs/Job.md
 docs/JobsApi.md
 docs/LegacyErrorDetail.md
 docs/LinkCaseRequirement.md
+docs/LinkDefectRequest.md
 docs/ListBranchesBody.md
+docs/ListDefectsQuery.md
 docs/LlmApi.md
 docs/LlmConfigPublic.md
 docs/LlmContextItemKind.md
@@ -395,6 +399,7 @@ docs/UpdateConfigurationGroup.md
 docs/UpdateCustomField.md
 docs/UpdateCustomFieldDefinition.md
 docs/UpdateDataset.md
+docs/UpdateDefectRequest.md
 docs/UpdateFieldResponse.md
 docs/UpdateInstanceSettings.md
 docs/UpdateIntegration.md
@@ -458,6 +463,7 @@ vulyk_client/api/config_api.py
 vulyk_client/api/configurations_api.py
 vulyk_client/api/custom_fields_api.py
 vulyk_client/api/datasets_api.py
+vulyk_client/api/defects_api.py
 vulyk_client/api/documents_api.py
 vulyk_client/api/executions_api.py
 vulyk_client/api/imports_api.py
@@ -651,6 +657,7 @@ vulyk_client/models/dataset_row_view.py
 vulyk_client/models/dataset_summary.py
 vulyk_client/models/defect.py
 vulyk_client/models/defect_draft.py
+vulyk_client/models/defect_view.py
 vulyk_client/models/delete_requirement_folder_query.py
 vulyk_client/models/delete_suite_query.py
 vulyk_client/models/diff_compare_result.py
@@ -696,7 +703,9 @@ vulyk_client/models/iteration_status_counts.py
 vulyk_client/models/job.py
 vulyk_client/models/legacy_error_detail.py
 vulyk_client/models/link_case_requirement.py
+vulyk_client/models/link_defect_request.py
 vulyk_client/models/list_branches_body.py
+vulyk_client/models/list_defects_query.py
 vulyk_client/models/llm_config_public.py
 vulyk_client/models/llm_context_item_kind.py
 vulyk_client/models/llm_context_preset.py
@@ -844,6 +853,7 @@ vulyk_client/models/update_configuration_group.py
 vulyk_client/models/update_custom_field.py
 vulyk_client/models/update_custom_field_definition.py
 vulyk_client/models/update_dataset.py
+vulyk_client/models/update_defect_request.py
 vulyk_client/models/update_field_response.py
 vulyk_client/models/update_instance_settings.py
 vulyk_client/models/update_integration.py

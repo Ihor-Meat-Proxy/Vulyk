@@ -177,6 +177,8 @@ docs/DatasetSummary.md
 docs/DatasetsApi.md
 docs/Defect.md
 docs/DefectDraft.md
+docs/DefectView.md
+docs/DefectsApi.md
 docs/DeleteRequirementFolderQuery.md
 docs/DeleteSuiteQuery.md
 docs/DiffCompareResult.md
@@ -228,7 +230,9 @@ docs/Job.md
 docs/JobsApi.md
 docs/LegacyErrorDetail.md
 docs/LinkCaseRequirement.md
+docs/LinkDefectRequest.md
 docs/ListBranchesBody.md
+docs/ListDefectsQuery.md
 docs/LlmApi.md
 docs/LlmConfigPublic.md
 docs/LlmContextItemKind.md
@@ -393,6 +397,7 @@ docs/UpdateConfigurationGroup.md
 docs/UpdateCustomField.md
 docs/UpdateCustomFieldDefinition.md
 docs/UpdateDataset.md
+docs/UpdateDefectRequest.md
 docs/UpdateFieldResponse.md
 docs/UpdateInstanceSettings.md
 docs/UpdateIntegration.md
@@ -448,6 +453,7 @@ src/apis/ConfigApi.ts
 src/apis/ConfigurationsApi.ts
 src/apis/CustomFieldsApi.ts
 src/apis/DatasetsApi.ts
+src/apis/DefectsApi.ts
 src/apis/DocumentsApi.ts
 src/apis/ExecutionsApi.ts
 src/apis/ImportsApi.ts
@@ -637,6 +643,7 @@ src/models/DatasetRowView.ts
 src/models/DatasetSummary.ts
 src/models/Defect.ts
 src/models/DefectDraft.ts
+src/models/DefectView.ts
 src/models/DeleteRequirementFolderQuery.ts
 src/models/DeleteSuiteQuery.ts
 src/models/DiffCompareResult.ts
@@ -682,7 +689,9 @@ src/models/IterationStatusCounts.ts
 src/models/Job.ts
 src/models/LegacyErrorDetail.ts
 src/models/LinkCaseRequirement.ts
+src/models/LinkDefectRequest.ts
 src/models/ListBranchesBody.ts
+src/models/ListDefectsQuery.ts
 src/models/LlmConfigPublic.ts
 src/models/LlmContextItemKind.ts
 src/models/LlmContextPreset.ts
@@ -831,6 +840,7 @@ src/models/UpdateConfigurationGroup.ts
 src/models/UpdateCustomField.ts
 src/models/UpdateCustomFieldDefinition.ts
 src/models/UpdateDataset.ts
+src/models/UpdateDefectRequest.ts
 src/models/UpdateFieldResponse.ts
 src/models/UpdateInstanceSettings.ts
 src/models/UpdateIntegration.ts

@@ -14,6 +14,7 @@ pub mod config_export;
 pub mod configurations;
 pub mod custom_fields;
 pub mod datasets;
+pub mod defects;
 pub mod health;
 pub mod imports;
 pub mod ingest;
@@ -71,6 +72,7 @@ pub fn app_router(state: AppState) -> Router {
         .merge(datasets::router())
         .merge(configurations::router())
         .merge(milestones::router())
+        .merge(defects::router())
         .merge(custom_fields::router())
         .merge(option_lists::router())
         .merge(config_export::router())
