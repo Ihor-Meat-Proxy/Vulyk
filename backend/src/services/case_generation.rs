@@ -16,7 +16,8 @@ use crate::services::cases::{load_steps, replace_steps};
 /// Threshold at / above which a neighbor is flagged as a likely duplicate.
 pub const DUPLICATE_SCORE_THRESHOLD: f64 = 0.85;
 
-const LOAD_GENERATION_SQL: &str = "SELECT case_id, source, repo_id, provider, pull_number, pull_url, \
+const LOAD_GENERATION_SQL: &str =
+    "SELECT case_id, source, repo_id, provider, pull_number, pull_url, \
      base_ref, head_ref, commit_sha, included_paths, meta, \
      llm_provider, llm_model, llm_config_id, created_at \
      FROM case_generation_sources WHERE case_id = $1";
@@ -149,9 +150,7 @@ pub async fn load_generation_source(
 }
 
 fn clamp_page(limit: Option<i64>, offset: Option<i64>) -> (i64, i64) {
-    let limit = limit
-        .unwrap_or(PAGE_DEFAULT_LIMIT)
-        .clamp(1, PAGE_MAX_LIMIT);
+    let limit = limit.unwrap_or(PAGE_DEFAULT_LIMIT).clamp(1, PAGE_MAX_LIMIT);
     let offset = offset.unwrap_or(0).max(0);
     (limit, offset)
 }
@@ -247,12 +246,7 @@ fn field_diff(field: &str, left: &str, right: &str) -> CaseFieldDiff {
 fn steps_blob(steps: &[TestStep]) -> String {
     steps
         .iter()
-        .map(|s| {
-            format!(
-                "{}. {} => {}",
-                s.position, s.action, s.expected_result
-            )
-        })
+        .map(|s| format!("{}. {} => {}", s.position, s.action, s.expected_result))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -440,13 +434,12 @@ pub async fn bulk_review_queue(
             // Delete drafts rather than deprecate: reject means "discard from the
             // review queue", and these rows were never accepted into the suite.
             call_to_test::ensure_not_called_outside_set(&mut *tx, &eligible).await?;
-            let keys: Vec<(String,)> = sqlx::query_as(
-                "SELECT key FROM test_cases WHERE project_id = $1 AND id = ANY($2)",
-            )
-            .bind(project_id)
-            .bind(&eligible)
-            .fetch_all(&mut *tx)
-            .await?;
+            let keys: Vec<(String,)> =
+                sqlx::query_as("SELECT key FROM test_cases WHERE project_id = $1 AND id = ANY($2)")
+                    .bind(project_id)
+                    .bind(&eligible)
+                    .fetch_all(&mut *tx)
+                    .await?;
             for (key,) in &keys {
                 retire_case_key(&mut tx, project_id, key).await?;
             }

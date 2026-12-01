@@ -65,12 +65,7 @@ async fn create_project(client: &reqwest::Client, base: &str, name: &str) -> Str
     project["id"].as_str().unwrap().to_string()
 }
 
-async fn insert_user(
-    pool: &sqlx::PgPool,
-    email: &str,
-    password: &str,
-    is_admin: bool,
-) -> Uuid {
+async fn insert_user(pool: &sqlx::PgPool, email: &str, password: &str, is_admin: bool) -> Uuid {
     let hash = hash_password(password).expect("hash");
     sqlx::query_scalar(
         r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
@@ -181,7 +176,9 @@ async fn requirements_chat_provenance_queue_similar_and_bulk() {
     let existing_id = existing["case"]["id"].as_str().unwrap();
 
     let chat: Value = client
-        .post(format!("{base}/api/v1/projects/{project_id}/llm/chat/confirm"))
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/llm/chat/confirm"
+        ))
         .json(&json!({
             "provider": "mock",
             "model": "mock-1",
@@ -236,7 +233,9 @@ async fn requirements_chat_provenance_queue_similar_and_bulk() {
         .unwrap();
     assert!(queue["total"].as_i64().unwrap() >= 2);
     let items = queue["items"].as_array().unwrap();
-    assert!(items.iter().any(|i| i["generation"]["source"] == "requirements"));
+    assert!(items
+        .iter()
+        .any(|i| i["generation"]["source"] == "requirements"));
     assert!(items.iter().any(|i| i["generation"]["source"] == "chat"));
 
     let filtered: Value = client

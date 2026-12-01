@@ -94,7 +94,8 @@ pub async fn load_case_detail(pool: &sqlx::PgPool, case: TestCase) -> AppResult<
     let steps = load_steps(pool, case.id).await?;
     let tags = load_tags(pool, case.id).await?;
     let custom_fields = load_custom_fields(pool, case.id).await?;
-    let generation = crate::services::case_generation::load_generation_source(pool, case.id).await?;
+    let generation =
+        crate::services::case_generation::load_generation_source(pool, case.id).await?;
     Ok(TestCaseDetail {
         case,
         steps,
