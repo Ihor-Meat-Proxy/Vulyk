@@ -472,6 +472,17 @@ partial unique index on `(project_id, integration_id, external_key)` when a key
 is present. No new `.env` keys. Applied automatically by `install.sh upgrade` /
 Helm migrate Job.
 
+### External links + GitHub Issues (#247)
+
+Forward migration `20261201171500_external_links_github_issues.sql` adds
+polymorphic `external_links` (defect/case/requirement/result) and widens
+`integrations.kind` to allow `github_issues` plus reserved
+`gitlab_issues` / `linear` / `azure_boards`. Existing defect rows with an
+external key or URL are backfilled into `external_links`. Defect create/link
+continues to write `defects.external_*` and dual-writes the link table. No new
+`.env` keys. Applied automatically by `install.sh upgrade` / Helm migrate Job.
+See [github-issues.md](../integrations/github-issues.md).
+
 ## Web image build context
 
 The `vulyk-web` image is built from the **repository root** (`docker build -f frontend/Dockerfile .`)

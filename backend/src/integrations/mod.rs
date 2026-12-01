@@ -1,7 +1,8 @@
-//! External system adapters: ALM (W6) + CI providers (W5).
+//! External system adapters: ALM (W6/#247) + CI providers (W5).
 //!
-//! ALM clients talk to OpenProject / Jira over HTTP. This repository never
-//! opens PRs, issues, or commits against those upstreams.
+//! ALM clients talk to OpenProject / Jira / GitHub Issues (and later GitLab /
+//! Linear / Azure Boards) over HTTP. This repository never opens PRs, issues,
+//! or commits against those upstreams from agent workflows.
 //!
 //! CI adapters dispatch GitHub/Forgejo/Gitea Actions, GitLab, Jenkins, Woodpecker
 //! and verify webhooks where applicable.
@@ -9,6 +10,7 @@
 pub mod ci;
 pub mod forgejo;
 pub mod github;
+pub mod github_issues;
 pub mod gitlab;
 pub mod jenkins;
 pub mod jira_cloud;
@@ -48,12 +50,19 @@ pub fn adapter_for(kind: &str) -> AppResult<&'static dyn AlmIntegration> {
         "openproject" => Ok(&openproject::OpenProjectAdapter),
         "jira_cloud" => Ok(&jira_cloud::JiraCloudAdapter),
         "jira_dc" => Ok(&jira_dc::JiraDcAdapter),
+        "github_issues" => Ok(&github_issues::GithubIssuesAdapter),
+        // Reserved kinds (CHECK allows; adapters land in follow-ups).
+        "gitlab_issues" | "linear" | "azure_boards" => Err(AppError::BadRequest(format!(
+            "integration kind '{kind}' is not implemented yet"
+        ))),
         other => Err(AppError::BadRequest(format!(
             "unknown integration kind: {other}"
         ))),
     }
 }
 
+/// Kinds accepted by `POST …/integrations` (adapters with create/search support).
+/// DB CHECK also reserves `gitlab_issues` / `linear` / `azure_boards` for follow-ups.
 pub fn known_kinds() -> &'static [&'static str] {
-    &["openproject", "jira_cloud", "jira_dc"]
+    &["openproject", "jira_cloud", "jira_dc", "github_issues"]
 }

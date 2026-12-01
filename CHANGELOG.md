@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Tracker adapters foundation (GitHub Issues)** — polymorphic `external_links`
+  table (defect/case/requirement/result), `github_issues` ALM adapter (Issues
+  REST + `fixture_defect`), reserved DB kinds for GitLab/Linear/Azure Boards,
+  and defect create/link dual-write into `external_links`. Migration
+  `20261201171500_external_links_github_issues.sql` (Part of #247).
+
 - **BDD UI** — Runs upload format picker (JUnit / Cucumber JSON), Case Detail
   Gherkin keyword helpers, and Playwright coverage for upload + Gherkin importer
   (Closes #243).
