@@ -173,7 +173,14 @@ pub async fn create_defect(
     let mut case_id = body.case_id;
 
     if let Some(result_id) = body.result_id {
-        let row: Option<(String, Option<Uuid>, Option<String>, Option<String>)> = sqlx::query_as(
+        #[derive(sqlx::FromRow)]
+        struct ResultContextRow {
+            status: String,
+            case_id: Option<Uuid>,
+            key: Option<String>,
+            message: Option<String>,
+        }
+        let row: Option<ResultContextRow> = sqlx::query_as(
             r#"SELECT r.status, r.case_id, c.key, r.message
                FROM test_results r
                LEFT JOIN test_cases c ON c.id = r.case_id
@@ -184,18 +191,18 @@ pub async fn create_defect(
         .bind(project_id)
         .fetch_optional(&state.pool)
         .await?;
-        let Some((status, result_case_id, key, message)) = row else {
+        let Some(ctx) = row else {
             return Err(AppError::BadRequest(
                 "result_id does not belong to this project".into(),
             ));
         };
-        result_status = Some(status);
-        case_key = key;
+        result_status = Some(ctx.status);
+        case_key = ctx.key;
         if case_id.is_none() {
-            case_id = result_case_id;
+            case_id = ctx.case_id;
         }
         if steps.is_empty() {
-            steps = message.unwrap_or_default();
+            steps = ctx.message.unwrap_or_default();
         }
     } else if let Some(cid) = case_id {
         let key: Option<(String,)> =
