@@ -11,10 +11,12 @@ import {
   ApiError,
   api,
   isAbortError,
+  type CaseDatasetBinding,
   type CaseExecutionHistoryPage,
   type CaseResultsPage,
   type CaseVersionSummary,
   type CustomField,
+  type DatasetSummary,
   type Requirement,
   type SharedStepSummary,
   type Suite,
@@ -204,6 +206,12 @@ export function CaseDetail({
   const [callPickerLoading, setCallPickerLoading] = useState(false)
   const [callPickerError, setCallPickerError] = useState<string | null>(null)
   const [callPickerSearch, setCallPickerSearch] = useState('')
+  const [datasetBinding, setDatasetBinding] =
+    useState<CaseDatasetBinding | null>(null)
+  const [datasetOptions, setDatasetOptions] = useState<DatasetSummary[]>([])
+  const [datasetSelectId, setDatasetSelectId] = useState('')
+  const [datasetBusy, setDatasetBusy] = useState(false)
+  const [datasetError, setDatasetError] = useState<string | null>(null)
   const editorRef = useRef<HTMLDivElement | null>(null)
   const actionRefs = useRef<(HTMLTextAreaElement | null)[]>([])
   const { toast } = useToast()
@@ -475,15 +483,18 @@ export function CaseDetail({
     guard?: StaleGuard,
   ) => {
     const needsSharedNames = data.steps.some((s) => s.shared_step_id)
-    const [vers, defs, reqs, all, shared] = await Promise.all([
-      api.listVersions(pid, id),
-      api.listCustomFields(pid, 'test_case'),
-      api.listCaseRequirements(pid, id),
-      api.listRequirements(pid),
-      needsSharedNames
-        ? api.listSharedSteps(pid).catch(() => [] as SharedStepSummary[])
-        : Promise.resolve([] as SharedStepSummary[]),
-    ])
+    const [vers, defs, reqs, all, shared, binding, datasets] =
+      await Promise.all([
+        api.listVersions(pid, id),
+        api.listCustomFields(pid, 'test_case'),
+        api.listCaseRequirements(pid, id),
+        api.listRequirements(pid),
+        needsSharedNames
+          ? api.listSharedSteps(pid).catch(() => [] as SharedStepSummary[])
+          : Promise.resolve([] as SharedStepSummary[]),
+        api.getCaseDataset(pid, id).catch(() => null),
+        api.listDatasets(pid).catch(() => [] as DatasetSummary[]),
+      ])
     await resolveCalledCaseLabels(pid, data)
     applyUnlessCancelled(guard, () => {
       applyDetail(data)
@@ -492,11 +503,55 @@ export function CaseDetail({
       setLinked(reqs)
       setAllReqs(all)
       if (shared.length > 0) rememberSharedNames(shared)
+      setDatasetBinding(binding)
+      setDatasetOptions(datasets)
+      setDatasetSelectId(binding?.dataset_id ?? '')
+      setDatasetError(null)
       setOfflineNotice(false)
       setDeleted(false)
     })
     if (!guard?.isCancelled()) {
       void cacheCase(pid, id, data)
+    }
+  }
+
+  const bindDataset = async () => {
+    const pid = detail?.case.project_id ?? projectId
+    if (!pid || !caseId || !datasetSelectId || !canEdit) return
+    setDatasetBusy(true)
+    setDatasetError(null)
+    try {
+      const binding = await api.bindCaseDataset(pid, caseId, {
+        dataset_id: datasetSelectId,
+      })
+      setDatasetBinding(binding)
+      setDatasetSelectId(binding.dataset_id ?? '')
+      setDatasetOptions(await api.listDatasets(pid))
+    } catch (err) {
+      setDatasetError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setDatasetBusy(false)
+    }
+  }
+
+  const unbindDataset = async () => {
+    const pid = detail?.case.project_id ?? projectId
+    if (!pid || !caseId || !canEdit) return
+    setDatasetBusy(true)
+    setDatasetError(null)
+    try {
+      await api.unbindCaseDataset(pid, caseId)
+      setDatasetBinding({
+        case_id: caseId,
+        dataset_id: null,
+        dataset_name: null,
+      })
+      setDatasetSelectId('')
+      setDatasetOptions(await api.listDatasets(pid))
+    } catch (err) {
+      setDatasetError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setDatasetBusy(false)
     }
   }
 
@@ -1069,6 +1124,83 @@ export function CaseDetail({
                 </span>
               ))
             )}
+          </section>
+
+          <section
+            style={{ marginBottom: '1rem' }}
+            {...testIdProps(TestIds.caseDetailDatasetSection)}
+          >
+            <h3 style={{ marginBottom: '0.35rem' }}>{t('cases.dataset')}</h3>
+            <p
+              className="muted"
+              style={{ marginTop: 0 }}
+              {...testIdProps(TestIds.caseDetailDatasetHint)}
+            >
+              {t('cases.datasetHint')}
+            </p>
+            {datasetBinding?.dataset_id ? (
+              <p style={{ marginTop: 0 }}>
+                <strong {...testIdProps(TestIds.caseDetailDatasetName)}>
+                  {datasetBinding.dataset_name ?? datasetBinding.dataset_id}
+                </strong>
+              </p>
+            ) : (
+              <p className="muted" style={{ marginTop: 0 }}>
+                {t('cases.datasetNone')}
+              </p>
+            )}
+            {canEdit && (
+              <div className="req-form" style={{ marginTop: '0.5rem' }}>
+                <select
+                  value={datasetSelectId}
+                  onChange={(e) => setDatasetSelectId(e.target.value)}
+                  disabled={datasetBusy}
+                  {...testIdProps(TestIds.caseDetailDatasetSelect)}
+                >
+                  <option value="">{t('cases.datasetSelect')}</option>
+                  {datasetOptions.map((ds) => (
+                    <option key={ds.id} value={ds.id}>
+                      {ds.name} ({ds.row_count})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="btn secondary"
+                  disabled={
+                    datasetBusy ||
+                    !datasetSelectId ||
+                    datasetSelectId === (datasetBinding?.dataset_id ?? '')
+                  }
+                  onClick={() => void bindDataset()}
+                  {...testIdProps(TestIds.caseDetailDatasetBindButton)}
+                >
+                  {t('cases.datasetBind')}
+                </button>
+                {datasetBinding?.dataset_id ? (
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    disabled={datasetBusy}
+                    onClick={() => void unbindDataset()}
+                    {...testIdProps(TestIds.caseDetailDatasetUnbindButton)}
+                  >
+                    {t('cases.datasetUnbind')}
+                  </button>
+                ) : null}
+              </div>
+            )}
+            {canEdit && datasetOptions.length === 0 ? (
+              <p className="muted">{t('cases.noDatasets')}</p>
+            ) : null}
+            {datasetError ? (
+              <p
+                className="error"
+                {...testIdProps(TestIds.caseDetailDatasetError)}
+              >
+                {datasetError}
+              </p>
+            ) : null}
           </section>
 
           <section style={{ marginBottom: '1rem' }}>

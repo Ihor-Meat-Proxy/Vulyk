@@ -126,6 +126,15 @@ export function Layout({ projects, project, onSelectProject }: Props) {
           ) : null}
           {can('create_edit_cases') || can('view_project') ? (
             <NavLink
+              to="/datasets"
+              onClick={() => setDrawerOpen(false)}
+              {...testIdProps(TestIds.navLinkDatasets)}
+            >
+              {t('nav.datasets')}
+            </NavLink>
+          ) : null}
+          {can('create_edit_cases') || can('view_project') ? (
+            <NavLink
               to="/tags"
               onClick={() => setDrawerOpen(false)}
               {...testIdProps(TestIds.navLinkTags)}

@@ -72,6 +72,17 @@ describe('api client', () => {
     expect(typeof api.createResult).toBe('function')
   })
 
+  it('exposes dataset helpers', () => {
+    expect(typeof api.listDatasets).toBe('function')
+    expect(typeof api.getDataset).toBe('function')
+    expect(typeof api.createDataset).toBe('function')
+    expect(typeof api.updateDataset).toBe('function')
+    expect(typeof api.deleteDataset).toBe('function')
+    expect(typeof api.getCaseDataset).toBe('function')
+    expect(typeof api.bindCaseDataset).toBe('function')
+    expect(typeof api.unbindCaseDataset).toBe('function')
+  })
+
   it('exposes case list column preference helpers', () => {
     expect(typeof api.getCaseListColumns).toBe('function')
     expect(typeof api.putCaseListColumns).toBe('function')

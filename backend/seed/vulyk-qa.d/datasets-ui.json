@@ -1,0 +1,79 @@
+{
+  "feature": "datasets-ui",
+  "suites": [
+    {
+      "name": {
+        "en": "Datasets UI",
+        "uk": "UI наборів даних",
+        "fr": "UI des jeux de données",
+        "es": "UI de conjuntos de datos",
+        "de": "Datensatz-UI"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Create dataset, bind to case, expand run rows",
+            "uk": "Створити набір даних, прив’язати до кейсу, розгорнути рядки запуску",
+            "fr": "Créer un jeu de données, le lier à un cas, développer les lignes d’exécution",
+            "es": "Crear conjunto de datos, vincular al caso y expandir filas de ejecución",
+            "de": "Datensatz erstellen, an Fall binden, Laufzeilen erweitern"
+          },
+          "description": {
+            "en": "UI coverage for project datasets: library CRUD, case bind, multi-row run queue labels.",
+            "uk": "Покриття UI для наборів даних проєкту: CRUD бібліотеки, прив’язка до кейсу, мітки рядків у черзі запуску.",
+            "fr": "Couverture UI des jeux de données du projet : CRUD bibliothèque, liaison au cas, libellés multi-lignes dans la file d’exécution.",
+            "es": "Cobertura UI de conjuntos de datos del proyecto: CRUD de biblioteca, vínculo al caso, etiquetas multi-fila en la cola de ejecución.",
+            "de": "UI-Abdeckung für Projektdatensätze: Bibliotheks-CRUD, Fallbindung, Mehrzeilen-Labels in der Laufwarteschlange."
+          },
+          "precondition": {
+            "en": "Project with edit permission; datasets API available.",
+            "uk": "Проєкт із правом редагування; доступне API наборів даних.",
+            "fr": "Projet avec droit d’édition ; API des jeux de données disponible.",
+            "es": "Proyecto con permiso de edición; API de conjuntos de datos disponible.",
+            "de": "Projekt mit Bearbeitungsrecht; Datensatz-API verfügbar."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["datasets", "parameters", "ui", "type:functional"],
+          "steps": [
+            {
+              "action": {
+                "en": "Open Datasets, create a dataset with a parameter and two labelled rows",
+                "uk": "Відкрийте «Набори даних», створіть набір з параметром і двома підписаними рядками",
+                "fr": "Ouvrir Jeux de données, créer un jeu avec un paramètre et deux lignes libellées",
+                "es": "Abrir Conjuntos de datos, crear uno con un parámetro y dos filas etiquetadas",
+                "de": "Datensätze öffnen, Datensatz mit Parameter und zwei beschrifteten Zeilen erstellen"
+              },
+              "expected_result": {
+                "en": "Dataset appears in the library list with parameter and row counts",
+                "uk": "Набір з’являється в списку бібліотеки з кількістю параметрів і рядків",
+                "fr": "Le jeu apparaît dans la liste de la bibliothèque avec les compteurs de paramètres et de lignes",
+                "es": "El conjunto aparece en la lista de la biblioteca con conteos de parámetros y filas",
+                "de": "Datensatz erscheint in der Bibliotheksliste mit Parameter- und Zeilenzählern"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            },
+            {
+              "action": {
+                "en": "Bind the dataset on case detail, then start a run for that case",
+                "uk": "Прив’яжіть набір у деталях кейсу, потім запустіть прогін для цього кейсу",
+                "fr": "Lier le jeu sur le détail du cas, puis démarrer une exécution pour ce cas",
+                "es": "Vincular el conjunto en el detalle del caso y luego iniciar una ejecución",
+                "de": "Datensatz in Falldetails binden und anschließend einen Lauf für den Fall starten"
+              },
+              "expected_result": {
+                "en": "Usage count increments; delete is blocked; run queue shows one item per dataset row with labels",
+                "uk": "Лічильник використання зростає; видалення заблоковано; черга запуску показує один елемент на рядок із мітками",
+                "fr": "Le compteur d’usage augmente ; la suppression est bloquée ; la file montre un élément par ligne avec libellés",
+                "es": "El contador de uso aumenta; el borrado se bloquea; la cola muestra un elemento por fila con etiquetas",
+                "de": "Nutzungszähler steigt; Löschen ist blockiert; Warteschlange zeigt einen Eintrag pro Zeile mit Labels"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
