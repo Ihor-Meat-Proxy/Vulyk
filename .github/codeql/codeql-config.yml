@@ -1,11 +1,2 @@
 # CodeQL config for advanced setup (.github/workflows/security.yml).
-#
-# `cucumber_json.rs` intentionally deserializes authenticated CI reporter
-# payloads (same class as pytest/playwright/vulyk JSON ingest). Rust CodeQL
-# does not yet treat size/collection bounds as barriers for
-# rust/unsafe-deserialization, and Rust lacks inline // codeql[...] suppression.
-# Keep real DoS guards in the parser; exclude only this intentional sink file
-# from scanning so PR CodeQL checks are not blocked on a known false positive.
 name: "Vulyk CodeQL"
-paths-ignore:
-  - backend/src/ingest/cucumber_json.rs
