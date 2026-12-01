@@ -1038,9 +1038,7 @@ function IntegrationsPanel({
             <option value="gitlab_issues">
               {t('admin.integrationsKindGitlabIssues')}
             </option>
-            <option value="linear">
-              {t('admin.integrationsKindLinear')}
-            </option>
+            <option value="linear">{t('admin.integrationsKindLinear')}</option>
             <option value="azure_boards">
               {t('admin.integrationsKindAzureBoards')}
             </option>
