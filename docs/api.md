@@ -13,10 +13,13 @@ The machine-readable OpenAPI document is generated via **utoipa** (`ApiDoc` in
 `backend/src/openapi.rs`) and exposed at **`GET /api/openapi.json`**. A committed
 copy lives at [`docs/api/openapi.json`](./api/openapi.json) for drift CI
 (`./scripts/generate-openapi.sh`, `./scripts/check-openapi-drift.sh` — fails on
-diff, and on `oasdiff` breaking changes unless `VERSION` is bumped). The docs
-UI loads a vendored `@scalar/api-reference` bundle from
-`/api/docs/assets/scalar.js` under a path-scoped CSP (`script-src 'self'`,
-`connect-src 'self'`, `withDefaultFonts: false` — no `fonts.scalar.com`).
+diff, and on `oasdiff` breaking changes unless `VERSION` is bumped). Generated
+TypeScript / Python / Java clients under [`clients/`](../clients/README.md) are
+kept in sync with that document (`./scripts/generate-clients.sh`,
+`./scripts/check-clients-drift.sh`). The docs UI loads a vendored
+`@scalar/api-reference` bundle from `/api/docs/assets/scalar.js` under a
+path-scoped CSP (`script-src 'self'`, `connect-src 'self'`,
+`withDefaultFonts: false` — no `fonts.scalar.com`).
 
 ### Using Scalar (search, Try it, Auth)
 

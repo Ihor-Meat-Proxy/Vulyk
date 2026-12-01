@@ -9,6 +9,12 @@ node_modules/
 frontend/dist/
 *.tsbuildinfo
 
+# OpenAPI Generator CLI JAR cache (clients use Docker or downloaded JAR)
+clients/.tools/
+# Local smoke installs for unpublished generated clients
+clients/**/package-lock.json
+clients/**/dist/
+
 # Env / local
 .env
 .env.*

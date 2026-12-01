@@ -1,0 +1,946 @@
+# LlmApi
+
+All URIs are relative to *http://localhost*
+
+| Method | HTTP request | Description |
+|------------- | ------------- | -------------|
+| [**askTests**](LlmApi.md#askTests) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests |
+| [**chatConfirm**](LlmApi.md#chatConfirm) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm |
+| [**chatPropose**](LlmApi.md#chatPropose) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose |
+| [**createConfig**](LlmApi.md#createConfig) | **POST** /api/v1/projects/{project_id}/llm/configs | Create config |
+| [**deleteConfig**](LlmApi.md#deleteConfig) | **DELETE** /api/v1/projects/{project_id}/llm/configs/{config_id} | Delete config |
+| [**diffPreview**](LlmApi.md#diffPreview) | **POST** /api/v1/projects/{project_id}/llm/diff-preview | Diff preview |
+| [**generateCases**](LlmApi.md#generateCases) | **POST** /api/v1/projects/{project_id}/llm/generate-cases | Generate cases |
+| [**generateCasesFromDiff**](LlmApi.md#generateCasesFromDiff) | **POST** /api/v1/projects/{project_id}/llm/generate-cases-from-diff | Generate cases from diff |
+| [**generateCode**](LlmApi.md#generateCode) | **POST** /api/v1/projects/{project_id}/llm/generate-code | Generate code |
+| [**getConfig**](LlmApi.md#getConfig) | **GET** /api/v1/projects/{project_id}/llm/configs/{config_id} | Get config |
+| [**listChatTools**](LlmApi.md#listChatTools) | **GET** /api/v1/llm/chat-tools | List chat tools |
+| [**listConfigs**](LlmApi.md#listConfigs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs |
+| [**listProviderKinds**](LlmApi.md#listProviderKinds) | **GET** /api/v1/llm/providers | List provider kinds |
+| [**updateConfig**](LlmApi.md#updateConfig) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config |
+
+
+<a id="askTests"></a>
+# **askTests**
+> AskTestsResponse askTests(projectId, askTestsRequest)
+
+Ask tests
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    AskTestsRequest askTestsRequest = new AskTestsRequest(); // AskTestsRequest | 
+    try {
+      AskTestsResponse result = apiInstance.askTests(projectId, askTestsRequest);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#askTests");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **askTestsRequest** | [**AskTestsRequest**](AskTestsRequest.md)|  | |
+
+### Return type
+
+[**AskTestsResponse**](AskTestsResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="chatConfirm"></a>
+# **chatConfirm**
+> ChatConfirmResponse chatConfirm(projectId, chatConfirmRequest)
+
+Chat confirm
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    ChatConfirmRequest chatConfirmRequest = new ChatConfirmRequest(); // ChatConfirmRequest | 
+    try {
+      ChatConfirmResponse result = apiInstance.chatConfirm(projectId, chatConfirmRequest);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#chatConfirm");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **chatConfirmRequest** | [**ChatConfirmRequest**](ChatConfirmRequest.md)|  | |
+
+### Return type
+
+[**ChatConfirmResponse**](ChatConfirmResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="chatPropose"></a>
+# **chatPropose**
+> ChatProposeResponse chatPropose(projectId, chatProposeRequest)
+
+Chat propose
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    ChatProposeRequest chatProposeRequest = new ChatProposeRequest(); // ChatProposeRequest | 
+    try {
+      ChatProposeResponse result = apiInstance.chatPropose(projectId, chatProposeRequest);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#chatPropose");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **chatProposeRequest** | [**ChatProposeRequest**](ChatProposeRequest.md)|  | |
+
+### Return type
+
+[**ChatProposeResponse**](ChatProposeResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="createConfig"></a>
+# **createConfig**
+> LlmConfigPublic createConfig(projectId, createLlmConfig)
+
+Create config
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    CreateLlmConfig createLlmConfig = new CreateLlmConfig(); // CreateLlmConfig | 
+    try {
+      LlmConfigPublic result = apiInstance.createConfig(projectId, createLlmConfig);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#createConfig");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **createLlmConfig** | [**CreateLlmConfig**](CreateLlmConfig.md)|  | |
+
+### Return type
+
+[**LlmConfigPublic**](LlmConfigPublic.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="deleteConfig"></a>
+# **deleteConfig**
+> deleteConfig(projectId, configId)
+
+Delete config
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    UUID configId = UUID.randomUUID(); // UUID | Config id
+    try {
+      apiInstance.deleteConfig(projectId, configId);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#deleteConfig");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **configId** | **UUID**| Config id | |
+
+### Return type
+
+null (empty response body)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: Not defined
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **204** | Deleted |  -  |
+
+<a id="diffPreview"></a>
+# **diffPreview**
+> DiffPreviewResponse diffPreview(projectId, diffPreviewRequest)
+
+Diff preview
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | 
+    DiffPreviewRequest diffPreviewRequest = new DiffPreviewRequest(); // DiffPreviewRequest | 
+    try {
+      DiffPreviewResponse result = apiInstance.diffPreview(projectId, diffPreviewRequest);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#diffPreview");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**|  | |
+| **diffPreviewRequest** | [**DiffPreviewRequest**](DiffPreviewRequest.md)|  | |
+
+### Return type
+
+[**DiffPreviewResponse**](DiffPreviewResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="generateCases"></a>
+# **generateCases**
+> GenerateCasesResponse generateCases(projectId, generateCasesRequest)
+
+Generate cases
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    GenerateCasesRequest generateCasesRequest = new GenerateCasesRequest(); // GenerateCasesRequest | 
+    try {
+      GenerateCasesResponse result = apiInstance.generateCases(projectId, generateCasesRequest);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#generateCases");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **generateCasesRequest** | [**GenerateCasesRequest**](GenerateCasesRequest.md)|  | |
+
+### Return type
+
+[**GenerateCasesResponse**](GenerateCasesResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="generateCasesFromDiff"></a>
+# **generateCasesFromDiff**
+> GenerateCasesFromDiffResponse generateCasesFromDiff(projectId, generateCasesFromDiffRequest)
+
+Generate cases from diff
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | 
+    GenerateCasesFromDiffRequest generateCasesFromDiffRequest = new GenerateCasesFromDiffRequest(); // GenerateCasesFromDiffRequest | 
+    try {
+      GenerateCasesFromDiffResponse result = apiInstance.generateCasesFromDiff(projectId, generateCasesFromDiffRequest);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#generateCasesFromDiff");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**|  | |
+| **generateCasesFromDiffRequest** | [**GenerateCasesFromDiffRequest**](GenerateCasesFromDiffRequest.md)|  | |
+
+### Return type
+
+[**GenerateCasesFromDiffResponse**](GenerateCasesFromDiffResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="generateCode"></a>
+# **generateCode**
+> GenerateCodeResponse generateCode(projectId, generateCodeRequest)
+
+Generate code
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    GenerateCodeRequest generateCodeRequest = new GenerateCodeRequest(); // GenerateCodeRequest | 
+    try {
+      GenerateCodeResponse result = apiInstance.generateCode(projectId, generateCodeRequest);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#generateCode");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **generateCodeRequest** | [**GenerateCodeRequest**](GenerateCodeRequest.md)|  | |
+
+### Return type
+
+[**GenerateCodeResponse**](GenerateCodeResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="getConfig"></a>
+# **getConfig**
+> LlmConfigPublic getConfig(projectId, configId)
+
+Get config
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    UUID configId = UUID.randomUUID(); // UUID | Config id
+    try {
+      LlmConfigPublic result = apiInstance.getConfig(projectId, configId);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#getConfig");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **configId** | **UUID**| Config id | |
+
+### Return type
+
+[**LlmConfigPublic**](LlmConfigPublic.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="listChatTools"></a>
+# **listChatTools**
+> listChatTools()
+
+List chat tools
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    try {
+      apiInstance.listChatTools();
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#listChatTools");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+null (empty response body)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: Not defined
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Tool / JSON-schema catalog for chat propose |  -  |
+
+<a id="listConfigs"></a>
+# **listConfigs**
+> List&lt;LlmConfigPublic&gt; listConfigs(projectId)
+
+List configs
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    try {
+      List<LlmConfigPublic> result = apiInstance.listConfigs(projectId);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#listConfigs");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+
+### Return type
+
+[**List&lt;LlmConfigPublic&gt;**](LlmConfigPublic.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="listProviderKinds"></a>
+# **listProviderKinds**
+> List&lt;ProviderKindInfo&gt; listProviderKinds()
+
+List provider kinds
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    try {
+      List<ProviderKindInfo> result = apiInstance.listProviderKinds();
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#listProviderKinds");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**List&lt;ProviderKindInfo&gt;**](ProviderKindInfo.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="updateConfig"></a>
+# **updateConfig**
+> LlmConfigPublic updateConfig(projectId, configId, updateLlmConfig)
+
+Update config
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    UUID configId = UUID.randomUUID(); // UUID | Config id
+    UpdateLlmConfig updateLlmConfig = new UpdateLlmConfig(); // UpdateLlmConfig | 
+    try {
+      LlmConfigPublic result = apiInstance.updateConfig(projectId, configId, updateLlmConfig);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#updateConfig");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **configId** | **UUID**| Config id | |
+| **updateLlmConfig** | [**UpdateLlmConfig**](UpdateLlmConfig.md)|  | |
+
+### Return type
+
+[**LlmConfigPublic**](LlmConfigPublic.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+

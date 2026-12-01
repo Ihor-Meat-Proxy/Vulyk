@@ -246,7 +246,13 @@ jobs:
             --config .semgrep.yml \
             --sarif \
             --output semgrep.sarif \
-            --metrics=off || true
+            --metrics=off \
+            --exclude='e2e/**' \
+            --exclude='**/node_modules/**' \
+            --exclude='**/target/**' \
+            --exclude='docs/**' \
+            --exclude='frontend/dist/**' \
+            --exclude='clients/**' || true
       # Gate: ERROR severity on app sources + custom rules (starts green).
       - name: Semgrep gate (ERROR)
         run: |
@@ -262,7 +268,8 @@ jobs:
             --exclude='**/node_modules/**' \
             --exclude='**/target/**' \
             --exclude='docs/**' \
-            --exclude='frontend/dist/**'
+            --exclude='frontend/dist/**' \
+            --exclude='clients/**'
       - name: Upload Semgrep SARIF
         if: always() && hashFiles('semgrep.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4

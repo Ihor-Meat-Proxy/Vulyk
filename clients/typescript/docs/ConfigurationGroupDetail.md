@@ -1,0 +1,44 @@
+
+# ConfigurationGroupDetail
+
+
+## Properties
+
+Name | Type
+------------ | -------------
+`description` | string
+`id` | string
+`name` | string
+`position` | number
+`project_id` | string
+`configurations` | [Array&lt;ConfigurationDetail&gt;](ConfigurationDetail.md)
+
+## Example
+
+```typescript
+import type { ConfigurationGroupDetail } from '@vulyk/client'
+
+// TODO: Update the object below with actual values
+const example = {
+  "description": null,
+  "id": null,
+  "name": null,
+  "position": null,
+  "project_id": null,
+  "configurations": null,
+} satisfies ConfigurationGroupDetail
+
+console.log(example)
+
+// Convert the instance to a JSON string
+const exampleJSON: string = JSON.stringify(example)
+console.log(exampleJSON)
+
+// Parse the JSON string back to an object
+const exampleParsed = JSON.parse(exampleJSON) as ConfigurationGroupDetail
+console.log(exampleParsed)
+```
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
