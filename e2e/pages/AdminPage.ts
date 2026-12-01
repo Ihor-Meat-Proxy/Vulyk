@@ -27,6 +27,7 @@ export class AdminPage {
       | 'lists'
       | 'customFields'
       | 'config'
+      | 'audit'
       | RegExp
       | string,
   ) {
@@ -45,6 +46,7 @@ export class AdminPage {
       lists: TestIds.adminTabLists,
       customFields: TestIds.adminTabCustomFields,
       config: TestIds.adminTabConfig,
+      audit: TestIds.adminTabAudit,
     }
     if (typeof tab === 'string' && map[tab]) {
       await this.page.getByTestId(map[tab]).click()

@@ -115,6 +115,10 @@ const LIST_BASE_IDS = new Set([
   'admin-custom-field-row',
   'admin-custom-fields-project-checkbox',
   'admin-config-project-checkbox',
+  'admin-audit-row',
+  'admin-audit-row-expand',
+  'admin-audit-row-detail',
+  'admin-invites-row',
 ])
 function walk(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
