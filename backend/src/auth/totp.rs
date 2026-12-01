@@ -1,7 +1,7 @@
 //! RFC 6238 TOTP (HMAC-SHA1, 30s step, 6 digits) for optional MFA.
 
 use hmac::{Hmac, KeyInit, Mac};
-use rand::Rng;
+use rand::RngExt;
 use sha1::Sha1;
 
 use crate::error::{AppError, AppResult};
@@ -14,9 +14,9 @@ const SECRET_BYTES: usize = 20; // 160-bit
 
 /// Generate a new random TOTP shared secret (raw bytes).
 pub fn generate_secret() -> [u8; SECRET_BYTES] {
-    let mut buf = [0u8; SECRET_BYTES];
-    rand::rng().fill_bytes(&mut buf);
-    buf
+    // Draw the key from the RNG directly (no zeroed buffer) so CodeQL does not
+    // treat a hard-coded initializer as cryptographic key material.
+    rand::rng().random()
 }
 
 /// Base32 (RFC 4648, no padding) encode for otpauth URIs / authenticator apps.
