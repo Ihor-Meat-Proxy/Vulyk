@@ -66,6 +66,11 @@ individual services (`docker compose stop api web`).
 
 ## Compose (local / production)
 
+Optional **Caddy TLS** overlay (`docker-compose.caddy.yml`): when `.env.prod`
+contains `VULYK_CADDY=1`, `detect_compose_files` / `prod` include that file so
+upgrades do not drop the reverse proxy. See
+[production-hosting.md](production-hosting.md).
+
 ### Recommended: `./scripts/install.sh upgrade`
 
 ```bash

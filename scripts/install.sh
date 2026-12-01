@@ -800,6 +800,29 @@ run_setup_cli() {
 # ---------------------------------------------------------------------------
 # Compose helpers (upgrade / backup / restore)
 # ---------------------------------------------------------------------------
+# True when operator opted into the optional Caddy TLS overlay (VULYK_CADDY=1).
+caddy_overlay_enabled() {
+  local envf="${1:-}"
+  local v="${VULYK_CADDY:-}"
+  case "${v}" in
+    1|true|TRUE|yes|YES) return 0 ;;
+  esac
+  if [[ -n "${envf}" && -f "${envf}" ]]; then
+    if grep -Eq '^[[:space:]]*VULYK_CADDY=(1|true|TRUE|yes|YES)([[:space:]]|$)' "${envf}"; then
+      return 0
+    fi
+  fi
+  return 1
+}
+
+# Append -f docker-compose.caddy.yml when enabled and the file exists.
+append_caddy_compose_file() {
+  local envf="${1:-}"
+  if caddy_overlay_enabled "${envf}" && [[ -f docker-compose.caddy.yml ]]; then
+    COMPOSE_FILES+=(-f docker-compose.caddy.yml)
+  fi
+}
+
 detect_compose_files() {
   # Sets COMPOSE_FILES (array of -f args) and COMPOSE_ENV_FILE
   COMPOSE_FILES=()
@@ -810,6 +833,7 @@ detect_compose_files() {
       && [[ -n "$(docker compose -f docker-compose.prod.yml --env-file .env.prod ps -q db 2>/dev/null || true)" ]]; then
       COMPOSE_FILES=(-f docker-compose.prod.yml)
       COMPOSE_ENV_FILE=".env.prod"
+      append_caddy_compose_file ".env.prod"
       return 0
     fi
   fi
@@ -818,6 +842,7 @@ detect_compose_files() {
     if [[ -f .env ]]; then
       COMPOSE_ENV_FILE=".env"
     fi
+    append_caddy_compose_file "${COMPOSE_ENV_FILE}"
   fi
 }
 
@@ -2051,17 +2076,44 @@ if [[ "${MODE}" == "prod" ]]; then
   # shellcheck source=/dev/null
   source .env.prod
   set +a
+  PROD_COMPOSE_FILES=(-f docker-compose.prod.yml)
+  if caddy_overlay_enabled ".env.prod" && [[ -f docker-compose.caddy.yml ]]; then
+    PROD_COMPOSE_FILES+=(-f docker-compose.caddy.yml)
+    log "Caddy TLS overlay enabled (VULYK_CADDY=1) - see docs/guides/production-hosting.md"
+  fi
   if [[ -n "${RELEASE_VERSION}" ]]; then
     log "Pulling and starting Vulyk production Compose (GHCR ${RELEASE_VERSION})..."
     pull_release_images
     verify_pulled_release_images \
       || die "image signature verification failed (install cosign, or omit --verify-images)"
-    "${COMPOSE[@]}" -f docker-compose.prod.yml --env-file .env.prod up -d
+    "${COMPOSE[@]}" "${PROD_COMPOSE_FILES[@]}" --env-file .env.prod up -d
   else
     log "Building and starting Vulyk production Compose..."
-    "${COMPOSE[@]}" -f docker-compose.prod.yml --env-file .env.prod up --build -d
+    "${COMPOSE[@]}" "${PROD_COMPOSE_FILES[@]}" --env-file .env.prod up --build -d
   fi
-  cat <<EOF
+  if caddy_overlay_enabled ".env.prod"; then
+    PUBLIC_URL="${VULYK_BASE_URL:-https://${VULYK_DOMAIN:-localhost}}"
+    cat <<EOF
+
+Vulyk production stack is starting (auth required, Caddy TLS).
+
+  UI:        ${PUBLIC_URL}/
+  OpenAPI:   ${PUBLIC_URL}/api/docs
+  Health:    ${PUBLIC_URL}/health
+  (local)    http://127.0.0.1:${WEB_PORT#*:}/  API http://127.0.0.1:${API_PORT#*:}/health
+
+Admin seeding: VULYK_ADMIN_* from .env.prod (registration=${REGISTRATION_MODE}, seed_demo=${SEED_DEMO}).
+If setup did not complete via env seed, run:
+  ./scripts/install.sh setup --yes
+
+Logs:  docker compose ${PROD_COMPOSE_FILES[*]} --env-file .env.prod logs -f
+Stop:  docker compose ${PROD_COMPOSE_FILES[*]} --env-file .env.prod down
+       (NEVER use down -v - that deletes Postgres volumes)
+Upgrade: ./scripts/install.sh upgrade --yes${RELEASE_VERSION:+ --version ${RELEASE_VERSION}}
+Backups: ./scripts/install.sh backup  (off-box: docs/guides/production-hosting.md)
+EOF
+  else
+    cat <<EOF
 
 Vulyk production stack is starting (auth required).
 
@@ -2069,6 +2121,9 @@ Vulyk production stack is starting (auth required).
   API:       http://localhost:${API_PORT:-8080}
   OpenAPI:   http://localhost:${API_PORT:-8080}/api/docs
   Health:    http://localhost:${API_PORT:-8080}/health
+
+TLS front (optional): set VULYK_CADDY=1 + VULYK_DOMAIN in .env.prod
+  - see docs/guides/production-hosting.md
 
 Admin seeding: VULYK_ADMIN_* from .env.prod (registration=${REGISTRATION_MODE}, seed_demo=${SEED_DEMO}).
 If setup did not complete via env seed, run:
@@ -2081,6 +2136,7 @@ Stop:  docker compose -f docker-compose.prod.yml down
 Upgrade: ./scripts/install.sh upgrade --yes${RELEASE_VERSION:+ --version ${RELEASE_VERSION}}
 Backups: ./scripts/install.sh backup  (see docs/guides/upgrade.md)
 EOF
+  fi
   print_setup_next_steps "prod"
   exit 0
 fi

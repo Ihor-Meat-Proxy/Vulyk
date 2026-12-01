@@ -17,6 +17,9 @@ Stack file: [`docker-compose.prod.yml`](../docker-compose.prod.yml)
 - Named volumes for Postgres data, backup mount, and attachments
 - Healthchecks on `db`, `api`, and `web`
 - `VULYK_AUTH_REQUIRED=true`, `VULYK_REGISTRATION_MODE=disabled`, `VULYK_SEED_DEMO=0` by default
+- Optional HTTPS front: set `VULYK_CADDY=1` + `VULYK_DOMAIN` (Let's Encrypt via
+  [`docker-compose.caddy.yml`](../docker-compose.caddy.yml)) — see
+  [guides/production-hosting.md](guides/production-hosting.md)
 - Optional env seed via `VULYK_ADMIN_EMAIL` / `VULYK_ADMIN_PASSWORD`, or:
 
 ```bash

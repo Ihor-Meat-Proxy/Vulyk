@@ -1,0 +1,27 @@
+# TLS front for Vulyk Compose (Let's Encrypt via Caddy ACME).
+# Used by docker-compose.caddy.yml — see docs/guides/production-hosting.md.
+#
+# Env (from .env.prod / Compose):
+#   VULYK_DOMAIN       — public hostname (required for public ACME)
+#   VULYK_ACME_EMAIL   — contact for Let's Encrypt (recommended)
+
+{
+	email {$VULYK_ACME_EMAIL:}
+}
+
+{$VULYK_DOMAIN} {
+	encode zstd gzip
+
+	# UI + /api + /health + /ready are served by the web container
+	# (frontend/nginx.conf proxies API paths to api:8080).
+	reverse_proxy web:8080 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+
+	header {
+		# Harden a bit at the edge; the app still sets its own CSP.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
