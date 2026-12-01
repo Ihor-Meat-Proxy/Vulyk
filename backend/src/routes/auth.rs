@@ -1,7 +1,7 @@
 use axum::{
     extract::{Path, Query, State},
     http::{header::SET_COOKIE, HeaderMap, HeaderValue, StatusCode},
-    response::Redirect,
+    response::{IntoResponse, Redirect, Response},
     routing::{get, post},
     Json, Router,
 };
@@ -27,6 +27,10 @@ const USER_COLUMNS: &str = r#"id, email, display_name, password_hash, is_system_
                   must_change_password, locale, timezone, preferences,
                   disabled_at, created_at, updated_at"#;
 
+pub(crate) fn user_columns() -> &'static str {
+    USER_COLUMNS
+}
+
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/api/v1/auth/status", get(auth_status))
@@ -39,6 +43,7 @@ pub fn router() -> Router<AppState> {
         .route("/api/v1/auth/sso/providers", get(sso_providers))
         .route("/api/v1/auth/sso/{key}/start", get(sso_start))
         .route("/api/v1/auth/sso/callback", get(sso_callback))
+        .merge(super::mfa::router())
 }
 
 #[utoipa::path(
@@ -231,6 +236,7 @@ pub async fn register(
     request_body = LoginRequest,
     responses(
         (status = 200, description = "Logged in", body = AuthResponse),
+        (status = 202, description = "MFA required", body = crate::routes::mfa::MfaChallengeResponse),
         (status = 401, description = "Invalid credentials")
     )
 )]
@@ -238,7 +244,7 @@ pub async fn login(
     State(state): State<AppState>,
     headers_in: HeaderMap,
     Json(body): Json<LoginRequest>,
-) -> AppResult<(HeaderMap, Json<AuthResponse>)> {
+) -> AppResult<Response> {
     let email = normalize_email(&body.email)?;
     let client_ip = client_ip_from_headers(&headers_in);
     state.login_throttle.check(&email, client_ip.as_deref())?;
@@ -301,7 +307,13 @@ pub async fn login(
         user.must_change_password = true;
     }
 
-    issue_auth_response(&state, user).await
+    if super::mfa::user_mfa_enabled(&state, user.id).await? {
+        let challenge = super::mfa::create_login_challenge(&state, user.id).await?;
+        return Ok((StatusCode::ACCEPTED, Json(challenge)).into_response());
+    }
+
+    let (headers, body) = issue_auth_response(&state, user).await?;
+    Ok((headers, body).into_response())
 }
 
 fn client_ip_from_headers(headers: &HeaderMap) -> Option<String> {
@@ -584,6 +596,13 @@ pub async fn sso_callback(
     let dest = safe_post_login_redirect(redirect_to.as_deref(), &base);
 
     Ok((headers, Redirect::temporary(&dest)))
+}
+
+pub(crate) async fn issue_auth_response_pub(
+    state: &AppState,
+    user: User,
+) -> AppResult<(HeaderMap, Json<AuthResponse>)> {
+    issue_auth_response(state, user).await
 }
 
 async fn issue_auth_response(

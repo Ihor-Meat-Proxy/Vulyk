@@ -9,6 +9,7 @@ mod login_throttle;
 mod password;
 mod rbac;
 mod tokens;
+pub mod totp;
 
 pub use extractor::{
     bearer_middleware, csrf_cookie_name, csrf_double_submit_ok, csrf_header_name,

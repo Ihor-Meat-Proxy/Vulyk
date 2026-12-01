@@ -49,6 +49,21 @@
     "POST /api/v1/auth/login": {
       "justification": "Login must be reachable without credentials."
     },
+    "GET /api/v1/auth/mfa": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "POST /api/v1/auth/mfa/totp/setup": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "POST /api/v1/auth/mfa/totp/confirm": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "POST /api/v1/auth/mfa/totp/disable": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "POST /api/v1/auth/mfa/verify": {
+      "justification": "Completes password login after MFA challenge; must be reachable without a session yet."
+    },
     "POST /api/v1/auth/logout": {
       "justification": "Logout is idempotent and clears cookies even when the current session is absent or expired."
     },
