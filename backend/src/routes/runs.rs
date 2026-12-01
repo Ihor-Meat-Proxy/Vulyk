@@ -263,18 +263,9 @@ pub async fn create_run(
     .fetch_one(&mut *tx)
     .await?;
 
-    for (idx, case_id) in case_ids.iter().enumerate() {
-        sqlx::query(
-            r#"INSERT INTO run_items (run_id, case_id, sort_order)
-               VALUES ($1, $2, $3)
-               ON CONFLICT (run_id, case_id) DO NOTHING"#,
-        )
-        .bind(run.id)
-        .bind(case_id)
-        .bind(idx as i32)
-        .execute(&mut *tx)
+    // Expand dataset-bound cases into one run_item per row (#237).
+    crate::services::datasets::insert_expanded_run_items(&mut tx, run.id, &case_ids, body.plan_id)
         .await?;
-    }
     tx.commit().await?;
 
     let progress = run_progress(&state.pool, run.id).await?;
@@ -615,7 +606,7 @@ pub async fn list_run_items(
 async fn load_item(pool: &sqlx::PgPool, run_id: Uuid, item_id: Uuid) -> AppResult<RunItem> {
     sqlx::query_as::<_, RunItem>(
         r#"SELECT id, run_id, case_id, assignee, status, sort_order, comment,
-                  executed_at, created_at, updated_at
+                  executed_at, created_at, updated_at, dataset_row_id
            FROM run_items WHERE run_id = $1 AND id = $2"#,
     )
     .bind(run_id)
@@ -659,9 +650,19 @@ pub async fn get_run_item(
     .bind(item.case_id)
     .fetch_one(&state.pool)
     .await?;
-    let steps =
+    let mut steps =
         crate::services::call_to_test::expand_steps_for_execution(&state.pool, item.case_id)
             .await?;
+    // Interpolate {{param}} after call-to-test expansion (#237).
+    if let Some(row_id) = item.dataset_row_id {
+        let values = crate::services::datasets::row_values_map(&state.pool, row_id).await?;
+        for step in &mut steps {
+            step.action = crate::services::datasets::interpolate_params(&step.action, &values);
+            step.expected_result =
+                crate::services::datasets::interpolate_params(&step.expected_result, &values);
+            step.data = crate::services::datasets::interpolate_params(&step.data, &values);
+        }
+    }
     let history = list_run_item_history(&state.pool, item.id, true).await?;
     let latest_result = history.last().map(|h| TestResultDetail {
         result: h.result.clone(),
@@ -800,7 +801,7 @@ pub async fn update_run_item(
                comment = COALESCE($5, comment), executed_at = $6, updated_at = NOW()
            WHERE run_id = $1 AND id = $2
            RETURNING id, run_id, case_id, assignee, status, sort_order, comment,
-                     executed_at, created_at, updated_at"#,
+                     executed_at, created_at, updated_at, dataset_row_id"#,
     )
     .bind(run_id)
     .bind(item_id)
@@ -1057,9 +1058,16 @@ pub async fn create_result(
     }
 
     let mut case_id = body.case_id;
+    let mut dataset_row_id: Option<Uuid> = None;
+    let mut dataset_values: Option<serde_json::Value> = None;
     if let Some(run_item_id) = body.run_item_id {
         let item = load_item(&state.pool, run_id, run_item_id).await?;
         case_id = Some(item.case_id);
+        dataset_row_id = item.dataset_row_id;
+        if let Some(row_id) = item.dataset_row_id {
+            let values = crate::services::datasets::row_values_map(&state.pool, row_id).await?;
+            dataset_values = Some(crate::services::datasets::values_to_json(&values));
+        }
     }
     if let Some(cid) = case_id {
         // Run items are project-scoped via the run; direct case_id must be too (#37).
@@ -1081,8 +1089,8 @@ pub async fn create_result(
     let result = sqlx::query_as::<_, TestResult>(sqlx::AssertSqlSafe(format!(
         r#"INSERT INTO test_results
              (run_id, case_id, run_item_id, status, message, source, raw, assignee, elapsed_ms,
-              executed_by, case_version)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+              executed_by, case_version, dataset_row_id, dataset_values)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
            RETURNING {RESULT_COLS}"#
     )))
     .bind(run_id)
@@ -1096,14 +1104,32 @@ pub async fn create_result(
     .bind(body.elapsed_ms)
     .bind(executed_by)
     .bind(case_version)
+    .bind(dataset_row_id)
+    .bind(&dataset_values)
     .fetch_one(&mut *tx)
     .await?;
+
+    let param_values = if let Some(row_id) = dataset_row_id {
+        crate::services::datasets::row_values_map_tx(&mut tx, row_id).await?
+    } else {
+        std::collections::HashMap::new()
+    };
 
     let mut steps = Vec::new();
     if body.steps.is_empty() {
         if let Some(cid) = case_id {
-            let case_steps =
+            let mut case_steps =
                 crate::services::call_to_test::expand_steps_for_execution_tx(&mut tx, cid).await?;
+            for step in &mut case_steps {
+                step.action =
+                    crate::services::datasets::interpolate_params(&step.action, &param_values);
+                step.expected_result = crate::services::datasets::interpolate_params(
+                    &step.expected_result,
+                    &param_values,
+                );
+                step.data =
+                    crate::services::datasets::interpolate_params(&step.data, &param_values);
+            }
             for step in case_steps {
                 let row = sqlx::query_as::<_, ResultStep>(
                     r#"INSERT INTO result_steps
@@ -1131,6 +1157,9 @@ pub async fn create_result(
                     step.status
                 )));
             }
+            let action = crate::services::datasets::interpolate_params(&step.action, &param_values);
+            let expected =
+                crate::services::datasets::interpolate_params(&step.expected_result, &param_values);
             let row = sqlx::query_as::<_, ResultStep>(
                 r#"INSERT INTO result_steps
                      (result_id, step_id, position, action, expected_result, status,
@@ -1142,8 +1171,8 @@ pub async fn create_result(
             .bind(result.id)
             .bind(step.step_id)
             .bind(step.position)
-            .bind(&step.action)
-            .bind(&step.expected_result)
+            .bind(&action)
+            .bind(&expected)
             .bind(&step_status)
             .bind(&step.actual_result)
             .bind(&step.comment)
@@ -1169,16 +1198,16 @@ pub async fn create_result(
             .execute(&mut *tx)
             .await?;
         } else if let Some(cid) = case_id {
-            // No run_item_id: upsert by case so progress/counters stay aligned.
+            // No run_item_id: upsert by case (NULL dataset_row_id) so progress stays aligned.
             sqlx::query(
                 r#"
-                INSERT INTO run_items (run_id, case_id, status, sort_order, comment, executed_at)
+                INSERT INTO run_items (run_id, case_id, status, sort_order, comment, executed_at, dataset_row_id)
                 VALUES (
                     $1, $2, $3,
                     COALESCE((SELECT MAX(sort_order) FROM run_items WHERE run_id = $1), -1) + 1,
-                    $4, NOW()
+                    $4, NOW(), NULL
                 )
-                ON CONFLICT (run_id, case_id) DO UPDATE SET
+                ON CONFLICT (run_id, case_id, dataset_row_id) DO UPDATE SET
                     status = EXCLUDED.status,
                     comment = CASE
                         WHEN EXCLUDED.comment <> '' THEN EXCLUDED.comment

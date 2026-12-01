@@ -14,6 +14,7 @@ pub mod chat_propose;
 pub mod ci_dispatch_follow;
 pub mod config_bundle;
 pub mod custom_fields;
+pub mod datasets;
 pub mod display_ids;
 pub mod egress;
 pub mod ingest;

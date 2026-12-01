@@ -73,6 +73,9 @@ pub struct RunItem {
     pub executed_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    /// Dataset row for data-driven expansion (#237). Null when the case has no dataset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dataset_row_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -185,6 +188,13 @@ pub struct TestResult {
     pub case_version: Option<i32>,
     pub executed_at: DateTime<Utc>,
     pub created_at: DateTime<Utc>,
+    /// Dataset row used for this result (#237). Distinct from legacy CI `dataset` TEXT.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dataset_row_id: Option<Uuid>,
+    /// Snapshot of parameter → value at execute time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Object>)]
+    pub dataset_values: Option<Value>,
 }
 
 /// A result row enriched for history timelines (run name, executor, counts).

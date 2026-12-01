@@ -5010,6 +5010,143 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/cases/{case_id}/dataset": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Get case dataset",
+        "operationId": "get_case_dataset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case dataset binding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDatasetBinding"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Bind case dataset",
+        "operationId": "bind_case_dataset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindCaseDataset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Bound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDatasetBinding"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Unbind case dataset",
+        "operationId": "unbind_case_dataset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unbound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/cases/{case_id}/executions": {
       "get": {
         "tags": [
@@ -6350,6 +6487,237 @@
                 }
               }
             }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "List datasets",
+        "operationId": "list_datasets",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Datasets with usage counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DatasetSummary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Create dataset",
+        "operationId": "create_dataset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDataset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/datasets/{dataset_id}": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Get dataset",
+        "operationId": "get_dataset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dataset with parameters and rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Update dataset",
+        "operationId": "update_dataset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDataset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Delete dataset",
+        "operationId": "delete_dataset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
           }
         },
         "security": [
@@ -13966,6 +14334,18 @@
           }
         }
       },
+      "BindCaseDataset": {
+        "type": "object",
+        "required": [
+          "dataset_id"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "BootstrapRequest": {
         "type": "object",
         "required": [
@@ -14294,6 +14674,31 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "CaseDatasetBinding": {
+        "type": "object",
+        "required": [
+          "case_id"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dataset_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "dataset_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -17077,6 +17482,58 @@
           }
         }
       },
+      "CreateDataset": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateDatasetParameter"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateDatasetRow"
+            }
+          }
+        }
+      },
+      "CreateDatasetParameter": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateDatasetRow": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "values": {
+            "type": "object",
+            "description": "Parameter name → value. Missing keys become empty strings."
+          }
+        }
+      },
       "CreateDefectRequest": {
         "type": "object",
         "required": [
@@ -17399,6 +17856,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanCaseBinding"
+            },
+            "description": "Optional bindings with dataset overrides. When non-empty, preferred over `case_ids`."
           },
           "description": {
             "type": "string"
@@ -18058,6 +18522,184 @@
             "type": "string"
           },
           "value": {}
+        }
+      },
+      "Dataset": {
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "description",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DatasetDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Dataset"
+          },
+          {
+            "type": "object",
+            "required": [
+              "parameters",
+              "rows",
+              "usage_count"
+            ],
+            "properties": {
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DatasetParameter"
+                }
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DatasetRowView"
+                }
+              },
+              "usage_count": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          }
+        ]
+      },
+      "DatasetParameter": {
+        "type": "object",
+        "required": [
+          "id",
+          "dataset_id",
+          "name",
+          "position"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DatasetRowView": {
+        "type": "object",
+        "required": [
+          "id",
+          "dataset_id",
+          "position",
+          "values"
+        ],
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "values": {
+            "type": "object",
+            "description": "Parameter name → value for this row."
+          }
+        }
+      },
+      "DatasetSummary": {
+        "type": "object",
+        "description": "List row: dataset plus parameter/row counts and case usage.",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "description",
+          "created_at",
+          "updated_at",
+          "parameter_count",
+          "row_count",
+          "usage_count"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parameter_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "row_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usage_count": {
+            "type": "integer",
+            "format": "int64"
+          }
         }
       },
       "Defect": {
@@ -21304,6 +21946,21 @@
                   "type": "string",
                   "format": "date-time"
                 },
+                "dataset_row_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Dataset row used for this result (#237). Distinct from legacy CI `dataset` TEXT."
+                },
+                "dataset_values": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Snapshot of parameter → value at execute time."
+                },
                 "duration_ms": {
                   "type": [
                     "integer",
@@ -21850,6 +22507,26 @@
           "updated": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "PlanCaseBinding": {
+        "type": "object",
+        "description": "Plan case entry with optional dataset override (#237).",
+        "required": [
+          "case_id"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dataset_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -23213,6 +23890,14 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "dataset_row_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Dataset row for data-driven expansion (#237). Null when the case has no dataset."
           },
           "executed_at": {
             "type": [
@@ -24685,6 +25370,13 @@
               "format": "uuid"
             }
           },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanCaseBinding"
+            },
+            "description": "Case bindings including optional plan-level dataset overrides (#237)."
+          },
           "plan": {
             "$ref": "#/components/schemas/TestPlan"
           }
@@ -24726,6 +25418,21 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "dataset_row_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Dataset row used for this result (#237). Distinct from legacy CI `dataset` TEXT."
+          },
+          "dataset_values": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Snapshot of parameter → value at execute time."
           },
           "duration_ms": {
             "type": [
@@ -25676,6 +26383,42 @@
           }
         }
       },
+      "UpdateDataset": {
+        "type": "object",
+        "description": "Partial update. When `parameters` or `rows` is present, that side is replaced.",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parameters": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateDatasetParameter"
+            }
+          },
+          "rows": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateDatasetRow"
+            }
+          }
+        }
+      },
       "UpdateFieldResponse": {
         "type": "object",
         "required": [
@@ -26139,6 +26882,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "cases": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlanCaseBinding"
+            },
+            "description": "When set, replaces plan cases (including dataset overrides). Preferred over `case_ids`."
           },
           "description": {
             "type": [
@@ -27366,6 +28119,10 @@
     {
       "name": "shared_steps",
       "description": "Reusable shared step library (project-scoped)"
+    },
+    {
+      "name": "datasets",
+      "description": "Parameters and datasets for data-driven tests (project-scoped)"
     },
     {
       "name": "custom_fields",

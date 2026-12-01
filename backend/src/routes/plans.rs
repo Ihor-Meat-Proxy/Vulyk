@@ -7,7 +7,7 @@ use uuid::Uuid;
 
 use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
-use crate::models::{CreatePlan, TestPlan, TestPlanDetail, UpdatePlan};
+use crate::models::{CreatePlan, PlanCaseBinding, TestPlan, TestPlanDetail, UpdatePlan};
 use crate::routes::AppState;
 use crate::services::cases::ensure_project;
 
@@ -24,42 +24,92 @@ pub fn router() -> Router<AppState> {
 }
 
 async fn load_plan_detail(pool: &sqlx::PgPool, plan: TestPlan) -> AppResult<TestPlanDetail> {
-    let case_ids: Vec<Uuid> = sqlx::query_scalar(
-        r#"SELECT case_id FROM test_plan_cases
+    let cases: Vec<PlanCaseBinding> = sqlx::query_as::<_, PlanCaseBinding>(
+        r#"SELECT case_id, dataset_id FROM test_plan_cases
            WHERE plan_id = $1 ORDER BY sort_order, case_id"#,
     )
     .bind(plan.id)
     .fetch_all(pool)
     .await?;
+    let case_ids: Vec<Uuid> = cases.iter().map(|c| c.case_id).collect();
     let case_count = case_ids.len() as i64;
     Ok(TestPlanDetail {
         plan,
         case_ids,
+        cases,
         case_count,
     })
 }
 
 async fn replace_plan_cases(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    project_id: Uuid,
     plan_id: Uuid,
-    case_ids: &[Uuid],
+    bindings: &[PlanCaseBinding],
 ) -> AppResult<()> {
     sqlx::query("DELETE FROM test_plan_cases WHERE plan_id = $1")
         .bind(plan_id)
         .execute(&mut **tx)
         .await?;
-    for (idx, case_id) in case_ids.iter().enumerate() {
+    for (idx, binding) in bindings.iter().enumerate() {
+        let case_ok: bool = sqlx::query_scalar(
+            r#"SELECT EXISTS(
+                   SELECT 1 FROM test_cases WHERE id = $1 AND project_id = $2
+               )"#,
+        )
+        .bind(binding.case_id)
+        .bind(project_id)
+        .fetch_one(&mut **tx)
+        .await?;
+        if !case_ok {
+            return Err(AppError::BadRequest(
+                "case_id does not belong to this project".into(),
+            ));
+        }
+        if let Some(dataset_id) = binding.dataset_id {
+            let ok: bool = sqlx::query_scalar(
+                "SELECT EXISTS(SELECT 1 FROM datasets WHERE id = $1 AND project_id = $2)",
+            )
+            .bind(dataset_id)
+            .bind(project_id)
+            .fetch_one(&mut **tx)
+            .await?;
+            if !ok {
+                return Err(AppError::BadRequest(
+                    "dataset_id does not belong to this project".into(),
+                ));
+            }
+        }
         sqlx::query(
-            r#"INSERT INTO test_plan_cases (plan_id, case_id, sort_order)
-               VALUES ($1, $2, $3)"#,
+            r#"INSERT INTO test_plan_cases (plan_id, case_id, sort_order, dataset_id)
+               VALUES ($1, $2, $3, $4)"#,
         )
         .bind(plan_id)
-        .bind(case_id)
+        .bind(binding.case_id)
         .bind(idx as i32)
+        .bind(binding.dataset_id)
         .execute(&mut **tx)
         .await?;
     }
     Ok(())
+}
+
+fn plan_bindings_from_ids(case_ids: &[Uuid]) -> Vec<PlanCaseBinding> {
+    case_ids
+        .iter()
+        .map(|case_id| PlanCaseBinding {
+            case_id: *case_id,
+            dataset_id: None,
+        })
+        .collect()
+}
+
+fn resolve_plan_bindings(cases: &[PlanCaseBinding], case_ids: &[Uuid]) -> Vec<PlanCaseBinding> {
+    if !cases.is_empty() {
+        cases.to_vec()
+    } else {
+        plan_bindings_from_ids(case_ids)
+    }
 }
 
 #[utoipa::path(
@@ -132,7 +182,8 @@ pub async fn create_plan(
     .bind(&body.description)
     .fetch_one(&mut *tx)
     .await?;
-    replace_plan_cases(&mut tx, plan.id, &body.case_ids).await?;
+    let bindings = resolve_plan_bindings(&body.cases, &body.case_ids);
+    replace_plan_cases(&mut tx, project_id, plan.id, &bindings).await?;
     tx.commit().await?;
     Ok(Json(load_plan_detail(&state.pool, plan).await?))
 }
@@ -217,8 +268,11 @@ pub async fn update_plan(
     .fetch_one(&mut *tx)
     .await?;
 
-    if let Some(ref case_ids) = body.case_ids {
-        replace_plan_cases(&mut tx, plan.id, case_ids).await?;
+    if let Some(ref cases) = body.cases {
+        replace_plan_cases(&mut tx, project_id, plan.id, cases).await?;
+    } else if let Some(ref case_ids) = body.case_ids {
+        let bindings = plan_bindings_from_ids(case_ids);
+        replace_plan_cases(&mut tx, project_id, plan.id, &bindings).await?;
     }
     tx.commit().await?;
     Ok(Json(load_plan_detail(&state.pool, plan).await?))
