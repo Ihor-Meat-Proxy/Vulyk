@@ -9,9 +9,24 @@ type Props = {
   projectId: string
   selected: PickedCase[]
   onChange: (next: PickedCase[]) => void
+  /** Root test id when multiple pickers share a page (defaults to casePicker). */
+  rootTestId?: string
 }
 
 type SuiteNode = Suite & { children: SuiteNode[] }
+
+type PickerTestIds = {
+  chips: string
+  chip: string
+  search: string
+  truncated: string
+  folders: string
+  allFolders: string
+  folder: string
+  list: string
+  item: string
+  empty: string
+}
 
 function buildTree(suites: Suite[]): SuiteNode[] {
   const map = new Map<string, SuiteNode>()
@@ -27,11 +42,46 @@ function buildTree(suites: Suite[]): SuiteNode[] {
   return roots
 }
 
+function pickerTestIds(rootTestId: string): PickerTestIds {
+  if (rootTestId === TestIds.casePicker) {
+    return {
+      chips: TestIds.casePickerChips,
+      chip: TestIds.casePickerChip,
+      search: TestIds.casePickerSearchInput,
+      truncated: TestIds.casePickerTruncatedNotice,
+      folders: TestIds.casePickerFolders,
+      allFolders: TestIds.casePickerAllFolders,
+      folder: TestIds.casePickerFolder,
+      list: TestIds.casePickerList,
+      item: TestIds.casePickerItem,
+      empty: TestIds.casePickerEmpty,
+    }
+  }
+  return {
+    chips: `${rootTestId}-chips`,
+    chip: `${rootTestId}-chip`,
+    search: `${rootTestId}-search`,
+    truncated: `${rootTestId}-truncated`,
+    folders: `${rootTestId}-folders`,
+    allFolders: `${rootTestId}-all-folders`,
+    folder: `${rootTestId}-folder`,
+    list: `${rootTestId}-list`,
+    item: `${rootTestId}-item`,
+    empty: `${rootTestId}-empty`,
+  }
+}
+
 /** Soft cap for the in-memory picker list (matches previous silent limit). */
 export const CASE_PICKER_LIMIT = 500
 
-export function CasePicker({ projectId, selected, onChange }: Props) {
+export function CasePicker({
+  projectId,
+  selected,
+  onChange,
+  rootTestId = TestIds.casePicker,
+}: Props) {
   const { t } = useI18n()
+  const ids = useMemo(() => pickerTestIds(rootTestId), [rootTestId])
   const [suites, setSuites] = useState<Suite[]>([])
   const [cases, setCases] = useState<TestCase[]>([])
   const [caseTotal, setCaseTotal] = useState(0)
@@ -128,7 +178,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
             }
             aria-pressed={selectedFolder}
             aria-label={t('a11y.filterFolder', { folder: label })}
-            {...listItemProps(TestIds.casePickerFolder, {
+            {...listItemProps(ids.folder, {
               entityId: node.id,
               index,
               depth,
@@ -143,7 +193,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
             onClick={() => selectFolder(node.id)}
             title={t('generate.selectFolder')}
             aria-label={t('a11y.selectAllInFolder', { folder: label })}
-            {...listChildProps(TestIds.casePickerFolder, 'select')}
+            {...listChildProps(ids.folder, 'select')}
           >
             {t('generate.selectFolder')}
           </button>
@@ -162,13 +212,13 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
   const chips = selected.filter((c) => c.id && (c.key || c.title).trim())
 
   return (
-    <div className="case-picker" {...testIdProps(TestIds.casePicker)}>
+    <div className="case-picker" {...testIdProps(rootTestId)}>
       <div
         className="case-picker-chips"
         role="group"
         aria-label={t('a11y.casePickerSelected')}
         aria-live="polite"
-        {...testIdProps(TestIds.casePickerChips)}
+        {...testIdProps(ids.chips)}
       >
         {chips.length === 0 ? (
           <span className="muted">{t('generate.noCasesSelected')}</span>
@@ -183,7 +233,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
                 onClick={() => removeChip(c.id)}
                 title={c.title}
                 aria-label={t('a11y.removeSelectedCase', { key: chipLabel })}
-                {...listItemProps(TestIds.casePickerChip, {
+                {...listItemProps(ids.chip, {
                   entityId: c.id,
                   entityKey: c.key,
                   index,
@@ -204,7 +254,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('generate.searchCasesPlaceholder')}
           aria-label={t('generate.searchCases')}
-          {...testIdProps(TestIds.casePickerSearchInput)}
+          {...testIdProps(ids.search)}
         />
       </label>
 
@@ -219,7 +269,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
           className="notice"
           role="status"
           aria-live="polite"
-          {...testIdProps(TestIds.casePickerTruncatedNotice)}
+          {...testIdProps(ids.truncated)}
         >
           {t('generate.casesTruncated', {
             shown: cases.length,
@@ -234,7 +284,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
           className="case-picker-folders"
           role="navigation"
           aria-label={t('a11y.casePickerFolders')}
-          {...testIdProps(TestIds.casePickerFolders)}
+          {...testIdProps(ids.folders)}
         >
           <h4>{t('generate.folders')}</h4>
           <ul className="plain-list picker-tree">
@@ -245,7 +295,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
                 onClick={() => setActiveSuite(null)}
                 aria-pressed={activeSuite == null}
                 aria-label={t('a11y.filterAllFolders')}
-                {...testIdProps(TestIds.casePickerAllFolders)}
+                {...testIdProps(ids.allFolders)}
               >
                 {t('generate.allFolders')}
               </button>
@@ -257,14 +307,14 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
           className="case-picker-list"
           role="group"
           aria-label={t('a11y.casePickerCases')}
-          {...testIdProps(TestIds.casePickerList)}
+          {...testIdProps(ids.list)}
         >
           <h4>{t('generate.cases')}</h4>
           <ul className="plain-list">
             {visibleCases.map((c, index) => (
               <li
                 key={c.id}
-                {...listItemProps(TestIds.casePickerItem, {
+                {...listItemProps(ids.item, {
                   entityId: c.id,
                   entityKey: c.key,
                   index,
@@ -279,7 +329,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
                       key: c.key,
                       title: c.title,
                     })}
-                    {...listChildProps(TestIds.casePickerItem, 'checkbox')}
+                    {...listChildProps(ids.item, 'checkbox')}
                   />
                   <span className="badge" aria-hidden="true">
                     {c.key}
@@ -289,7 +339,7 @@ export function CasePicker({ projectId, selected, onChange }: Props) {
               </li>
             ))}
             {visibleCases.length === 0 && (
-              <li className="muted" {...testIdProps(TestIds.casePickerEmpty)}>
+              <li className="muted" {...testIdProps(ids.empty)}>
                 {t('cases.empty')}
               </li>
             )}

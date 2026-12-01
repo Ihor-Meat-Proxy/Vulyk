@@ -1518,6 +1518,60 @@ export type DiffPreviewResponse = {
   token_budget: number
 }
 
+export type LlmContextItemKind =
+  'requirements_text' | 'requirement' | 'case' | 'repo_file' | 'document'
+
+export type LlmContextSelection = {
+  requirements_text?: string
+  requirement_ids?: string[]
+  case_ids?: string[]
+  repo_id?: string | null
+  file_paths?: string[]
+  include_paths?: string[]
+  exclude_paths?: string[]
+  repo_query?: string | null
+  document_ids?: string[]
+  token_budget?: number | null
+}
+
+export type LlmContextPreviewItem = {
+  kind: LlmContextItemKind
+  id: string | null
+  path: string | null
+  title: string | null
+  approx_tokens: number
+  selected: boolean
+  truncated: boolean
+}
+
+export type LlmContextPreviewResponse = {
+  items: LlmContextPreviewItem[]
+  total_approx_tokens: number
+  selected_approx_tokens: number
+  token_budget: number
+}
+
+export type LlmContextPreset = {
+  id: string
+  project_id: string
+  name: string
+  payload: LlmContextSelection & Record<string, unknown>
+  created_at: string
+  updated_at: string
+  created_by: string | null
+}
+
+export type ProjectDocument = {
+  id: string
+  project_id: string
+  name: string
+  content_type: string
+  content: string
+  size_bytes: number
+  created_at: string
+  created_by: string | null
+}
+
 export type ChatResponseKind =
   'answer' | 'clarify' | 'propose_cases' | 'propose_requirements'
 
@@ -3315,7 +3369,16 @@ export const api = {
   generateCases: (
     projectId: string,
     body: {
-      requirements_text: string
+      requirements_text?: string
+      requirement_ids?: string[]
+      case_ids?: string[]
+      repo_id?: string | null
+      file_paths?: string[]
+      include_paths?: string[]
+      exclude_paths?: string[]
+      repo_query?: string | null
+      document_ids?: string[]
+      token_budget?: number | null
       count?: number
       persist?: boolean
       suite_id?: string
@@ -3330,6 +3393,55 @@ export const api = {
     }>(`/api/v1/projects/${projectId}/llm/generate-cases`, {
       method: 'POST',
       body: JSON.stringify(body),
+    }),
+  previewLlmContext: (projectId: string, body: LlmContextSelection) =>
+    request<LlmContextPreviewResponse>(
+      `/api/v1/projects/${projectId}/llm/context-preview`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  listLlmContextPresets: (projectId: string) =>
+    request<LlmContextPreset[]>(
+      `/api/v1/projects/${projectId}/llm/context-presets`,
+    ),
+  createLlmContextPreset: (
+    projectId: string,
+    body: { name: string; payload: LlmContextSelection },
+  ) =>
+    request<LlmContextPreset>(
+      `/api/v1/projects/${projectId}/llm/context-presets`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  updateLlmContextPreset: (
+    projectId: string,
+    presetId: string,
+    body: { name?: string; payload?: LlmContextSelection },
+  ) =>
+    request<LlmContextPreset>(
+      `/api/v1/projects/${projectId}/llm/context-presets/${presetId}`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  deleteLlmContextPreset: (projectId: string, presetId: string) =>
+    request<void>(
+      `/api/v1/projects/${projectId}/llm/context-presets/${presetId}`,
+      { method: 'DELETE' },
+    ),
+  listProjectDocuments: (projectId: string) =>
+    request<ProjectDocument[]>(`/api/v1/projects/${projectId}/documents`),
+  getProjectDocument: (projectId: string, documentId: string) =>
+    request<ProjectDocument>(
+      `/api/v1/projects/${projectId}/documents/${documentId}`,
+    ),
+  createProjectDocument: (
+    projectId: string,
+    body: { name: string; content_type?: string; content: string },
+  ) =>
+    request<ProjectDocument>(`/api/v1/projects/${projectId}/documents`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  deleteProjectDocument: (projectId: string, documentId: string) =>
+    request<void>(`/api/v1/projects/${projectId}/documents/${documentId}`, {
+      method: 'DELETE',
     }),
   listAutomationRepoPulls: (repoId: string) =>
     request<RemotePullRequest[]>(`/api/v1/automation-repos/${repoId}/pulls`),

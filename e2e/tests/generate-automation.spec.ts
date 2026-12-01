@@ -8,6 +8,7 @@ import { ensureAdminSession, loginAsAdmin } from '../fixtures/auth'
 import { API_URL, uniqueKey } from '../fixtures/env'
 import { CasesPage } from '../pages/CasesPage'
 import { GeneratePage } from '../pages/GeneratePage'
+import { TestIds } from '../../frontend/src/testing/testIds'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -74,11 +75,14 @@ test('Generate page: model dropdown, case picker, stubbed LLM code', {
     (created as { key?: string }).key ??
     (created as { case?: { key?: string } }).case?.key ??
     key
-  await page
+  const automationPicker = page.getByTestId(TestIds.casePicker)
+  await automationPicker
     .getByPlaceholder(/Search by key or title|Пошук за ключем/i)
     .fill(caseKey)
   await gen.pickFirstCase()
-  await expect(page.locator('.case-picker-chips .badge').first()).toBeVisible()
+  await expect(
+    automationPicker.locator('.case-picker-chips .badge').first(),
+  ).toBeVisible()
 
   await gen.generateCode()
   await expect(page.locator('.notice')).toContainText(/mock/i, {
@@ -129,7 +133,9 @@ test('Cases page bulk action opens Generate with selection', {
   await expect(
     page.getByRole('heading', { name: /^Generate$|^Генерація$/i }),
   ).toBeVisible({ timeout: 20_000 })
-  await expect(page.locator('.case-picker-chips .badge').first()).toBeVisible({
+  await expect(
+    page.getByTestId(TestIds.casePicker).locator('.case-picker-chips .badge').first(),
+  ).toBeVisible({
     timeout: 20_000,
   })
 })

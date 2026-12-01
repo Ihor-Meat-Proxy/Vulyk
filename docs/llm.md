@@ -46,7 +46,7 @@ Configure per project under gear → **Admin settings** → **LLM providers**, o
 4. Automation-repo indexed files (`file_paths`, include/exclude prefixes, or BM25 `retrieve_context` when only `repo_id` is set)  
 5. Uploaded project documents  
 
-Whitespace-split approximate tokens feed a soft budget (default 8000), matching diff-preview. Auth is `llm_assist` (same as generate-cases). UI picker for this flow is a follow-up.
+Whitespace-split approximate tokens feed a soft budget (default 8000), matching diff-preview. Auth is `llm_assist` (same as generate-cases). The Generate page exposes the same selection with a token-budget preview meter, item toggles, document upload, and per-project context presets.
 
 ## Resolution order
 
@@ -63,6 +63,7 @@ Mark a config **Global (all projects)** in Admin → LLM providers to share one 
 ## Generate page
 
 - **Model** dropdown on “Cases from requirements”, “Cases from a PR or branch diff”, and “Automation code” (default preselected).
+- **Context selection** on “Cases from requirements”: multi-select requirements, example cases, repo path include/exclude or exact paths, project documents (text/markdown), token budget, `context-preview` meter with toggles, and save/load/delete context presets.
 - **Diff generation**: pick a linked GitHub / GitLab / Forgejo / Gitea repo, an open PR/MR or `base…head` branch compare, preview changed files with an approximate token budget, include/exclude paths, then generate. Saved cases store provenance in `case_generation_sources` (repo, PR number/URL, base/head refs, commit SHA, included paths) and expose it on `TestCaseDetail.generation`.
 - **Case picker** (search by key/title, folder tree, multi-select, folder select, chips). Cases page bulk action **Generate automation** opens Generate with the selection.
 - **Automation repo** (Settings → Test automation repositories): connect GitHub / GitLab / Bitbucket / Forgejo / Gitea / generic HTTPS (token encrypted). Hosted providers re-index via REST archive download; generic remotes still shallow-clone. Generate-code retrieves BM25 context and returns `context_files` for preview. See [automation-repo.md](./automation-repo.md) and [Run in CI](./guides/ci-integration.md#two-way-trigger-run-in-ci).

@@ -18,10 +18,15 @@ export class GeneratePage {
   }
 
   async generateDrafts(requirements: string) {
-    await this.page
-      .getByPlaceholder(/Describe the behaviour|Опишіть поведінку/i)
-      .fill(requirements)
+    await this.page.getByTestId(TestIds.generateRequirementsInput).fill(requirements)
     await this.page.getByTestId(TestIds.generateSubmitButton).click()
+  }
+
+  async previewContextBudget() {
+    await this.page.getByTestId(TestIds.generateContextPreviewButton).click()
+    await expect(
+      this.page.getByTestId(TestIds.generateContextBudget),
+    ).toBeVisible({ timeout: 20_000 })
   }
 
   async pickFirstCase() {

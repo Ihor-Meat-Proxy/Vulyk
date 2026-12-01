@@ -151,6 +151,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/generate-from-diff.json"),
     ),
     (
+        "ai-context-ui",
+        include_str!("../seed/vulyk-qa.d/ai-context-ui.json"),
+    ),
+    (
         "ci-run-detail-progress",
         include_str!("../seed/vulyk-qa.d/ci-run-detail-progress.json"),
     ),

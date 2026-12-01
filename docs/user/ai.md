@@ -40,11 +40,11 @@ Open **Generate** (`/generate`).
 ### Cases from requirements
 
 1. Pick the **model** (default preselected).
-2. Provide requirements text and/or linked requirements context.
-3. Review drafts (title, description, preconditions, priority, tags, steps).
-4. Accept/create according to your role permissions.
+2. Build context: free-text requirements, linked requirements, example cases, optional automation-repo paths / search, and uploaded text/markdown **project documents**.
+3. Optionally **preview context budget** (approximate tokens vs budget) and toggle items; save/load **context presets** per project.
+4. Generate drafts (title, description, preconditions, priority, tags, steps) and review before use.
 
-API note (UI picker follow-up): generate-cases also accepts existing `case_ids`, linked automation-repo file paths, uploaded text/markdown **project documents**, and a `token_budget`, with `POST …/llm/context-preview` and saved **context presets**. See [llm.md](../llm.md#context-selection-245).
+See [llm.md](../llm.md#context-selection-245) for the API shape (`context-preview`, presets, documents).
 
 ### Cases from a PR or branch diff
 

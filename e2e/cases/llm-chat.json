@@ -144,6 +144,32 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "generate-context-generate-context-selection-shows-preview-meter",
+      "key": "VUE-246",
+      "title": "Generate context selection shows preview meter",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test generate-context.spec.ts -g \"Generate context selection shows preview meter\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "generate-context.spec.ts",
+      "test": "Generate context selection shows preview meter",
+      "external_key": "e2e:generate-context.spec.ts Generate context selection shows preview meter",
+      "automation_link": "e2e/tests/generate-context.spec.ts :: Generate context selection shows preview meter",
+      "vqa_key": "VQA-380",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "generate"
+      ]
     }
   ]
 }
