@@ -14,6 +14,7 @@ use crate::error::AppResult;
 use crate::models::Project;
 use crate::routes::AppState;
 use crate::sample_seed::{remove_sample_data, seed_sample_projects_forced, SampleDataSummary};
+use crate::services::audit;
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -102,9 +103,18 @@ pub async fn get_sample_data(
 )]
 pub async fn delete_sample_data(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
 ) -> AppResult<Json<SampleDataSummary>> {
     let summary = remove_sample_data(&state.pool).await?;
+    audit::record_audit(
+        &state.pool,
+        Some(admin.id()),
+        "sample_data.delete",
+        Some("sample_data"),
+        None,
+        serde_json::json!({ "summary": summary }),
+    )
+    .await?;
     Ok(Json(summary))
 }
 
@@ -122,7 +132,7 @@ pub async fn delete_sample_data(
 )]
 pub async fn reseed_sample_data(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Json(body): Json<ReseedSampleDataRequest>,
 ) -> AppResult<Json<SampleDataStatus>> {
     let locale = match body.locale.as_deref() {
@@ -133,5 +143,19 @@ pub async fn reseed_sample_data(
         }
     };
     seed_sample_projects_forced(&state.pool, &locale).await?;
-    Ok(Json(load_status(&state.pool).await?))
+    let status = load_status(&state.pool).await?;
+    audit::record_audit(
+        &state.pool,
+        Some(admin.id()),
+        "sample_data.reseed",
+        Some("sample_data"),
+        None,
+        serde_json::json!({
+            "locale": locale,
+            "present": status.present,
+            "project_count": status.projects.len(),
+        }),
+    )
+    .await?;
+    Ok(Json(status))
 }

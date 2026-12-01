@@ -15,7 +15,8 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictBool, StrictStr
+from datetime import datetime
+from pydantic import Field, StrictBool, StrictInt, StrictStr
 from typing import List, Optional
 from typing_extensions import Annotated
 from uuid import UUID
@@ -27,6 +28,7 @@ from vulyk_client.models.create_invite_response import CreateInviteResponse
 from vulyk_client.models.instance_settings import InstanceSettings
 from vulyk_client.models.integration_setting import IntegrationSetting
 from vulyk_client.models.invite_public import InvitePublic
+from vulyk_client.models.page_audit_event import PageAuditEvent
 from vulyk_client.models.reseed_sample_data_request import ReseedSampleDataRequest
 from vulyk_client.models.sample_data_status import SampleDataStatus
 from vulyk_client.models.sample_data_summary import SampleDataSummary
@@ -3381,6 +3383,462 @@ class AdminApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/api/v1/admin/updates',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    def list_audit_events(
+        self,
+        action: Annotated[Optional[StrictStr], Field(description="Exact action match (e.g. `instance.rollback`, `user.create`).")] = None,
+        actor_user_id: Annotated[Optional[UUID], Field(description="Filter by acting user id.")] = None,
+        resource_type: Annotated[Optional[StrictStr], Field(description="Filter by resource_type (exact).")] = None,
+        resource_id: Annotated[Optional[StrictStr], Field(description="Filter by resource_id (exact; typically used with resource_type).")] = None,
+        since: Annotated[Optional[datetime], Field(description="Inclusive lower bound on `created_at` (alias: `from`).")] = None,
+        until: Annotated[Optional[datetime], Field(description="Inclusive upper bound on `created_at` (alias: `to`).")] = None,
+        var_from: Annotated[Optional[datetime], Field(description="Alias for `since`.")] = None,
+        to: Annotated[Optional[datetime], Field(description="Alias for `until`.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Max rows (default 50, max 500).")] = None,
+        offset: Annotated[Optional[StrictInt], Field(description="Rows to skip (default 0).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> PageAuditEvent:
+        """List audit events
+
+
+        :param action: Exact action match (e.g. `instance.rollback`, `user.create`).
+        :type action: str
+        :param actor_user_id: Filter by acting user id.
+        :type actor_user_id: UUID
+        :param resource_type: Filter by resource_type (exact).
+        :type resource_type: str
+        :param resource_id: Filter by resource_id (exact; typically used with resource_type).
+        :type resource_id: str
+        :param since: Inclusive lower bound on `created_at` (alias: `from`).
+        :type since: datetime
+        :param until: Inclusive upper bound on `created_at` (alias: `to`).
+        :type until: datetime
+        :param var_from: Alias for `since`.
+        :type var_from: datetime
+        :param to: Alias for `until`.
+        :type to: datetime
+        :param limit: Max rows (default 50, max 500).
+        :type limit: int
+        :param offset: Rows to skip (default 0).
+        :type offset: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_audit_events_serialize(
+            action=action,
+            actor_user_id=actor_user_id,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            since=since,
+            until=until,
+            var_from=var_from,
+            to=to,
+            limit=limit,
+            offset=offset,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PageAuditEvent",
+            '401': "ProblemDetails",
+            '403': "ProblemDetails",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    def list_audit_events_with_http_info(
+        self,
+        action: Annotated[Optional[StrictStr], Field(description="Exact action match (e.g. `instance.rollback`, `user.create`).")] = None,
+        actor_user_id: Annotated[Optional[UUID], Field(description="Filter by acting user id.")] = None,
+        resource_type: Annotated[Optional[StrictStr], Field(description="Filter by resource_type (exact).")] = None,
+        resource_id: Annotated[Optional[StrictStr], Field(description="Filter by resource_id (exact; typically used with resource_type).")] = None,
+        since: Annotated[Optional[datetime], Field(description="Inclusive lower bound on `created_at` (alias: `from`).")] = None,
+        until: Annotated[Optional[datetime], Field(description="Inclusive upper bound on `created_at` (alias: `to`).")] = None,
+        var_from: Annotated[Optional[datetime], Field(description="Alias for `since`.")] = None,
+        to: Annotated[Optional[datetime], Field(description="Alias for `until`.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Max rows (default 50, max 500).")] = None,
+        offset: Annotated[Optional[StrictInt], Field(description="Rows to skip (default 0).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[PageAuditEvent]:
+        """List audit events
+
+
+        :param action: Exact action match (e.g. `instance.rollback`, `user.create`).
+        :type action: str
+        :param actor_user_id: Filter by acting user id.
+        :type actor_user_id: UUID
+        :param resource_type: Filter by resource_type (exact).
+        :type resource_type: str
+        :param resource_id: Filter by resource_id (exact; typically used with resource_type).
+        :type resource_id: str
+        :param since: Inclusive lower bound on `created_at` (alias: `from`).
+        :type since: datetime
+        :param until: Inclusive upper bound on `created_at` (alias: `to`).
+        :type until: datetime
+        :param var_from: Alias for `since`.
+        :type var_from: datetime
+        :param to: Alias for `until`.
+        :type to: datetime
+        :param limit: Max rows (default 50, max 500).
+        :type limit: int
+        :param offset: Rows to skip (default 0).
+        :type offset: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_audit_events_serialize(
+            action=action,
+            actor_user_id=actor_user_id,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            since=since,
+            until=until,
+            var_from=var_from,
+            to=to,
+            limit=limit,
+            offset=offset,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PageAuditEvent",
+            '401': "ProblemDetails",
+            '403': "ProblemDetails",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    def list_audit_events_without_preload_content(
+        self,
+        action: Annotated[Optional[StrictStr], Field(description="Exact action match (e.g. `instance.rollback`, `user.create`).")] = None,
+        actor_user_id: Annotated[Optional[UUID], Field(description="Filter by acting user id.")] = None,
+        resource_type: Annotated[Optional[StrictStr], Field(description="Filter by resource_type (exact).")] = None,
+        resource_id: Annotated[Optional[StrictStr], Field(description="Filter by resource_id (exact; typically used with resource_type).")] = None,
+        since: Annotated[Optional[datetime], Field(description="Inclusive lower bound on `created_at` (alias: `from`).")] = None,
+        until: Annotated[Optional[datetime], Field(description="Inclusive upper bound on `created_at` (alias: `to`).")] = None,
+        var_from: Annotated[Optional[datetime], Field(description="Alias for `since`.")] = None,
+        to: Annotated[Optional[datetime], Field(description="Alias for `until`.")] = None,
+        limit: Annotated[Optional[StrictInt], Field(description="Max rows (default 50, max 500).")] = None,
+        offset: Annotated[Optional[StrictInt], Field(description="Rows to skip (default 0).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """List audit events
+
+
+        :param action: Exact action match (e.g. `instance.rollback`, `user.create`).
+        :type action: str
+        :param actor_user_id: Filter by acting user id.
+        :type actor_user_id: UUID
+        :param resource_type: Filter by resource_type (exact).
+        :type resource_type: str
+        :param resource_id: Filter by resource_id (exact; typically used with resource_type).
+        :type resource_id: str
+        :param since: Inclusive lower bound on `created_at` (alias: `from`).
+        :type since: datetime
+        :param until: Inclusive upper bound on `created_at` (alias: `to`).
+        :type until: datetime
+        :param var_from: Alias for `since`.
+        :type var_from: datetime
+        :param to: Alias for `until`.
+        :type to: datetime
+        :param limit: Max rows (default 50, max 500).
+        :type limit: int
+        :param offset: Rows to skip (default 0).
+        :type offset: int
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_audit_events_serialize(
+            action=action,
+            actor_user_id=actor_user_id,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            since=since,
+            until=until,
+            var_from=var_from,
+            to=to,
+            limit=limit,
+            offset=offset,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "PageAuditEvent",
+            '401': "ProblemDetails",
+            '403': "ProblemDetails",
+        }
+        response_data = self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _list_audit_events_serialize(
+        self,
+        action,
+        actor_user_id,
+        resource_type,
+        resource_id,
+        since,
+        until,
+        var_from,
+        to,
+        limit,
+        offset,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Any] = self.api_client._merge_headers(_headers)
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if action is not None:
+            
+            _query_params.append(('action', action))
+            
+        if actor_user_id is not None:
+            
+            _query_params.append(('actor_user_id', actor_user_id))
+            
+        if resource_type is not None:
+            
+            _query_params.append(('resource_type', resource_type))
+            
+        if resource_id is not None:
+            
+            _query_params.append(('resource_id', resource_id))
+            
+        if since is not None:
+            if isinstance(since, datetime):
+                _query_params.append(
+                    (
+                        'since',
+                        since.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('since', since))
+            
+        if until is not None:
+            if isinstance(until, datetime):
+                _query_params.append(
+                    (
+                        'until',
+                        until.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('until', until))
+            
+        if var_from is not None:
+            if isinstance(var_from, datetime):
+                _query_params.append(
+                    (
+                        'from',
+                        var_from.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('from', var_from))
+            
+        if to is not None:
+            if isinstance(to, datetime):
+                _query_params.append(
+                    (
+                        'to',
+                        to.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('to', to))
+            
+        if limit is not None:
+            
+            _query_params.append(('limit', limit))
+            
+        if offset is not None:
+            
+            _query_params.append(('offset', offset))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if not any(key.lower() == 'accept' for key in _header_params):
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json', 
+                    'application/problem+json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'bearer_auth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/admin/audit-events',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

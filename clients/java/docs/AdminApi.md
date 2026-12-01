@@ -17,6 +17,7 @@ All URIs are relative to *http://localhost*
 | [**getSampleData**](AdminApi.md#getSampleData) | **GET** /api/v1/admin/sample-data | Get sample data |
 | [**getSettings**](AdminApi.md#getSettings) | **GET** /api/v1/admin/settings | Get settings |
 | [**getUpdates**](AdminApi.md#getUpdates) | **GET** /api/v1/admin/updates | Get updates |
+| [**listAuditEvents**](AdminApi.md#listAuditEvents) | **GET** /api/v1/admin/audit-events | List audit events |
 | [**listIntegrationsAdminIntegrations**](AdminApi.md#listIntegrationsAdminIntegrations) | **GET** /api/v1/admin/integrations | List integrations |
 | [**listInvites**](AdminApi.md#listInvites) | **GET** /api/v1/admin/invites | List invites |
 | [**listJobs**](AdminApi.md#listJobs) | **GET** /api/v1/admin/updates/jobs | List jobs |
@@ -857,6 +858,91 @@ This endpoint does not need any parameter.
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+
+<a id="listAuditEvents"></a>
+# **listAuditEvents**
+> PageAuditEvent listAuditEvents(action, actorUserId, resourceType, resourceId, since, until, from, to, limit, offset)
+
+List audit events
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.AdminApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    AdminApi apiInstance = new AdminApi(defaultClient);
+    String action = "action_example"; // String | Exact action match (e.g. `instance.rollback`, `user.create`).
+    UUID actorUserId = UUID.randomUUID(); // UUID | Filter by acting user id.
+    String resourceType = "resourceType_example"; // String | Filter by resource_type (exact).
+    String resourceId = "resourceId_example"; // String | Filter by resource_id (exact; typically used with resource_type).
+    OffsetDateTime since = OffsetDateTime.now(); // OffsetDateTime | Inclusive lower bound on `created_at` (alias: `from`).
+    OffsetDateTime until = OffsetDateTime.now(); // OffsetDateTime | Inclusive upper bound on `created_at` (alias: `to`).
+    OffsetDateTime from = OffsetDateTime.now(); // OffsetDateTime | Alias for `since`.
+    OffsetDateTime to = OffsetDateTime.now(); // OffsetDateTime | Alias for `until`.
+    Long limit = 56L; // Long | Max rows (default 50, max 500).
+    Long offset = 56L; // Long | Rows to skip (default 0).
+    try {
+      PageAuditEvent result = apiInstance.listAuditEvents(action, actorUserId, resourceType, resourceId, since, until, from, to, limit, offset);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling AdminApi#listAuditEvents");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **action** | **String**| Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;). | [optional] |
+| **actorUserId** | **UUID**| Filter by acting user id. | [optional] |
+| **resourceType** | **String**| Filter by resource_type (exact). | [optional] |
+| **resourceId** | **String**| Filter by resource_id (exact; typically used with resource_type). | [optional] |
+| **since** | **OffsetDateTime**| Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;). | [optional] |
+| **until** | **OffsetDateTime**| Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;). | [optional] |
+| **from** | **OffsetDateTime**| Alias for &#x60;since&#x60;. | [optional] |
+| **to** | **OffsetDateTime**| Alias for &#x60;until&#x60;. | [optional] |
+| **limit** | **Long**| Max rows (default 50, max 500). | [optional] |
+| **offset** | **Long**| Rows to skip (default 0). | [optional] |
+
+### Return type
+
+[**PageAuditEvent**](PageAuditEvent.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Paginated audit events (newest first) |  -  |
+| **401** | Unauthorized (RFC 9457 problem+json) |  -  |
+| **403** | Forbidden (RFC 9457 problem+json) |  -  |
 
 <a id="listIntegrationsAdminIntegrations"></a>
 # **listIntegrationsAdminIntegrations**

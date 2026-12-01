@@ -70,6 +70,7 @@ __all__ = [
     "AskTestsRequest",
     "AskTestsResponse",
     "AttachmentMeta",
+    "AuditEvent",
     "AuthResponse",
     "AuthStatus",
     "AutoCreatedCaseSummary",
@@ -278,6 +279,8 @@ __all__ = [
     "OptionListItem",
     "OutboundWebhookDeliveryPublic",
     "OutboundWebhookEndpointPublic",
+    "PageAuditEvent",
+    "PageAuditEventItemsInner",
     "PageAutomatedSuite",
     "PageAutomatedSuiteItemsInner",
     "PageOutboundWebhookDeliveryPublic",
@@ -492,6 +495,7 @@ from vulyk_client.models.apply_update_response import ApplyUpdateResponse as App
 from vulyk_client.models.ask_tests_request import AskTestsRequest as AskTestsRequest
 from vulyk_client.models.ask_tests_response import AskTestsResponse as AskTestsResponse
 from vulyk_client.models.attachment_meta import AttachmentMeta as AttachmentMeta
+from vulyk_client.models.audit_event import AuditEvent as AuditEvent
 from vulyk_client.models.auth_response import AuthResponse as AuthResponse
 from vulyk_client.models.auth_status import AuthStatus as AuthStatus
 from vulyk_client.models.auto_created_case_summary import AutoCreatedCaseSummary as AutoCreatedCaseSummary
@@ -700,6 +704,8 @@ from vulyk_client.models.option_list_detail import OptionListDetail as OptionLis
 from vulyk_client.models.option_list_item import OptionListItem as OptionListItem
 from vulyk_client.models.outbound_webhook_delivery_public import OutboundWebhookDeliveryPublic as OutboundWebhookDeliveryPublic
 from vulyk_client.models.outbound_webhook_endpoint_public import OutboundWebhookEndpointPublic as OutboundWebhookEndpointPublic
+from vulyk_client.models.page_audit_event import PageAuditEvent as PageAuditEvent
+from vulyk_client.models.page_audit_event_items_inner import PageAuditEventItemsInner as PageAuditEventItemsInner
 from vulyk_client.models.page_automated_suite import PageAutomatedSuite as PageAutomatedSuite
 from vulyk_client.models.page_automated_suite_items_inner import PageAutomatedSuiteItemsInner as PageAutomatedSuiteItemsInner
 from vulyk_client.models.page_outbound_webhook_delivery_public import PageOutboundWebhookDeliveryPublic as PageOutboundWebhookDeliveryPublic

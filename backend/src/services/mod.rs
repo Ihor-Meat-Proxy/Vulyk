@@ -1,3 +1,4 @@
+pub mod audit;
 pub mod automation_repo;
 pub mod automation_repo_diff;
 pub mod automation_repo_index;

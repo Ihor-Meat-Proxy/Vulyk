@@ -35,6 +35,8 @@ import io.github.vulyk.client.model.CreateInviteResponse;
 import io.github.vulyk.client.model.InstanceSettings;
 import io.github.vulyk.client.model.IntegrationSetting;
 import io.github.vulyk.client.model.InvitePublic;
+import java.time.OffsetDateTime;
+import io.github.vulyk.client.model.PageAuditEvent;
 import io.github.vulyk.client.model.ProblemDetails;
 import io.github.vulyk.client.model.ReseedSampleDataRequest;
 import io.github.vulyk.client.model.SampleDataStatus;
@@ -1703,6 +1705,212 @@ public class AdminApi {
 
         okhttp3.Call localVarCall = getUpdatesValidateBeforeCall(_callback);
         Type localVarReturnType = new TypeToken<UpdatesStatus>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for listAuditEvents
+     * @param action Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;). (optional)
+     * @param actorUserId Filter by acting user id. (optional)
+     * @param resourceType Filter by resource_type (exact). (optional)
+     * @param resourceId Filter by resource_id (exact; typically used with resource_type). (optional)
+     * @param since Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;). (optional)
+     * @param until Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;). (optional)
+     * @param from Alias for &#x60;since&#x60;. (optional)
+     * @param to Alias for &#x60;until&#x60;. (optional)
+     * @param limit Max rows (default 50, max 500). (optional)
+     * @param offset Rows to skip (default 0). (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> Paginated audit events (newest first) </td><td>  -  </td></tr>
+        <tr><td> 401 </td><td> Unauthorized (RFC 9457 problem+json) </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> Forbidden (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call listAuditEventsCall(@javax.annotation.Nullable String action, @javax.annotation.Nullable UUID actorUserId, @javax.annotation.Nullable String resourceType, @javax.annotation.Nullable String resourceId, @javax.annotation.Nullable OffsetDateTime since, @javax.annotation.Nullable OffsetDateTime until, @javax.annotation.Nullable OffsetDateTime from, @javax.annotation.Nullable OffsetDateTime to, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/admin/audit-events";
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (action != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("action", action));
+        }
+
+        if (actorUserId != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("actor_user_id", actorUserId));
+        }
+
+        if (resourceType != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("resource_type", resourceType));
+        }
+
+        if (resourceId != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("resource_id", resourceId));
+        }
+
+        if (since != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("since", since));
+        }
+
+        if (until != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("until", until));
+        }
+
+        if (from != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("from", from));
+        }
+
+        if (to != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("to", to));
+        }
+
+        if (limit != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("limit", limit));
+        }
+
+        if (offset != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("offset", offset));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json",
+            "application/problem+json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call listAuditEventsValidateBeforeCall(@javax.annotation.Nullable String action, @javax.annotation.Nullable UUID actorUserId, @javax.annotation.Nullable String resourceType, @javax.annotation.Nullable String resourceId, @javax.annotation.Nullable OffsetDateTime since, @javax.annotation.Nullable OffsetDateTime until, @javax.annotation.Nullable OffsetDateTime from, @javax.annotation.Nullable OffsetDateTime to, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset, final ApiCallback _callback) throws ApiException {
+        return listAuditEventsCall(action, actorUserId, resourceType, resourceId, since, until, from, to, limit, offset, _callback);
+
+    }
+
+    /**
+     * List audit events
+     * 
+     * @param action Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;). (optional)
+     * @param actorUserId Filter by acting user id. (optional)
+     * @param resourceType Filter by resource_type (exact). (optional)
+     * @param resourceId Filter by resource_id (exact; typically used with resource_type). (optional)
+     * @param since Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;). (optional)
+     * @param until Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;). (optional)
+     * @param from Alias for &#x60;since&#x60;. (optional)
+     * @param to Alias for &#x60;until&#x60;. (optional)
+     * @param limit Max rows (default 50, max 500). (optional)
+     * @param offset Rows to skip (default 0). (optional)
+     * @return PageAuditEvent
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> Paginated audit events (newest first) </td><td>  -  </td></tr>
+        <tr><td> 401 </td><td> Unauthorized (RFC 9457 problem+json) </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> Forbidden (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public PageAuditEvent listAuditEvents(@javax.annotation.Nullable String action, @javax.annotation.Nullable UUID actorUserId, @javax.annotation.Nullable String resourceType, @javax.annotation.Nullable String resourceId, @javax.annotation.Nullable OffsetDateTime since, @javax.annotation.Nullable OffsetDateTime until, @javax.annotation.Nullable OffsetDateTime from, @javax.annotation.Nullable OffsetDateTime to, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset) throws ApiException {
+        ApiResponse<PageAuditEvent> localVarResp = listAuditEventsWithHttpInfo(action, actorUserId, resourceType, resourceId, since, until, from, to, limit, offset);
+        return localVarResp.getData();
+    }
+
+    /**
+     * List audit events
+     * 
+     * @param action Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;). (optional)
+     * @param actorUserId Filter by acting user id. (optional)
+     * @param resourceType Filter by resource_type (exact). (optional)
+     * @param resourceId Filter by resource_id (exact; typically used with resource_type). (optional)
+     * @param since Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;). (optional)
+     * @param until Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;). (optional)
+     * @param from Alias for &#x60;since&#x60;. (optional)
+     * @param to Alias for &#x60;until&#x60;. (optional)
+     * @param limit Max rows (default 50, max 500). (optional)
+     * @param offset Rows to skip (default 0). (optional)
+     * @return ApiResponse&lt;PageAuditEvent&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> Paginated audit events (newest first) </td><td>  -  </td></tr>
+        <tr><td> 401 </td><td> Unauthorized (RFC 9457 problem+json) </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> Forbidden (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PageAuditEvent> listAuditEventsWithHttpInfo(@javax.annotation.Nullable String action, @javax.annotation.Nullable UUID actorUserId, @javax.annotation.Nullable String resourceType, @javax.annotation.Nullable String resourceId, @javax.annotation.Nullable OffsetDateTime since, @javax.annotation.Nullable OffsetDateTime until, @javax.annotation.Nullable OffsetDateTime from, @javax.annotation.Nullable OffsetDateTime to, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset) throws ApiException {
+        okhttp3.Call localVarCall = listAuditEventsValidateBeforeCall(action, actorUserId, resourceType, resourceId, since, until, from, to, limit, offset, null);
+        Type localVarReturnType = new TypeToken<PageAuditEvent>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * List audit events (asynchronously)
+     * 
+     * @param action Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;). (optional)
+     * @param actorUserId Filter by acting user id. (optional)
+     * @param resourceType Filter by resource_type (exact). (optional)
+     * @param resourceId Filter by resource_id (exact; typically used with resource_type). (optional)
+     * @param since Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;). (optional)
+     * @param until Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;). (optional)
+     * @param from Alias for &#x60;since&#x60;. (optional)
+     * @param to Alias for &#x60;until&#x60;. (optional)
+     * @param limit Max rows (default 50, max 500). (optional)
+     * @param offset Rows to skip (default 0). (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> Paginated audit events (newest first) </td><td>  -  </td></tr>
+        <tr><td> 401 </td><td> Unauthorized (RFC 9457 problem+json) </td><td>  -  </td></tr>
+        <tr><td> 403 </td><td> Forbidden (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call listAuditEventsAsync(@javax.annotation.Nullable String action, @javax.annotation.Nullable UUID actorUserId, @javax.annotation.Nullable String resourceType, @javax.annotation.Nullable String resourceId, @javax.annotation.Nullable OffsetDateTime since, @javax.annotation.Nullable OffsetDateTime until, @javax.annotation.Nullable OffsetDateTime from, @javax.annotation.Nullable OffsetDateTime to, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset, final ApiCallback<PageAuditEvent> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = listAuditEventsValidateBeforeCall(action, actorUserId, resourceType, resourceId, since, until, from, to, limit, offset, _callback);
+        Type localVarReturnType = new TypeToken<PageAuditEvent>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

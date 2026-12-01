@@ -5,6 +5,7 @@ use utoipa::ToSchema;
 use crate::auth::{role_matrix, RequireSystemAdmin, RoleMatrixRow};
 use crate::error::AppResult;
 use crate::routes::AppState;
+use crate::services::audit;
 use crate::settings::{self, InstanceSettings};
 
 pub fn router() -> Router<AppState> {
@@ -62,37 +63,47 @@ pub async fn get_settings(
 )]
 pub async fn put_settings(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Json(body): Json<UpdateInstanceSettings>,
 ) -> AppResult<Json<InstanceSettings>> {
     let mut current = settings::load_settings(&state.pool).await?;
+    let mut changed = serde_json::Map::new();
     if let Some(v) = body.instance_name.filter(|s| !s.trim().is_empty()) {
         current.instance_name = v;
+        changed.insert("instance_name".into(), serde_json::json!(true));
     }
     if let Some(v) = body.base_url {
         current.base_url = v;
+        changed.insert("base_url".into(), serde_json::json!(true));
     }
     if let Some(v) = body.default_locale.filter(|s| !s.is_empty()) {
         current.default_locale = v;
+        changed.insert("default_locale".into(), serde_json::json!(true));
     }
     if let Some(v) = body.default_timezone.filter(|s| !s.is_empty()) {
         current.default_timezone = v;
+        changed.insert("default_timezone".into(), serde_json::json!(true));
     }
     if let Some(v) = body.default_theme.filter(|s| !s.is_empty()) {
         current.default_theme = crate::models::preferences::validate_theme(&v)
             .map_err(crate::error::AppError::BadRequest)?;
+        changed.insert("default_theme".into(), serde_json::json!(true));
     }
     if let Some(v) = body.registration_mode {
         current.registration_mode = v;
+        changed.insert("registration_mode".into(), serde_json::json!(true));
     }
     if let Some(v) = body.default_role {
         current.default_role = v;
+        changed.insert("default_role".into(), serde_json::json!(true));
     }
     if let Some(v) = body.allowed_email_domains {
         current.allowed_email_domains = v;
+        changed.insert("allowed_email_domains".into(), serde_json::json!(true));
     }
     if let Some(v) = body.ci_allow_private_urls {
         current.ci_allow_private_urls = v;
+        changed.insert("ci_allow_private_urls".into(), serde_json::json!(true));
     }
     if let Some(v) = body.ci_url_allowlist {
         current.ci_url_allowlist = v
@@ -100,9 +111,19 @@ pub async fn put_settings(
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .collect();
+        changed.insert("ci_url_allowlist".into(), serde_json::json!(true));
     }
     // Never allow clearing setup_completed via this endpoint.
     settings::save_settings(&state.pool, &current).await?;
+    audit::record_audit(
+        &state.pool,
+        Some(admin.id()),
+        "settings.update",
+        Some("instance_settings"),
+        None,
+        serde_json::json!({ "fields": changed }),
+    )
+    .await?;
     // Re-load so env overrides (if any) are reflected in the response.
     Ok(Json(settings::load_settings(&state.pool).await?))
 }

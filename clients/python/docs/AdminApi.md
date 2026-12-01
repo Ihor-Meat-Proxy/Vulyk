@@ -17,6 +17,7 @@ Method | HTTP request | Description
 [**get_sample_data**](AdminApi.md#get_sample_data) | **GET** /api/v1/admin/sample-data | Get sample data
 [**get_settings**](AdminApi.md#get_settings) | **GET** /api/v1/admin/settings | Get settings
 [**get_updates**](AdminApi.md#get_updates) | **GET** /api/v1/admin/updates | Get updates
+[**list_audit_events**](AdminApi.md#list_audit_events) | **GET** /api/v1/admin/audit-events | List audit events
 [**list_integrations_admin_integrations**](AdminApi.md#list_integrations_admin_integrations) | **GET** /api/v1/admin/integrations | List integrations
 [**list_invites**](AdminApi.md#list_invites) | **GET** /api/v1/admin/invites | List invites
 [**list_jobs**](AdminApi.md#list_jobs) | **GET** /api/v1/admin/updates/jobs | List jobs
@@ -998,6 +999,102 @@ This endpoint does not need any parameter.
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_audit_events**
+> PageAuditEvent list_audit_events(action=action, actor_user_id=actor_user_id, resource_type=resource_type, resource_id=resource_id, since=since, until=until, var_from=var_from, to=to, limit=limit, offset=offset)
+
+List audit events
+
+### Example
+
+* Bearer (JWT or API token) Authentication (bearer_auth):
+
+```python
+import vulyk_client
+from vulyk_client.models.page_audit_event import PageAuditEvent
+from vulyk_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = vulyk_client.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT or API token): bearer_auth
+configuration = vulyk_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with vulyk_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = vulyk_client.AdminApi(api_client)
+    action = 'action_example' # str | Exact action match (e.g. `instance.rollback`, `user.create`). (optional)
+    actor_user_id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | Filter by acting user id. (optional)
+    resource_type = 'resource_type_example' # str | Filter by resource_type (exact). (optional)
+    resource_id = 'resource_id_example' # str | Filter by resource_id (exact; typically used with resource_type). (optional)
+    since = '2013-10-20T19:20:30+01:00' # datetime | Inclusive lower bound on `created_at` (alias: `from`). (optional)
+    until = '2013-10-20T19:20:30+01:00' # datetime | Inclusive upper bound on `created_at` (alias: `to`). (optional)
+    var_from = '2013-10-20T19:20:30+01:00' # datetime | Alias for `since`. (optional)
+    to = '2013-10-20T19:20:30+01:00' # datetime | Alias for `until`. (optional)
+    limit = 56 # int | Max rows (default 50, max 500). (optional)
+    offset = 56 # int | Rows to skip (default 0). (optional)
+
+    try:
+        # List audit events
+        api_response = api_instance.list_audit_events(action=action, actor_user_id=actor_user_id, resource_type=resource_type, resource_id=resource_id, since=since, until=until, var_from=var_from, to=to, limit=limit, offset=offset)
+        print("The response of AdminApi->list_audit_events:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling AdminApi->list_audit_events: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **action** | **str**| Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;). | [optional] 
+ **actor_user_id** | **UUID**| Filter by acting user id. | [optional] 
+ **resource_type** | **str**| Filter by resource_type (exact). | [optional] 
+ **resource_id** | **str**| Filter by resource_id (exact; typically used with resource_type). | [optional] 
+ **since** | **datetime**| Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;). | [optional] 
+ **until** | **datetime**| Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;). | [optional] 
+ **var_from** | **datetime**| Alias for &#x60;since&#x60;. | [optional] 
+ **to** | **datetime**| Alias for &#x60;until&#x60;. | [optional] 
+ **limit** | **int**| Max rows (default 50, max 500). | [optional] 
+ **offset** | **int**| Rows to skip (default 0). | [optional] 
+
+### Return type
+
+[**PageAuditEvent**](PageAuditEvent.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json, application/problem+json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Paginated audit events (newest first) |  -  |
+**401** | Unauthorized (RFC 9457 problem+json) |  -  |
+**403** | Forbidden (RFC 9457 problem+json) |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

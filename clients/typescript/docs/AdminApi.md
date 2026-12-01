@@ -17,6 +17,7 @@ All URIs are relative to *http://localhost*
 | [**getSampleData**](AdminApi.md#getsampledata) | **GET** /api/v1/admin/sample-data | Get sample data |
 | [**getSettings**](AdminApi.md#getsettings) | **GET** /api/v1/admin/settings | Get settings |
 | [**getUpdates**](AdminApi.md#getupdates) | **GET** /api/v1/admin/updates | Get updates |
+| [**listAuditEvents**](AdminApi.md#listauditevents) | **GET** /api/v1/admin/audit-events | List audit events |
 | [**listIntegrationsAdminIntegrations**](AdminApi.md#listintegrationsadminintegrations) | **GET** /api/v1/admin/integrations | List integrations |
 | [**listInvites**](AdminApi.md#listinvites) | **GET** /api/v1/admin/invites | List invites |
 | [**listJobs**](AdminApi.md#listjobs) | **GET** /api/v1/admin/updates/jobs | List jobs |
@@ -889,6 +890,104 @@ This endpoint does not need any parameter.
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listAuditEvents
+
+> PageAuditEvent listAuditEvents(action, actorUserId, resourceType, resourceId, since, until, from, to, limit, offset)
+
+List audit events
+
+### Example
+
+```ts
+import {
+  Configuration,
+  AdminApi,
+} from '@vulyk/client';
+import type { ListAuditEventsRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new AdminApi(config);
+
+  const body = {
+    // string | Exact action match (e.g. `instance.rollback`, `user.create`). (optional)
+    action: action_example,
+    // string | Filter by acting user id. (optional)
+    actorUserId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string | Filter by resource_type (exact). (optional)
+    resourceType: resourceType_example,
+    // string | Filter by resource_id (exact; typically used with resource_type). (optional)
+    resourceId: resourceId_example,
+    // Date | Inclusive lower bound on `created_at` (alias: `from`). (optional)
+    since: 2013-10-20T19:20:30+01:00,
+    // Date | Inclusive upper bound on `created_at` (alias: `to`). (optional)
+    until: 2013-10-20T19:20:30+01:00,
+    // Date | Alias for `since`. (optional)
+    from: 2013-10-20T19:20:30+01:00,
+    // Date | Alias for `until`. (optional)
+    to: 2013-10-20T19:20:30+01:00,
+    // number | Max rows (default 50, max 500). (optional)
+    limit: 789,
+    // number | Rows to skip (default 0). (optional)
+    offset: 789,
+  } satisfies ListAuditEventsRequest;
+
+  try {
+    const data = await api.listAuditEvents(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **action** | `string` | Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;). | [Optional] [Defaults to `undefined`] |
+| **actorUserId** | `string` | Filter by acting user id. | [Optional] [Defaults to `undefined`] |
+| **resourceType** | `string` | Filter by resource_type (exact). | [Optional] [Defaults to `undefined`] |
+| **resourceId** | `string` | Filter by resource_id (exact; typically used with resource_type). | [Optional] [Defaults to `undefined`] |
+| **since** | `Date` | Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;). | [Optional] [Defaults to `undefined`] |
+| **until** | `Date` | Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;). | [Optional] [Defaults to `undefined`] |
+| **from** | `Date` | Alias for &#x60;since&#x60;. | [Optional] [Defaults to `undefined`] |
+| **to** | `Date` | Alias for &#x60;until&#x60;. | [Optional] [Defaults to `undefined`] |
+| **limit** | `number` | Max rows (default 50, max 500). | [Optional] [Defaults to `undefined`] |
+| **offset** | `number` | Rows to skip (default 0). | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**PageAuditEvent**](PageAuditEvent.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`, `application/problem+json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Paginated audit events (newest first) |  -  |
+| **401** | Unauthorized (RFC 9457 problem+json) |  -  |
+| **403** | Forbidden (RFC 9457 problem+json) |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

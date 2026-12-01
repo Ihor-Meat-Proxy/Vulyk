@@ -54,6 +54,11 @@ import {
     InvitePublicToJSON,
 } from '../models/InvitePublic';
 import {
+    type PageAuditEvent,
+    PageAuditEventFromJSON,
+    PageAuditEventToJSON,
+} from '../models/PageAuditEvent';
+import {
     type ProblemDetails,
     ProblemDetailsFromJSON,
     ProblemDetailsToJSON,
@@ -178,6 +183,49 @@ export interface GetJobAdminUpdatesJobsRequest {
      * 
      */
     jobId: string;
+}
+
+export interface ListAuditEventsRequest {
+    /**
+     * Exact action match (e.g. `instance.rollback`, `user.create`).
+     */
+    action?: string;
+    /**
+     * Filter by acting user id.
+     */
+    actorUserId?: string;
+    /**
+     * Filter by resource_type (exact).
+     */
+    resourceType?: string;
+    /**
+     * Filter by resource_id (exact; typically used with resource_type).
+     */
+    resourceId?: string;
+    /**
+     * Inclusive lower bound on `created_at` (alias: `from`).
+     */
+    since?: Date;
+    /**
+     * Inclusive upper bound on `created_at` (alias: `to`).
+     */
+    until?: Date;
+    /**
+     * Alias for `since`.
+     */
+    from?: Date;
+    /**
+     * Alias for `until`.
+     */
+    to?: Date;
+    /**
+     * Max rows (default 50, max 500).
+     */
+    limit?: number;
+    /**
+     * Rows to skip (default 0).
+     */
+    offset?: number;
 }
 
 export interface ListInvitesRequest {
@@ -532,6 +580,47 @@ export interface AdminApiInterface {
      * Get updates
      */
     getUpdates(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UpdatesStatus>;
+
+    /**
+     * Creates request options for listAuditEvents without sending the request
+     * @param {string} [action] Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;).
+     * @param {string} [actorUserId] Filter by acting user id.
+     * @param {string} [resourceType] Filter by resource_type (exact).
+     * @param {string} [resourceId] Filter by resource_id (exact; typically used with resource_type).
+     * @param {Date} [since] Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;).
+     * @param {Date} [until] Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;).
+     * @param {Date} [from] Alias for &#x60;since&#x60;.
+     * @param {Date} [to] Alias for &#x60;until&#x60;.
+     * @param {number} [limit] Max rows (default 50, max 500).
+     * @param {number} [offset] Rows to skip (default 0).
+     * @throws {RequiredError}
+     * @memberof AdminApiInterface
+     */
+    listAuditEventsRequestOpts(requestParameters: ListAuditEventsRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary List audit events
+     * @param {string} [action] Exact action match (e.g. &#x60;instance.rollback&#x60;, &#x60;user.create&#x60;).
+     * @param {string} [actorUserId] Filter by acting user id.
+     * @param {string} [resourceType] Filter by resource_type (exact).
+     * @param {string} [resourceId] Filter by resource_id (exact; typically used with resource_type).
+     * @param {Date} [since] Inclusive lower bound on &#x60;created_at&#x60; (alias: &#x60;from&#x60;).
+     * @param {Date} [until] Inclusive upper bound on &#x60;created_at&#x60; (alias: &#x60;to&#x60;).
+     * @param {Date} [from] Alias for &#x60;since&#x60;.
+     * @param {Date} [to] Alias for &#x60;until&#x60;.
+     * @param {number} [limit] Max rows (default 50, max 500).
+     * @param {number} [offset] Rows to skip (default 0).
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AdminApiInterface
+     */
+    listAuditEventsRaw(requestParameters: ListAuditEventsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PageAuditEvent>>;
+
+    /**
+     * List audit events
+     */
+    listAuditEvents(requestParameters: ListAuditEventsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PageAuditEvent>;
 
     /**
      * Creates request options for listIntegrationsAdminIntegrations without sending the request
@@ -1437,6 +1526,91 @@ export class AdminApi extends runtime.BaseAPI implements AdminApiInterface {
      */
     async getUpdates(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UpdatesStatus> {
         const response = await this.getUpdatesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listAuditEvents without sending the request
+     */
+    async listAuditEventsRequestOpts(requestParameters: ListAuditEventsRequest): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        if (requestParameters['action'] != null) {
+            queryParameters['action'] = requestParameters['action'];
+        }
+
+        if (requestParameters['actorUserId'] != null) {
+            queryParameters['actor_user_id'] = requestParameters['actorUserId'];
+        }
+
+        if (requestParameters['resourceType'] != null) {
+            queryParameters['resource_type'] = requestParameters['resourceType'];
+        }
+
+        if (requestParameters['resourceId'] != null) {
+            queryParameters['resource_id'] = requestParameters['resourceId'];
+        }
+
+        if (requestParameters['since'] != null) {
+            queryParameters['since'] = runtime.serializeDateTime(requestParameters['since'] as any);
+        }
+
+        if (requestParameters['until'] != null) {
+            queryParameters['until'] = runtime.serializeDateTime(requestParameters['until'] as any);
+        }
+
+        if (requestParameters['from'] != null) {
+            queryParameters['from'] = runtime.serializeDateTime(requestParameters['from'] as any);
+        }
+
+        if (requestParameters['to'] != null) {
+            queryParameters['to'] = runtime.serializeDateTime(requestParameters['to'] as any);
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/admin/audit-events`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * List audit events
+     */
+    async listAuditEventsRaw(requestParameters: ListAuditEventsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PageAuditEvent>> {
+        const requestOptions = await this.listAuditEventsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PageAuditEventFromJSON(jsonValue));
+    }
+
+    /**
+     * List audit events
+     */
+    async listAuditEvents(requestParameters: ListAuditEventsRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PageAuditEvent> {
+        const response = await this.listAuditEventsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

@@ -9,6 +9,7 @@ use crate::auth::{hash_password_async, RequireSystemAdmin};
 use crate::error::{AppError, AppResult};
 use crate::models::{CreateUserRequest, UpdateUserRequest, User, UserPublic};
 use crate::routes::AppState;
+use crate::services::audit;
 
 const USER_COLUMNS: &str = r#"id, email, display_name, password_hash, is_system_admin,
                   must_change_password, locale, timezone, preferences,
@@ -55,7 +56,7 @@ pub async fn list_users(
 )]
 pub async fn create_user(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Json(body): Json<CreateUserRequest>,
 ) -> AppResult<Json<UserPublic>> {
     let email = body.email.trim().to_lowercase();
@@ -79,6 +80,19 @@ pub async fn create_user(
     .bind(&password_hash)
     .bind(body.is_system_admin)
     .fetch_one(&state.pool)
+    .await?;
+
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "user.create",
+        "user",
+        &user.id.to_string(),
+        serde_json::json!({
+            "email": user.email,
+            "is_system_admin": user.is_system_admin,
+        }),
+    )
     .await?;
 
     Ok(Json(UserPublic::from(user)))
@@ -112,7 +126,7 @@ pub async fn get_user(
 )]
 pub async fn update_user(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Path(id): Path<Uuid>,
     Json(body): Json<UpdateUserRequest>,
 ) -> AppResult<Json<UserPublic>> {
@@ -125,6 +139,8 @@ pub async fn update_user(
     }
     let preferences_value = preferences.to_value();
 
+    let prev_is_system_admin = existing.is_system_admin;
+    let prev_disabled = existing.disabled_at.is_some();
     let display_name = body
         .display_name
         .map(|s| s.trim().to_string())
@@ -178,6 +194,23 @@ pub async fn update_user(
             .await?;
     }
 
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "user.update",
+        "user",
+        &user.id.to_string(),
+        serde_json::json!({
+            "email": user.email,
+            "is_system_admin": user.is_system_admin,
+            "is_system_admin_changed": user.is_system_admin != prev_is_system_admin,
+            "disabled": user.disabled_at.is_some(),
+            "disabled_changed": user.disabled_at.is_some() != prev_disabled,
+            "password_changed": password_changed,
+        }),
+    )
+    .await?;
+
     Ok(Json(UserPublic::from(user)))
 }
 
@@ -206,6 +239,15 @@ pub async fn delete_user(
     if result.rows_affected() == 0 {
         return Err(AppError::NotFound("user".into()));
     }
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "user.delete",
+        "user",
+        &id.to_string(),
+        serde_json::json!({}),
+    )
+    .await?;
     Ok(axum::http::StatusCode::NO_CONTENT)
 }
 

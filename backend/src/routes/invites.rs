@@ -11,6 +11,7 @@ use crate::auth::{generate_invite_token, hash_secret, ProjectRole, RequireSystem
 use crate::error::{AppError, AppResult};
 use crate::models::{CreateInviteRequest, CreateInviteResponse, InvitePublic};
 use crate::routes::AppState;
+use crate::services::audit;
 use crate::settings;
 
 const INVITE_COLS: &str = "id, email, role, invited_by, expires_at, accepted_at, created_at";
@@ -144,6 +145,20 @@ pub async fn create_invite(
     .fetch_one(&state.pool)
     .await?;
 
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "invite.create",
+        "invite",
+        &invite.id.to_string(),
+        serde_json::json!({
+            "email": invite.email,
+            "role": invite.role,
+            "expires_at": invite.expires_at,
+        }),
+    )
+    .await?;
+
     Ok(Json(CreateInviteResponse { invite, token }))
 }
 
@@ -161,7 +176,7 @@ pub async fn create_invite(
 )]
 pub async fn revoke_invite(
     State(state): State<AppState>,
-    RequireSystemAdmin(_admin): RequireSystemAdmin,
+    RequireSystemAdmin(admin): RequireSystemAdmin,
     Path(id): Path<Uuid>,
 ) -> AppResult<axum::http::StatusCode> {
     let result = sqlx::query("DELETE FROM invites WHERE id = $1")
@@ -171,5 +186,14 @@ pub async fn revoke_invite(
     if result.rows_affected() == 0 {
         return Err(AppError::NotFound("invite".into()));
     }
+    audit::record_audit_resource(
+        &state.pool,
+        Some(admin.id()),
+        "invite.revoke",
+        "invite",
+        &id.to_string(),
+        serde_json::json!({}),
+    )
+    .await?;
     Ok(axum::http::StatusCode::NO_CONTENT)
 }
