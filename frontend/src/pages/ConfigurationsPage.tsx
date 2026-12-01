@@ -226,11 +226,7 @@ export function ConfigurationsPage({ projectId }: Props) {
     setBusy(true)
     setConfigDialogError(null)
     try {
-      const detail = await api.getConfiguration(
-        projectId,
-        selectedGroupId,
-        id,
-      )
+      const detail = await api.getConfiguration(projectId, selectedGroupId, id)
       setEditingConfigId(detail.id)
       setConfigName(detail.name)
       setConfigDescription(detail.description)

@@ -558,9 +558,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                 }
                 {...testIdProps(TestIds.reportsRunFilterConfiguration)}
               >
-                <option value="">
-                  {t('reports.filterConfigurationAll')}
-                </option>
+                <option value="">{t('reports.filterConfigurationAll')}</option>
                 {runConfigurations.map((cell) => (
                   <option key={cell.id} value={cell.id}>
                     {cell.label}
