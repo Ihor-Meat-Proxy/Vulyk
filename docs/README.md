@@ -19,6 +19,7 @@ Help rendered in the product at `/docs`:
 |-----|-------|
 | [admin-guide.md](admin-guide.md) | Deploy, env/security, Admin UI, Helm |
 | [guides/first-run-setup.md](guides/first-run-setup.md) | Compose / Helm / CLI / wizard |
+| [guides/production-hosting.md](guides/production-hosting.md) | VPS TLS (Caddy/ACME), off-box backups, health probes |
 | [guides/upgrade.md](guides/upgrade.md) | Safe upgrades, verified backups, rollback |
 | [guides/backup.md](guides/backup.md) | Content backup / restore (ZIP destinations) |
 | [guides/in-app-updates.md](guides/in-app-updates.md) | Admin Updates tab + updater sidecar |

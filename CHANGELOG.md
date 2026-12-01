@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Production VPS TLS overlay (Caddy)** — optional `docker-compose.caddy.yml` +
+  `deploy/caddy/Caddyfile` (Let's Encrypt), `VULYK_CADDY` / `VULYK_DOMAIN` /
+  `VULYK_ACME_EMAIL` env sync, and `install.sh` prod/upgrade detection so the
+  front proxy is not dropped. Runbook: off-box `rsync` of `./backups/` and
+  `/health` probes (`docs/guides/production-hosting.md`) (Part of #249).
+
 - **Slack / Teams outbound webhook Settings UI** — format picker (generic / Slack /
   Teams), chat-format hint (no signing secret), list shows format; Playwright
   coverage (Closes #248).
