@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **API clients are generated in CI, not committed** — remove tracked
+  `clients/{typescript,python,java}` trees; keep generator config/pin/README.
+  Fast gate **API clients drift** now runs `./scripts/check-clients-generate.sh`
+  (generate + smoke) and uploads a `vulyk-api-clients` artifact (Part of #239).
+
 ### Added
 
 - **Slack / Teams outbound webhook Settings UI** — format picker (generic / Slack /

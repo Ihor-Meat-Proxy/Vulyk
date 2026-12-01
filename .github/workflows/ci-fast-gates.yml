@@ -242,22 +242,41 @@ jobs:
           chmod +x scripts/check-openapi-spectral.sh
           ./scripts/check-openapi-spectral.sh
 
-  clients-drift:
+  clients-generate:
+    # Keep required-check display name stable for branch protection.
     name: API clients drift
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: "21"
-      - name: check-clients-drift.sh
+          cache: maven
+      - name: Install Maven
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends maven
+      - name: check-clients-generate.sh
         run: |
-          chmod +x scripts/check-clients-drift.sh \
+          chmod +x scripts/check-clients-generate.sh \
+            scripts/check-clients-drift.sh \
             scripts/generate-clients.sh \
             scripts/openapi_codegen_preprocess.py \
             scripts/clients_postprocess.py
-          ./scripts/check-clients-drift.sh
+          ./scripts/check-clients-generate.sh
+      - name: Upload generated client artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: vulyk-api-clients
+          path: |
+            clients/typescript
+            clients/python
+            clients/java
+            clients/.openapi-generator-version
+          if-no-files-found: error
+          retention-days: 14
 
   bundle-size:
     name: Bundle size budget

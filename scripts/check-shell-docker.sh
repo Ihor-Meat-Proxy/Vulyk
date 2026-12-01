@@ -50,6 +50,7 @@ for optional in \
   scripts/generate-openapi.sh \
   scripts/check-bundle-size.sh \
   scripts/generate-clients.sh \
+  scripts/check-clients-generate.sh \
   scripts/check-clients-drift.sh
 do
   if [[ -f "${optional}" ]]; then
