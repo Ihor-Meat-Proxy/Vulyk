@@ -1032,6 +1032,16 @@ function IntegrationsPanel({
               {t('admin.integrationsKindJiraCloud')}
             </option>
             <option value="jira_dc">{t('admin.integrationsKindJiraDc')}</option>
+            <option value="github_issues">
+              {t('admin.integrationsKindGithubIssues')}
+            </option>
+            <option value="gitlab_issues">
+              {t('admin.integrationsKindGitlabIssues')}
+            </option>
+            <option value="linear">{t('admin.integrationsKindLinear')}</option>
+            <option value="azure_boards">
+              {t('admin.integrationsKindAzureBoards')}
+            </option>
           </select>
         </label>
         <label className="field">

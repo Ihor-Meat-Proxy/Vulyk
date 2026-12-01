@@ -7,14 +7,17 @@
 //! CI adapters dispatch GitHub/Forgejo/Gitea Actions, GitLab, Jenkins, Woodpecker
 //! and verify webhooks where applicable.
 
+pub mod azure_boards;
 pub mod ci;
 pub mod forgejo;
 pub mod github;
 pub mod github_issues;
 pub mod gitlab;
+pub mod gitlab_issues;
 pub mod jenkins;
 pub mod jira_cloud;
 pub mod jira_dc;
+pub mod linear;
 pub mod openproject;
 pub mod types;
 pub mod woodpecker;
@@ -51,18 +54,24 @@ pub fn adapter_for(kind: &str) -> AppResult<&'static dyn AlmIntegration> {
         "jira_cloud" => Ok(&jira_cloud::JiraCloudAdapter),
         "jira_dc" => Ok(&jira_dc::JiraDcAdapter),
         "github_issues" => Ok(&github_issues::GithubIssuesAdapter),
-        // Reserved kinds (CHECK allows; adapters land in follow-ups).
-        "gitlab_issues" | "linear" | "azure_boards" => Err(AppError::BadRequest(format!(
-            "integration kind '{kind}' is not implemented yet"
-        ))),
+        "gitlab_issues" => Ok(&gitlab_issues::GitlabIssuesAdapter),
+        "linear" => Ok(&linear::LinearAdapter),
+        "azure_boards" => Ok(&azure_boards::AzureBoardsAdapter),
         other => Err(AppError::BadRequest(format!(
             "unknown integration kind: {other}"
         ))),
     }
 }
 
-/// Kinds accepted by `POST …/integrations` (adapters with create/search support).
-/// DB CHECK also reserves `gitlab_issues` / `linear` / `azure_boards` for follow-ups.
+/// Kinds accepted by `POST …/integrations`.
 pub fn known_kinds() -> &'static [&'static str] {
-    &["openproject", "jira_cloud", "jira_dc", "github_issues"]
+    &[
+        "openproject",
+        "jira_cloud",
+        "jira_dc",
+        "github_issues",
+        "gitlab_issues",
+        "linear",
+        "azure_boards",
+    ]
 }

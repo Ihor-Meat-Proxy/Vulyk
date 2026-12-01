@@ -342,3 +342,86 @@ async fn github_issues_create_dual_writes_external_links() {
     .unwrap();
     assert_eq!(linked_count, 1);
 }
+
+#[tokio::test]
+async fn remaining_tracker_kinds_create_via_fixture() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skipping: DATABASE_URL not set");
+        return;
+    }
+    let (base, _pool) = spawn_app(false).await;
+    let client = reqwest::Client::new();
+    let project_id = create_project(&client, &base).await;
+
+    let cases = [
+        (
+            "gitlab_issues",
+            json!({
+                "project_id": "acme/app",
+                "fixture_defect": {
+                    "iid": 3,
+                    "web_url": "https://gitlab.com/acme/app/-/issues/3"
+                }
+            }),
+            "#3",
+        ),
+        (
+            "linear",
+            json!({
+                "team_id": "team-1",
+                "fixture_defect": {
+                    "id": "iss-1",
+                    "identifier": "ENG-9",
+                    "url": "https://linear.app/acme/issue/ENG-9"
+                }
+            }),
+            "ENG-9",
+        ),
+        (
+            "azure_boards",
+            json!({
+                "organization": "acme",
+                "project": "app",
+                "fixture_defect": { "id": 55 }
+            }),
+            "AB-55",
+        ),
+    ];
+
+    for (kind, config, expected_key) in cases {
+        let integration: Value = client
+            .post(format!("{base}/api/v1/projects/{project_id}/integrations"))
+            .json(&json!({
+                "kind": kind,
+                "name": format!("{kind} fixture"),
+                "base_url": "",
+                "config": config,
+                "secrets": { "token": "fixture-not-real", "api_key": "fixture", "pat": "fixture" }
+            }))
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        assert_eq!(integration["kind"], kind);
+
+        let created: Value = client
+            .post(format!("{base}/api/v1/projects/{project_id}/defects"))
+            .json(&json!({
+                "integration_id": integration["id"],
+                "title": format!("{kind} bug")
+            }))
+            .send()
+            .await
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        assert_eq!(created["external_key"], expected_key);
+    }
+}

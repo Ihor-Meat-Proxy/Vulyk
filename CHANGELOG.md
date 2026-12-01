@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Tracker adapters (GitLab / Linear / Azure Boards)** — ALM adapters for
+  `gitlab_issues`, `linear`, and `azure_boards` (fixture + live create), Admin
+  Integrations kind picker options, and integration docs (Part of #247).
+
 - **Tracker adapters foundation (GitHub Issues)** — polymorphic `external_links`
   table (defect/case/requirement/result), `github_issues` ALM adapter (Issues
   REST + `fixture_defect`), reserved DB kinds for GitLab/Linear/Azure Boards,
