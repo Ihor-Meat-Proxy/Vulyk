@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Slack / Teams outbound webhook Settings UI** — format picker (generic / Slack /
+  Teams), chat-format hint (no signing secret), list shows format; Playwright
+  coverage (Closes #248).
+
 - **Slack / Teams outbound webhook formats** — `outbound_webhook_endpoints.format`
   (`generic`|`slack`|`teams`); Slack Incoming Webhook + Teams MessageCard
   renderers (no HMAC for chat formats); events `run.failed` and `defect.created`.

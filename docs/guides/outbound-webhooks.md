@@ -20,7 +20,8 @@ Incoming Webhook, or Microsoft Teams Incoming Webhook / Connector.
 | `slack` | Slack Incoming Webhook (`text` + Block Kit) | omitted |
 | `teams` | Office 365 MessageCard | omitted |
 
-Create via API with `"format": "slack"` or `"format": "teams"` (UI picker lands in a follow-up).
+Create via **Settings → Outbound webhooks** (format select) or API
+`"format": "slack"` / `"teams"`.
 
 ## Events
 

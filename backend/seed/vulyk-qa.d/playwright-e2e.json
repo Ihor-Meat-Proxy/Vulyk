@@ -8118,6 +8118,66 @@
             }
           ],
           "key": "VQA-384"
+        },
+        {
+          "title": {
+            "en": "settings outbound webhook Slack format create",
+            "uk": "settings outbound webhook Slack format create",
+            "fr": "settings outbound webhook Slack format create",
+            "es": "settings outbound webhook Slack format create",
+            "de": "settings outbound webhook Slack format create"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: settings-outbound-webhooks.spec.ts — settings outbound webhook Slack format create",
+            "uk": "Покриття Playwright e2e: settings-outbound-webhooks.spec.ts — settings outbound webhook Slack format create",
+            "fr": "Playwright e2e coverage: settings-outbound-webhooks.spec.ts — settings outbound webhook Slack format create",
+            "es": "Playwright e2e coverage: settings-outbound-webhooks.spec.ts — settings outbound webhook Slack format create",
+            "de": "Playwright e2e coverage: settings-outbound-webhooks.spec.ts — settings outbound webhook Slack format create"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack; seeded admin.",
+            "uk": "Isolated e2e stack; seeded admin.",
+            "fr": "Isolated e2e stack; seeded admin.",
+            "es": "Isolated e2e stack; seeded admin.",
+            "de": "Isolated e2e stack; seeded admin."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "settings",
+            "webhooks"
+          ],
+          "external_key": "e2e:settings-outbound-webhooks.spec.ts settings outbound webhook Slack format create",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test settings-outbound-webhooks.spec.ts -g \"settings outbound webhook Slack format create\"",
+                "uk": "Run npx playwright test settings-outbound-webhooks.spec.ts -g \"settings outbound webhook Slack format create\"",
+                "fr": "Run npx playwright test settings-outbound-webhooks.spec.ts -g \"settings outbound webhook Slack format create\"",
+                "es": "Run npx playwright test settings-outbound-webhooks.spec.ts -g \"settings outbound webhook Slack format create\"",
+                "de": "Run npx playwright test settings-outbound-webhooks.spec.ts -g \"settings outbound webhook Slack format create\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-385"
         }
       ]
     }
