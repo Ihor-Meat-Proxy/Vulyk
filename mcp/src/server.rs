@@ -1222,3 +1222,235 @@ fn urlencoding_lite(s: &str) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tool_success_tests {
+    use std::net::SocketAddr;
+    use std::time::Duration;
+
+    use axum::{body::Bytes, http::StatusCode, routing::any, Router};
+    use rmcp::handler::server::wrapper::Parameters;
+    use serde::de::DeserializeOwned;
+    use serde_json::{json, Value};
+
+    use super::*;
+    use crate::client::VulykClient;
+
+    const ID: &str = "00000000-0000-4000-8000-000000000001";
+
+    fn args<T: DeserializeOwned>(value: Value) -> Parameters<T> {
+        Parameters(serde_json::from_value(value).expect("tool args JSON"))
+    }
+
+    async fn mock_ok_api() -> String {
+        let app = Router::new().fallback(any(|_req: axum::extract::Request| async move {
+            (StatusCode::OK, Bytes::from("{}"))
+        }));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind");
+        let addr: SocketAddr = listener.local_addr().expect("addr");
+        tokio::spawn(async move {
+            axum::serve(listener, app).await.expect("serve");
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        format!("http://{addr}")
+    }
+
+    #[tokio::test]
+    async fn every_mcp_tool_succeeds_against_ok_mock() {
+        let base = mock_ok_api().await;
+        let mcp = VulykMcp::new(VulykClient::from_parts(base, "test-token".into()));
+        let mut failures = Vec::new();
+        macro_rules! hit {
+            ($name:literal, $fut:expr) => {{
+                if let Err(err) = $fut.await {
+                    failures.push(format!("{}: {err}", $name));
+                }
+            }};
+        }
+
+        hit!("list_projects", mcp.list_projects(args(json!({}))));
+        hit!(
+            "get_project",
+            mcp.get_project(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "search_cases",
+            mcp.search_cases(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "get_case",
+            mcp.get_case(args(json!({ "project_id": ID, "case_id": ID })))
+        );
+        hit!(
+            "create_case",
+            mcp.create_case(args(json!({ "project_id": ID, "title": "t" })))
+        );
+        hit!(
+            "update_case",
+            mcp.update_case(args(json!({ "project_id": ID, "case_id": ID })))
+        );
+        hit!(
+            "list_suites",
+            mcp.list_suites(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "list_runs",
+            mcp.list_runs(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "get_run",
+            mcp.get_run(args(json!({ "project_id": ID, "run_id": ID })))
+        );
+        hit!(
+            "create_run",
+            mcp.create_run(args(json!({ "project_id": ID, "name": "r" })))
+        );
+        hit!(
+            "update_run",
+            mcp.update_run(args(json!({ "project_id": ID, "run_id": ID })))
+        );
+        hit!(
+            "trigger_run",
+            mcp.trigger_run(args(json!({ "project_id": ID, "run_id": ID })))
+        );
+        hit!(
+            "list_ci_configs",
+            mcp.list_ci_configs(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "dispatch_ci",
+            mcp.dispatch_ci(args(json!({ "ci_config_id": ID })))
+        );
+        hit!(
+            "get_dispatch",
+            mcp.get_dispatch(args(json!({ "dispatch_id": ID })))
+        );
+        hit!(
+            "generate_cases",
+            mcp.generate_cases(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "ingest_results",
+            mcp.ingest_results(args(json!({
+                "project_id": ID,
+                "run_id": ID,
+                "results": []
+            })))
+        );
+        hit!(
+            "list_results",
+            mcp.list_results(args(json!({ "project_id": ID, "run_id": ID })))
+        );
+        hit!(
+            "list_case_results",
+            mcp.list_case_results(args(json!({ "case_id": ID, "project_id": ID })))
+        );
+        hit!(
+            "ask_tests",
+            mcp.ask_tests(args(json!({ "project_id": ID, "question": "q" })))
+        );
+        hit!(
+            "generate_code",
+            mcp.generate_code(args(json!({ "project_id": ID, "case_ids": [ID] })))
+        );
+        hit!(
+            "chat",
+            mcp.chat(args(json!({ "project_id": ID, "message": "m" })))
+        );
+        hit!(
+            "chat_confirm",
+            mcp.chat_confirm(args(json!({ "project_id": ID, "body": {} })))
+        );
+        hit!(
+            "list_requirements",
+            mcp.list_requirements(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "get_requirement",
+            mcp.get_requirement(args(json!({ "project_id": ID, "requirement_id": ID })))
+        );
+        hit!(
+            "create_requirement",
+            mcp.create_requirement(args(json!({ "project_id": ID, "title": "t" })))
+        );
+        hit!(
+            "link_requirement",
+            mcp.link_requirement(args(json!({
+                "project_id": ID,
+                "requirement_id": ID,
+                "case_id": ID
+            })))
+        );
+        hit!(
+            "list_campaigns",
+            mcp.list_campaigns(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "get_campaign",
+            mcp.get_campaign(args(json!({ "project_id": ID, "campaign_id": ID })))
+        );
+        hit!(
+            "create_campaign",
+            mcp.create_campaign(args(json!({ "project_id": ID, "name": "c" })))
+        );
+        hit!(
+            "list_iterations",
+            mcp.list_iterations(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "get_iteration",
+            mcp.get_iteration(args(json!({ "project_id": ID, "iteration_id": ID })))
+        );
+        hit!(
+            "create_iteration",
+            mcp.create_iteration(args(
+                json!({ "project_id": ID, "name": "i", "campaign_id": ID })
+            ))
+        );
+        hit!(
+            "list_repos",
+            mcp.list_repos(args(json!({ "project_id": ID })))
+        );
+        hit!("get_repo", mcp.get_repo(args(json!({ "repo_id": ID }))));
+        hit!(
+            "create_repo",
+            mcp.create_repo(args(json!({
+                "name": "repo",
+                "provider": "github",
+                "remote_url": "https://example.com/r.git"
+            })))
+        );
+        hit!(
+            "report_dashboard",
+            mcp.report_dashboard(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "report_run_summary",
+            mcp.report_run_summary(args(json!({ "project_id": ID, "run_id": ID })))
+        );
+        hit!(
+            "report_run_detail",
+            mcp.report_run_detail(args(json!({ "project_id": ID, "run_id": ID })))
+        );
+        hit!(
+            "report_trends",
+            mcp.report_trends(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "report_coverage",
+            mcp.report_coverage(args(json!({ "project_id": ID })))
+        );
+        hit!(
+            "report_flaky",
+            mcp.report_flaky(args(json!({ "project_id": ID })))
+        );
+
+        assert!(
+            failures.is_empty(),
+            "MCP tool success failures:\n{}",
+            failures.join("\n")
+        );
+    }
+}
