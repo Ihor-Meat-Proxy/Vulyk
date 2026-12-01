@@ -74,6 +74,11 @@ public class Campaign {
   @javax.annotation.Nonnull
   private UUID id;
 
+  public static final String SERIALIZED_NAME_MILESTONE_ID = "milestone_id";
+  @SerializedName(SERIALIZED_NAME_MILESTONE_ID)
+  @javax.annotation.Nullable
+  private UUID milestoneId;
+
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
   @javax.annotation.Nonnull
@@ -180,6 +185,25 @@ public class Campaign {
 
   public void setId(@javax.annotation.Nonnull UUID id) {
     this.id = id;
+  }
+
+
+  public Campaign milestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+    return this;
+  }
+
+  /**
+   * Optional milestone / release link (#241).
+   * @return milestoneId
+   */
+  @javax.annotation.Nullable
+  public UUID getMilestoneId() {
+    return milestoneId;
+  }
+
+  public void setMilestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
   }
 
 
@@ -311,6 +335,7 @@ public class Campaign {
         Objects.equals(this.description, campaign.description) &&
         Objects.equals(this.displayId, campaign.displayId) &&
         Objects.equals(this.id, campaign.id) &&
+        Objects.equals(this.milestoneId, campaign.milestoneId) &&
         Objects.equals(this.name, campaign.name) &&
         Objects.equals(this.parentId, campaign.parentId) &&
         Objects.equals(this.projectId, campaign.projectId) &&
@@ -325,7 +350,7 @@ public class Campaign {
 
   @Override
   public int hashCode() {
-    return Objects.hash(createdAt, description, displayId, id, name, parentId, projectId, seqNumber, sortOrder, updatedAt);
+    return Objects.hash(createdAt, description, displayId, id, milestoneId, name, parentId, projectId, seqNumber, sortOrder, updatedAt);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -343,6 +368,7 @@ public class Campaign {
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    displayId: ").append(toIndentedString(displayId)).append("\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    milestoneId: ").append(toIndentedString(milestoneId)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    parentId: ").append(toIndentedString(parentId)).append("\n");
     sb.append("    projectId: ").append(toIndentedString(projectId)).append("\n");
@@ -367,7 +393,7 @@ public class Campaign {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("created_at", "description", "display_id", "id", "name", "parent_id", "project_id", "seq_number", "sort_order", "updated_at"));
+    openapiFields = new HashSet<String>(Arrays.asList("created_at", "description", "display_id", "id", "milestone_id", "name", "parent_id", "project_id", "seq_number", "sort_order", "updated_at"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("created_at", "description", "display_id", "id", "name", "project_id", "seq_number", "sort_order", "updated_at"));
@@ -409,6 +435,9 @@ public class Campaign {
       }
       if (!jsonObj.get("id").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("id").toString()));
+      }
+      if ((jsonObj.get("milestone_id") != null && !jsonObj.get("milestone_id").isJsonNull()) && !jsonObj.get("milestone_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `milestone_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("milestone_id").toString()));
       }
       if (!jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));

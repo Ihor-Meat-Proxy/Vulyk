@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **description** | **str** |  | [optional] 
+**milestone_id** | **UUID** | Optional milestone / release (#241). | [optional] 
 **name** | **str** |  | 
 **parent_id** | **UUID** |  | [optional] 
 **sort_order** | **int** |  | [optional] 

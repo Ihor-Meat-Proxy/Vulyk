@@ -104,6 +104,10 @@ export interface PageTestRunItemsInner {
      */
     meta: object;
     /**
+     * Optional milestone / release link (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name: string;
@@ -213,6 +217,7 @@ export function PageTestRunItemsInnerFromJSONTyped(json: any, ignoreDiscriminato
         'job_url': json['job_url'] === undefined ? undefined : json['job_url'] === null ? null : json['job_url'],
         'lifecycle': json['lifecycle'] == null ? undefined : json['lifecycle'],
         'meta': json['meta'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'],
         'pass_count': json['pass_count'],
         'pipeline_url': json['pipeline_url'] === undefined ? undefined : json['pipeline_url'] === null ? null : json['pipeline_url'],
@@ -261,6 +266,7 @@ export function PageTestRunItemsInnerToJSONTyped(value?: PageTestRunItemsInner |
         'job_url': value['job_url'],
         'lifecycle': value['lifecycle'],
         'meta': value['meta'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
         'pass_count': value['pass_count'],
         'pipeline_url': value['pipeline_url'],

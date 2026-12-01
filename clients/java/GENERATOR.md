@@ -345,6 +345,12 @@ Class | Method | HTTP request | Description
 *MembershipsApi* | [**listMemberships**](docs/MembershipsApi.md#listMemberships) | **GET** /api/v1/projects/{project_id}/memberships | List memberships
 *MembershipsApi* | [**updateMembership**](docs/MembershipsApi.md#updateMembership) | **PUT** /api/v1/projects/{project_id}/memberships/{membership_id} | Update membership
 *MembershipsApi* | [**upsertMembership**](docs/MembershipsApi.md#upsertMembership) | **POST** /api/v1/projects/{project_id}/memberships | Upsert membership
+*MilestonesApi* | [**createMilestone**](docs/MilestonesApi.md#createMilestone) | **POST** /api/v1/projects/{project_id}/milestones | Create milestone
+*MilestonesApi* | [**deleteMilestone**](docs/MilestonesApi.md#deleteMilestone) | **DELETE** /api/v1/projects/{project_id}/milestones/{milestone_id} | Delete milestone
+*MilestonesApi* | [**getMilestone**](docs/MilestonesApi.md#getMilestone) | **GET** /api/v1/projects/{project_id}/milestones/{milestone_id} | Get milestone
+*MilestonesApi* | [**getMilestoneReport**](docs/MilestonesApi.md#getMilestoneReport) | **GET** /api/v1/projects/{project_id}/milestones/{milestone_id}/report | Get milestone report
+*MilestonesApi* | [**listMilestones**](docs/MilestonesApi.md#listMilestones) | **GET** /api/v1/projects/{project_id}/milestones | List milestones
+*MilestonesApi* | [**updateMilestone**](docs/MilestonesApi.md#updateMilestone) | **PUT** /api/v1/projects/{project_id}/milestones/{milestone_id} | Update milestone
 *OptionListsApi* | [**createItem**](docs/OptionListsApi.md#createItem) | **POST** /api/v1/admin/lists/{id}/items | Create item
 *OptionListsApi* | [**createList**](docs/OptionListsApi.md#createList) | **POST** /api/v1/admin/lists | Create list
 *OptionListsApi* | [**deleteItem**](docs/OptionListsApi.md#deleteItem) | **DELETE** /api/v1/admin/lists/{id}/items/{item_id} | Delete item
@@ -590,6 +596,7 @@ Class | Method | HTTP request | Description
  - [CreateIteration](docs/CreateIteration.md)
  - [CreateLlmConfig](docs/CreateLlmConfig.md)
  - [CreateLlmContextPreset](docs/CreateLlmContextPreset.md)
+ - [CreateMilestone](docs/CreateMilestone.md)
  - [CreateOptionList](docs/CreateOptionList.md)
  - [CreateOptionListItem](docs/CreateOptionListItem.md)
  - [CreateOutboundWebhook](docs/CreateOutboundWebhook.md)
@@ -678,6 +685,8 @@ Class | Method | HTTP request | Description
  - [ManualBackupRequest](docs/ManualBackupRequest.md)
  - [Membership](docs/Membership.md)
  - [MembershipView](docs/MembershipView.md)
+ - [Milestone](docs/Milestone.md)
+ - [MilestoneReport](docs/MilestoneReport.md)
  - [ModelConfiguration](docs/ModelConfiguration.md)
  - [OpenCiRunRequest](docs/OpenCiRunRequest.md)
  - [OpenCiRunResponse](docs/OpenCiRunResponse.md)
@@ -824,6 +833,7 @@ Class | Method | HTTP request | Description
  - [UpdateLlmContextPreset](docs/UpdateLlmContextPreset.md)
  - [UpdateMeRequest](docs/UpdateMeRequest.md)
  - [UpdateMembership](docs/UpdateMembership.md)
+ - [UpdateMilestone](docs/UpdateMilestone.md)
  - [UpdateOptionList](docs/UpdateOptionList.md)
  - [UpdateOptionListItem](docs/UpdateOptionListItem.md)
  - [UpdateOutboundWebhook](docs/UpdateOutboundWebhook.md)

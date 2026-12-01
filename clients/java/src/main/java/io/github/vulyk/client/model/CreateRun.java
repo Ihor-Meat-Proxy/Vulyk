@@ -90,6 +90,11 @@ public class CreateRun {
   @javax.annotation.Nullable
   private Object meta;
 
+  public static final String SERIALIZED_NAME_MILESTONE_ID = "milestone_id";
+  @SerializedName(SERIALIZED_NAME_MILESTONE_ID)
+  @javax.annotation.Nullable
+  private UUID milestoneId;
+
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
   @javax.annotation.Nonnull
@@ -285,6 +290,25 @@ public class CreateRun {
   }
 
 
+  public CreateRun milestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+    return this;
+  }
+
+  /**
+   * Optional milestone / release (#241).
+   * @return milestoneId
+   */
+  @javax.annotation.Nullable
+  public UUID getMilestoneId() {
+    return milestoneId;
+  }
+
+  public void setMilestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+  }
+
+
   public CreateRun name(@javax.annotation.Nonnull String name) {
     this.name = name;
     return this;
@@ -451,6 +475,7 @@ public class CreateRun {
         Objects.equals(this.externalRef, createRun.externalRef) &&
         Objects.equals(this.includeAllCases, createRun.includeAllCases) &&
         Objects.equals(this.meta, createRun.meta) &&
+        Objects.equals(this.milestoneId, createRun.milestoneId) &&
         Objects.equals(this.name, createRun.name) &&
         Objects.equals(this.planId, createRun.planId) &&
         Objects.equals(this.source, createRun.source) &&
@@ -466,7 +491,7 @@ public class CreateRun {
 
   @Override
   public int hashCode() {
-    return Objects.hash(caseIds, caseStatuses, configurationIds, description, externalRef, includeAllCases, meta, name, planId, source, start, status, suiteIds, tagNames);
+    return Objects.hash(caseIds, caseStatuses, configurationIds, description, externalRef, includeAllCases, meta, milestoneId, name, planId, source, start, status, suiteIds, tagNames);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -487,6 +512,7 @@ public class CreateRun {
     sb.append("    externalRef: ").append(toIndentedString(externalRef)).append("\n");
     sb.append("    includeAllCases: ").append(toIndentedString(includeAllCases)).append("\n");
     sb.append("    meta: ").append(toIndentedString(meta)).append("\n");
+    sb.append("    milestoneId: ").append(toIndentedString(milestoneId)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    planId: ").append(toIndentedString(planId)).append("\n");
     sb.append("    source: ").append(toIndentedString(source)).append("\n");
@@ -512,7 +538,7 @@ public class CreateRun {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("case_ids", "case_statuses", "configuration_ids", "description", "external_ref", "include_all_cases", "meta", "name", "plan_id", "source", "start", "status", "suite_ids", "tag_names"));
+    openapiFields = new HashSet<String>(Arrays.asList("case_ids", "case_statuses", "configuration_ids", "description", "external_ref", "include_all_cases", "meta", "milestone_id", "name", "plan_id", "source", "start", "status", "suite_ids", "tag_names"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("name"));
@@ -563,6 +589,9 @@ public class CreateRun {
       }
       if ((jsonObj.get("external_ref") != null && !jsonObj.get("external_ref").isJsonNull()) && !jsonObj.get("external_ref").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `external_ref` to be a primitive type in the JSON string but got `%s`", jsonObj.get("external_ref").toString()));
+      }
+      if ((jsonObj.get("milestone_id") != null && !jsonObj.get("milestone_id").isJsonNull()) && !jsonObj.get("milestone_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `milestone_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("milestone_id").toString()));
       }
       if (!jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));

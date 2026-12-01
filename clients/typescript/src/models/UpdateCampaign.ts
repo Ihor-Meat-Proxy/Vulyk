@@ -24,6 +24,10 @@ export interface UpdateCampaign {
      */
     description?: string | null;
     /**
+     * Set to link; `null` clears. Omit to leave unchanged (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name?: string | null;
@@ -55,6 +59,7 @@ export function UpdateCampaignFromJSONTyped(json: any, ignoreDiscriminator: bool
     return {
         
         'description': json['description'] === undefined ? undefined : json['description'] === null ? null : json['description'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'] === undefined ? undefined : json['name'] === null ? null : json['name'],
         'parent_id': json['parent_id'] === undefined ? undefined : json['parent_id'] === null ? null : json['parent_id'],
         'sort_order': json['sort_order'] === undefined ? undefined : json['sort_order'] === null ? null : json['sort_order'],
@@ -73,6 +78,7 @@ export function UpdateCampaignToJSONTyped(value?: UpdateCampaign | null, ignoreD
     return {
         
         'description': value['description'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
         'parent_id': value['parent_id'],
         'sort_order': value['sort_order'],

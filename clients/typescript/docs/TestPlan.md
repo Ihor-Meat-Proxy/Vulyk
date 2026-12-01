@@ -9,6 +9,7 @@ Name | Type
 `created_at` | Date
 `description` | string
 `id` | string
+`milestone_id` | string
 `name` | string
 `project_id` | string
 `updated_at` | Date
@@ -23,6 +24,7 @@ const example = {
   "created_at": null,
   "description": null,
   "id": null,
+  "milestone_id": null,
   "name": null,
   "project_id": null,
   "updated_at": null,

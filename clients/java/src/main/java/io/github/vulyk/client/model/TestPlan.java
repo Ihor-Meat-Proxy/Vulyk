@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.UUID;
+import org.openapitools.jackson.nullable.JsonNullable;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -67,6 +68,11 @@ public class TestPlan {
   @SerializedName(SERIALIZED_NAME_ID)
   @javax.annotation.Nonnull
   private UUID id;
+
+  public static final String SERIALIZED_NAME_MILESTONE_ID = "milestone_id";
+  @SerializedName(SERIALIZED_NAME_MILESTONE_ID)
+  @javax.annotation.Nullable
+  private UUID milestoneId;
 
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
@@ -143,6 +149,25 @@ public class TestPlan {
   }
 
 
+  public TestPlan milestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+    return this;
+  }
+
+  /**
+   * Optional milestone / release link (#241).
+   * @return milestoneId
+   */
+  @javax.annotation.Nullable
+  public UUID getMilestoneId() {
+    return milestoneId;
+  }
+
+  public void setMilestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+  }
+
+
   public TestPlan name(@javax.annotation.Nonnull String name) {
     this.name = name;
     return this;
@@ -213,14 +238,26 @@ public class TestPlan {
     return Objects.equals(this.createdAt, testPlan.createdAt) &&
         Objects.equals(this.description, testPlan.description) &&
         Objects.equals(this.id, testPlan.id) &&
+        Objects.equals(this.milestoneId, testPlan.milestoneId) &&
         Objects.equals(this.name, testPlan.name) &&
         Objects.equals(this.projectId, testPlan.projectId) &&
         Objects.equals(this.updatedAt, testPlan.updatedAt);
   }
 
+  private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
+    return a == b || (a != null && b != null && a.isPresent() && b.isPresent() && Objects.deepEquals(a.get(), b.get()));
+  }
+
   @Override
   public int hashCode() {
-    return Objects.hash(createdAt, description, id, name, projectId, updatedAt);
+    return Objects.hash(createdAt, description, id, milestoneId, name, projectId, updatedAt);
+  }
+
+  private static <T> int hashCodeNullable(JsonNullable<T> a) {
+    if (a == null) {
+      return 1;
+    }
+    return a.isPresent() ? Arrays.deepHashCode(new Object[]{a.get()}) : 31;
   }
 
   @Override
@@ -230,6 +267,7 @@ public class TestPlan {
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    milestoneId: ").append(toIndentedString(milestoneId)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    projectId: ").append(toIndentedString(projectId)).append("\n");
     sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
@@ -251,7 +289,7 @@ public class TestPlan {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("created_at", "description", "id", "name", "project_id", "updated_at"));
+    openapiFields = new HashSet<String>(Arrays.asList("created_at", "description", "id", "milestone_id", "name", "project_id", "updated_at"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("created_at", "description", "id", "name", "project_id", "updated_at"));
@@ -290,6 +328,9 @@ public class TestPlan {
       }
       if (!jsonObj.get("id").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("id").toString()));
+      }
+      if ((jsonObj.get("milestone_id") != null && !jsonObj.get("milestone_id").isJsonNull()) && !jsonObj.get("milestone_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `milestone_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("milestone_id").toString()));
       }
       if (!jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));

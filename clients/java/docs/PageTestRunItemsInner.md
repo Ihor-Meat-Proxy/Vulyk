@@ -28,6 +28,7 @@
 |**jobUrl** | **String** |  |  [optional] |
 |**lifecycle** | **String** | &#x60;legacy&#x60; (auto-close on ingest) or &#x60;ci&#x60; (open → in_progress → closed). |  [optional] |
 |**meta** | **Object** |  |  |
+|**milestoneId** | **UUID** | Optional milestone / release link (#241). |  [optional] |
 |**name** | **String** |  |  |
 |**passCount** | **Integer** |  |  |
 |**pipelineUrl** | **String** |  |  [optional] |

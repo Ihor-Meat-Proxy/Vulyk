@@ -32,8 +32,9 @@ class UpdatePlan(BaseModel):
     case_ids: Optional[List[UUID]] = None
     cases: Optional[List[PlanCaseBinding]] = Field(default=None, description="When set, replaces plan cases (including dataset overrides). Preferred over `case_ids`.")
     description: Optional[StrictStr] = None
+    milestone_id: Optional[UUID] = Field(default=None, description="Set to link; `null` clears. Omit to leave unchanged (#241).")
     name: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["case_ids", "cases", "description", "name"]
+    __properties: ClassVar[List[str]] = ["case_ids", "cases", "description", "milestone_id", "name"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -95,6 +96,11 @@ class UpdatePlan(BaseModel):
         if self.description is None and "description" in self.model_fields_set:
             _dict['description'] = None
 
+        # set to None if milestone_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.milestone_id is None and "milestone_id" in self.model_fields_set:
+            _dict['milestone_id'] = None
+
         # set to None if name (nullable) is None
         # and model_fields_set contains the field
         if self.name is None and "name" in self.model_fields_set:
@@ -115,6 +121,7 @@ class UpdatePlan(BaseModel):
             "case_ids": obj.get("case_ids"),
             "cases": [PlanCaseBinding.from_dict(_item) for _item in obj["cases"]] if obj.get("cases") is not None else None,
             "description": obj.get("description"),
+            "milestone_id": obj.get("milestone_id"),
             "name": obj.get("name")
         })
         return _obj

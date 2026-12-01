@@ -36,6 +36,10 @@ export interface Campaign {
      */
     id: string;
     /**
+     * Optional milestone / release link (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name: string;
@@ -91,6 +95,7 @@ export function CampaignFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
         'description': json['description'],
         'display_id': json['display_id'],
         'id': json['id'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'],
         'parent_id': json['parent_id'] === undefined ? undefined : json['parent_id'] === null ? null : json['parent_id'],
         'project_id': json['project_id'],
@@ -115,6 +120,7 @@ export function CampaignToJSONTyped(value?: Campaign | null, ignoreDiscriminator
         'description': value['description'],
         'display_id': value['display_id'],
         'id': value['id'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
         'parent_id': value['parent_id'],
         'project_id': value['project_id'],

@@ -393,6 +393,7 @@ pub async fn dispatch_ci(
             include_all_cases: false,
             start: false,
             configuration_ids: Vec::new(),
+            milestone_id: None,
         };
         let created_at = Utc::now();
         let src = normalize_run_source(

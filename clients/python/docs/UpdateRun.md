@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **external_ref** | **str** |  | [optional] 
 **finished_at** | **datetime** |  | [optional] 
 **meta** | **object** |  | 
+**milestone_id** | **UUID** | Set to link; &#x60;null&#x60; clears. Omit to leave unchanged (#241). | [optional] 
 **name** | **str** |  | [optional] 
 **started_at** | **datetime** |  | [optional] 
 **status** | **str** |  | [optional] 

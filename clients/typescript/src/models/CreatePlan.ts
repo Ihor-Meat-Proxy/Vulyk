@@ -40,6 +40,10 @@ export interface CreatePlan {
      */
     description?: string;
     /**
+     * Optional milestone / release (#241).
+     */
+    milestone_id?: string | null;
+    /**
      * 
      */
     name: string;
@@ -66,6 +70,7 @@ export function CreatePlanFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'case_ids': json['case_ids'] == null ? undefined : json['case_ids'],
         'cases': json['cases'] == null ? undefined : ((json['cases'] as Array<any>).map(PlanCaseBindingFromJSON)),
         'description': json['description'] == null ? undefined : json['description'],
+        'milestone_id': json['milestone_id'] === undefined ? undefined : json['milestone_id'] === null ? null : json['milestone_id'],
         'name': json['name'],
     };
 }
@@ -84,6 +89,7 @@ export function CreatePlanToJSONTyped(value?: CreatePlan | null, ignoreDiscrimin
         'case_ids': value['case_ids'],
         'cases': value['cases'] == null ? undefined : ((value['cases'] as Array<any>).map(PlanCaseBindingToJSON)),
         'description': value['description'],
+        'milestone_id': value['milestone_id'],
         'name': value['name'],
     };
 }

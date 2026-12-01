@@ -14,6 +14,7 @@
 |**externalRef** | **String** |  |  [optional] |
 |**includeAllCases** | **Boolean** | When true, include every project case if no other selectors are set. |  [optional] |
 |**meta** | **Object** |  |  [optional] |
+|**milestoneId** | **UUID** | Optional milestone / release (#241). |  [optional] |
 |**name** | **String** |  |  |
 |**planId** | **UUID** |  |  [optional] |
 |**source** | **String** |  |  [optional] |

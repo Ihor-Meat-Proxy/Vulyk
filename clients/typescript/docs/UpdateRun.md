@@ -10,6 +10,7 @@ Name | Type
 `external_ref` | string
 `finished_at` | Date
 `meta` | object
+`milestone_id` | string
 `name` | string
 `started_at` | Date
 `status` | string
@@ -25,6 +26,7 @@ const example = {
   "external_ref": null,
   "finished_at": null,
   "meta": null,
+  "milestone_id": null,
   "name": null,
   "started_at": null,
   "status": null,

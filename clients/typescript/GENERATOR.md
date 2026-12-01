@@ -270,6 +270,12 @@ All URIs are relative to *http://localhost*
 *MembershipsApi* | [**listMemberships**](docs/MembershipsApi.md#listmemberships) | **GET** /api/v1/projects/{project_id}/memberships | List memberships
 *MembershipsApi* | [**updateMembership**](docs/MembershipsApi.md#updatemembership) | **PUT** /api/v1/projects/{project_id}/memberships/{membership_id} | Update membership
 *MembershipsApi* | [**upsertMembership**](docs/MembershipsApi.md#upsertmembership) | **POST** /api/v1/projects/{project_id}/memberships | Upsert membership
+*MilestonesApi* | [**createMilestone**](docs/MilestonesApi.md#createmilestone) | **POST** /api/v1/projects/{project_id}/milestones | Create milestone
+*MilestonesApi* | [**deleteMilestone**](docs/MilestonesApi.md#deletemilestone) | **DELETE** /api/v1/projects/{project_id}/milestones/{milestone_id} | Delete milestone
+*MilestonesApi* | [**getMilestone**](docs/MilestonesApi.md#getmilestone) | **GET** /api/v1/projects/{project_id}/milestones/{milestone_id} | Get milestone
+*MilestonesApi* | [**getMilestoneReport**](docs/MilestonesApi.md#getmilestonereport) | **GET** /api/v1/projects/{project_id}/milestones/{milestone_id}/report | Get milestone report
+*MilestonesApi* | [**listMilestones**](docs/MilestonesApi.md#listmilestones) | **GET** /api/v1/projects/{project_id}/milestones | List milestones
+*MilestonesApi* | [**updateMilestone**](docs/MilestonesApi.md#updatemilestone) | **PUT** /api/v1/projects/{project_id}/milestones/{milestone_id} | Update milestone
 *OptionListsApi* | [**createItem**](docs/OptionListsApi.md#createitem) | **POST** /api/v1/admin/lists/{id}/items | Create item
 *OptionListsApi* | [**createList**](docs/OptionListsApi.md#createlist) | **POST** /api/v1/admin/lists | Create list
 *OptionListsApi* | [**deleteItem**](docs/OptionListsApi.md#deleteitem) | **DELETE** /api/v1/admin/lists/{id}/items/{item_id} | Delete item
@@ -515,6 +521,7 @@ All URIs are relative to *http://localhost*
 - [CreateIteration](docs/CreateIteration.md)
 - [CreateLlmConfig](docs/CreateLlmConfig.md)
 - [CreateLlmContextPreset](docs/CreateLlmContextPreset.md)
+- [CreateMilestone](docs/CreateMilestone.md)
 - [CreateOptionList](docs/CreateOptionList.md)
 - [CreateOptionListItem](docs/CreateOptionListItem.md)
 - [CreateOutboundWebhook](docs/CreateOutboundWebhook.md)
@@ -603,6 +610,8 @@ All URIs are relative to *http://localhost*
 - [ManualBackupRequest](docs/ManualBackupRequest.md)
 - [Membership](docs/Membership.md)
 - [MembershipView](docs/MembershipView.md)
+- [Milestone](docs/Milestone.md)
+- [MilestoneReport](docs/MilestoneReport.md)
 - [ModelConfiguration](docs/ModelConfiguration.md)
 - [OpenCiRunRequest](docs/OpenCiRunRequest.md)
 - [OpenCiRunResponse](docs/OpenCiRunResponse.md)
@@ -749,6 +758,7 @@ All URIs are relative to *http://localhost*
 - [UpdateLlmContextPreset](docs/UpdateLlmContextPreset.md)
 - [UpdateMeRequest](docs/UpdateMeRequest.md)
 - [UpdateMembership](docs/UpdateMembership.md)
+- [UpdateMilestone](docs/UpdateMilestone.md)
 - [UpdateOptionList](docs/UpdateOptionList.md)
 - [UpdateOptionListItem](docs/UpdateOptionListItem.md)
 - [UpdateOutboundWebhook](docs/UpdateOutboundWebhook.md)

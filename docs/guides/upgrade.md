@@ -455,6 +455,15 @@ remain valid (`configuration_id` NULL). Deleting a library configuration or
 group still referenced by `run_configuration_members` returns 409 (`ON DELETE
 RESTRICT`). CreateRun rejects matrices that would exceed 5000 run items.
 
+### Milestones / releases (#241)
+
+Forward migration `20261201160000_milestones.sql` adds project-scoped
+`milestones` (`kind` milestone|release, `status` open|closed, optional dates)
+and nullable `milestone_id` on `test_plans`, `test_runs`, and `campaigns`
+(`ON DELETE SET NULL`). No new `.env` keys. Applied automatically by
+`install.sh upgrade` / Helm migrate Job. Existing plans/runs/campaigns remain
+valid with `milestone_id` NULL.
+
 ## Web image build context
 
 The `vulyk-web` image is built from the **repository root** (`docker build -f frontend/Dockerfile .`)

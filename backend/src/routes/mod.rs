@@ -23,6 +23,7 @@ pub mod invites;
 pub mod jobs;
 pub mod llm;
 pub mod memberships;
+pub mod milestones;
 pub mod option_lists;
 pub mod outbound_webhooks;
 pub mod plans;
@@ -69,6 +70,7 @@ pub fn app_router(state: AppState) -> Router {
         .merge(shared_steps::router())
         .merge(datasets::router())
         .merge(configurations::router())
+        .merge(milestones::router())
         .merge(custom_fields::router())
         .merge(option_lists::router())
         .merge(config_export::router())

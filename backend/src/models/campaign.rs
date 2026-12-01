@@ -20,11 +20,14 @@ pub struct Campaign {
     pub display_id: String,
     /// Per-project monotonic sequence (never reused after delete).
     pub seq_number: i32,
+    /// Optional milestone / release link (#241).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub milestone_id: Option<Uuid>,
 }
 
 /// Shared SELECT / RETURNING column list for `campaigns` → [`Campaign`].
 pub const CAMPAIGN_COLS: &str =
-    "id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number";
+    "id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number, milestone_id";
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct CreateCampaign {
@@ -34,6 +37,9 @@ pub struct CreateCampaign {
     pub parent_id: Option<Uuid>,
     #[serde(default)]
     pub sort_order: i32,
+    /// Optional milestone / release (#241).
+    #[serde(default)]
+    pub milestone_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -42,6 +48,8 @@ pub struct UpdateCampaign {
     pub description: Option<String>,
     pub parent_id: Option<Option<Uuid>>,
     pub sort_order: Option<i32>,
+    /// Set to link; `null` clears. Omit to leave unchanged (#241).
+    pub milestone_id: Option<Option<Uuid>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow, ToSchema)]

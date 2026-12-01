@@ -235,6 +235,13 @@ pub async fn create_run(
         body.source.trim().to_string()
     };
 
+    crate::services::milestones::ensure_milestone_in_project(
+        &state.pool,
+        project_id,
+        body.milestone_id,
+    )
+    .await?;
+
     let created_at = chrono::Utc::now();
     let src = normalize_run_source(None, Some(&source), None);
     let mut tx = state.pool.begin().await?;
@@ -243,8 +250,8 @@ pub async fn create_run(
     let run = sqlx::query_as::<_, TestRun>(sqlx::AssertSqlSafe(format!(
         r#"INSERT INTO test_runs
              (project_id, plan_id, name, description, status, source, external_ref, meta,
-              started_at, created_at, display_id, slug, seq_number)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+              started_at, created_at, display_id, slug, seq_number, milestone_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
            RETURNING {RUN_COLS}"#
     )))
     .bind(project_id)
@@ -260,6 +267,7 @@ pub async fn create_run(
     .bind(&display_id)
     .bind(&slug)
     .bind(seq_number)
+    .bind(body.milestone_id)
     .fetch_one(&mut *tx)
     .await?;
 
@@ -414,12 +422,18 @@ pub async fn update_run(
     });
     let external_ref = body.external_ref.or(existing.external_ref);
     let meta = body.meta.unwrap_or(existing.meta);
+    let milestone_id = match &body.milestone_id {
+        Some(v) => *v,
+        None => existing.milestone_id,
+    };
+    crate::services::milestones::ensure_milestone_in_project(&state.pool, project_id, milestone_id)
+        .await?;
 
     let run = sqlx::query_as::<_, TestRun>(sqlx::AssertSqlSafe(format!(
         r#"UPDATE test_runs
            SET name = $3, description = $4, status = $5,
                external_ref = $6, meta = $7,
-               started_at = $8, finished_at = $9, updated_at = NOW()
+               started_at = $8, finished_at = $9, milestone_id = $10, updated_at = NOW()
            WHERE project_id = $1 AND id = $2
            RETURNING {RUN_COLS}"#
     )))
@@ -432,6 +446,7 @@ pub async fn update_run(
     .bind(meta)
     .bind(started_at)
     .bind(finished_at)
+    .bind(milestone_id)
     .fetch_one(&state.pool)
     .await?;
 
@@ -1420,11 +1435,21 @@ pub async fn update_run_by_id(
     let meta = body.meta.unwrap_or(existing.meta);
     let started_at = body.started_at.or(existing.started_at);
     let finished_at = body.finished_at.or(existing.finished_at);
+    let milestone_id = match &body.milestone_id {
+        Some(v) => *v,
+        None => existing.milestone_id,
+    };
+    crate::services::milestones::ensure_milestone_in_project(
+        &state.pool,
+        existing.project_id,
+        milestone_id,
+    )
+    .await?;
 
     let row = sqlx::query_as::<_, TestRun>(sqlx::AssertSqlSafe(format!(
         r#"UPDATE test_runs
            SET name = $2, description = $3, status = $4, external_ref = $5, meta = $6,
-               started_at = $7, finished_at = $8, updated_at = NOW()
+               started_at = $7, finished_at = $8, milestone_id = $9, updated_at = NOW()
            WHERE id = $1
            RETURNING {RUN_COLS}"#
     )))
@@ -1436,6 +1461,7 @@ pub async fn update_run_by_id(
     .bind(meta)
     .bind(started_at)
     .bind(finished_at)
+    .bind(milestone_id)
     .fetch_one(&state.pool)
     .await?;
     crate::services::outbound_webhooks::enqueue_event(

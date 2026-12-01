@@ -13,6 +13,7 @@ Name | Type
 `external_ref` | string
 `include_all_cases` | boolean
 `meta` | object
+`milestone_id` | string
 `name` | string
 `plan_id` | string
 `source` | string
@@ -35,6 +36,7 @@ const example = {
   "external_ref": null,
   "include_all_cases": null,
   "meta": null,
+  "milestone_id": null,
   "name": null,
   "plan_id": null,
   "source": null,

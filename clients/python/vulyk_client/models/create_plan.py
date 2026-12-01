@@ -32,8 +32,9 @@ class CreatePlan(BaseModel):
     case_ids: Optional[List[UUID]] = None
     cases: Optional[List[PlanCaseBinding]] = Field(default=None, description="Optional bindings with dataset overrides. When non-empty, preferred over `case_ids`.")
     description: Optional[StrictStr] = None
+    milestone_id: Optional[UUID] = Field(default=None, description="Optional milestone / release (#241).")
     name: StrictStr
-    __properties: ClassVar[List[str]] = ["case_ids", "cases", "description", "name"]
+    __properties: ClassVar[List[str]] = ["case_ids", "cases", "description", "milestone_id", "name"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -80,6 +81,11 @@ class CreatePlan(BaseModel):
             for _item_cases in self.cases:
                 _items.append(_item_cases.to_dict() if _item_cases is not None else None)
             _dict['cases'] = _items
+        # set to None if milestone_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.milestone_id is None and "milestone_id" in self.model_fields_set:
+            _dict['milestone_id'] = None
+
         return _dict
 
     @classmethod
@@ -95,6 +101,7 @@ class CreatePlan(BaseModel):
             "case_ids": obj.get("case_ids"),
             "cases": [PlanCaseBinding.from_dict(_item) for _item in obj["cases"]] if obj.get("cases") is not None else None,
             "description": obj.get("description"),
+            "milestone_id": obj.get("milestone_id"),
             "name": obj.get("name")
         })
         return _obj

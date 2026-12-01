@@ -21,7 +21,7 @@ use crate::models::TEST_RUN_COLS as RUN_COLS;
 
 pub async fn list_campaigns(pool: &PgPool, project_id: Uuid) -> AppResult<Vec<Campaign>> {
     let rows = sqlx::query_as::<_, Campaign>(
-        r#"SELECT id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number
+        r#"SELECT id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number, milestone_id
            FROM campaigns WHERE project_id = $1
            ORDER BY sort_order, name"#,
     )
@@ -43,13 +43,15 @@ pub async fn create_campaign(
     if let Some(parent_id) = body.parent_id {
         ensure_campaign(pool, project_id, parent_id).await?;
     }
+    crate::services::milestones::ensure_milestone_in_project(pool, project_id, body.milestone_id)
+        .await?;
     let mut tx = pool.begin().await?;
     let (display_id, seq_number) = allocate_campaign_ids(&mut tx, project_id).await?;
     let row = sqlx::query_as::<_, Campaign>(
         r#"INSERT INTO campaigns
-             (project_id, parent_id, name, description, sort_order, display_id, seq_number)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           RETURNING id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number"#,
+             (project_id, parent_id, name, description, sort_order, display_id, seq_number, milestone_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           RETURNING id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number, milestone_id"#,
     )
     .bind(project_id)
     .bind(body.parent_id)
@@ -58,6 +60,7 @@ pub async fn create_campaign(
     .bind(body.sort_order)
     .bind(&display_id)
     .bind(seq_number)
+    .bind(body.milestone_id)
     .fetch_one(&mut *tx)
     .await?;
     tx.commit().await?;
@@ -98,11 +101,18 @@ pub async fn update_campaign(
         ensure_campaign(pool, project_id, pid).await?;
     }
     let sort_order = body.sort_order.unwrap_or(current.sort_order);
+    let milestone_id = match &body.milestone_id {
+        Some(v) => *v,
+        None => current.milestone_id,
+    };
+    crate::services::milestones::ensure_milestone_in_project(pool, project_id, milestone_id)
+        .await?;
     let row = sqlx::query_as::<_, Campaign>(
         r#"UPDATE campaigns
-           SET name = $3, description = $4, parent_id = $5, sort_order = $6, updated_at = NOW()
+           SET name = $3, description = $4, parent_id = $5, sort_order = $6,
+               milestone_id = $7, updated_at = NOW()
            WHERE project_id = $1 AND id = $2
-           RETURNING id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number"#,
+           RETURNING id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number, milestone_id"#,
     )
     .bind(project_id)
     .bind(id)
@@ -110,6 +120,7 @@ pub async fn update_campaign(
     .bind(description)
     .bind(parent_id)
     .bind(sort_order)
+    .bind(milestone_id)
     .fetch_one(pool)
     .await?;
     Ok(row)
@@ -129,7 +140,7 @@ pub async fn delete_campaign(pool: &PgPool, project_id: Uuid, id: Uuid) -> AppRe
 
 pub async fn ensure_campaign(pool: &PgPool, project_id: Uuid, id: Uuid) -> AppResult<Campaign> {
     sqlx::query_as::<_, Campaign>(
-        r#"SELECT id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number
+        r#"SELECT id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number, milestone_id
            FROM campaigns WHERE project_id = $1 AND id = $2"#,
     )
     .bind(project_id)
@@ -151,7 +162,7 @@ pub async fn find_or_create_campaign(
     }
     // Fast path: already exists.
     if let Some(existing) = sqlx::query_as::<_, Campaign>(
-        r#"SELECT id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number
+        r#"SELECT id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number, milestone_id
            FROM campaigns
            WHERE project_id = $1 AND name = $2
              AND (($3::uuid IS NULL AND parent_id IS NULL) OR parent_id = $3)
@@ -175,7 +186,7 @@ pub async fn find_or_create_campaign(
              (project_id, parent_id, name, description, sort_order, display_id, seq_number)
            VALUES ($1, $2, $3, '', 0, $4, $5)
            ON CONFLICT (project_id, parent_id, name) DO NOTHING
-           RETURNING id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number"#,
+           RETURNING id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number, milestone_id"#,
     )
     .bind(project_id)
     .bind(parent_id)
@@ -192,7 +203,7 @@ pub async fn find_or_create_campaign(
     tx.rollback().await?;
 
     sqlx::query_as::<_, Campaign>(
-        r#"SELECT id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number
+        r#"SELECT id, project_id, parent_id, name, description, sort_order, created_at, updated_at, display_id, seq_number, milestone_id
            FROM campaigns
            WHERE project_id = $1 AND name = $2
              AND (($3::uuid IS NULL AND parent_id IS NULL) OR parent_id = $3)

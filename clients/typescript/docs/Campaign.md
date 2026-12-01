@@ -10,6 +10,7 @@ Name | Type
 `description` | string
 `display_id` | string
 `id` | string
+`milestone_id` | string
 `name` | string
 `parent_id` | string
 `project_id` | string
@@ -28,6 +29,7 @@ const example = {
   "description": null,
   "display_id": null,
   "id": null,
+  "milestone_id": null,
   "name": null,
   "parent_id": null,
   "project_id": null,

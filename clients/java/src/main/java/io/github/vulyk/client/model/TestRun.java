@@ -159,6 +159,11 @@ public class TestRun {
   @javax.annotation.Nonnull
   private Object meta;
 
+  public static final String SERIALIZED_NAME_MILESTONE_ID = "milestone_id";
+  @SerializedName(SERIALIZED_NAME_MILESTONE_ID)
+  @javax.annotation.Nullable
+  private UUID milestoneId;
+
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
   @javax.annotation.Nonnull
@@ -626,6 +631,25 @@ public class TestRun {
   }
 
 
+  public TestRun milestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+    return this;
+  }
+
+  /**
+   * Optional milestone / release link (#241).
+   * @return milestoneId
+   */
+  @javax.annotation.Nullable
+  public UUID getMilestoneId() {
+    return milestoneId;
+  }
+
+  public void setMilestoneId(@javax.annotation.Nullable UUID milestoneId) {
+    this.milestoneId = milestoneId;
+  }
+
+
   public TestRun name(@javax.annotation.Nonnull String name) {
     this.name = name;
     return this;
@@ -904,6 +928,7 @@ public class TestRun {
         Objects.equals(this.jobUrl, testRun.jobUrl) &&
         Objects.equals(this.lifecycle, testRun.lifecycle) &&
         Objects.equals(this.meta, testRun.meta) &&
+        Objects.equals(this.milestoneId, testRun.milestoneId) &&
         Objects.equals(this.name, testRun.name) &&
         Objects.equals(this.passCount, testRun.passCount) &&
         Objects.equals(this.pipelineUrl, testRun.pipelineUrl) &&
@@ -925,7 +950,7 @@ public class TestRun {
 
   @Override
   public int hashCode() {
-    return Objects.hash(artifacts, blockedCount, ciBranch, ciCommit, ciProvider, ciRepo, createdAt, createdByName, description, displayId, durationMs, environment, externalRef, failCount, finishedAt, id, isSample, iterationId, jobUrl, lifecycle, meta, name, passCount, pipelineUrl, planId, projectId, seqNumber, skipCount, slug, source, startedAt, status, suiteName, updatedAt);
+    return Objects.hash(artifacts, blockedCount, ciBranch, ciCommit, ciProvider, ciRepo, createdAt, createdByName, description, displayId, durationMs, environment, externalRef, failCount, finishedAt, id, isSample, iterationId, jobUrl, lifecycle, meta, milestoneId, name, passCount, pipelineUrl, planId, projectId, seqNumber, skipCount, slug, source, startedAt, status, suiteName, updatedAt);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -960,6 +985,7 @@ public class TestRun {
     sb.append("    jobUrl: ").append(toIndentedString(jobUrl)).append("\n");
     sb.append("    lifecycle: ").append(toIndentedString(lifecycle)).append("\n");
     sb.append("    meta: ").append(toIndentedString(meta)).append("\n");
+    sb.append("    milestoneId: ").append(toIndentedString(milestoneId)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    passCount: ").append(toIndentedString(passCount)).append("\n");
     sb.append("    pipelineUrl: ").append(toIndentedString(pipelineUrl)).append("\n");
@@ -991,7 +1017,7 @@ public class TestRun {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("artifacts", "blocked_count", "ci_branch", "ci_commit", "ci_provider", "ci_repo", "created_at", "created_by_name", "description", "display_id", "duration_ms", "environment", "external_ref", "fail_count", "finished_at", "id", "is_sample", "iteration_id", "job_url", "lifecycle", "meta", "name", "pass_count", "pipeline_url", "plan_id", "project_id", "seq_number", "skip_count", "slug", "source", "started_at", "status", "suite_name", "updated_at"));
+    openapiFields = new HashSet<String>(Arrays.asList("artifacts", "blocked_count", "ci_branch", "ci_commit", "ci_provider", "ci_repo", "created_at", "created_by_name", "description", "display_id", "duration_ms", "environment", "external_ref", "fail_count", "finished_at", "id", "is_sample", "iteration_id", "job_url", "lifecycle", "meta", "milestone_id", "name", "pass_count", "pipeline_url", "plan_id", "project_id", "seq_number", "skip_count", "slug", "source", "started_at", "status", "suite_name", "updated_at"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(Arrays.asList("artifacts", "blocked_count", "created_at", "description", "display_id", "environment", "fail_count", "id", "meta", "name", "pass_count", "project_id", "seq_number", "skip_count", "slug", "source", "status", "updated_at"));
@@ -1060,6 +1086,9 @@ public class TestRun {
       }
       if ((jsonObj.get("lifecycle") != null && !jsonObj.get("lifecycle").isJsonNull()) && !jsonObj.get("lifecycle").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `lifecycle` to be a primitive type in the JSON string but got `%s`", jsonObj.get("lifecycle").toString()));
+      }
+      if ((jsonObj.get("milestone_id") != null && !jsonObj.get("milestone_id").isJsonNull()) && !jsonObj.get("milestone_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `milestone_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("milestone_id").toString()));
       }
       if (!jsonObj.get("name").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `name` to be a primitive type in the JSON string but got `%s`", jsonObj.get("name").toString()));

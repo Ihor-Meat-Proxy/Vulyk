@@ -69,6 +69,8 @@ tags:
   name: datasets
 - description: Configuration groups and matrix cells for multi-environment runs (project-scoped)
   name: configurations
+- description: "Project milestones and releases; link plans, runs, and campaigns (#241)"
+  name: milestones
 - description: Custom field definitions and project fields
   name: custom_fields
 - description: Reusable Admin option lists
@@ -7276,6 +7278,204 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
+  /api/v1/projects/{project_id}/milestones:
+    get:
+      operationId: list_milestones
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Milestone"
+                type: array
+                default: null
+          description: Milestones
+      security:
+      - bearer_auth: []
+      summary: List milestones
+      tags:
+      - milestones
+      x-accepts:
+      - application/json
+    post:
+      operationId: create_milestone
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMilestone"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Milestone"
+          description: Created
+      security:
+      - bearer_auth: []
+      summary: Create milestone
+      tags:
+      - milestones
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/projects/{project_id}/milestones/{milestone_id}:
+    delete:
+      operationId: delete_milestone
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: milestone_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Deleted
+      security:
+      - bearer_auth: []
+      summary: Delete milestone
+      tags:
+      - milestones
+      x-accepts:
+      - application/json
+    get:
+      operationId: get_milestone
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: milestone_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Milestone"
+          description: Milestone
+      security:
+      - bearer_auth: []
+      summary: Get milestone
+      tags:
+      - milestones
+      x-accepts:
+      - application/json
+    put:
+      operationId: update_milestone
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: milestone_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMilestone"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Milestone"
+          description: Updated
+      security:
+      - bearer_auth: []
+      summary: Update milestone
+      tags:
+      - milestones
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/projects/{project_id}/milestones/{milestone_id}/report:
+    get:
+      operationId: get_milestone_report
+      parameters:
+      - explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: milestone_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MilestoneReport"
+          description: Milestone report
+      security:
+      - bearer_auth: []
+      summary: Get milestone report
+      tags:
+      - milestones
+      x-accepts:
+      - application/json
   /api/v1/projects/{project_id}/outbound-webhooks:
     get:
       operationId: list_endpoints
@@ -12270,6 +12470,7 @@ components:
         description: description
         display_id: display_id
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         parent_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -12287,6 +12488,11 @@ components:
           type: string
         id:
           format: uuid
+          type: string
+        milestone_id:
+          description: Optional milestone / release link (#241).
+          format: uuid
+          nullable: true
           type: string
         name:
           type: string
@@ -15284,11 +15490,17 @@ components:
     CreateCampaign:
       example:
         description: description
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         parent_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         sort_order: 0
       properties:
         description:
+          type: string
+        milestone_id:
+          description: Optional milestone / release (#241).
+          format: uuid
+          nullable: true
           type: string
         name:
           type: string
@@ -15791,6 +16003,33 @@ components:
       required:
       - name
       - payload
+    CreateMilestone:
+      example:
+        description: description
+        end_date: 2000-01-23
+        kind: kind
+        name: name
+        start_date: 2000-01-23
+        status: status
+      properties:
+        description:
+          type: string
+        end_date:
+          format: date
+          nullable: true
+          type: string
+        kind:
+          type: string
+        name:
+          type: string
+        start_date:
+          format: date
+          nullable: true
+          type: string
+        status:
+          type: string
+      required:
+      - name
     CreateOptionList:
       example:
         active: true
@@ -15922,6 +16161,7 @@ components:
         - case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           dataset_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         description: description
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
       properties:
         case_ids:
@@ -15938,6 +16178,11 @@ components:
           type: array
           default: null
         description:
+          type: string
+        milestone_id:
+          description: Optional milestone / release (#241).
+          format: uuid
+          nullable: true
           type: string
         name:
           type: string
@@ -16171,6 +16416,7 @@ components:
         external_ref: external_ref
         include_all_cases: true
         meta: {}
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         plan_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         source: source
@@ -16215,6 +16461,11 @@ components:
           type: boolean
         meta:
           type: object
+        milestone_id:
+          description: Optional milestone / release (#241).
+          format: uuid
+          nullable: true
+          type: string
         name:
           type: string
         plan_id:
@@ -16606,13 +16857,6 @@ components:
       - name
       - value
     Dataset:
-      example:
-        created_at: 2000-01-23T04:56:07.000+00:00
-        description: description
-        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        name: name
-        project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
         created_at:
           format: date-time
@@ -19433,6 +19677,137 @@ components:
       - role
       - updated_at
       - user_id
+    Milestone:
+      example:
+        created_at: 2000-01-23T04:56:07.000+00:00
+        description: description
+        end_date: 2000-01-23
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        kind: kind
+        name: name
+        project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        start_date: 2000-01-23
+        status: status
+        updated_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        created_at:
+          format: date-time
+          type: string
+        description:
+          type: string
+        end_date:
+          format: date
+          nullable: true
+          type: string
+        id:
+          format: uuid
+          type: string
+        kind:
+          description: '`milestone` or `release`.'
+          type: string
+        name:
+          type: string
+        project_id:
+          format: uuid
+          type: string
+        start_date:
+          format: date
+          nullable: true
+          type: string
+        status:
+          description: '`open` or `closed`.'
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - description
+      - id
+      - kind
+      - name
+      - project_id
+      - status
+      - updated_at
+    MilestoneReport:
+      description: Aggregated counts for a milestone's linked entities and run outcomes.
+      example:
+        campaign_count: 0
+        items_blocked: 6
+        items_failed: 1
+        items_passed: 5
+        items_skipped: 5
+        items_total: 2
+        items_untested: 7
+        milestone:
+          created_at: 2000-01-23T04:56:07.000+00:00
+          description: description
+          end_date: 2000-01-23
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: kind
+          name: name
+          project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          start_date: 2000-01-23
+          status: status
+          updated_at: 2000-01-23T04:56:07.000+00:00
+        plan_count: 9
+        run_count: 3
+        runs_failed: 2
+        runs_other: 4
+        runs_passed: 7
+      properties:
+        campaign_count:
+          format: int64
+          type: integer
+        items_blocked:
+          format: int64
+          type: integer
+        items_failed:
+          format: int64
+          type: integer
+        items_passed:
+          format: int64
+          type: integer
+        items_skipped:
+          format: int64
+          type: integer
+        items_total:
+          format: int64
+          type: integer
+        items_untested:
+          format: int64
+          type: integer
+        milestone:
+          $ref: "#/components/schemas/Milestone"
+        plan_count:
+          format: int64
+          type: integer
+        run_count:
+          format: int64
+          type: integer
+        runs_failed:
+          format: int64
+          type: integer
+        runs_other:
+          format: int64
+          type: integer
+        runs_passed:
+          format: int64
+          type: integer
+      required:
+      - campaign_count
+      - items_blocked
+      - items_failed
+      - items_passed
+      - items_skipped
+      - items_total
+      - items_untested
+      - milestone
+      - plan_count
+      - run_count
+      - runs_failed
+      - runs_other
+      - runs_passed
     OpenCiRunRequest:
       example:
         artifacts: {}
@@ -19556,6 +19931,7 @@ components:
           job_url: job_url
           lifecycle: lifecycle
           meta: {}
+          milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           pass_count: 5
           pipeline_url: pipeline_url
@@ -20463,6 +20839,7 @@ components:
           job_url: job_url
           lifecycle: lifecycle
           meta: {}
+          milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           pass_count: 5
           pipeline_url: pipeline_url
@@ -20497,6 +20874,7 @@ components:
           job_url: job_url
           lifecycle: lifecycle
           meta: {}
+          milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           pass_count: 5
           pipeline_url: pipeline_url
@@ -22532,6 +22910,7 @@ components:
           job_url: job_url
           lifecycle: lifecycle
           meta: {}
+          milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           pass_count: 5
           pipeline_url: pipeline_url
@@ -23324,13 +23703,6 @@ components:
       - setup_completed
       - setup_required
     SharedStep:
-      example:
-        created_at: 2000-01-23T04:56:07.000+00:00
-        description: description
-        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        name: name
-        project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        updated_at: 2000-01-23T04:56:07.000+00:00
       properties:
         created_at:
           format: date-time
@@ -24242,6 +24614,7 @@ components:
         created_at: 2000-01-23T04:56:07.000+00:00
         description: description
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         updated_at: 2000-01-23T04:56:07.000+00:00
@@ -24253,6 +24626,11 @@ components:
           type: string
         id:
           format: uuid
+          type: string
+        milestone_id:
+          description: Optional milestone / release link (#241).
+          format: uuid
+          nullable: true
           type: string
         name:
           type: string
@@ -24284,6 +24662,7 @@ components:
           created_at: 2000-01-23T04:56:07.000+00:00
           description: description
           id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           updated_at: 2000-01-23T04:56:07.000+00:00
@@ -24569,6 +24948,7 @@ components:
         job_url: job_url
         lifecycle: lifecycle
         meta: {}
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         pass_count: 5
         pipeline_url: pipeline_url
@@ -24646,6 +25026,11 @@ components:
           type: string
         meta:
           type: object
+        milestone_id:
+          description: Optional milestone / release link (#241).
+          format: uuid
+          nullable: true
+          type: string
         name:
           type: string
         pass_count:
@@ -24771,6 +25156,7 @@ components:
           job_url: job_url
           lifecycle: lifecycle
           meta: {}
+          milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           name: name
           pass_count: 5
           pipeline_url: pipeline_url
@@ -25022,11 +25408,17 @@ components:
     UpdateCampaign:
       example:
         description: description
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         parent_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         sort_order: 0
       properties:
         description:
+          nullable: true
+          type: string
+        milestone_id:
+          description: Set to link; `null` clears. Omit to leave unchanged (#241).
+          format: uuid
           nullable: true
           type: string
         name:
@@ -25641,6 +26033,35 @@ components:
           $ref: "#/components/schemas/ProjectRole"
       required:
       - role
+    UpdateMilestone:
+      example:
+        description: description
+        end_date: 2000-01-23
+        kind: kind
+        name: name
+        start_date: 2000-01-23
+        status: status
+      properties:
+        description:
+          nullable: true
+          type: string
+        end_date:
+          format: date
+          nullable: true
+          type: string
+        kind:
+          nullable: true
+          type: string
+        name:
+          nullable: true
+          type: string
+        start_date:
+          format: date
+          nullable: true
+          type: string
+        status:
+          nullable: true
+          type: string
     UpdateOptionList:
       example:
         active: true
@@ -25734,6 +26155,7 @@ components:
         - case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           dataset_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         description: description
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
       properties:
         case_ids:
@@ -25752,6 +26174,11 @@ components:
           type: array
           default: null
         description:
+          nullable: true
+          type: string
+        milestone_id:
+          description: Set to link; `null` clears. Omit to leave unchanged (#241).
+          format: uuid
           nullable: true
           type: string
         name:
@@ -25882,6 +26309,7 @@ components:
         external_ref: external_ref
         finished_at: 2000-01-23T04:56:07.000+00:00
         meta: {}
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         started_at: 2000-01-23T04:56:07.000+00:00
         status: status
@@ -25898,6 +26326,11 @@ components:
           type: string
         meta:
           type: object
+        milestone_id:
+          description: Set to link; `null` clears. Omit to leave unchanged (#241).
+          format: uuid
+          nullable: true
+          type: string
         name:
           nullable: true
           type: string
@@ -27246,6 +27679,7 @@ components:
         job_url: job_url
         lifecycle: lifecycle
         meta: {}
+        milestone_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         name: name
         pass_count: 5
         pipeline_url: pipeline_url
@@ -27323,6 +27757,11 @@ components:
           type: string
         meta:
           type: object
+        milestone_id:
+          description: Optional milestone / release link (#241).
+          format: uuid
+          nullable: true
+          type: string
         name:
           type: string
         pass_count:

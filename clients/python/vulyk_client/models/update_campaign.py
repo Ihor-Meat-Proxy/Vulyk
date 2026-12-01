@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from typing import Optional, Set
@@ -29,10 +29,11 @@ class UpdateCampaign(BaseModel):
     UpdateCampaign
     """ # noqa: E501
     description: Optional[StrictStr] = None
+    milestone_id: Optional[UUID] = Field(default=None, description="Set to link; `null` clears. Omit to leave unchanged (#241).")
     name: Optional[StrictStr] = None
     parent_id: Optional[UUID] = None
     sort_order: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["description", "name", "parent_id", "sort_order"]
+    __properties: ClassVar[List[str]] = ["description", "milestone_id", "name", "parent_id", "sort_order"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -78,6 +79,11 @@ class UpdateCampaign(BaseModel):
         if self.description is None and "description" in self.model_fields_set:
             _dict['description'] = None
 
+        # set to None if milestone_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.milestone_id is None and "milestone_id" in self.model_fields_set:
+            _dict['milestone_id'] = None
+
         # set to None if name (nullable) is None
         # and model_fields_set contains the field
         if self.name is None and "name" in self.model_fields_set:
@@ -106,6 +112,7 @@ class UpdateCampaign(BaseModel):
 
         _obj = cls.model_validate({
             "description": obj.get("description"),
+            "milestone_id": obj.get("milestone_id"),
             "name": obj.get("name"),
             "parent_id": obj.get("parent_id"),
             "sort_order": obj.get("sort_order")

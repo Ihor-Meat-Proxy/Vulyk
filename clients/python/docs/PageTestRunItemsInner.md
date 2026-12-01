@@ -26,6 +26,7 @@ Name | Type | Description | Notes
 **job_url** | **str** |  | [optional] 
 **lifecycle** | **str** | &#x60;legacy&#x60; (auto-close on ingest) or &#x60;ci&#x60; (open → in_progress → closed). | [optional] 
 **meta** | **object** |  | 
+**milestone_id** | **UUID** | Optional milestone / release link (#241). | [optional] 
 **name** | **str** |  | 
 **pass_count** | **int** |  | 
 **pipeline_url** | **str** |  | [optional] 

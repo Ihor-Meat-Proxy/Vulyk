@@ -13,6 +13,9 @@ pub struct TestPlan {
     pub description: String,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    /// Optional milestone / release link (#241).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub milestone_id: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -35,6 +38,9 @@ pub struct CreatePlan {
     /// Optional bindings with dataset overrides. When non-empty, preferred over `case_ids`.
     #[serde(default)]
     pub cases: Vec<PlanCaseBinding>,
+    /// Optional milestone / release (#241).
+    #[serde(default)]
+    pub milestone_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -44,4 +50,6 @@ pub struct UpdatePlan {
     pub case_ids: Option<Vec<Uuid>>,
     /// When set, replaces plan cases (including dataset overrides). Preferred over `case_ids`.
     pub cases: Option<Vec<PlanCaseBinding>>,
+    /// Set to link; `null` clears. Omit to leave unchanged (#241).
+    pub milestone_id: Option<Option<Uuid>>,
 }

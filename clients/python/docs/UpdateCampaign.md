@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **description** | **str** |  | [optional] 
+**milestone_id** | **UUID** | Set to link; &#x60;null&#x60; clears. Omit to leave unchanged (#241). | [optional] 
 **name** | **str** |  | [optional] 
 **parent_id** | **UUID** |  | [optional] 
 **sort_order** | **int** |  | [optional] 
