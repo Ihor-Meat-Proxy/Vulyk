@@ -418,11 +418,78 @@ export type CustomFieldOption = {
   colour?: string | null
 }
 
+export type CaseGenerationSource = {
+  case_id: string
+  source: string
+  repo_id?: string | null
+  /** Git host for the diff path (`github` / `gitlab` / …). Not the LLM vendor. */
+  provider: string
+  pull_number?: number | null
+  pull_url?: string | null
+  base_ref: string
+  head_ref: string
+  commit_sha?: string | null
+  included_paths: string[]
+  meta?: unknown
+  /** LLM vendor id (`mock`, `openai`, `openrouter`, …). */
+  llm_provider?: string
+  /** Model id that produced the case. */
+  llm_model?: string
+  llm_config_id?: string | null
+  created_at: string
+}
+
+export type ReviewQueueItem = {
+  case: TestCase
+  steps: TestStep[]
+  generation: CaseGenerationSource
+}
+
+export type ReviewQueueBulkItem = {
+  case_id: string
+  title?: string | null
+  description?: string | null
+  precondition?: string | null
+  priority?: string | null
+  steps?: Array<{
+    action?: string
+    expected_result?: string
+    data?: string
+  }> | null
+}
+
+export type ReviewQueueBulkResponse = {
+  action: string
+  affected: number
+  case_ids: string[]
+}
+
+export type CaseFieldDiff = {
+  field: string
+  left: string
+  right: string
+  changed: boolean
+}
+
+export type SimilarCaseNeighbor = {
+  case: TestCase
+  score: number
+  duplicate_warning: boolean
+  field_diffs: CaseFieldDiff[]
+}
+
+export type SimilarCasesResponse = {
+  case_id: string
+  neighbors: SimilarCaseNeighbor[]
+}
+
 export type TestCaseDetail = {
   case: TestCase
   steps: TestStep[]
   tags: Tag[]
   custom_fields: CustomFieldValue[]
+  /** Present when the case was AI-generated (requirements / diff / chat). */
+  generation?: CaseGenerationSource | null
 }
 
 export type CaseVersionSummary = {
@@ -3539,6 +3606,35 @@ export const api = {
     request<ChatConfirmResponse>(
       `/api/v1/projects/${projectId}/llm/chat/confirm`,
       { method: 'POST', body: JSON.stringify(body) },
+    ),
+  listReviewQueue: (
+    projectId: string,
+    opts?: { source?: string; model?: string; limit?: number; offset?: number },
+  ) => {
+    const q = new URLSearchParams()
+    if (opts?.source) q.set('source', opts.source)
+    if (opts?.model) q.set('model', opts.model)
+    if (opts?.limit != null) q.set('limit', String(opts.limit))
+    if (opts?.offset != null) q.set('offset', String(opts.offset))
+    const qs = q.toString()
+    return request<Page<ReviewQueueItem>>(
+      `/api/v1/projects/${projectId}/llm/review-queue${qs ? `?${qs}` : ''}`,
+    )
+  },
+  bulkReviewQueue: (
+    projectId: string,
+    body: {
+      action: 'accept' | 'reject' | string
+      items: ReviewQueueBulkItem[]
+    },
+  ) =>
+    request<ReviewQueueBulkResponse>(
+      `/api/v1/projects/${projectId}/llm/review-queue/bulk`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+  listSimilarCases: (projectId: string, caseId: string) =>
+    request<SimilarCasesResponse>(
+      `/api/v1/projects/${projectId}/cases/${caseId}/similar`,
     ),
   listRequirementFolders: (projectId: string) =>
     request<RequirementFolder[]>(

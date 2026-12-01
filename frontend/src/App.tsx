@@ -17,6 +17,7 @@ import { CaseList } from './pages/CaseList'
 import { ChangePassword } from './pages/ChangePassword'
 import { Chat } from './pages/Chat'
 import { Generate } from './pages/Generate'
+import { ReviewQueue } from './pages/ReviewQueue'
 import { ImportPage } from './pages/ImportPage'
 import { Login } from './pages/Login'
 import { ExecutionPage } from './pages/ExecutionPage'
@@ -273,6 +274,10 @@ export default function App() {
           <Route
             path="generate"
             element={<Generate projectId={activeProjectId} />}
+          />
+          <Route
+            path="review"
+            element={<ReviewQueue projectId={activeProjectId} />}
           />
           <Route path="chat" element={<Chat projectId={activeProjectId} />} />
           <Route

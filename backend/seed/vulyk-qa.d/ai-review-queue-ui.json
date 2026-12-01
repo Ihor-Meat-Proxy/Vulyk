@@ -1,0 +1,67 @@
+{
+  "feature": "ai-review-queue-ui",
+  "suites": [
+    {
+      "name": {
+        "en": "AI review queue UI",
+        "uk": "UI черги огляду AI",
+        "fr": "UI de la file d’examen IA",
+        "es": "UI de la cola de revisión de IA",
+        "de": "UI der KI-Review-Warteschlange"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Review queue lists AI drafts and accepts one",
+            "uk": "Черга огляду показує AI-чернетки і приймає одну",
+            "fr": "Review queue lists AI drafts and accepts one",
+            "es": "Review queue lists AI drafts and accepts one",
+            "de": "Review queue lists AI drafts and accepts one"
+          },
+          "description": {
+            "en": "Operators open Review, filter AI draft cases by source, see LLM provider/model badges, and bulk-accept a draft to ready.",
+            "uk": "Оператори відкривають Огляд, фільтрують AI-чернетки за джерелом, бачать бейджі LLM провайдера/моделі та масово приймають чернетку в ready.",
+            "fr": "Operators open Review, filter AI draft cases by source, see LLM provider/model badges, and bulk-accept a draft to ready.",
+            "es": "Operators open Review, filter AI draft cases by source, see LLM provider/model badges, and bulk-accept a draft to ready.",
+            "de": "Operators open Review, filter AI draft cases by source, see LLM provider/model badges, and bulk-accept a draft to ready."
+          },
+          "precondition": {
+            "en": "Signed in with llm_assist and create_edit_cases; mock LLM config; at least one persisted AI draft.",
+            "uk": "Увійшли з llm_assist і create_edit_cases; mock LLM; є хоча б одна збережена AI-чернетка.",
+            "fr": "Signed in with llm_assist and create_edit_cases; mock LLM config; at least one persisted AI draft.",
+            "es": "Signed in with llm_assist and create_edit_cases; mock LLM config; at least one persisted AI draft.",
+            "de": "Signed in with llm_assist and create_edit_cases; mock LLM config; at least one persisted AI draft."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["ai", "review", "e2e"],
+          "steps": [
+            {
+              "action": {
+                "en": "Open Review and confirm draft rows with model badges",
+                "uk": "Відкрити Огляд і підтвердити рядки чернеток з бейджами моделі"
+              },
+              "expected_result": {
+                "en": "Queue lists AI drafts with provider/model badges",
+                "uk": "Черга показує AI-чернетки з бейджами провайдера/моделі"
+              },
+              "data": { "en": "", "uk": "" }
+            },
+            {
+              "action": {
+                "en": "Filter by requirements source, select one draft, Accept",
+                "uk": "Відфільтрувати за джерелом requirements, вибрати одну чернетку, Прийняти"
+              },
+              "expected_result": {
+                "en": "Draft is accepted (status ready) and removed from the queue",
+                "uk": "Чернетку прийнято (статус ready) і прибрано з черги"
+              },
+              "data": { "en": "", "uk": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

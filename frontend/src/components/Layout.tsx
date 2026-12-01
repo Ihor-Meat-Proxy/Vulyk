@@ -169,6 +169,15 @@ export function Layout({ projects, project, onSelectProject }: Props) {
               {t('nav.generate')}
             </NavLink>
           ) : null}
+          {showGenerate ? (
+            <NavLink
+              to="/review"
+              onClick={() => setDrawerOpen(false)}
+              {...testIdProps(TestIds.navLinkReview)}
+            >
+              {t('nav.review')}
+            </NavLink>
+          ) : null}
           {showChat ? (
             <NavLink
               to="/chat"

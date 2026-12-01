@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   api,
   type AutomationRepo,
@@ -118,6 +118,7 @@ export function Generate({ projectId }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [persistedDraftCount, setPersistedDraftCount] = useState(0)
 
   const refreshDocumentsAndPresets = async (pid: string) => {
     const [docs, presetList] = await Promise.all([
@@ -549,6 +550,7 @@ export function Generate({ projectId }: Props) {
         config_id: caseConfigId || undefined,
       })
       setDrafts(res.drafts)
+      setPersistedDraftCount(res.persisted.length)
       setNotice(
         t('generate.casesNotice', {
           count: String(res.drafts.length),
@@ -641,6 +643,7 @@ export function Generate({ projectId }: Props) {
             }
       const res = await api.generateCasesFromDiff(projectId, body)
       setDiffDrafts(res.drafts)
+      setPersistedDraftCount(res.persisted.length)
       setNotice(
         t('generate.diffCasesNotice', {
           count: String(res.drafts.length),
@@ -731,6 +734,15 @@ export function Generate({ projectId }: Props) {
         </p>
       )}
       {notice && <p className="notice">{notice}</p>}
+      {persistedDraftCount > 0 && (
+        <p className="notice">
+          <Link to="/review" {...testIdProps(TestIds.generateReviewQueueLink)}>
+            {t('generate.reviewDraftsLink', {
+              count: String(persistedDraftCount),
+            })}
+          </Link>
+        </p>
+      )}
 
       <section
         className="admin-section"

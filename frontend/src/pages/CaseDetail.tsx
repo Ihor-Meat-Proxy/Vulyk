@@ -1099,6 +1099,22 @@ export function CaseDetail({
               {t('cases.colAutomated')}:{' '}
               {c.automated ? t('cases.automatedYes') : t('cases.automatedNo')}
             </span>
+            {detail.generation ? (
+              <span {...testIdProps(TestIds.caseDetailGeneration)}>
+                {t('cases.generation')}:{' '}
+                <span
+                  className="badge"
+                  {...testIdProps(TestIds.caseDetailGenerationBadge)}
+                >
+                  {(detail.generation.llm_provider || '—') +
+                    '/' +
+                    (detail.generation.llm_model || '—')}
+                </span>{' '}
+                <span className="muted">
+                  ({detail.generation.source || '—'})
+                </span>
+              </span>
+            ) : null}
           </div>
 
           <section className="tag-row">

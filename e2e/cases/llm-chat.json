@@ -170,6 +170,32 @@
         "ai",
         "generate"
       ]
+    },
+    {
+      "id": "review-queue-review-queue-lists-ai-drafts-and-accepts-one",
+      "key": "VUE-247",
+      "title": "Review queue lists AI drafts and accepts one",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test review-queue.spec.ts -g \"Review queue lists AI drafts and accepts one\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "review-queue.spec.ts",
+      "test": "Review queue lists AI drafts and accepts one",
+      "external_key": "e2e:review-queue.spec.ts Review queue lists AI drafts and accepts one",
+      "automation_link": "e2e/tests/review-queue.spec.ts :: Review queue lists AI drafts and accepts one",
+      "vqa_key": "VQA-381",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "review"
+      ]
     }
   ]
 }

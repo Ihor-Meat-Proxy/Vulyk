@@ -95,12 +95,13 @@ Always treat AI output as a draft:
 3. Link requirements and tags as needed.
 4. For automation stubs, align naming with your case keys (`KEY` in title, Playwright `{ type: 'vulyk', description: 'KEY' }`, or JUnit `test_key`) so CI ingest maps correctly.
 
-### Review queue (API)
+### Review queue
 
-AI-persisted drafts (Generate from requirements/diff, or Chat confirm) record which model produced them. Operators can:
+AI-persisted drafts (Generate from requirements/diff, or Chat confirm) record which model produced them. Open **Review** (`/review`) when your role includes `llm_assist`:
 
-1. List the project **review queue** of draft AI cases (filter by source or model).
-2. Inspect **similar** existing cases (duplicate warning + field diffs).
-3. **Accept** in bulk (optional title/steps edits, then status `ready`) or **reject** (deletes the draft).
+1. List draft AI cases (filter by source: requirements / diff / chat / other). Each row shows the LLM provider/model badge.
+2. Multi-select and **Accept** (status → `ready`) or **Reject** (deletes the draft). Inline-edit titles before accepting, or open the case editor.
+3. **Similar** loads neighbors with field diffs and a duplicate warning when the match is strong.
+4. Case detail also shows generation attribution when present.
 
-A dedicated review UI is a follow-up; until then use the API or edit cases on the Cases page. See [llm.md](../llm.md#review-queue-246).
+After Generate persists drafts, use the **Review N drafts** link to jump straight to the queue. See [llm.md](../llm.md#review-queue-246) for the API shape.

@@ -7880,6 +7880,66 @@
             }
           ],
           "key": "VQA-380"
+        },
+        {
+          "title": {
+            "en": "Review queue lists AI drafts and accepts one",
+            "uk": "Review queue lists AI drafts and accepts one",
+            "fr": "Review queue lists AI drafts and accepts one",
+            "es": "Review queue lists AI drafts and accepts one",
+            "de": "Review queue lists AI drafts and accepts one"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: review-queue.spec.ts — Review queue lists AI drafts and accepts one",
+            "uk": "Покриття Playwright e2e: review-queue.spec.ts — Review queue lists AI drafts and accepts one",
+            "fr": "Playwright e2e coverage: review-queue.spec.ts — Review queue lists AI drafts and accepts one",
+            "es": "Playwright e2e coverage: review-queue.spec.ts — Review queue lists AI drafts and accepts one",
+            "de": "Playwright e2e coverage: review-queue.spec.ts — Review queue lists AI drafts and accepts one"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack; seeded admin; mock LLM.",
+            "uk": "Ізольований e2e-стек; seed-адмін; mock LLM.",
+            "fr": "Isolated e2e stack; seeded admin; mock LLM.",
+            "es": "Isolated e2e stack; seeded admin; mock LLM.",
+            "de": "Isolated e2e stack; seeded admin; mock LLM."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "ai",
+            "review"
+          ],
+          "external_key": "e2e:review-queue.spec.ts Review queue lists AI drafts and accepts one",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test review-queue.spec.ts -g \"Review queue lists AI drafts and accepts one\"",
+                "uk": "Run npx playwright test review-queue.spec.ts -g \"Review queue lists AI drafts and accepts one\"",
+                "fr": "Run npx playwright test review-queue.spec.ts -g \"Review queue lists AI drafts and accepts one\"",
+                "es": "Run npx playwright test review-queue.spec.ts -g \"Review queue lists AI drafts and accepts one\"",
+                "de": "Run npx playwright test review-queue.spec.ts -g \"Review queue lists AI drafts and accepts one\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-381"
         }
       ]
     }
