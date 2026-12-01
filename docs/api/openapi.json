@@ -7452,6 +7452,174 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/documents": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List project documents",
+        "operationId": "list_project_documents",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectDocument"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Create project document",
+        "operationId": "create_project_document",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectDocument"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDocument"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get project document",
+        "operationId": "get_project_document",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDocument"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Delete project document",
+        "operationId": "delete_project_document",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/executions/tree": {
       "get": {
         "tags": [
@@ -8743,6 +8911,282 @@
         "responses": {
           "204": {
             "description": "Deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/llm/context-presets": {
+      "get": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "List context presets",
+        "operationId": "list_context_presets",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LlmContextPreset"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Create context preset",
+        "operationId": "create_context_preset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLlmContextPreset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmContextPreset"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}": {
+      "get": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Get context preset",
+        "operationId": "get_context_preset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "preset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmContextPreset"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Update context preset",
+        "operationId": "update_context_preset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "preset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLlmContextPreset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmContextPreset"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Delete context preset",
+        "operationId": "delete_context_preset",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "preset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/llm/context-preview": {
+      "post": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Context preview",
+        "operationId": "context_preview",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LlmContextSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmContextPreviewResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -18639,6 +19083,22 @@
           }
         }
       },
+      "CreateLlmContextPreset": {
+        "type": "object",
+        "required": [
+          "name",
+          "payload"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object",
+            "description": "Stored selection (same shape as context-preview / generate-cases context fields)."
+          }
+        }
+      },
       "CreateOptionList": {
         "type": "object",
         "required": [
@@ -18835,6 +19295,25 @@
           },
           "token": {
             "$ref": "#/components/schemas/ProjectCiTokenPublic"
+          }
+        }
+      },
+      "CreateProjectDocument": {
+        "type": "object",
+        "required": [
+          "name",
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string",
+            "description": "`text/plain` or `text/markdown` (aliases accepted)."
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -20429,6 +20908,14 @@
       "GenerateCasesRequest": {
         "type": "object",
         "properties": {
+          "case_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Existing cases to include as context (#245)."
+          },
           "config_id": {
             "type": [
               "string",
@@ -20441,9 +20928,49 @@
             "format": "int32",
             "minimum": 0
           },
+          "document_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Uploaded project document ids (#245)."
+          },
+          "exclude_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "include_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "persist": {
             "type": "boolean",
             "description": "When true, persist generated drafts as cases (still reviewable)."
+          },
+          "repo_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Linked automation repo for indexed file context (#245)."
+          },
+          "repo_query": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "requirement_ids": {
             "type": "array",
@@ -20462,6 +20989,14 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "token_budget": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Soft token budget when assembling context (default 8000)."
           }
         }
       },
@@ -21609,6 +22144,208 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "LlmContextItemKind": {
+        "type": "string",
+        "enum": [
+          "requirements_text",
+          "requirement",
+          "case",
+          "repo_file",
+          "document"
+        ]
+      },
+      "LlmContextPreset": {
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "payload",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LlmContextPreviewItem": {
+        "type": "object",
+        "required": [
+          "kind",
+          "approx_tokens",
+          "selected"
+        ],
+        "properties": {
+          "approx_tokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Requirement / case / document UUID when applicable."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LlmContextItemKind"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Repo file path or document/requirement/case label."
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when content was truncated to fit caps / budget."
+          }
+        }
+      },
+      "LlmContextPreviewResponse": {
+        "type": "object",
+        "required": [
+          "items",
+          "total_approx_tokens",
+          "selected_approx_tokens",
+          "token_budget"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LlmContextPreviewItem"
+            }
+          },
+          "selected_approx_tokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "token_budget": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_approx_tokens": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "LlmContextSelection": {
+        "type": "object",
+        "properties": {
+          "case_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Existing cases to include as examples / coverage context."
+          },
+          "document_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Uploaded project documents (text/markdown MVP)."
+          },
+          "exclude_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Path exclude filters (exact path or prefix ending with `/`)."
+          },
+          "file_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Restrict repo files to these exact paths (when non-empty, include/exclude ignored)."
+          },
+          "include_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Path include filters (exact path or prefix ending with `/`)."
+          },
+          "repo_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Linked automation repo whose indexed files may be included."
+          },
+          "repo_query": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional BM25 query when selecting repo files without explicit paths."
+          },
+          "requirement_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "requirements_text": {
+            "type": "string",
+            "description": "Free-text requirements (merged with resolved requirement_ids)."
+          },
+          "token_budget": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Soft token budget for assembly / preview (default 8000)."
           }
         }
       },
@@ -23727,6 +24464,52 @@
           },
           "trends": {
             "$ref": "#/components/schemas/PassFailTrends"
+          }
+        }
+      },
+      "ProjectDocument": {
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "content_type",
+          "size_bytes",
+          "created_at"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Omitted from list responses when empty; always present on create/get."
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -27831,6 +28614,23 @@
           }
         }
       },
+      "UpdateLlmContextPreset": {
+        "type": "object",
+        "required": [
+          "payload"
+        ],
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      },
       "UpdateMeRequest": {
         "type": "object",
         "properties": {
@@ -29275,6 +30075,10 @@
     {
       "name": "llm",
       "description": "LLM providers and generation"
+    },
+    {
+      "name": "documents",
+      "description": "Project text/markdown documents for LLM context (#245)"
     },
     {
       "name": "automation-repo",

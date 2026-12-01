@@ -55,6 +55,11 @@ import io.github.vulyk.client.JSON;
  */
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.28.0")
 public class GenerateCasesRequest {
+  public static final String SERIALIZED_NAME_CASE_IDS = "case_ids";
+  @SerializedName(SERIALIZED_NAME_CASE_IDS)
+  @javax.annotation.Nullable
+  private List<UUID> caseIds = new ArrayList<>();
+
   public static final String SERIALIZED_NAME_CONFIG_ID = "config_id";
   @SerializedName(SERIALIZED_NAME_CONFIG_ID)
   @javax.annotation.Nullable
@@ -65,10 +70,40 @@ public class GenerateCasesRequest {
   @javax.annotation.Nullable
   private Integer count;
 
+  public static final String SERIALIZED_NAME_DOCUMENT_IDS = "document_ids";
+  @SerializedName(SERIALIZED_NAME_DOCUMENT_IDS)
+  @javax.annotation.Nullable
+  private List<UUID> documentIds = new ArrayList<>();
+
+  public static final String SERIALIZED_NAME_EXCLUDE_PATHS = "exclude_paths";
+  @SerializedName(SERIALIZED_NAME_EXCLUDE_PATHS)
+  @javax.annotation.Nullable
+  private List<String> excludePaths = new ArrayList<>();
+
+  public static final String SERIALIZED_NAME_FILE_PATHS = "file_paths";
+  @SerializedName(SERIALIZED_NAME_FILE_PATHS)
+  @javax.annotation.Nullable
+  private List<String> filePaths = new ArrayList<>();
+
+  public static final String SERIALIZED_NAME_INCLUDE_PATHS = "include_paths";
+  @SerializedName(SERIALIZED_NAME_INCLUDE_PATHS)
+  @javax.annotation.Nullable
+  private List<String> includePaths = new ArrayList<>();
+
   public static final String SERIALIZED_NAME_PERSIST = "persist";
   @SerializedName(SERIALIZED_NAME_PERSIST)
   @javax.annotation.Nullable
   private Boolean persist;
+
+  public static final String SERIALIZED_NAME_REPO_ID = "repo_id";
+  @SerializedName(SERIALIZED_NAME_REPO_ID)
+  @javax.annotation.Nullable
+  private UUID repoId;
+
+  public static final String SERIALIZED_NAME_REPO_QUERY = "repo_query";
+  @SerializedName(SERIALIZED_NAME_REPO_QUERY)
+  @javax.annotation.Nullable
+  private String repoQuery;
 
   public static final String SERIALIZED_NAME_REQUIREMENT_IDS = "requirement_ids";
   @SerializedName(SERIALIZED_NAME_REQUIREMENT_IDS)
@@ -85,8 +120,40 @@ public class GenerateCasesRequest {
   @javax.annotation.Nullable
   private UUID suiteId;
 
+  public static final String SERIALIZED_NAME_TOKEN_BUDGET = "token_budget";
+  @SerializedName(SERIALIZED_NAME_TOKEN_BUDGET)
+  @javax.annotation.Nullable
+  private Long tokenBudget;
+
   public GenerateCasesRequest() {
   }
+
+  public GenerateCasesRequest caseIds(@javax.annotation.Nullable List<UUID> caseIds) {
+    this.caseIds = caseIds;
+    return this;
+  }
+
+  public GenerateCasesRequest addCaseIdsItem(UUID caseIdsItem) {
+    if (this.caseIds == null) {
+      this.caseIds = new ArrayList<>();
+    }
+    this.caseIds.add(caseIdsItem);
+    return this;
+  }
+
+  /**
+   * Existing cases to include as context (#245).
+   * @return caseIds
+   */
+  @javax.annotation.Nullable
+  public List<UUID> getCaseIds() {
+    return caseIds;
+  }
+
+  public void setCaseIds(@javax.annotation.Nullable List<UUID> caseIds) {
+    this.caseIds = caseIds;
+  }
+
 
   public GenerateCasesRequest configId(@javax.annotation.Nullable UUID configId) {
     this.configId = configId;
@@ -127,6 +194,114 @@ public class GenerateCasesRequest {
   }
 
 
+  public GenerateCasesRequest documentIds(@javax.annotation.Nullable List<UUID> documentIds) {
+    this.documentIds = documentIds;
+    return this;
+  }
+
+  public GenerateCasesRequest addDocumentIdsItem(UUID documentIdsItem) {
+    if (this.documentIds == null) {
+      this.documentIds = new ArrayList<>();
+    }
+    this.documentIds.add(documentIdsItem);
+    return this;
+  }
+
+  /**
+   * Uploaded project document ids (#245).
+   * @return documentIds
+   */
+  @javax.annotation.Nullable
+  public List<UUID> getDocumentIds() {
+    return documentIds;
+  }
+
+  public void setDocumentIds(@javax.annotation.Nullable List<UUID> documentIds) {
+    this.documentIds = documentIds;
+  }
+
+
+  public GenerateCasesRequest excludePaths(@javax.annotation.Nullable List<String> excludePaths) {
+    this.excludePaths = excludePaths;
+    return this;
+  }
+
+  public GenerateCasesRequest addExcludePathsItem(String excludePathsItem) {
+    if (this.excludePaths == null) {
+      this.excludePaths = new ArrayList<>();
+    }
+    this.excludePaths.add(excludePathsItem);
+    return this;
+  }
+
+  /**
+   * Get excludePaths
+   * @return excludePaths
+   */
+  @javax.annotation.Nullable
+  public List<String> getExcludePaths() {
+    return excludePaths;
+  }
+
+  public void setExcludePaths(@javax.annotation.Nullable List<String> excludePaths) {
+    this.excludePaths = excludePaths;
+  }
+
+
+  public GenerateCasesRequest filePaths(@javax.annotation.Nullable List<String> filePaths) {
+    this.filePaths = filePaths;
+    return this;
+  }
+
+  public GenerateCasesRequest addFilePathsItem(String filePathsItem) {
+    if (this.filePaths == null) {
+      this.filePaths = new ArrayList<>();
+    }
+    this.filePaths.add(filePathsItem);
+    return this;
+  }
+
+  /**
+   * Get filePaths
+   * @return filePaths
+   */
+  @javax.annotation.Nullable
+  public List<String> getFilePaths() {
+    return filePaths;
+  }
+
+  public void setFilePaths(@javax.annotation.Nullable List<String> filePaths) {
+    this.filePaths = filePaths;
+  }
+
+
+  public GenerateCasesRequest includePaths(@javax.annotation.Nullable List<String> includePaths) {
+    this.includePaths = includePaths;
+    return this;
+  }
+
+  public GenerateCasesRequest addIncludePathsItem(String includePathsItem) {
+    if (this.includePaths == null) {
+      this.includePaths = new ArrayList<>();
+    }
+    this.includePaths.add(includePathsItem);
+    return this;
+  }
+
+  /**
+   * Get includePaths
+   * @return includePaths
+   */
+  @javax.annotation.Nullable
+  public List<String> getIncludePaths() {
+    return includePaths;
+  }
+
+  public void setIncludePaths(@javax.annotation.Nullable List<String> includePaths) {
+    this.includePaths = includePaths;
+  }
+
+
   public GenerateCasesRequest persist(@javax.annotation.Nullable Boolean persist) {
     this.persist = persist;
     return this;
@@ -143,6 +318,44 @@ public class GenerateCasesRequest {
 
   public void setPersist(@javax.annotation.Nullable Boolean persist) {
     this.persist = persist;
+  }
+
+
+  public GenerateCasesRequest repoId(@javax.annotation.Nullable UUID repoId) {
+    this.repoId = repoId;
+    return this;
+  }
+
+  /**
+   * Linked automation repo for indexed file context (#245).
+   * @return repoId
+   */
+  @javax.annotation.Nullable
+  public UUID getRepoId() {
+    return repoId;
+  }
+
+  public void setRepoId(@javax.annotation.Nullable UUID repoId) {
+    this.repoId = repoId;
+  }
+
+
+  public GenerateCasesRequest repoQuery(@javax.annotation.Nullable String repoQuery) {
+    this.repoQuery = repoQuery;
+    return this;
+  }
+
+  /**
+   * Get repoQuery
+   * @return repoQuery
+   */
+  @javax.annotation.Nullable
+  public String getRepoQuery() {
+    return repoQuery;
+  }
+
+  public void setRepoQuery(@javax.annotation.Nullable String repoQuery) {
+    this.repoQuery = repoQuery;
   }
 
 
@@ -211,6 +424,25 @@ public class GenerateCasesRequest {
   }
 
 
+  public GenerateCasesRequest tokenBudget(@javax.annotation.Nullable Long tokenBudget) {
+    this.tokenBudget = tokenBudget;
+    return this;
+  }
+
+  /**
+   * Soft token budget when assembling context (default 8000).
+   * @return tokenBudget
+   */
+  @javax.annotation.Nullable
+  public Long getTokenBudget() {
+    return tokenBudget;
+  }
+
+  public void setTokenBudget(@javax.annotation.Nullable Long tokenBudget) {
+    this.tokenBudget = tokenBudget;
+  }
+
+
 
   @Override
   public boolean equals(Object o) {
@@ -221,12 +453,20 @@ public class GenerateCasesRequest {
       return false;
     }
     GenerateCasesRequest generateCasesRequest = (GenerateCasesRequest) o;
-    return Objects.equals(this.configId, generateCasesRequest.configId) &&
+    return Objects.equals(this.caseIds, generateCasesRequest.caseIds) &&
+        Objects.equals(this.configId, generateCasesRequest.configId) &&
         Objects.equals(this.count, generateCasesRequest.count) &&
+        Objects.equals(this.documentIds, generateCasesRequest.documentIds) &&
+        Objects.equals(this.excludePaths, generateCasesRequest.excludePaths) &&
+        Objects.equals(this.filePaths, generateCasesRequest.filePaths) &&
+        Objects.equals(this.includePaths, generateCasesRequest.includePaths) &&
         Objects.equals(this.persist, generateCasesRequest.persist) &&
+        Objects.equals(this.repoId, generateCasesRequest.repoId) &&
+        Objects.equals(this.repoQuery, generateCasesRequest.repoQuery) &&
         Objects.equals(this.requirementIds, generateCasesRequest.requirementIds) &&
         Objects.equals(this.requirementsText, generateCasesRequest.requirementsText) &&
-        Objects.equals(this.suiteId, generateCasesRequest.suiteId);
+        Objects.equals(this.suiteId, generateCasesRequest.suiteId) &&
+        Objects.equals(this.tokenBudget, generateCasesRequest.tokenBudget);
   }
 
   private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
@@ -235,7 +475,7 @@ public class GenerateCasesRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(configId, count, persist, requirementIds, requirementsText, suiteId);
+    return Objects.hash(caseIds, configId, count, documentIds, excludePaths, filePaths, includePaths, persist, repoId, repoQuery, requirementIds, requirementsText, suiteId, tokenBudget);
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -249,12 +489,20 @@ public class GenerateCasesRequest {
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class GenerateCasesRequest {\n");
+    sb.append("    caseIds: ").append(toIndentedString(caseIds)).append("\n");
     sb.append("    configId: ").append(toIndentedString(configId)).append("\n");
     sb.append("    count: ").append(toIndentedString(count)).append("\n");
+    sb.append("    documentIds: ").append(toIndentedString(documentIds)).append("\n");
+    sb.append("    excludePaths: ").append(toIndentedString(excludePaths)).append("\n");
+    sb.append("    filePaths: ").append(toIndentedString(filePaths)).append("\n");
+    sb.append("    includePaths: ").append(toIndentedString(includePaths)).append("\n");
     sb.append("    persist: ").append(toIndentedString(persist)).append("\n");
+    sb.append("    repoId: ").append(toIndentedString(repoId)).append("\n");
+    sb.append("    repoQuery: ").append(toIndentedString(repoQuery)).append("\n");
     sb.append("    requirementIds: ").append(toIndentedString(requirementIds)).append("\n");
     sb.append("    requirementsText: ").append(toIndentedString(requirementsText)).append("\n");
     sb.append("    suiteId: ").append(toIndentedString(suiteId)).append("\n");
+    sb.append("    tokenBudget: ").append(toIndentedString(tokenBudget)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -273,7 +521,7 @@ public class GenerateCasesRequest {
 
   static {
     // a set of all properties/fields (JSON key names)
-    openapiFields = new HashSet<String>(Arrays.asList("config_id", "count", "persist", "requirement_ids", "requirements_text", "suite_id"));
+    openapiFields = new HashSet<String>(Arrays.asList("case_ids", "config_id", "count", "document_ids", "exclude_paths", "file_paths", "include_paths", "persist", "repo_id", "repo_query", "requirement_ids", "requirements_text", "suite_id", "token_budget"));
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>(0);
@@ -300,8 +548,34 @@ public class GenerateCasesRequest {
         }
       }
         JsonObject jsonObj = jsonElement.getAsJsonObject();
+      // ensure the optional json data is an array if present
+      if (jsonObj.get("case_ids") != null && !jsonObj.get("case_ids").isJsonNull() && !jsonObj.get("case_ids").isJsonArray()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `case_ids` to be an array in the JSON string but got `%s`", jsonObj.get("case_ids").toString()));
+      }
       if ((jsonObj.get("config_id") != null && !jsonObj.get("config_id").isJsonNull()) && !jsonObj.get("config_id").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `config_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("config_id").toString()));
+      }
+      // ensure the optional json data is an array if present
+      if (jsonObj.get("document_ids") != null && !jsonObj.get("document_ids").isJsonNull() && !jsonObj.get("document_ids").isJsonArray()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `document_ids` to be an array in the JSON string but got `%s`", jsonObj.get("document_ids").toString()));
+      }
+      // ensure the optional json data is an array if present
+      if (jsonObj.get("exclude_paths") != null && !jsonObj.get("exclude_paths").isJsonNull() && !jsonObj.get("exclude_paths").isJsonArray()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `exclude_paths` to be an array in the JSON string but got `%s`", jsonObj.get("exclude_paths").toString()));
+      }
+      // ensure the optional json data is an array if present
+      if (jsonObj.get("file_paths") != null && !jsonObj.get("file_paths").isJsonNull() && !jsonObj.get("file_paths").isJsonArray()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `file_paths` to be an array in the JSON string but got `%s`", jsonObj.get("file_paths").toString()));
+      }
+      // ensure the optional json data is an array if present
+      if (jsonObj.get("include_paths") != null && !jsonObj.get("include_paths").isJsonNull() && !jsonObj.get("include_paths").isJsonArray()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `include_paths` to be an array in the JSON string but got `%s`", jsonObj.get("include_paths").toString()));
+      }
+      if ((jsonObj.get("repo_id") != null && !jsonObj.get("repo_id").isJsonNull()) && !jsonObj.get("repo_id").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `repo_id` to be a primitive type in the JSON string but got `%s`", jsonObj.get("repo_id").toString()));
+      }
+      if ((jsonObj.get("repo_query") != null && !jsonObj.get("repo_query").isJsonNull()) && !jsonObj.get("repo_query").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format(java.util.Locale.ROOT, "Expected the field `repo_query` to be a primitive type in the JSON string but got `%s`", jsonObj.get("repo_query").toString()));
       }
       // ensure the optional json data is an array if present
       if (jsonObj.get("requirement_ids") != null && !jsonObj.get("requirement_ids").isJsonNull() && !jsonObj.get("requirement_ids").isJsonArray()) {

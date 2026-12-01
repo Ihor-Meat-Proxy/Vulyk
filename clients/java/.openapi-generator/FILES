@@ -144,6 +144,7 @@ docs/CreateInviteRequest.md
 docs/CreateInviteResponse.md
 docs/CreateIteration.md
 docs/CreateLlmConfig.md
+docs/CreateLlmContextPreset.md
 docs/CreateOptionList.md
 docs/CreateOptionListItem.md
 docs/CreateOutboundWebhook.md
@@ -152,6 +153,7 @@ docs/CreatePlan.md
 docs/CreateProject.md
 docs/CreateProjectCiToken.md
 docs/CreateProjectCiTokenResponse.md
+docs/CreateProjectDocument.md
 docs/CreateRequirement.md
 docs/CreateRequirementFolder.md
 docs/CreateResult.md
@@ -184,6 +186,7 @@ docs/DiffFileEntry.md
 docs/DiffPreviewRequest.md
 docs/DiffPreviewResponse.md
 docs/DispatchCiRequest.md
+docs/DocumentsApi.md
 docs/ExecutionsApi.md
 docs/ExecutionsTreeNode.md
 docs/ExportQuery.md
@@ -230,6 +233,11 @@ docs/LinkCaseRequirement.md
 docs/ListBranchesBody.md
 docs/LlmApi.md
 docs/LlmConfigPublic.md
+docs/LlmContextItemKind.md
+docs/LlmContextPreset.md
+docs/LlmContextPreviewItem.md
+docs/LlmContextPreviewResponse.md
+docs/LlmContextSelection.md
 docs/LoginRequest.md
 docs/ManualBackupRequest.md
 docs/Membership.md
@@ -275,6 +283,7 @@ docs/ProblemDetails.md
 docs/Project.md
 docs/ProjectCiTokenPublic.md
 docs/ProjectDashboard.md
+docs/ProjectDocument.md
 docs/ProjectRole.md
 docs/ProjectsApi.md
 docs/ProposedCaseDraft.md
@@ -382,6 +391,7 @@ docs/UpdateIteration.md
 docs/UpdateJobList.md
 docs/UpdateJobPublic.md
 docs/UpdateLlmConfig.md
+docs/UpdateLlmContextPreset.md
 docs/UpdateMeRequest.md
 docs/UpdateMembership.md
 docs/UpdateOptionList.md
@@ -449,6 +459,7 @@ src/main/java/io/github/vulyk/client/api/ConfigApi.java
 src/main/java/io/github/vulyk/client/api/ConfigurationsApi.java
 src/main/java/io/github/vulyk/client/api/CustomFieldsApi.java
 src/main/java/io/github/vulyk/client/api/DatasetsApi.java
+src/main/java/io/github/vulyk/client/api/DocumentsApi.java
 src/main/java/io/github/vulyk/client/api/ExecutionsApi.java
 src/main/java/io/github/vulyk/client/api/ImportsApi.java
 src/main/java/io/github/vulyk/client/api/IngestApi.java
@@ -604,6 +615,7 @@ src/main/java/io/github/vulyk/client/model/CreateInviteRequest.java
 src/main/java/io/github/vulyk/client/model/CreateInviteResponse.java
 src/main/java/io/github/vulyk/client/model/CreateIteration.java
 src/main/java/io/github/vulyk/client/model/CreateLlmConfig.java
+src/main/java/io/github/vulyk/client/model/CreateLlmContextPreset.java
 src/main/java/io/github/vulyk/client/model/CreateOptionList.java
 src/main/java/io/github/vulyk/client/model/CreateOptionListItem.java
 src/main/java/io/github/vulyk/client/model/CreateOutboundWebhook.java
@@ -612,6 +624,7 @@ src/main/java/io/github/vulyk/client/model/CreatePlan.java
 src/main/java/io/github/vulyk/client/model/CreateProject.java
 src/main/java/io/github/vulyk/client/model/CreateProjectCiToken.java
 src/main/java/io/github/vulyk/client/model/CreateProjectCiTokenResponse.java
+src/main/java/io/github/vulyk/client/model/CreateProjectDocument.java
 src/main/java/io/github/vulyk/client/model/CreateRequirement.java
 src/main/java/io/github/vulyk/client/model/CreateRequirementFolder.java
 src/main/java/io/github/vulyk/client/model/CreateResult.java
@@ -682,6 +695,11 @@ src/main/java/io/github/vulyk/client/model/LegacyErrorDetail.java
 src/main/java/io/github/vulyk/client/model/LinkCaseRequirement.java
 src/main/java/io/github/vulyk/client/model/ListBranchesBody.java
 src/main/java/io/github/vulyk/client/model/LlmConfigPublic.java
+src/main/java/io/github/vulyk/client/model/LlmContextItemKind.java
+src/main/java/io/github/vulyk/client/model/LlmContextPreset.java
+src/main/java/io/github/vulyk/client/model/LlmContextPreviewItem.java
+src/main/java/io/github/vulyk/client/model/LlmContextPreviewResponse.java
+src/main/java/io/github/vulyk/client/model/LlmContextSelection.java
 src/main/java/io/github/vulyk/client/model/LoginRequest.java
 src/main/java/io/github/vulyk/client/model/ManualBackupRequest.java
 src/main/java/io/github/vulyk/client/model/Membership.java
@@ -722,6 +740,7 @@ src/main/java/io/github/vulyk/client/model/ProblemDetails.java
 src/main/java/io/github/vulyk/client/model/Project.java
 src/main/java/io/github/vulyk/client/model/ProjectCiTokenPublic.java
 src/main/java/io/github/vulyk/client/model/ProjectDashboard.java
+src/main/java/io/github/vulyk/client/model/ProjectDocument.java
 src/main/java/io/github/vulyk/client/model/ProjectRole.java
 src/main/java/io/github/vulyk/client/model/ProposedCaseDraft.java
 src/main/java/io/github/vulyk/client/model/ProposedLinkDraft.java
@@ -820,6 +839,7 @@ src/main/java/io/github/vulyk/client/model/UpdateIteration.java
 src/main/java/io/github/vulyk/client/model/UpdateJobList.java
 src/main/java/io/github/vulyk/client/model/UpdateJobPublic.java
 src/main/java/io/github/vulyk/client/model/UpdateLlmConfig.java
+src/main/java/io/github/vulyk/client/model/UpdateLlmContextPreset.java
 src/main/java/io/github/vulyk/client/model/UpdateMeRequest.java
 src/main/java/io/github/vulyk/client/model/UpdateMembership.java
 src/main/java/io/github/vulyk/client/model/UpdateOptionList.java

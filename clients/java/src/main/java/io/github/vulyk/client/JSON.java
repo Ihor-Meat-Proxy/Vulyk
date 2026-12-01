@@ -226,6 +226,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateInviteResponse.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateIteration.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateLlmConfig.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateLlmContextPreset.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateOptionList.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateOptionListItem.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateOutboundWebhook.CustomTypeAdapterFactory());
@@ -234,6 +235,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateProject.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateProjectCiToken.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateProjectCiTokenResponse.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateProjectDocument.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateRequirement.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateRequirementFolder.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.CreateResult.CustomTypeAdapterFactory());
@@ -304,6 +306,10 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.LinkCaseRequirement.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.ListBranchesBody.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.LlmConfigPublic.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.LlmContextPreset.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.LlmContextPreviewItem.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.LlmContextPreviewResponse.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.LlmContextSelection.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.LoginRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.ManualBackupRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.Membership.CustomTypeAdapterFactory());
@@ -344,6 +350,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.Project.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.ProjectCiTokenPublic.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.ProjectDashboard.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.ProjectDocument.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.ProposedCaseDraft.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.ProposedLinkDraft.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.ProposedRequirementDraft.CustomTypeAdapterFactory());
@@ -440,6 +447,7 @@ public class JSON {
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.UpdateJobList.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.UpdateJobPublic.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.UpdateLlmConfig.CustomTypeAdapterFactory());
+        gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.UpdateLlmContextPreset.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.UpdateMeRequest.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.UpdateMembership.CustomTypeAdapterFactory());
         gsonBuilder.registerTypeAdapterFactory(new io.github.vulyk.client.model.UpdateOptionList.CustomTypeAdapterFactory());

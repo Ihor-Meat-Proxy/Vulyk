@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
 from uuid import UUID
@@ -29,13 +29,21 @@ class GenerateCasesRequest(BaseModel):
     """
     GenerateCasesRequest
     """ # noqa: E501
+    case_ids: Optional[List[UUID]] = Field(default=None, description="Existing cases to include as context (#245).")
     config_id: Optional[UUID] = None
     count: Optional[Annotated[int, Field(strict=True, ge=0)]] = None
+    document_ids: Optional[List[UUID]] = Field(default=None, description="Uploaded project document ids (#245).")
+    exclude_paths: Optional[List[StrictStr]] = None
+    file_paths: Optional[List[StrictStr]] = None
+    include_paths: Optional[List[StrictStr]] = None
     persist: Optional[StrictBool] = Field(default=None, description="When true, persist generated drafts as cases (still reviewable).")
+    repo_id: Optional[UUID] = Field(default=None, description="Linked automation repo for indexed file context (#245).")
+    repo_query: Optional[StrictStr] = None
     requirement_ids: Optional[List[UUID]] = None
     requirements_text: Optional[StrictStr] = Field(default=None, description="Free-text requirements (used when requirement_ids is empty).")
     suite_id: Optional[UUID] = None
-    __properties: ClassVar[List[str]] = ["config_id", "count", "persist", "requirement_ids", "requirements_text", "suite_id"]
+    token_budget: Optional[StrictInt] = Field(default=None, description="Soft token budget when assembling context (default 8000).")
+    __properties: ClassVar[List[str]] = ["case_ids", "config_id", "count", "document_ids", "exclude_paths", "file_paths", "include_paths", "persist", "repo_id", "repo_query", "requirement_ids", "requirements_text", "suite_id", "token_budget"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -81,10 +89,25 @@ class GenerateCasesRequest(BaseModel):
         if self.config_id is None and "config_id" in self.model_fields_set:
             _dict['config_id'] = None
 
+        # set to None if repo_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.repo_id is None and "repo_id" in self.model_fields_set:
+            _dict['repo_id'] = None
+
+        # set to None if repo_query (nullable) is None
+        # and model_fields_set contains the field
+        if self.repo_query is None and "repo_query" in self.model_fields_set:
+            _dict['repo_query'] = None
+
         # set to None if suite_id (nullable) is None
         # and model_fields_set contains the field
         if self.suite_id is None and "suite_id" in self.model_fields_set:
             _dict['suite_id'] = None
+
+        # set to None if token_budget (nullable) is None
+        # and model_fields_set contains the field
+        if self.token_budget is None and "token_budget" in self.model_fields_set:
+            _dict['token_budget'] = None
 
         return _dict
 
@@ -98,12 +121,20 @@ class GenerateCasesRequest(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "case_ids": obj.get("case_ids"),
             "config_id": obj.get("config_id"),
             "count": obj.get("count"),
+            "document_ids": obj.get("document_ids"),
+            "exclude_paths": obj.get("exclude_paths"),
+            "file_paths": obj.get("file_paths"),
+            "include_paths": obj.get("include_paths"),
             "persist": obj.get("persist"),
+            "repo_id": obj.get("repo_id"),
+            "repo_query": obj.get("repo_query"),
             "requirement_ids": obj.get("requirement_ids"),
             "requirements_text": obj.get("requirements_text"),
-            "suite_id": obj.get("suite_id")
+            "suite_id": obj.get("suite_id"),
+            "token_budget": obj.get("token_budget")
         })
         return _obj
 

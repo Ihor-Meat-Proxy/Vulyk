@@ -12,6 +12,7 @@ export * from './ConfigApi';
 export * from './ConfigurationsApi';
 export * from './CustomFieldsApi';
 export * from './DatasetsApi';
+export * from './DocumentsApi';
 export * from './ExecutionsApi';
 export * from './ImportsApi';
 export * from './IngestApi';

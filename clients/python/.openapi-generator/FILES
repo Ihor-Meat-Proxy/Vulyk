@@ -143,6 +143,7 @@ docs/CreateInviteRequest.md
 docs/CreateInviteResponse.md
 docs/CreateIteration.md
 docs/CreateLlmConfig.md
+docs/CreateLlmContextPreset.md
 docs/CreateOptionList.md
 docs/CreateOptionListItem.md
 docs/CreateOutboundWebhook.md
@@ -151,6 +152,7 @@ docs/CreatePlan.md
 docs/CreateProject.md
 docs/CreateProjectCiToken.md
 docs/CreateProjectCiTokenResponse.md
+docs/CreateProjectDocument.md
 docs/CreateRequirement.md
 docs/CreateRequirementFolder.md
 docs/CreateResult.md
@@ -183,6 +185,7 @@ docs/DiffFileEntry.md
 docs/DiffPreviewRequest.md
 docs/DiffPreviewResponse.md
 docs/DispatchCiRequest.md
+docs/DocumentsApi.md
 docs/ExecutionsApi.md
 docs/ExecutionsTreeNode.md
 docs/ExportQuery.md
@@ -229,6 +232,11 @@ docs/LinkCaseRequirement.md
 docs/ListBranchesBody.md
 docs/LlmApi.md
 docs/LlmConfigPublic.md
+docs/LlmContextItemKind.md
+docs/LlmContextPreset.md
+docs/LlmContextPreviewItem.md
+docs/LlmContextPreviewResponse.md
+docs/LlmContextSelection.md
 docs/LoginRequest.md
 docs/ManualBackupRequest.md
 docs/Membership.md
@@ -273,6 +281,7 @@ docs/ProblemDetails.md
 docs/Project.md
 docs/ProjectCiTokenPublic.md
 docs/ProjectDashboard.md
+docs/ProjectDocument.md
 docs/ProjectRole.md
 docs/ProjectsApi.md
 docs/ProposedCaseDraft.md
@@ -380,6 +389,7 @@ docs/UpdateIteration.md
 docs/UpdateJobList.md
 docs/UpdateJobPublic.md
 docs/UpdateLlmConfig.md
+docs/UpdateLlmContextPreset.md
 docs/UpdateMeRequest.md
 docs/UpdateMembership.md
 docs/UpdateOptionList.md
@@ -434,6 +444,7 @@ vulyk_client/api/config_api.py
 vulyk_client/api/configurations_api.py
 vulyk_client/api/custom_fields_api.py
 vulyk_client/api/datasets_api.py
+vulyk_client/api/documents_api.py
 vulyk_client/api/executions_api.py
 vulyk_client/api/imports_api.py
 vulyk_client/api/ingest_api.py
@@ -590,6 +601,7 @@ vulyk_client/models/create_invite_request.py
 vulyk_client/models/create_invite_response.py
 vulyk_client/models/create_iteration.py
 vulyk_client/models/create_llm_config.py
+vulyk_client/models/create_llm_context_preset.py
 vulyk_client/models/create_option_list.py
 vulyk_client/models/create_option_list_item.py
 vulyk_client/models/create_outbound_webhook.py
@@ -598,6 +610,7 @@ vulyk_client/models/create_plan.py
 vulyk_client/models/create_project.py
 vulyk_client/models/create_project_ci_token.py
 vulyk_client/models/create_project_ci_token_response.py
+vulyk_client/models/create_project_document.py
 vulyk_client/models/create_requirement.py
 vulyk_client/models/create_requirement_folder.py
 vulyk_client/models/create_result.py
@@ -668,6 +681,11 @@ vulyk_client/models/legacy_error_detail.py
 vulyk_client/models/link_case_requirement.py
 vulyk_client/models/list_branches_body.py
 vulyk_client/models/llm_config_public.py
+vulyk_client/models/llm_context_item_kind.py
+vulyk_client/models/llm_context_preset.py
+vulyk_client/models/llm_context_preview_item.py
+vulyk_client/models/llm_context_preview_response.py
+vulyk_client/models/llm_context_selection.py
 vulyk_client/models/login_request.py
 vulyk_client/models/manual_backup_request.py
 vulyk_client/models/membership.py
@@ -707,6 +725,7 @@ vulyk_client/models/problem_details.py
 vulyk_client/models/project.py
 vulyk_client/models/project_ci_token_public.py
 vulyk_client/models/project_dashboard.py
+vulyk_client/models/project_document.py
 vulyk_client/models/project_role.py
 vulyk_client/models/proposed_case_draft.py
 vulyk_client/models/proposed_link_draft.py
@@ -805,6 +824,7 @@ vulyk_client/models/update_iteration.py
 vulyk_client/models/update_job_list.py
 vulyk_client/models/update_job_public.py
 vulyk_client/models/update_llm_config.py
+vulyk_client/models/update_llm_context_preset.py
 vulyk_client/models/update_me_request.py
 vulyk_client/models/update_membership.py
 vulyk_client/models/update_option_list.py

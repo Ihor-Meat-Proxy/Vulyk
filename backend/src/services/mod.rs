@@ -21,6 +21,7 @@ pub mod display_ids;
 pub mod egress;
 pub mod ingest;
 pub mod jobs;
+pub mod llm_context;
 pub mod option_lists;
 pub mod outbound_webhooks;
 pub mod reports;

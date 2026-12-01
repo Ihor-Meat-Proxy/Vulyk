@@ -49,6 +49,11 @@ import {
     CreateLlmConfigToJSON,
 } from '../models/CreateLlmConfig';
 import {
+    type CreateLlmContextPreset,
+    CreateLlmContextPresetFromJSON,
+    CreateLlmContextPresetToJSON,
+} from '../models/CreateLlmContextPreset';
+import {
     type DiffPreviewRequest,
     DiffPreviewRequestFromJSON,
     DiffPreviewRequestToJSON,
@@ -94,6 +99,26 @@ import {
     LlmConfigPublicToJSON,
 } from '../models/LlmConfigPublic';
 import {
+    type LlmContextPreset,
+    LlmContextPresetFromJSON,
+    LlmContextPresetToJSON,
+} from '../models/LlmContextPreset';
+import {
+    type LlmContextPreviewResponse,
+    LlmContextPreviewResponseFromJSON,
+    LlmContextPreviewResponseToJSON,
+} from '../models/LlmContextPreviewResponse';
+import {
+    type LlmContextSelection,
+    LlmContextSelectionFromJSON,
+    LlmContextSelectionToJSON,
+} from '../models/LlmContextSelection';
+import {
+    type ProblemDetails,
+    ProblemDetailsFromJSON,
+    ProblemDetailsToJSON,
+} from '../models/ProblemDetails';
+import {
     type ProviderKindInfo,
     ProviderKindInfoFromJSON,
     ProviderKindInfoToJSON,
@@ -103,6 +128,11 @@ import {
     UpdateLlmConfigFromJSON,
     UpdateLlmConfigToJSON,
 } from '../models/UpdateLlmConfig';
+import {
+    type UpdateLlmContextPreset,
+    UpdateLlmContextPresetFromJSON,
+    UpdateLlmContextPresetToJSON,
+} from '../models/UpdateLlmContextPreset';
 
 export interface AskTestsOperationRequest {
     /**
@@ -137,6 +167,17 @@ export interface ChatProposeOperationRequest {
     chatProposeRequest: ChatProposeRequest;
 }
 
+export interface ContextPreviewRequest {
+    /**
+     * Project id
+     */
+    projectId: string;
+    /**
+     * 
+     */
+    llmContextSelection: LlmContextSelection;
+}
+
 export interface CreateConfigRequest {
     /**
      * Project id
@@ -148,6 +189,17 @@ export interface CreateConfigRequest {
     createLlmConfig: CreateLlmConfig;
 }
 
+export interface CreateContextPresetRequest {
+    /**
+     * 
+     */
+    projectId: string;
+    /**
+     * 
+     */
+    createLlmContextPreset: CreateLlmContextPreset;
+}
+
 export interface DeleteConfigRequest {
     /**
      * Project id
@@ -157,6 +209,17 @@ export interface DeleteConfigRequest {
      * Config id
      */
     configId: string;
+}
+
+export interface DeleteContextPresetRequest {
+    /**
+     * 
+     */
+    projectId: string;
+    /**
+     * 
+     */
+    presetId: string;
 }
 
 export interface DiffPreviewOperationRequest {
@@ -214,9 +277,27 @@ export interface GetConfigRequest {
     configId: string;
 }
 
+export interface GetContextPresetRequest {
+    /**
+     * 
+     */
+    projectId: string;
+    /**
+     * 
+     */
+    presetId: string;
+}
+
 export interface ListConfigsRequest {
     /**
      * Project id
+     */
+    projectId: string;
+}
+
+export interface ListContextPresetsRequest {
+    /**
+     * 
      */
     projectId: string;
 }
@@ -234,6 +315,21 @@ export interface UpdateConfigRequest {
      * 
      */
     updateLlmConfig: UpdateLlmConfig;
+}
+
+export interface UpdateContextPresetRequest {
+    /**
+     * 
+     */
+    projectId: string;
+    /**
+     * 
+     */
+    presetId: string;
+    /**
+     * 
+     */
+    updateLlmContextPreset: UpdateLlmContextPreset;
 }
 
 /**
@@ -319,6 +415,31 @@ export interface LlmApiInterface {
     chatPropose(requestParameters: ChatProposeOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ChatProposeResponse>;
 
     /**
+     * Creates request options for contextPreview without sending the request
+     * @param {string} projectId Project id
+     * @param {LlmContextSelection} llmContextSelection 
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    contextPreviewRequestOpts(requestParameters: ContextPreviewRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary Context preview
+     * @param {string} projectId Project id
+     * @param {LlmContextSelection} llmContextSelection 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    contextPreviewRaw(requestParameters: ContextPreviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LlmContextPreviewResponse>>;
+
+    /**
+     * Context preview
+     */
+    contextPreview(requestParameters: ContextPreviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmContextPreviewResponse>;
+
+    /**
      * Creates request options for createConfig without sending the request
      * @param {string} projectId Project id
      * @param {CreateLlmConfig} createLlmConfig 
@@ -344,6 +465,31 @@ export interface LlmApiInterface {
     createConfig(requestParameters: CreateConfigRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmConfigPublic>;
 
     /**
+     * Creates request options for createContextPreset without sending the request
+     * @param {string} projectId 
+     * @param {CreateLlmContextPreset} createLlmContextPreset 
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    createContextPresetRequestOpts(requestParameters: CreateContextPresetRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary Create context preset
+     * @param {string} projectId 
+     * @param {CreateLlmContextPreset} createLlmContextPreset 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    createContextPresetRaw(requestParameters: CreateContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LlmContextPreset>>;
+
+    /**
+     * Create context preset
+     */
+    createContextPreset(requestParameters: CreateContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmContextPreset>;
+
+    /**
      * Creates request options for deleteConfig without sending the request
      * @param {string} projectId Project id
      * @param {string} configId Config id
@@ -367,6 +513,31 @@ export interface LlmApiInterface {
      * Delete config
      */
     deleteConfig(requestParameters: DeleteConfigRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
+
+    /**
+     * Creates request options for deleteContextPreset without sending the request
+     * @param {string} projectId 
+     * @param {string} presetId 
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    deleteContextPresetRequestOpts(requestParameters: DeleteContextPresetRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary Delete context preset
+     * @param {string} projectId 
+     * @param {string} presetId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    deleteContextPresetRaw(requestParameters: DeleteContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>>;
+
+    /**
+     * Delete context preset
+     */
+    deleteContextPreset(requestParameters: DeleteContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void>;
 
     /**
      * Creates request options for diffPreview without sending the request
@@ -494,6 +665,31 @@ export interface LlmApiInterface {
     getConfig(requestParameters: GetConfigRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmConfigPublic>;
 
     /**
+     * Creates request options for getContextPreset without sending the request
+     * @param {string} projectId 
+     * @param {string} presetId 
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    getContextPresetRequestOpts(requestParameters: GetContextPresetRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary Get context preset
+     * @param {string} projectId 
+     * @param {string} presetId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    getContextPresetRaw(requestParameters: GetContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LlmContextPreset>>;
+
+    /**
+     * Get context preset
+     */
+    getContextPreset(requestParameters: GetContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmContextPreset>;
+
+    /**
      * Creates request options for listChatTools without sending the request
      * @throws {RequiredError}
      * @memberof LlmApiInterface
@@ -536,6 +732,29 @@ export interface LlmApiInterface {
      * List configs
      */
     listConfigs(requestParameters: ListConfigsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<LlmConfigPublic>>;
+
+    /**
+     * Creates request options for listContextPresets without sending the request
+     * @param {string} projectId 
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    listContextPresetsRequestOpts(requestParameters: ListContextPresetsRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary List context presets
+     * @param {string} projectId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    listContextPresetsRaw(requestParameters: ListContextPresetsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<LlmContextPreset>>>;
+
+    /**
+     * List context presets
+     */
+    listContextPresets(requestParameters: ListContextPresetsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<LlmContextPreset>>;
 
     /**
      * Creates request options for listProviderKinds without sending the request
@@ -584,6 +803,33 @@ export interface LlmApiInterface {
      * Update config
      */
     updateConfig(requestParameters: UpdateConfigRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmConfigPublic>;
+
+    /**
+     * Creates request options for updateContextPreset without sending the request
+     * @param {string} projectId 
+     * @param {string} presetId 
+     * @param {UpdateLlmContextPreset} updateLlmContextPreset 
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    updateContextPresetRequestOpts(requestParameters: UpdateContextPresetRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary Update context preset
+     * @param {string} projectId 
+     * @param {string} presetId 
+     * @param {UpdateLlmContextPreset} updateLlmContextPreset 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    updateContextPresetRaw(requestParameters: UpdateContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LlmContextPreset>>;
+
+    /**
+     * Update context preset
+     */
+    updateContextPreset(requestParameters: UpdateContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmContextPreset>;
 
 }
 
@@ -782,6 +1028,69 @@ export class LlmApi extends runtime.BaseAPI implements LlmApiInterface {
     }
 
     /**
+     * Creates request options for contextPreview without sending the request
+     */
+    async contextPreviewRequestOpts(requestParameters: ContextPreviewRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling contextPreview().'
+            );
+        }
+
+        if (requestParameters['llmContextSelection'] == null) {
+            throw new runtime.RequiredError(
+                'llmContextSelection',
+                'Required parameter "llmContextSelection" was null or undefined when calling contextPreview().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/llm/context-preview`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: LlmContextSelectionToJSON(requestParameters['llmContextSelection']),
+        };
+    }
+
+    /**
+     * Context preview
+     */
+    async contextPreviewRaw(requestParameters: ContextPreviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LlmContextPreviewResponse>> {
+        const requestOptions = await this.contextPreviewRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => LlmContextPreviewResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Context preview
+     */
+    async contextPreview(requestParameters: ContextPreviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmContextPreviewResponse> {
+        const response = await this.contextPreviewRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for createConfig without sending the request
      */
     async createConfigRequestOpts(requestParameters: CreateConfigRequest): Promise<runtime.RequestOpts> {
@@ -845,6 +1154,69 @@ export class LlmApi extends runtime.BaseAPI implements LlmApiInterface {
     }
 
     /**
+     * Creates request options for createContextPreset without sending the request
+     */
+    async createContextPresetRequestOpts(requestParameters: CreateContextPresetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling createContextPreset().'
+            );
+        }
+
+        if (requestParameters['createLlmContextPreset'] == null) {
+            throw new runtime.RequiredError(
+                'createLlmContextPreset',
+                'Required parameter "createLlmContextPreset" was null or undefined when calling createContextPreset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/llm/context-presets`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateLlmContextPresetToJSON(requestParameters['createLlmContextPreset']),
+        };
+    }
+
+    /**
+     * Create context preset
+     */
+    async createContextPresetRaw(requestParameters: CreateContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LlmContextPreset>> {
+        const requestOptions = await this.createContextPresetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => LlmContextPresetFromJSON(jsonValue));
+    }
+
+    /**
+     * Create context preset
+     */
+    async createContextPreset(requestParameters: CreateContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmContextPreset> {
+        const response = await this.createContextPresetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for deleteConfig without sending the request
      */
     async deleteConfigRequestOpts(requestParameters: DeleteConfigRequest): Promise<runtime.RequestOpts> {
@@ -902,6 +1274,66 @@ export class LlmApi extends runtime.BaseAPI implements LlmApiInterface {
      */
     async deleteConfig(requestParameters: DeleteConfigRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.deleteConfigRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Creates request options for deleteContextPreset without sending the request
+     */
+    async deleteContextPresetRequestOpts(requestParameters: DeleteContextPresetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling deleteContextPreset().'
+            );
+        }
+
+        if (requestParameters['presetId'] == null) {
+            throw new runtime.RequiredError(
+                'presetId',
+                'Required parameter "presetId" was null or undefined when calling deleteContextPreset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/llm/context-presets/{preset_id}`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+        urlPath = urlPath.replace('{preset_id}', encodeURIComponent(String(requestParameters['presetId'])));
+
+        return {
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Delete context preset
+     */
+    async deleteContextPresetRaw(requestParameters: DeleteContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        const requestOptions = await this.deleteContextPresetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Delete context preset
+     */
+    async deleteContextPreset(requestParameters: DeleteContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteContextPresetRaw(requestParameters, initOverrides);
     }
 
     /**
@@ -1218,6 +1650,67 @@ export class LlmApi extends runtime.BaseAPI implements LlmApiInterface {
     }
 
     /**
+     * Creates request options for getContextPreset without sending the request
+     */
+    async getContextPresetRequestOpts(requestParameters: GetContextPresetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling getContextPreset().'
+            );
+        }
+
+        if (requestParameters['presetId'] == null) {
+            throw new runtime.RequiredError(
+                'presetId',
+                'Required parameter "presetId" was null or undefined when calling getContextPreset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/llm/context-presets/{preset_id}`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+        urlPath = urlPath.replace('{preset_id}', encodeURIComponent(String(requestParameters['presetId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * Get context preset
+     */
+    async getContextPresetRaw(requestParameters: GetContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LlmContextPreset>> {
+        const requestOptions = await this.getContextPresetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => LlmContextPresetFromJSON(jsonValue));
+    }
+
+    /**
+     * Get context preset
+     */
+    async getContextPreset(requestParameters: GetContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmContextPreset> {
+        const response = await this.getContextPresetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Creates request options for listChatTools without sending the request
      */
     async listChatToolsRequestOpts(): Promise<runtime.RequestOpts> {
@@ -1311,6 +1804,59 @@ export class LlmApi extends runtime.BaseAPI implements LlmApiInterface {
      */
     async listConfigs(requestParameters: ListConfigsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<LlmConfigPublic>> {
         const response = await this.listConfigsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listContextPresets without sending the request
+     */
+    async listContextPresetsRequestOpts(requestParameters: ListContextPresetsRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling listContextPresets().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/llm/context-presets`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * List context presets
+     */
+    async listContextPresetsRaw(requestParameters: ListContextPresetsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<LlmContextPreset>>> {
+        const requestOptions = await this.listContextPresetsRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(LlmContextPresetFromJSON));
+    }
+
+    /**
+     * List context presets
+     */
+    async listContextPresets(requestParameters: ListContextPresetsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<LlmContextPreset>> {
+        const response = await this.listContextPresetsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1427,6 +1973,77 @@ export class LlmApi extends runtime.BaseAPI implements LlmApiInterface {
      */
     async updateConfig(requestParameters: UpdateConfigRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmConfigPublic> {
         const response = await this.updateConfigRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for updateContextPreset without sending the request
+     */
+    async updateContextPresetRequestOpts(requestParameters: UpdateContextPresetRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling updateContextPreset().'
+            );
+        }
+
+        if (requestParameters['presetId'] == null) {
+            throw new runtime.RequiredError(
+                'presetId',
+                'Required parameter "presetId" was null or undefined when calling updateContextPreset().'
+            );
+        }
+
+        if (requestParameters['updateLlmContextPreset'] == null) {
+            throw new runtime.RequiredError(
+                'updateLlmContextPreset',
+                'Required parameter "updateLlmContextPreset" was null or undefined when calling updateContextPreset().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/llm/context-presets/{preset_id}`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+        urlPath = urlPath.replace('{preset_id}', encodeURIComponent(String(requestParameters['presetId'])));
+
+        return {
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: UpdateLlmContextPresetToJSON(requestParameters['updateLlmContextPreset']),
+        };
+    }
+
+    /**
+     * Update context preset
+     */
+    async updateContextPresetRaw(requestParameters: UpdateContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LlmContextPreset>> {
+        const requestOptions = await this.updateContextPresetRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => LlmContextPresetFromJSON(jsonValue));
+    }
+
+    /**
+     * Update context preset
+     */
+    async updateContextPreset(requestParameters: UpdateContextPresetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LlmContextPreset> {
+        const response = await this.updateContextPresetRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

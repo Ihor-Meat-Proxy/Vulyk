@@ -140,6 +140,7 @@ docs/CreateInviteRequest.md
 docs/CreateInviteResponse.md
 docs/CreateIteration.md
 docs/CreateLlmConfig.md
+docs/CreateLlmContextPreset.md
 docs/CreateOptionList.md
 docs/CreateOptionListItem.md
 docs/CreateOutboundWebhook.md
@@ -148,6 +149,7 @@ docs/CreatePlan.md
 docs/CreateProject.md
 docs/CreateProjectCiToken.md
 docs/CreateProjectCiTokenResponse.md
+docs/CreateProjectDocument.md
 docs/CreateRequirement.md
 docs/CreateRequirementFolder.md
 docs/CreateResult.md
@@ -180,6 +182,7 @@ docs/DiffFileEntry.md
 docs/DiffPreviewRequest.md
 docs/DiffPreviewResponse.md
 docs/DispatchCiRequest.md
+docs/DocumentsApi.md
 docs/ExecutionsApi.md
 docs/ExecutionsTreeNode.md
 docs/ExportQuery.md
@@ -226,6 +229,11 @@ docs/LinkCaseRequirement.md
 docs/ListBranchesBody.md
 docs/LlmApi.md
 docs/LlmConfigPublic.md
+docs/LlmContextItemKind.md
+docs/LlmContextPreset.md
+docs/LlmContextPreviewItem.md
+docs/LlmContextPreviewResponse.md
+docs/LlmContextSelection.md
 docs/LoginRequest.md
 docs/ManualBackupRequest.md
 docs/Membership.md
@@ -271,6 +279,7 @@ docs/ProblemDetails.md
 docs/Project.md
 docs/ProjectCiTokenPublic.md
 docs/ProjectDashboard.md
+docs/ProjectDocument.md
 docs/ProjectRole.md
 docs/ProjectsApi.md
 docs/ProposedCaseDraft.md
@@ -378,6 +387,7 @@ docs/UpdateIteration.md
 docs/UpdateJobList.md
 docs/UpdateJobPublic.md
 docs/UpdateLlmConfig.md
+docs/UpdateLlmContextPreset.md
 docs/UpdateMeRequest.md
 docs/UpdateMembership.md
 docs/UpdateOptionList.md
@@ -424,6 +434,7 @@ src/apis/ConfigApi.ts
 src/apis/ConfigurationsApi.ts
 src/apis/CustomFieldsApi.ts
 src/apis/DatasetsApi.ts
+src/apis/DocumentsApi.ts
 src/apis/ExecutionsApi.ts
 src/apis/ImportsApi.ts
 src/apis/IngestApi.ts
@@ -576,6 +587,7 @@ src/models/CreateInviteRequest.ts
 src/models/CreateInviteResponse.ts
 src/models/CreateIteration.ts
 src/models/CreateLlmConfig.ts
+src/models/CreateLlmContextPreset.ts
 src/models/CreateOptionList.ts
 src/models/CreateOptionListItem.ts
 src/models/CreateOutboundWebhook.ts
@@ -584,6 +596,7 @@ src/models/CreatePlan.ts
 src/models/CreateProject.ts
 src/models/CreateProjectCiToken.ts
 src/models/CreateProjectCiTokenResponse.ts
+src/models/CreateProjectDocument.ts
 src/models/CreateRequirement.ts
 src/models/CreateRequirementFolder.ts
 src/models/CreateResult.ts
@@ -654,6 +667,11 @@ src/models/LegacyErrorDetail.ts
 src/models/LinkCaseRequirement.ts
 src/models/ListBranchesBody.ts
 src/models/LlmConfigPublic.ts
+src/models/LlmContextItemKind.ts
+src/models/LlmContextPreset.ts
+src/models/LlmContextPreviewItem.ts
+src/models/LlmContextPreviewResponse.ts
+src/models/LlmContextSelection.ts
 src/models/LoginRequest.ts
 src/models/ManualBackupRequest.ts
 src/models/Membership.ts
@@ -694,6 +712,7 @@ src/models/ProblemDetails.ts
 src/models/Project.ts
 src/models/ProjectCiTokenPublic.ts
 src/models/ProjectDashboard.ts
+src/models/ProjectDocument.ts
 src/models/ProjectRole.ts
 src/models/ProposedCaseDraft.ts
 src/models/ProposedLinkDraft.ts
@@ -792,6 +811,7 @@ src/models/UpdateIteration.ts
 src/models/UpdateJobList.ts
 src/models/UpdateJobPublic.ts
 src/models/UpdateLlmConfig.ts
+src/models/UpdateLlmContextPreset.ts
 src/models/UpdateMeRequest.ts
 src/models/UpdateMembership.ts
 src/models/UpdateOptionList.ts

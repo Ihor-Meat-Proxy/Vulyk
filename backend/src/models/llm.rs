@@ -85,6 +85,37 @@ fn default_extra() -> Value {
     Value::Object(Default::default())
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema, Default)]
+pub struct LlmContextSelection {
+    /// Free-text requirements (merged with resolved requirement_ids).
+    #[serde(default)]
+    pub requirements_text: String,
+    #[serde(default)]
+    pub requirement_ids: Vec<Uuid>,
+    /// Existing cases to include as examples / coverage context.
+    #[serde(default)]
+    pub case_ids: Vec<Uuid>,
+    /// Linked automation repo whose indexed files may be included.
+    pub repo_id: Option<Uuid>,
+    /// Restrict repo files to these exact paths (when non-empty, include/exclude ignored).
+    #[serde(default)]
+    pub file_paths: Vec<String>,
+    /// Path include filters (exact path or prefix ending with `/`).
+    #[serde(default)]
+    pub include_paths: Vec<String>,
+    /// Path exclude filters (exact path or prefix ending with `/`).
+    #[serde(default)]
+    pub exclude_paths: Vec<String>,
+    /// Optional BM25 query when selecting repo files without explicit paths.
+    #[serde(default)]
+    pub repo_query: Option<String>,
+    /// Uploaded project documents (text/markdown MVP).
+    #[serde(default)]
+    pub document_ids: Vec<Uuid>,
+    /// Soft token budget for assembly / preview (default 8000).
+    pub token_budget: Option<i64>,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct GenerateCasesRequest {
     /// Free-text requirements (used when requirement_ids is empty).
@@ -92,6 +123,24 @@ pub struct GenerateCasesRequest {
     pub requirements_text: String,
     #[serde(default)]
     pub requirement_ids: Vec<Uuid>,
+    /// Existing cases to include as context (#245).
+    #[serde(default)]
+    pub case_ids: Vec<Uuid>,
+    /// Linked automation repo for indexed file context (#245).
+    pub repo_id: Option<Uuid>,
+    #[serde(default)]
+    pub file_paths: Vec<String>,
+    #[serde(default)]
+    pub include_paths: Vec<String>,
+    #[serde(default)]
+    pub exclude_paths: Vec<String>,
+    #[serde(default)]
+    pub repo_query: Option<String>,
+    /// Uploaded project document ids (#245).
+    #[serde(default)]
+    pub document_ids: Vec<Uuid>,
+    /// Soft token budget when assembling context (default 8000).
+    pub token_budget: Option<i64>,
     #[serde(default = "default_count")]
     pub count: u32,
     pub suite_id: Option<Uuid>,
@@ -101,8 +150,112 @@ pub struct GenerateCasesRequest {
     pub config_id: Option<Uuid>,
 }
 
+impl GenerateCasesRequest {
+    pub fn context_selection(&self) -> LlmContextSelection {
+        LlmContextSelection {
+            requirements_text: self.requirements_text.clone(),
+            requirement_ids: self.requirement_ids.clone(),
+            case_ids: self.case_ids.clone(),
+            repo_id: self.repo_id,
+            file_paths: self.file_paths.clone(),
+            include_paths: self.include_paths.clone(),
+            exclude_paths: self.exclude_paths.clone(),
+            repo_query: self.repo_query.clone(),
+            document_ids: self.document_ids.clone(),
+            token_budget: self.token_budget,
+        }
+    }
+}
+
 fn default_count() -> u32 {
     3
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum LlmContextItemKind {
+    RequirementsText,
+    Requirement,
+    Case,
+    RepoFile,
+    Document,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct LlmContextPreviewItem {
+    pub kind: LlmContextItemKind,
+    /// Requirement / case / document UUID when applicable.
+    pub id: Option<Uuid>,
+    /// Repo file path or document/requirement/case label.
+    pub path: Option<String>,
+    pub title: Option<String>,
+    pub approx_tokens: i64,
+    pub selected: bool,
+    /// True when content was truncated to fit caps / budget.
+    #[serde(default)]
+    pub truncated: bool,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct LlmContextPreviewResponse {
+    pub items: Vec<LlmContextPreviewItem>,
+    pub total_approx_tokens: i64,
+    pub selected_approx_tokens: i64,
+    pub token_budget: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, sqlx::FromRow)]
+pub struct LlmContextPreset {
+    pub id: Uuid,
+    pub project_id: Uuid,
+    pub name: String,
+    #[schema(value_type = Object)]
+    pub payload: Value,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub created_by: Option<Uuid>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct CreateLlmContextPreset {
+    pub name: String,
+    /// Stored selection (same shape as context-preview / generate-cases context fields).
+    #[schema(value_type = Object)]
+    pub payload: Value,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct UpdateLlmContextPreset {
+    pub name: Option<String>,
+    #[schema(value_type = Object)]
+    pub payload: Option<Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, sqlx::FromRow)]
+pub struct ProjectDocument {
+    pub id: Uuid,
+    pub project_id: Uuid,
+    pub name: String,
+    pub content_type: String,
+    /// Omitted from list responses when empty; always present on create/get.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub content: String,
+    pub size_bytes: i32,
+    pub created_at: DateTime<Utc>,
+    pub created_by: Option<Uuid>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct CreateProjectDocument {
+    pub name: String,
+    /// `text/plain` or `text/markdown` (aliases accepted).
+    #[serde(default = "default_doc_content_type")]
+    pub content_type: String,
+    pub content: String,
+}
+
+fn default_doc_content_type() -> String {
+    "text/plain".into()
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]

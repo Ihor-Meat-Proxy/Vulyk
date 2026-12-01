@@ -34,6 +34,7 @@ import io.github.vulyk.client.model.ChatConfirmResponse;
 import io.github.vulyk.client.model.ChatProposeRequest;
 import io.github.vulyk.client.model.ChatProposeResponse;
 import io.github.vulyk.client.model.CreateLlmConfig;
+import io.github.vulyk.client.model.CreateLlmContextPreset;
 import io.github.vulyk.client.model.DiffPreviewRequest;
 import io.github.vulyk.client.model.DiffPreviewResponse;
 import io.github.vulyk.client.model.GenerateCasesFromDiffRequest;
@@ -43,9 +44,14 @@ import io.github.vulyk.client.model.GenerateCasesResponse;
 import io.github.vulyk.client.model.GenerateCodeRequest;
 import io.github.vulyk.client.model.GenerateCodeResponse;
 import io.github.vulyk.client.model.LlmConfigPublic;
+import io.github.vulyk.client.model.LlmContextPreset;
+import io.github.vulyk.client.model.LlmContextPreviewResponse;
+import io.github.vulyk.client.model.LlmContextSelection;
+import io.github.vulyk.client.model.ProblemDetails;
 import io.github.vulyk.client.model.ProviderKindInfo;
 import java.util.UUID;
 import io.github.vulyk.client.model.UpdateLlmConfig;
+import io.github.vulyk.client.model.UpdateLlmContextPreset;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -502,6 +508,143 @@ public class LlmApi {
         return localVarCall;
     }
     /**
+     * Build call for contextPreview
+     * @param projectId Project id (required)
+     * @param llmContextSelection  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call contextPreviewCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull LlmContextSelection llmContextSelection, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = llmContextSelection;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/llm/context-preview"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call contextPreviewValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull LlmContextSelection llmContextSelection, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling contextPreview(Async)");
+        }
+
+        // verify the required parameter 'llmContextSelection' is set
+        if (llmContextSelection == null) {
+            throw new ApiException("Missing the required parameter 'llmContextSelection' when calling contextPreview(Async)");
+        }
+
+        return contextPreviewCall(projectId, llmContextSelection, _callback);
+
+    }
+
+    /**
+     * Context preview
+     * 
+     * @param projectId Project id (required)
+     * @param llmContextSelection  (required)
+     * @return LlmContextPreviewResponse
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public LlmContextPreviewResponse contextPreview(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull LlmContextSelection llmContextSelection) throws ApiException {
+        ApiResponse<LlmContextPreviewResponse> localVarResp = contextPreviewWithHttpInfo(projectId, llmContextSelection);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Context preview
+     * 
+     * @param projectId Project id (required)
+     * @param llmContextSelection  (required)
+     * @return ApiResponse&lt;LlmContextPreviewResponse&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<LlmContextPreviewResponse> contextPreviewWithHttpInfo(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull LlmContextSelection llmContextSelection) throws ApiException {
+        okhttp3.Call localVarCall = contextPreviewValidateBeforeCall(projectId, llmContextSelection, null);
+        Type localVarReturnType = new TypeToken<LlmContextPreviewResponse>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Context preview (asynchronously)
+     * 
+     * @param projectId Project id (required)
+     * @param llmContextSelection  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call contextPreviewAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull LlmContextSelection llmContextSelection, final ApiCallback<LlmContextPreviewResponse> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = contextPreviewValidateBeforeCall(projectId, llmContextSelection, _callback);
+        Type localVarReturnType = new TypeToken<LlmContextPreviewResponse>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
      * Build call for createConfig
      * @param projectId Project id (required)
      * @param createLlmConfig  (required)
@@ -639,6 +782,148 @@ public class LlmApi {
         return localVarCall;
     }
     /**
+     * Build call for createContextPreset
+     * @param projectId  (required)
+     * @param createLlmContextPreset  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+        <tr><td> 409 </td><td> Conflict (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call createContextPresetCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull CreateLlmContextPreset createLlmContextPreset, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = createLlmContextPreset;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/llm/context-presets"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json",
+            "application/problem+json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call createContextPresetValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull CreateLlmContextPreset createLlmContextPreset, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling createContextPreset(Async)");
+        }
+
+        // verify the required parameter 'createLlmContextPreset' is set
+        if (createLlmContextPreset == null) {
+            throw new ApiException("Missing the required parameter 'createLlmContextPreset' when calling createContextPreset(Async)");
+        }
+
+        return createContextPresetCall(projectId, createLlmContextPreset, _callback);
+
+    }
+
+    /**
+     * Create context preset
+     * 
+     * @param projectId  (required)
+     * @param createLlmContextPreset  (required)
+     * @return LlmContextPreset
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+        <tr><td> 409 </td><td> Conflict (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public LlmContextPreset createContextPreset(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull CreateLlmContextPreset createLlmContextPreset) throws ApiException {
+        ApiResponse<LlmContextPreset> localVarResp = createContextPresetWithHttpInfo(projectId, createLlmContextPreset);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Create context preset
+     * 
+     * @param projectId  (required)
+     * @param createLlmContextPreset  (required)
+     * @return ApiResponse&lt;LlmContextPreset&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+        <tr><td> 409 </td><td> Conflict (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<LlmContextPreset> createContextPresetWithHttpInfo(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull CreateLlmContextPreset createLlmContextPreset) throws ApiException {
+        okhttp3.Call localVarCall = createContextPresetValidateBeforeCall(projectId, createLlmContextPreset, null);
+        Type localVarReturnType = new TypeToken<LlmContextPreset>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Create context preset (asynchronously)
+     * 
+     * @param projectId  (required)
+     * @param createLlmContextPreset  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+        <tr><td> 409 </td><td> Conflict (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call createContextPresetAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull CreateLlmContextPreset createLlmContextPreset, final ApiCallback<LlmContextPreset> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = createContextPresetValidateBeforeCall(projectId, createLlmContextPreset, _callback);
+        Type localVarReturnType = new TypeToken<LlmContextPreset>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
      * Build call for deleteConfig
      * @param projectId Project id (required)
      * @param configId Config id (required)
@@ -767,6 +1052,138 @@ public class LlmApi {
     public okhttp3.Call deleteConfigAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID configId, final ApiCallback<Void> _callback) throws ApiException {
 
         okhttp3.Call localVarCall = deleteConfigValidateBeforeCall(projectId, configId, _callback);
+        localVarApiClient.executeAsync(localVarCall, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for deleteContextPreset
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 204 </td><td> Deleted </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call deleteContextPresetCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()))
+            .replace("{" + "preset_id" + "}", localVarApiClient.escapeString(presetId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "DELETE", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call deleteContextPresetValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling deleteContextPreset(Async)");
+        }
+
+        // verify the required parameter 'presetId' is set
+        if (presetId == null) {
+            throw new ApiException("Missing the required parameter 'presetId' when calling deleteContextPreset(Async)");
+        }
+
+        return deleteContextPresetCall(projectId, presetId, _callback);
+
+    }
+
+    /**
+     * Delete context preset
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 204 </td><td> Deleted </td><td>  -  </td></tr>
+     </table>
+     */
+    public void deleteContextPreset(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId) throws ApiException {
+        deleteContextPresetWithHttpInfo(projectId, presetId);
+    }
+
+    /**
+     * Delete context preset
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @return ApiResponse&lt;Void&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 204 </td><td> Deleted </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<Void> deleteContextPresetWithHttpInfo(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId) throws ApiException {
+        okhttp3.Call localVarCall = deleteContextPresetValidateBeforeCall(projectId, presetId, null);
+        return localVarApiClient.execute(localVarCall);
+    }
+
+    /**
+     * Delete context preset (asynchronously)
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 204 </td><td> Deleted </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call deleteContextPresetAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, final ApiCallback<Void> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = deleteContextPresetValidateBeforeCall(projectId, presetId, _callback);
         localVarApiClient.executeAsync(localVarCall, _callback);
         return localVarCall;
     }
@@ -1456,6 +1873,143 @@ public class LlmApi {
         return localVarCall;
     }
     /**
+     * Build call for getContextPreset
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call getContextPresetCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()))
+            .replace("{" + "preset_id" + "}", localVarApiClient.escapeString(presetId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call getContextPresetValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling getContextPreset(Async)");
+        }
+
+        // verify the required parameter 'presetId' is set
+        if (presetId == null) {
+            throw new ApiException("Missing the required parameter 'presetId' when calling getContextPreset(Async)");
+        }
+
+        return getContextPresetCall(projectId, presetId, _callback);
+
+    }
+
+    /**
+     * Get context preset
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @return LlmContextPreset
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public LlmContextPreset getContextPreset(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId) throws ApiException {
+        ApiResponse<LlmContextPreset> localVarResp = getContextPresetWithHttpInfo(projectId, presetId);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Get context preset
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @return ApiResponse&lt;LlmContextPreset&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<LlmContextPreset> getContextPresetWithHttpInfo(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId) throws ApiException {
+        okhttp3.Call localVarCall = getContextPresetValidateBeforeCall(projectId, presetId, null);
+        Type localVarReturnType = new TypeToken<LlmContextPreset>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Get context preset (asynchronously)
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call getContextPresetAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, final ApiCallback<LlmContextPreset> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = getContextPresetValidateBeforeCall(projectId, presetId, _callback);
+        Type localVarReturnType = new TypeToken<LlmContextPreset>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
      * Build call for listChatTools
      * @param _callback Callback for upload/download progress
      * @return Call to execute
@@ -1691,6 +2245,133 @@ public class LlmApi {
 
         okhttp3.Call localVarCall = listConfigsValidateBeforeCall(projectId, _callback);
         Type localVarReturnType = new TypeToken<List<LlmConfigPublic>>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for listContextPresets
+     * @param projectId  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call listContextPresetsCall(@javax.annotation.Nonnull UUID projectId, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/llm/context-presets"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call listContextPresetsValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling listContextPresets(Async)");
+        }
+
+        return listContextPresetsCall(projectId, _callback);
+
+    }
+
+    /**
+     * List context presets
+     * 
+     * @param projectId  (required)
+     * @return List&lt;LlmContextPreset&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public List<LlmContextPreset> listContextPresets(@javax.annotation.Nonnull UUID projectId) throws ApiException {
+        ApiResponse<List<LlmContextPreset>> localVarResp = listContextPresetsWithHttpInfo(projectId);
+        return localVarResp.getData();
+    }
+
+    /**
+     * List context presets
+     * 
+     * @param projectId  (required)
+     * @return ApiResponse&lt;List&lt;LlmContextPreset&gt;&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<List<LlmContextPreset>> listContextPresetsWithHttpInfo(@javax.annotation.Nonnull UUID projectId) throws ApiException {
+        okhttp3.Call localVarCall = listContextPresetsValidateBeforeCall(projectId, null);
+        Type localVarReturnType = new TypeToken<List<LlmContextPreset>>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * List context presets (asynchronously)
+     * 
+     * @param projectId  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call listContextPresetsAsync(@javax.annotation.Nonnull UUID projectId, final ApiCallback<List<LlmContextPreset>> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = listContextPresetsValidateBeforeCall(projectId, _callback);
+        Type localVarReturnType = new TypeToken<List<LlmContextPreset>>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }
@@ -1955,6 +2636,158 @@ public class LlmApi {
 
         okhttp3.Call localVarCall = updateConfigValidateBeforeCall(projectId, configId, updateLlmConfig, _callback);
         Type localVarReturnType = new TypeToken<LlmConfigPublic>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for updateContextPreset
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @param updateLlmContextPreset  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+        <tr><td> 409 </td><td> Conflict (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call updateContextPresetCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, @javax.annotation.Nonnull UpdateLlmContextPreset updateLlmContextPreset, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = updateLlmContextPreset;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()))
+            .replace("{" + "preset_id" + "}", localVarApiClient.escapeString(presetId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json",
+            "application/problem+json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "PUT", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call updateContextPresetValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, @javax.annotation.Nonnull UpdateLlmContextPreset updateLlmContextPreset, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling updateContextPreset(Async)");
+        }
+
+        // verify the required parameter 'presetId' is set
+        if (presetId == null) {
+            throw new ApiException("Missing the required parameter 'presetId' when calling updateContextPreset(Async)");
+        }
+
+        // verify the required parameter 'updateLlmContextPreset' is set
+        if (updateLlmContextPreset == null) {
+            throw new ApiException("Missing the required parameter 'updateLlmContextPreset' when calling updateContextPreset(Async)");
+        }
+
+        return updateContextPresetCall(projectId, presetId, updateLlmContextPreset, _callback);
+
+    }
+
+    /**
+     * Update context preset
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @param updateLlmContextPreset  (required)
+     * @return LlmContextPreset
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+        <tr><td> 409 </td><td> Conflict (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public LlmContextPreset updateContextPreset(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, @javax.annotation.Nonnull UpdateLlmContextPreset updateLlmContextPreset) throws ApiException {
+        ApiResponse<LlmContextPreset> localVarResp = updateContextPresetWithHttpInfo(projectId, presetId, updateLlmContextPreset);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Update context preset
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @param updateLlmContextPreset  (required)
+     * @return ApiResponse&lt;LlmContextPreset&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+        <tr><td> 409 </td><td> Conflict (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<LlmContextPreset> updateContextPresetWithHttpInfo(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, @javax.annotation.Nonnull UpdateLlmContextPreset updateLlmContextPreset) throws ApiException {
+        okhttp3.Call localVarCall = updateContextPresetValidateBeforeCall(projectId, presetId, updateLlmContextPreset, null);
+        Type localVarReturnType = new TypeToken<LlmContextPreset>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Update context preset (asynchronously)
+     * 
+     * @param projectId  (required)
+     * @param presetId  (required)
+     * @param updateLlmContextPreset  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+        <tr><td> 409 </td><td> Conflict (RFC 9457 problem+json) </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call updateContextPresetAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull UUID presetId, @javax.annotation.Nonnull UpdateLlmContextPreset updateLlmContextPreset, final ApiCallback<LlmContextPreset> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = updateContextPresetValidateBeforeCall(projectId, presetId, updateLlmContextPreset, _callback);
+        Type localVarReturnType = new TypeToken<LlmContextPreset>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

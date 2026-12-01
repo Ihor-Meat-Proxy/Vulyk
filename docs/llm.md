@@ -2,7 +2,7 @@
 
 Vulyk can call local and cloud LLMs to:
 
-1. **Generate test cases** from requirements text, linked requirements, or a **PR/branch diff**  
+1. **Generate test cases** from requirements text, linked requirements, selected cases / repo files / uploaded docs, or a **PR/branch diff**  
 2. **Generate automation** (Playwright or pytest) from existing cases  
 3. **Chat with your tests** — project-scoped Q&A, plus propose/create cases and requirements after confirmation  
 
@@ -23,7 +23,10 @@ Configure per project under gear → **Admin settings** → **LLM providers**, o
 
 - `GET /api/v1/llm/providers`
 - `CRUD /api/v1/projects/{id}/llm/configs`
-- `POST /api/v1/projects/{id}/llm/generate-cases`
+- `POST /api/v1/projects/{id}/llm/generate-cases` — accepts optional `case_ids`, `repo_id` + path filters / `file_paths`, `document_ids`, `token_budget` in addition to `requirements_text` / `requirement_ids`
+- `POST /api/v1/projects/{id}/llm/context-preview` — resolve the same selection into ordered chunks with approximate tokens vs budget (`selected` flags)
+- `CRUD /api/v1/projects/{id}/llm/context-presets` — save/load named selection payloads per project
+- `CRUD /api/v1/projects/{id}/documents` — MVP project documents (**text/plain** / **text/markdown** only; content stored in `project_documents`, not the attachments table)
 - `POST /api/v1/projects/{id}/llm/diff-preview` — list changed files + token budget for a PR/branch
 - `POST /api/v1/projects/{id}/llm/generate-cases-from-diff` — generate drafts from a selected diff
 - `GET /api/v1/automation-repos/{id}/pulls` — open PRs/MRs (GitHub, GitLab, Forgejo/Gitea)
@@ -32,6 +35,18 @@ Configure per project under gear → **Admin settings** → **LLM providers**, o
 - `POST /api/v1/projects/{id}/llm/chat` — Q&A **or** propose cases/requirements (JSON-schema / tool fallback)
 - `POST /api/v1/projects/{id}/llm/chat/confirm` — persist an edited proposal (RBAC gated)
 - `GET /api/v1/llm/chat-tools` — tool catalog (`list_folders`, `search_cases`, `propose_test_cases`, `propose_requirements`)
+
+### Context selection (#245)
+
+`services::llm_context` assembles an ordered prompt from:
+
+1. Free-text requirements  
+2. Linked requirements (title / description / acceptance criteria)  
+3. Existing cases (key / title / steps, capped and truncated)  
+4. Automation-repo indexed files (`file_paths`, include/exclude prefixes, or BM25 `retrieve_context` when only `repo_id` is set)  
+5. Uploaded project documents  
+
+Whitespace-split approximate tokens feed a soft budget (default 8000), matching diff-preview. Auth is `llm_assist` (same as generate-cases). UI picker for this flow is a follow-up.
 
 ## Resolution order
 

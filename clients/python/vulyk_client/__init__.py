@@ -30,6 +30,7 @@ __all__ = [
     "ConfigurationsApi",
     "CustomFieldsApi",
     "DatasetsApi",
+    "DocumentsApi",
     "ExecutionsApi",
     "ImportsApi",
     "IngestApi",
@@ -190,6 +191,7 @@ __all__ = [
     "CreateInviteResponse",
     "CreateIteration",
     "CreateLlmConfig",
+    "CreateLlmContextPreset",
     "CreateOptionList",
     "CreateOptionListItem",
     "CreateOutboundWebhook",
@@ -198,6 +200,7 @@ __all__ = [
     "CreateProject",
     "CreateProjectCiToken",
     "CreateProjectCiTokenResponse",
+    "CreateProjectDocument",
     "CreateRequirement",
     "CreateRequirementFolder",
     "CreateResult",
@@ -268,6 +271,11 @@ __all__ = [
     "LinkCaseRequirement",
     "ListBranchesBody",
     "LlmConfigPublic",
+    "LlmContextItemKind",
+    "LlmContextPreset",
+    "LlmContextPreviewItem",
+    "LlmContextPreviewResponse",
+    "LlmContextSelection",
     "LoginRequest",
     "ManualBackupRequest",
     "Membership",
@@ -307,6 +315,7 @@ __all__ = [
     "Project",
     "ProjectCiTokenPublic",
     "ProjectDashboard",
+    "ProjectDocument",
     "ProjectRole",
     "ProposedCaseDraft",
     "ProposedLinkDraft",
@@ -405,6 +414,7 @@ __all__ = [
     "UpdateJobList",
     "UpdateJobPublic",
     "UpdateLlmConfig",
+    "UpdateLlmContextPreset",
     "UpdateMeRequest",
     "UpdateMembership",
     "UpdateOptionList",
@@ -451,6 +461,7 @@ from vulyk_client.api.config_api import ConfigApi as ConfigApi
 from vulyk_client.api.configurations_api import ConfigurationsApi as ConfigurationsApi
 from vulyk_client.api.custom_fields_api import CustomFieldsApi as CustomFieldsApi
 from vulyk_client.api.datasets_api import DatasetsApi as DatasetsApi
+from vulyk_client.api.documents_api import DocumentsApi as DocumentsApi
 from vulyk_client.api.executions_api import ExecutionsApi as ExecutionsApi
 from vulyk_client.api.imports_api import ImportsApi as ImportsApi
 from vulyk_client.api.ingest_api import IngestApi as IngestApi
@@ -615,6 +626,7 @@ from vulyk_client.models.create_invite_request import CreateInviteRequest as Cre
 from vulyk_client.models.create_invite_response import CreateInviteResponse as CreateInviteResponse
 from vulyk_client.models.create_iteration import CreateIteration as CreateIteration
 from vulyk_client.models.create_llm_config import CreateLlmConfig as CreateLlmConfig
+from vulyk_client.models.create_llm_context_preset import CreateLlmContextPreset as CreateLlmContextPreset
 from vulyk_client.models.create_option_list import CreateOptionList as CreateOptionList
 from vulyk_client.models.create_option_list_item import CreateOptionListItem as CreateOptionListItem
 from vulyk_client.models.create_outbound_webhook import CreateOutboundWebhook as CreateOutboundWebhook
@@ -623,6 +635,7 @@ from vulyk_client.models.create_plan import CreatePlan as CreatePlan
 from vulyk_client.models.create_project import CreateProject as CreateProject
 from vulyk_client.models.create_project_ci_token import CreateProjectCiToken as CreateProjectCiToken
 from vulyk_client.models.create_project_ci_token_response import CreateProjectCiTokenResponse as CreateProjectCiTokenResponse
+from vulyk_client.models.create_project_document import CreateProjectDocument as CreateProjectDocument
 from vulyk_client.models.create_requirement import CreateRequirement as CreateRequirement
 from vulyk_client.models.create_requirement_folder import CreateRequirementFolder as CreateRequirementFolder
 from vulyk_client.models.create_result import CreateResult as CreateResult
@@ -693,6 +706,11 @@ from vulyk_client.models.legacy_error_detail import LegacyErrorDetail as LegacyE
 from vulyk_client.models.link_case_requirement import LinkCaseRequirement as LinkCaseRequirement
 from vulyk_client.models.list_branches_body import ListBranchesBody as ListBranchesBody
 from vulyk_client.models.llm_config_public import LlmConfigPublic as LlmConfigPublic
+from vulyk_client.models.llm_context_item_kind import LlmContextItemKind as LlmContextItemKind
+from vulyk_client.models.llm_context_preset import LlmContextPreset as LlmContextPreset
+from vulyk_client.models.llm_context_preview_item import LlmContextPreviewItem as LlmContextPreviewItem
+from vulyk_client.models.llm_context_preview_response import LlmContextPreviewResponse as LlmContextPreviewResponse
+from vulyk_client.models.llm_context_selection import LlmContextSelection as LlmContextSelection
 from vulyk_client.models.login_request import LoginRequest as LoginRequest
 from vulyk_client.models.manual_backup_request import ManualBackupRequest as ManualBackupRequest
 from vulyk_client.models.membership import Membership as Membership
@@ -732,6 +750,7 @@ from vulyk_client.models.problem_details import ProblemDetails as ProblemDetails
 from vulyk_client.models.project import Project as Project
 from vulyk_client.models.project_ci_token_public import ProjectCiTokenPublic as ProjectCiTokenPublic
 from vulyk_client.models.project_dashboard import ProjectDashboard as ProjectDashboard
+from vulyk_client.models.project_document import ProjectDocument as ProjectDocument
 from vulyk_client.models.project_role import ProjectRole as ProjectRole
 from vulyk_client.models.proposed_case_draft import ProposedCaseDraft as ProposedCaseDraft
 from vulyk_client.models.proposed_link_draft import ProposedLinkDraft as ProposedLinkDraft
@@ -830,6 +849,7 @@ from vulyk_client.models.update_iteration import UpdateIteration as UpdateIterat
 from vulyk_client.models.update_job_list import UpdateJobList as UpdateJobList
 from vulyk_client.models.update_job_public import UpdateJobPublic as UpdateJobPublic
 from vulyk_client.models.update_llm_config import UpdateLlmConfig as UpdateLlmConfig
+from vulyk_client.models.update_llm_context_preset import UpdateLlmContextPreset as UpdateLlmContextPreset
 from vulyk_client.models.update_me_request import UpdateMeRequest as UpdateMeRequest
 from vulyk_client.models.update_membership import UpdateMembership as UpdateMembership
 from vulyk_client.models.update_option_list import UpdateOptionList as UpdateOptionList
