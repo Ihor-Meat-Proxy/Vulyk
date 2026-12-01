@@ -15,6 +15,7 @@ COMMENT ON COLUMN users.mfa_totp_pending_ct IS 'AES-GCM ciphertext of pending se
 CREATE TABLE IF NOT EXISTS user_mfa_recovery_codes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    -- Argon2id PHC string (same hasher as passwords); salted, not lookup-by-hash.
     code_hash TEXT NOT NULL,
     used_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

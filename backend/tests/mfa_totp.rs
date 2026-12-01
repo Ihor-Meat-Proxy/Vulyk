@@ -160,3 +160,75 @@ async fn totp_enroll_then_login_requires_mfa_and_verify() {
         .expect("verify json");
     assert!(verified["token"].as_str().is_some());
 }
+
+#[tokio::test]
+async fn recovery_code_completes_mfa_challenge() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skip: DATABASE_URL unset");
+        return;
+    }
+    let (base, pool) = spawn_app().await;
+    let client = reqwest::Client::new();
+    let email = unique_email("mfa-recovery");
+    let password = test_password();
+    insert_user(&pool, &email, &password).await;
+
+    let token = login_token(&client, &base, &email, &password).await;
+    let setup: Value = client
+        .post(format!("{base}/api/v1/auth/mfa/totp/setup"))
+        .bearer_auth(&token)
+        .send()
+        .await
+        .expect("setup")
+        .error_for_status()
+        .expect("setup ok")
+        .json()
+        .await
+        .expect("setup json");
+    let secret =
+        totp::secret_from_base32(setup["secret"].as_str().expect("secret")).expect("decode secret");
+    let code = totp::code_at(&secret, chrono::Utc::now().timestamp() as u64).expect("code");
+    let confirm: Value = client
+        .post(format!("{base}/api/v1/auth/mfa/totp/confirm"))
+        .bearer_auth(&token)
+        .json(&serde_json::json!({ "code": code }))
+        .send()
+        .await
+        .expect("confirm")
+        .error_for_status()
+        .expect("confirm ok")
+        .json()
+        .await
+        .expect("confirm json");
+    let recovery = confirm["recovery_codes"][0]
+        .as_str()
+        .expect("recovery code")
+        .to_string();
+
+    let challenge: Value = client
+        .post(format!("{base}/api/v1/auth/login"))
+        .json(&serde_json::json!({ "email": email, "password": password }))
+        .send()
+        .await
+        .expect("login mfa")
+        .json()
+        .await
+        .expect("challenge json");
+    let mfa_token = challenge["mfa_token"].as_str().expect("mfa_token");
+
+    let verified: Value = client
+        .post(format!("{base}/api/v1/auth/mfa/verify"))
+        .json(&serde_json::json!({
+            "mfa_token": mfa_token,
+            "code": recovery
+        }))
+        .send()
+        .await
+        .expect("verify recovery")
+        .error_for_status()
+        .expect("verify recovery ok")
+        .json()
+        .await
+        .expect("verify json");
+    assert!(verified["token"].as_str().is_some());
+}

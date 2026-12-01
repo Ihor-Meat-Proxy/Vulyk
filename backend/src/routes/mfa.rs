@@ -12,8 +12,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use crate::auth::{hash_secret, totp, verify_password_async, RequireAuth};
-use crate::crypto::hash_token;
+use crate::auth::{hash_password_async, hash_secret, totp, verify_password_async, RequireAuth};
 use crate::error::{AppError, AppResult};
 use crate::routes::AppState;
 use crate::settings;
@@ -204,12 +203,14 @@ pub async fn totp_confirm(
         .execute(&mut *tx)
         .await?;
     for code in &recovery_codes {
+        // Argon2id (same as passwords) — recovery codes are low-entropy secrets.
+        let code_hash = hash_password_async(code.clone()).await?;
         sqlx::query(
             r#"INSERT INTO user_mfa_recovery_codes (user_id, code_hash)
                VALUES ($1, $2)"#,
         )
         .bind(auth.user.id)
-        .bind(hash_token(code))
+        .bind(&code_hash)
         .execute(&mut *tx)
         .await?;
     }
@@ -406,21 +407,27 @@ pub async fn user_mfa_enabled(state: &AppState, user_id: Uuid) -> AppResult<bool
 }
 
 async fn consume_recovery_code(state: &AppState, user_id: Uuid, code: &str) -> AppResult<bool> {
-    let trimmed = code.trim();
+    let trimmed = code.trim().to_string();
     if trimmed.is_empty() {
         return Ok(false);
     }
-    let code_hash = hash_token(trimmed);
-    let id: Option<Uuid> = sqlx::query_scalar(
-        r#"SELECT id FROM user_mfa_recovery_codes
-           WHERE user_id = $1 AND code_hash = $2 AND used_at IS NULL
-           LIMIT 1"#,
+    // Argon2 hashes are salted — look up unused codes and verify offline.
+    let rows: Vec<(Uuid, String)> = sqlx::query_as(
+        r#"SELECT id, code_hash FROM user_mfa_recovery_codes
+           WHERE user_id = $1 AND used_at IS NULL"#,
     )
     .bind(user_id)
-    .bind(&code_hash)
-    .fetch_optional(&state.pool)
+    .fetch_all(&state.pool)
     .await?;
-    let Some(id) = id else {
+
+    let mut matched_id: Option<Uuid> = None;
+    for (id, stored_hash) in rows {
+        if verify_password_async(trimmed.clone(), stored_hash).await? {
+            matched_id = Some(id);
+            break;
+        }
+    }
+    let Some(id) = matched_id else {
         return Ok(false);
     };
     let updated = sqlx::query(
