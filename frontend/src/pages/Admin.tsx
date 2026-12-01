@@ -40,6 +40,7 @@ import {
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
 import { formatTimestamp, normalizeTimeZone } from '../timezone'
 import { getStoredToken } from '../token'
+import { AuditPanel } from './admin/AuditPanel'
 import { BackupsPanel } from './admin/BackupsPanel'
 import { CustomFieldsPanel } from './admin/CustomFieldsPanel'
 import { ExportConfigPanel } from './admin/ExportConfigPanel'
@@ -62,6 +63,7 @@ type Tab =
   | 'lists'
   | 'customFields'
   | 'exportConfig'
+  | 'audit'
 
 /** Maps admin tab ids → Playwright test ids. */
 const ADMIN_TAB_TEST_IDS: Record<Tab, string> = {
@@ -79,6 +81,7 @@ const ADMIN_TAB_TEST_IDS: Record<Tab, string> = {
   lists: TestIds.adminTabLists,
   customFields: TestIds.adminTabCustomFields,
   exportConfig: TestIds.adminTabConfig,
+  audit: TestIds.adminTabAudit,
 }
 
 type Props = {
@@ -122,6 +125,7 @@ export function Admin({ projects, project, onProjectsChanged }: Props) {
       list.push({ id: 'lists', label: t('admin.lists') })
       list.push({ id: 'customFields', label: t('admin.customFields') })
       list.push({ id: 'exportConfig', label: t('admin.exportConfig') })
+      list.push({ id: 'audit', label: t('admin.audit') })
     }
     if (isSystemAdmin || canAutomationRepo) {
       list.push({ id: 'integrations', label: t('admin.integrations') })
@@ -305,6 +309,9 @@ export function Admin({ projects, project, onProjectsChanged }: Props) {
       )}
       {tab === 'exportConfig' && isSystemAdmin && (
         <ExportConfigPanel projects={projects} onError={setError} />
+      )}
+      {tab === 'audit' && isSystemAdmin && (
+        <AuditPanel users={users} onError={setError} />
       )}
     </div>
   )

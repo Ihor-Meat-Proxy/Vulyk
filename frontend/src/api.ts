@@ -1181,6 +1181,28 @@ export type CreateInviteResponse = {
   token: string
 }
 
+/** One row from `audit_events` (operator / security trail). */
+export type AuditEvent = {
+  id: string
+  actor_user_id: string | null
+  action: string
+  resource_type: string | null
+  resource_id: string | null
+  details: unknown
+  created_at: string
+}
+
+export type ListAuditEventsParams = {
+  action?: string
+  actor_user_id?: string
+  resource_type?: string
+  resource_id?: string
+  since?: string
+  until?: string
+  limit?: number
+  offset?: number
+}
+
 export type ProjectRole =
   | 'admin'
   | 'test_architect'
@@ -2219,6 +2241,24 @@ export const api = {
     }),
   revokeInvite: (id: string) =>
     request<void>(`/api/v1/admin/invites/${id}`, { method: 'DELETE' }),
+
+  listAuditEvents: (params: ListAuditEventsParams = {}) => {
+    const qs = new URLSearchParams()
+    if (params.action?.trim()) qs.set('action', params.action.trim())
+    if (params.actor_user_id?.trim())
+      qs.set('actor_user_id', params.actor_user_id.trim())
+    if (params.resource_type?.trim())
+      qs.set('resource_type', params.resource_type.trim())
+    if (params.resource_id?.trim())
+      qs.set('resource_id', params.resource_id.trim())
+    if (params.since?.trim()) qs.set('since', params.since.trim())
+    if (params.until?.trim()) qs.set('until', params.until.trim())
+    qs.set('limit', String(params.limit ?? 50))
+    qs.set('offset', String(params.offset ?? 0))
+    return request<Page<AuditEvent>>(
+      `/api/v1/admin/audit-events?${qs.toString()}`,
+    )
+  },
 
   listMemberships: (projectId: string) =>
     request<MembershipView[]>(`/api/v1/projects/${projectId}/memberships`),
