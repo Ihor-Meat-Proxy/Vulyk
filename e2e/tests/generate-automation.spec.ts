@@ -86,7 +86,7 @@ test('Generate page: model dropdown, case picker, stubbed LLM code', {
   ).toBeVisible()
 
   await gen.generateCode()
-  await expect(page.locator('.notice')).toContainText(/mock/i, {
+  await expect(page.locator('.notice').filter({ hasText: /mock/i })).toBeVisible({
     timeout: 20_000,
   })
   await expect(page.locator('pre.code-block')).toBeVisible()
