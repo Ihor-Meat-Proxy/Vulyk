@@ -146,6 +146,32 @@
         "type:positive",
         "defects"
       ]
+    },
+    {
+      "id": "cucumber-json-upload-format-and-gherkin-importer",
+      "key": "VUE-250",
+      "title": "cucumber JSON upload format and gherkin importer",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test bdd-gherkin.spec.ts -g \"cucumber JSON upload format and gherkin importer\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "bdd-gherkin.spec.ts",
+      "test": "cucumber JSON upload format and gherkin importer",
+      "external_key": "e2e:bdd-gherkin.spec.ts cucumber JSON upload format and gherkin importer",
+      "automation_link": "e2e/tests/bdd-gherkin.spec.ts :: cucumber JSON upload format and gherkin importer",
+      "vqa_key": "VQA-384",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "bdd",
+        "cucumber"
+      ]
     }
   ]
 }

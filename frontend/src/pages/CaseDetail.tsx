@@ -1401,6 +1401,48 @@ export function CaseDetail({
                 </div>
               )}
             </div>
+            {editing ? (
+              <div
+                className="btn-row"
+                style={{ marginBottom: '0.5rem', flexWrap: 'wrap' }}
+                role="group"
+                aria-label={t('cases.gherkinKeywords')}
+                {...testIdProps(TestIds.caseDetailGherkinKeywords)}
+              >
+                <span className="muted" style={{ fontSize: '0.85rem' }}>
+                  {t('cases.gherkinHint')}
+                </span>
+                {(['Given', 'When', 'Then', 'And', 'But'] as const).map(
+                  (kw) => (
+                    <button
+                      key={kw}
+                      type="button"
+                      className="btn secondary"
+                      onClick={() => {
+                        const idx = steps.length === 0 ? 0 : steps.length - 1
+                        if (steps.length === 0) {
+                          setSteps([{ ...emptyDraftStep(), action: `${kw} ` }])
+                          return
+                        }
+                        const next = [...steps]
+                        const cur = next[idx]
+                        const prefix = `${kw} `
+                        next[idx] = {
+                          ...cur,
+                          action: cur.action.trim()
+                            ? `${cur.action.replace(/\s*$/, '')}\n${prefix}`
+                            : prefix,
+                        }
+                        setSteps(next)
+                      }}
+                      {...testIdProps(TestIds.caseDetailGherkinKeyword)}
+                    >
+                      {kw}
+                    </button>
+                  ),
+                )}
+              </div>
+            ) : null}
             {steps.length === 0 ? (
               <p className="muted">{t('cases.noSteps')}</p>
             ) : (

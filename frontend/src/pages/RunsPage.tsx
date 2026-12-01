@@ -66,6 +66,9 @@ export function RunsPage({ projectId, suites }: Props) {
   const [creating, setCreating] = useState(false)
   const [planName, setPlanName] = useState('')
   const [uploadRunId, setUploadRunId] = useState('')
+  const [uploadFormat, setUploadFormat] = useState<'junit' | 'cucumber_json'>(
+    'junit',
+  )
   const [uploading, setUploading] = useState(false)
   const [uploadMessage, setUploadMessage] = useState<string | null>(null)
   const [abandoningId, setAbandoningId] = useState<string | null>(null)
@@ -244,14 +247,14 @@ export function RunsPage({ projectId, suites }: Props) {
     }
   }
 
-  const uploadJunit = async (file: File) => {
+  const uploadResults = async (file: File) => {
     if (!projectId || !uploadRunId) return
     setUploading(true)
     setUploadMessage(null)
     try {
       const content = await file.text()
       const result = await api.ingestRun(uploadRunId, {
-        format: 'junit',
+        format: uploadFormat,
         content,
         source: 'ui',
       })
@@ -439,7 +442,7 @@ export function RunsPage({ projectId, suites }: Props) {
 
       {canUpload && (
         <section className="panel" style={{ marginBottom: '1rem' }}>
-          <h3 style={{ marginTop: 0 }}>{t('runs.uploadJunit')}</h3>
+          <h3 style={{ marginTop: 0 }}>{t('runs.uploadResults')}</h3>
           <p className="muted" style={{ marginTop: 0 }}>
             {t('runs.uploadHelp')}{' '}
             <DocsLink to="/docs/cicd" testIdSuffix="runs-upload" />
@@ -459,15 +462,35 @@ export function RunsPage({ projectId, suites }: Props) {
                 </option>
               ))}
             </select>
+            <select
+              className="filter-input"
+              value={uploadFormat}
+              onChange={(e) =>
+                setUploadFormat(e.target.value as 'junit' | 'cucumber_json')
+              }
+              aria-label={t('a11y.uploadResultFormat')}
+              {...testIdProps(TestIds.runsUploadFormatSelect)}
+            >
+              <option value="junit">{t('runs.formatJunit')}</option>
+              <option value="cucumber_json">{t('runs.formatCucumber')}</option>
+            </select>
             <FileDropZone
-              accept=".xml,text/xml,application/xml"
+              accept={
+                uploadFormat === 'cucumber_json'
+                  ? '.json,application/json,text/json'
+                  : '.xml,text/xml,application/xml'
+              }
               disabled={!uploadRunId || uploading}
-              aria-label={t('a11y.junitXmlDropZone')}
+              aria-label={
+                uploadFormat === 'cucumber_json'
+                  ? t('a11y.cucumberJsonDropZone')
+                  : t('a11y.junitXmlDropZone')
+              }
               dropZoneTestId={TestIds.runsUploadDropZone}
               inputTestId={TestIds.runsUploadFileInput}
               onFiles={(files) => {
                 const file = files[0]
-                if (file) void uploadJunit(file)
+                if (file) void uploadResults(file)
               }}
             >
               <button
@@ -484,7 +507,9 @@ export function RunsPage({ projectId, suites }: Props) {
                 }}
                 {...testIdProps(TestIds.runsUploadChooseButton)}
               >
-                {t('runs.chooseJunitFile')}
+                {uploadFormat === 'cucumber_json'
+                  ? t('runs.chooseCucumberFile')
+                  : t('runs.chooseJunitFile')}
               </button>
             </FileDropZone>
           </div>
