@@ -8,6 +8,14 @@ use crate::models::BulkResultItem;
 
 use super::case_key::extract_case_key;
 
+/// Soft ceiling for Cucumber report bodies (DoS / CodeQL rust/unsafe-deserialization).
+const MAX_CUCUMBER_JSON_BYTES: usize = 32 * 1024 * 1024;
+const MAX_FEATURES: usize = 10_000;
+const MAX_ELEMENTS_PER_FEATURE: usize = 50_000;
+const MAX_STEPS_PER_ELEMENT: usize = 10_000;
+const MAX_TAGS: usize = 5_000;
+
+/// Lenient feature document (real Cucumber reporters emit extra keys).
 #[derive(Debug, Deserialize)]
 struct Feature {
     #[serde(default)]
@@ -68,6 +76,12 @@ struct StepResult {
 /// Parse a Cucumber JSON array (or single feature object) into bulk result items.
 /// Background elements are skipped; scenarios (and outline examples as elements) become results.
 pub fn parse_cucumber_json(content: &str) -> Result<Vec<BulkResultItem>, String> {
+    // GOOD: validate input size before deserialization (CodeQL rust/unsafe-deserialization).
+    if content.len() > MAX_CUCUMBER_JSON_BYTES {
+        return Err(format!(
+            "cucumber JSON exceeds {MAX_CUCUMBER_JSON_BYTES} bytes"
+        ));
+    }
     let trimmed = content.trim_start();
     let features: Vec<Feature> = if trimmed.starts_with('[') {
         serde_json::from_str(content).map_err(|e| format!("invalid cucumber JSON: {e}"))?
@@ -78,15 +92,32 @@ pub fn parse_cucumber_json(content: &str) -> Result<Vec<BulkResultItem>, String>
     } else {
         return Err("cucumber JSON must be an array or object".into());
     };
+    if features.len() > MAX_FEATURES {
+        return Err(format!("too many features (max {MAX_FEATURES})"));
+    }
 
     let mut out = Vec::new();
     for feature in features {
+        if feature.elements.len() > MAX_ELEMENTS_PER_FEATURE {
+            return Err(format!(
+                "too many elements (max {MAX_ELEMENTS_PER_FEATURE})"
+            ));
+        }
+        if feature.tags.len() > MAX_TAGS {
+            return Err(format!("too many tags (max {MAX_TAGS})"));
+        }
         let feature_meta = FeatureMeta {
             name: feature.name,
             uri: feature.uri,
             tags: feature.tags,
         };
         for element in feature.elements {
+            if element.steps.len() > MAX_STEPS_PER_ELEMENT {
+                return Err(format!("too many steps (max {MAX_STEPS_PER_ELEMENT})"));
+            }
+            if element.tags.len() > MAX_TAGS {
+                return Err(format!("too many tags (max {MAX_TAGS})"));
+            }
             let kind = element.element_type.to_ascii_lowercase();
             if kind == "background" {
                 continue;
@@ -117,6 +148,7 @@ fn element_to_item(feature: &FeatureMeta, element: Element) -> BulkResultItem {
         .chain(element.tags.iter())
         .map(|t| t.name.trim().to_string())
         .filter(|t| !t.is_empty())
+        .take(MAX_TAGS)
         .collect();
 
     let mut case_key = None;
@@ -303,5 +335,12 @@ mod tests {
         assert!(items[1].message.contains("expected true"));
         let steps = items[0].raw.as_ref().unwrap()["steps"].as_array().unwrap();
         assert_eq!(steps.len(), 3);
+    }
+
+    #[test]
+    fn rejects_oversized_payload() {
+        let huge = format!("[{}]", "x".repeat(MAX_CUCUMBER_JSON_BYTES));
+        let err = parse_cucumber_json(&huge).expect_err("size");
+        assert!(err.contains("exceeds"));
     }
 }
