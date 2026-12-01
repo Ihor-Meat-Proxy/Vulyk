@@ -183,19 +183,22 @@ pub async fn ensure_run_items_from_results(pool: &sqlx::PgPool, run_id: Uuid) ->
         return Ok(());
     }
 
-    let item_cases: i64 =
-        sqlx::query_scalar(r#"SELECT COUNT(*)::bigint FROM run_items WHERE run_id = $1"#)
-            .bind(run_id)
-            .fetch_one(pool)
-            .await?;
+    let item_cases: i64 = sqlx::query_scalar(
+        r#"SELECT COUNT(DISTINCT case_id)::bigint FROM run_items WHERE run_id = $1"#,
+    )
+    .bind(run_id)
+    .fetch_one(pool)
+    .await?;
     // Fast path: every matched result case already has a run_item.
     if item_cases >= result_cases {
         return Ok(());
     }
 
+    // Backfill without a dataset_row_id (CI history). Uniqueness is
+    // (run_id, case_id, dataset_row_id) NULLS NOT DISTINCT (#237).
     sqlx::query(
         r#"
-        INSERT INTO run_items (run_id, case_id, status, sort_order, comment, executed_at)
+        INSERT INTO run_items (run_id, case_id, status, sort_order, comment, executed_at, dataset_row_id)
         SELECT
             $1,
             lr.case_id,
@@ -205,7 +208,8 @@ pub async fn ensure_run_items_from_results(pool: &sqlx::PgPool, run_id: Uuid) ->
               -1
             ) + ROW_NUMBER() OVER (ORDER BY tc.key),
             COALESCE(lr.message, ''),
-            lr.executed_at
+            lr.executed_at,
+            NULL
         FROM (
             SELECT DISTINCT ON (case_id)
                    case_id, status, message, executed_at
@@ -214,7 +218,7 @@ pub async fn ensure_run_items_from_results(pool: &sqlx::PgPool, run_id: Uuid) ->
             ORDER BY case_id, executed_at DESC NULLS LAST, created_at DESC
         ) lr
         INNER JOIN test_cases tc ON tc.id = lr.case_id
-        ON CONFLICT (run_id, case_id) DO UPDATE SET
+        ON CONFLICT (run_id, case_id, dataset_row_id) DO UPDATE SET
             status = EXCLUDED.status,
             comment = CASE
                 WHEN EXCLUDED.comment <> '' THEN EXCLUDED.comment
@@ -247,7 +251,7 @@ pub async fn upsert_run_items_for_statuses(
 
     sqlx::query(
         r#"
-        INSERT INTO run_items (run_id, case_id, status, sort_order, executed_at)
+        INSERT INTO run_items (run_id, case_id, status, sort_order, executed_at, dataset_row_id)
         SELECT
             $1,
             v.id,
@@ -256,9 +260,10 @@ pub async fn upsert_run_items_for_statuses(
               (SELECT MAX(sort_order) FROM run_items WHERE run_id = $1),
               -1
             ) + ROW_NUMBER() OVER (ORDER BY v.id),
-            NOW()
+            NOW(),
+            NULL
         FROM UNNEST($2::uuid[], $3::text[]) AS v(id, status)
-        ON CONFLICT (run_id, case_id) DO UPDATE SET
+        ON CONFLICT (run_id, case_id, dataset_row_id) DO UPDATE SET
             status = EXCLUDED.status,
             executed_at = COALESCE(EXCLUDED.executed_at, run_items.executed_at),
             updated_at = NOW()
@@ -285,6 +290,7 @@ fn run_item_view_from_row(row: sqlx::postgres::PgRow) -> AppResult<RunItemView> 
             executed_at: row.try_get("executed_at")?,
             created_at: row.try_get("created_at")?,
             updated_at: row.try_get("updated_at")?,
+            dataset_row_id: row.try_get("dataset_row_id")?,
         },
         case_key: row.try_get("case_key")?,
         case_title: row.try_get("case_title")?,
@@ -294,7 +300,7 @@ fn run_item_view_from_row(row: sqlx::postgres::PgRow) -> AppResult<RunItemView> 
 
 const RUN_ITEM_SELECT: &str = r#"SELECT
              ri.id, ri.run_id, ri.case_id, ri.assignee, ri.status, ri.sort_order,
-             ri.comment, ri.executed_at, ri.created_at, ri.updated_at,
+             ri.comment, ri.executed_at, ri.created_at, ri.updated_at, ri.dataset_row_id,
              tc.key AS case_key, tc.title AS case_title, tc.priority AS case_priority
            FROM run_items ri
            INNER JOIN test_cases tc ON tc.id = ri.case_id

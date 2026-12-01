@@ -728,9 +728,9 @@ pub async fn run_in_ci(
         .await?;
         if let Some(cid) = case_id {
             if let Err(e) = sqlx::query(
-                r#"INSERT INTO run_items (run_id, case_id, status)
-                   VALUES ($1, $2, 'Untested')
-                   ON CONFLICT (run_id, case_id) DO NOTHING"#,
+                r#"INSERT INTO run_items (run_id, case_id, status, dataset_row_id)
+                   VALUES ($1, $2, 'Untested', NULL)
+                   ON CONFLICT (run_id, case_id, dataset_row_id) DO NOTHING"#,
             )
             .bind(run.id)
             .bind(cid)

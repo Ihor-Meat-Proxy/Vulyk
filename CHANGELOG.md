@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Datasets / data-driven tests (API)** — project-scoped datasets with
+  parameters and rows under `/api/v1/projects/{project_id}/datasets`; bind via
+  `PUT`/`DELETE` `.../cases/{case_id}/dataset`. Creating a run expands
+  dataset-bound cases into one `run_item` per row; execute persists
+  `dataset_row_id` + `dataset_values` snapshot and interpolates `{{param}}` in
+  steps after call-to-test expansion. Plan cases may override `dataset_id`.
+  Migration `20261201003000_datasets.sql` (Part of #237).
+
 - **Invite management** — system-admin `GET`/`POST`/`DELETE`
   `/api/v1/admin/invites` to create (email, optional role + expiry; token shown
   once), list pending/accepted, and revoke. Admin **Invites** tab with copy
@@ -55,6 +63,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`run_items` uniqueness (datasets)** — uniqueness is now
+  `(run_id, case_id, dataset_row_id)` with `NULLS NOT DISTINCT` so data-driven
+  cases expand to multiple run items; existing NULL-row items keep working
+  (Part of #237; see upgrade guide).
 - **Supply-chain review gate on all PRs** — required check
   `Supply-chain review gate` always reports (not Dependabot-only); new
   Cargo/npm packages or install scripts need owner `supply-chain-reviewed`

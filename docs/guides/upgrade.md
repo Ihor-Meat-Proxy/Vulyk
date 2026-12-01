@@ -423,6 +423,22 @@ keys. Configure endpoints in **Settings → Outbound webhooks** or via the
 `outbound-webhooks` OpenAPI tag. Existing installs gain empty tables until
 operators add endpoints. See [outbound-webhooks.md](./outbound-webhooks.md).
 
+### Datasets / multi-row run items (#237)
+
+Forward migration `20261201003000_datasets.sql` adds project-scoped `datasets`
+(parameters + rows), `case_datasets` bindings, optional `test_plan_cases.dataset_id`
+overrides, and nullable `run_items.dataset_row_id` / `test_results.dataset_row_id`
++ `dataset_values`. **Breaking uniqueness:** `run_items` drops
+`UNIQUE (run_id, case_id)` and adds
+`UNIQUE NULLS NOT DISTINCT (run_id, case_id, dataset_row_id)` so a case with a
+dataset expands to one run item per row (cases without a dataset keep a single
+row with `dataset_row_id` NULL). Requires Postgres 15+ (Compose/CI use 16).
+No new `.env` keys. Applied automatically by `install.sh upgrade` / Helm migrate
+Job. Existing run items remain valid (NULL dataset row). Deleting a dataset that
+is still bound to cases/plans or referenced by run items/results returns 409
+(row FKs use `ON DELETE RESTRICT` so uniqueness is preserved). Configurations
+(#238) may extend uniqueness further later.
+
 ## Web image build context
 
 The `vulyk-web` image is built from the **repository root** (`docker build -f frontend/Dockerfile .`)

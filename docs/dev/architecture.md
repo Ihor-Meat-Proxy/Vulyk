@@ -97,7 +97,7 @@ erDiagram
   test_runs ||--o{ test_results : collects
   test_runs ||--o{ run_items : progress
   test_cases ||--o{ test_results : measured
-  test_cases ||--o{ run_items : one_status
+  test_cases ||--o{ run_items : status_per_row
   projects ||--o{ ci_configs : configures
   projects ||--o{ integrations : configures
   projects ||--o{ llm_configs : configures
@@ -173,6 +173,7 @@ erDiagram
     uuid id PK
     uuid run_id FK
     uuid case_id FK
+    uuid dataset_row_id FK
     text status
     int sort_order
   }
@@ -181,10 +182,18 @@ erDiagram
     uuid id PK
     uuid run_id FK
     uuid case_id FK
+    uuid dataset_row_id FK
+    jsonb dataset_values
     text status
     text source
     jsonb raw
     timestamptz executed_at
+  }
+
+  datasets {
+    uuid id PK
+    uuid project_id FK
+    text name
   }
 
   jobs {
@@ -197,7 +206,7 @@ erDiagram
   }
 ```
 
-**Run counters SoT:** `run_items` holds one status per case (UI progress). Append-only `test_results` is history/flaky. Denormalized `test_runs.pass_count` / `fail_count` / `skip_count` / `blocked_count` and Reports run-summary status bars are aggregated from `run_items` via `compute_run_status_counts` / `refresh_run_counters` (lazy `ensure_run_items_from_results` for historical CI).
+**Run counters SoT:** `run_items` holds UI progress status — historically one row per case; with datasets (#237) a case may expand to one `run_item` per dataset row (`UNIQUE (run_id, case_id, dataset_row_id) NULLS NOT DISTINCT`). Append-only `test_results` is history/flaky and may snapshot `dataset_row_id` / `dataset_values`. Denormalized `test_runs.pass_count` / `fail_count` / `skip_count` / `blocked_count` and Reports run-summary status bars are aggregated from `run_items` via `compute_run_status_counts` / `refresh_run_counters` (lazy `ensure_run_items_from_results` for historical CI).
 
 ## API conventions
 
