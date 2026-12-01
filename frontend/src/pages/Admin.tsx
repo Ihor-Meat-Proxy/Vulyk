@@ -43,11 +43,13 @@ import { getStoredToken } from '../token'
 import { BackupsPanel } from './admin/BackupsPanel'
 import { CustomFieldsPanel } from './admin/CustomFieldsPanel'
 import { ExportConfigPanel } from './admin/ExportConfigPanel'
+import { InvitesPanel } from './admin/InvitesPanel'
 import { ListsPanel } from './admin/ListsPanel'
 import { shouldShowAuthOffBanner } from './adminAuthOffBanner'
 
 type Tab =
   | 'users'
+  | 'invites'
   | 'roles'
   | 'projects'
   | 'integrations'
@@ -64,6 +66,7 @@ type Tab =
 /** Maps admin tab ids → Playwright test ids. */
 const ADMIN_TAB_TEST_IDS: Record<Tab, string> = {
   users: TestIds.adminTabUsers,
+  invites: TestIds.adminTabInvites,
   roles: TestIds.adminTabRoles,
   projects: TestIds.adminTabProjects,
   integrations: TestIds.adminTabIntegrations,
@@ -111,6 +114,7 @@ export function Admin({ projects, project, onProjectsChanged }: Props) {
     const list: { id: Tab; label: string }[] = []
     if (isSystemAdmin) {
       list.push({ id: 'users', label: t('admin.users') })
+      list.push({ id: 'invites', label: t('admin.invites') })
       list.push({ id: 'settings', label: t('admin.settings') })
       list.push({ id: 'updates', label: t('admin.updates') })
       list.push({ id: 'sso', label: t('admin.sso') })
@@ -213,6 +217,9 @@ export function Admin({ projects, project, onProjectsChanged }: Props) {
           onCreated={load}
           onError={setError}
         />
+      )}
+      {tab === 'invites' && isSystemAdmin && (
+        <InvitesPanel onError={setError} />
       )}
       {tab === 'roles' && (
         <RolesPanel

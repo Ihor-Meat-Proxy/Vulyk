@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Invite management** — system-admin `GET`/`POST`/`DELETE`
+  `/api/v1/admin/invites` to create (email, optional role + expiry; token shown
+  once), list pending/accepted, and revoke. Admin **Invites** tab with copy
+  token/link; login supports invite registration (`?invite=`). Closes #240.
 - **Requirement folder tree** — `PUT`/`DELETE` (and `GET` by id) for
   `/api/v1/projects/{project_id}/requirement-folders/{folder_id}` with
   same-project validation, cycle-safe moves, and `on_nonempty=move_to_parent`

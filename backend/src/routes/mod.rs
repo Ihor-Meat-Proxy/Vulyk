@@ -16,6 +16,7 @@ pub mod imports;
 pub mod ingest;
 pub mod instance_settings;
 pub mod integrations;
+pub mod invites;
 pub mod jobs;
 pub mod llm;
 pub mod memberships;
@@ -85,6 +86,7 @@ pub fn app_router(state: AppState) -> Router {
         .merge(tokens::router())
         .merge(users::router())
         .merge(memberships::router())
+        .merge(invites::router())
         .merge(admin::router())
         .merge(sample_data::router())
         .merge(backups::router())

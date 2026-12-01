@@ -26,5 +26,6 @@ pub use password::{
 };
 pub use rbac::{role_matrix, Permission, ProjectRole, RoleMatrixRow, RoleRequirement};
 pub use tokens::{
-    generate_api_token, generate_ci_token, generate_session_token, hash_secret, token_prefix,
+    generate_api_token, generate_ci_token, generate_invite_token, generate_session_token,
+    hash_secret, token_prefix,
 };

@@ -32,6 +32,13 @@ pub fn generate_ci_token() -> (String, String) {
     (full, prefix)
 }
 
+/// Registration invite token (`vulyk_inv_…`). Shown once; only the hash is stored.
+pub fn generate_invite_token() -> String {
+    let mut bytes = [0u8; 32];
+    rand::rng().fill_bytes(&mut bytes);
+    format!("vulyk_inv_{}", hex::encode(bytes))
+}
+
 pub fn token_prefix(token: &str) -> String {
     token.chars().take(16).collect()
 }
