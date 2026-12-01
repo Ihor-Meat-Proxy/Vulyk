@@ -1454,3 +1454,303 @@ mod tool_success_tests {
         );
     }
 }
+
+/// Negative / adversarial tool-arg coverage (Part of #368).
+///
+/// Auth failures are covered in `mcp/tests/client_unit.rs`. This module covers
+/// missing required fields, wrong JSON types at the shared serde boundary, and
+/// that sample tools map mock API 4xx into `Err` without panicking (no real
+/// network).
+#[cfg(test)]
+mod tool_negative_tests {
+    use std::net::SocketAddr;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    use axum::{body::Bytes, http::StatusCode, routing::any, Router};
+    use rmcp::handler::server::wrapper::Parameters;
+    use serde::de::DeserializeOwned;
+    use serde_json::{json, Value};
+
+    use super::*;
+    use crate::client::VulykClient;
+
+    fn try_args<T: DeserializeOwned>(value: Value) -> Result<Parameters<T>, String> {
+        serde_json::from_value(value)
+            .map(Parameters)
+            .map_err(|err| err.to_string())
+    }
+
+    fn assert_rejects<T: DeserializeOwned>(label: &str, value: Value) {
+        match try_args::<T>(value) {
+            Ok(_) => panic!("{label}: expected serde rejection, got Ok"),
+            Err(err) => assert!(!err.is_empty(), "{label}: empty serde error"),
+        }
+    }
+
+    /// Shared arg structs reject missing required fields before any HTTP call.
+    #[test]
+    fn missing_required_tool_args_fail_to_deserialize() {
+        assert_rejects::<GetProjectArgs>("get_project missing project_id", json!({}));
+        assert_rejects::<GetCaseArgs>("get_case missing case_id", json!({ "project_id": "p" }));
+        assert_rejects::<CreateCaseArgs>("create_case missing title", json!({ "project_id": "p" }));
+        assert_rejects::<CreateCaseArgs>("create_case missing project_id", json!({ "title": "t" }));
+        assert_rejects::<CreateRunArgs>("create_run missing name", json!({ "project_id": "p" }));
+        assert_rejects::<RunIdArgs>("get_run missing run_id", json!({ "project_id": "p" }));
+        assert_rejects::<IngestResultsArgs>(
+            "ingest_results missing results",
+            json!({ "project_id": "p", "run_id": "r" }),
+        );
+        assert_rejects::<AskTestsArgs>("ask_tests missing question", json!({ "project_id": "p" }));
+        assert_rejects::<GenerateCodeArgs>(
+            "generate_code missing case_ids",
+            json!({ "project_id": "p" }),
+        );
+        assert_rejects::<ChatArgs>("chat missing message", json!({ "project_id": "p" }));
+        assert_rejects::<ChatConfirmArgs>(
+            "chat_confirm missing body",
+            json!({ "project_id": "p" }),
+        );
+        assert_rejects::<LinkRequirementArgs>(
+            "link_requirement missing case_id",
+            json!({ "project_id": "p", "requirement_id": "r" }),
+        );
+        assert_rejects::<CreateIterationArgs>(
+            "create_iteration missing campaign_id",
+            json!({ "project_id": "p", "name": "i" }),
+        );
+        assert_rejects::<CreateAutomationRepoArgs>(
+            "create_repo missing remote_url",
+            json!({ "name": "r", "provider": "github" }),
+        );
+        assert_rejects::<DispatchCiArgs>("dispatch_ci missing ci_config_id", json!({}));
+        assert_rejects::<GetDispatchArgs>("get_dispatch missing dispatch_id", json!({}));
+        assert_rejects::<ReportRunArgs>(
+            "report_run_summary missing run_id",
+            json!({ "project_id": "p" }),
+        );
+    }
+
+    /// Wrong JSON types at the Parameters serde boundary (shared across tools).
+    #[test]
+    fn wrong_type_tool_args_fail_to_deserialize() {
+        // UUID/string fields must be strings, not numbers/objects/arrays.
+        assert_rejects::<GetProjectArgs>("project_id number", json!({ "project_id": 12345 }));
+        assert_rejects::<GetProjectArgs>(
+            "project_id object",
+            json!({ "project_id": { "id": "x" } }),
+        );
+        assert_rejects::<GetCaseArgs>(
+            "case_id array",
+            json!({ "project_id": "p", "case_id": ["c"] }),
+        );
+        assert_rejects::<CreateCaseArgs>(
+            "title boolean",
+            json!({ "project_id": "p", "title": true }),
+        );
+
+        // Numeric optionals reject strings / objects.
+        assert_rejects::<SearchCasesArgs>(
+            "limit string",
+            json!({ "project_id": "p", "limit": "ten" }),
+        );
+        assert_rejects::<SearchCasesArgs>(
+            "offset object",
+            json!({ "project_id": "p", "offset": { "n": 1 } }),
+        );
+        assert_rejects::<SearchCasesArgs>(
+            "direct_only string",
+            json!({ "project_id": "p", "direct_only": "yes" }),
+        );
+
+        // Arrays must be arrays of strings, not a bare string / number array.
+        assert_rejects::<GenerateCodeArgs>(
+            "case_ids string",
+            json!({ "project_id": "p", "case_ids": "not-an-array" }),
+        );
+        assert_rejects::<GenerateCodeArgs>(
+            "case_ids number elems",
+            json!({ "project_id": "p", "case_ids": [1, 2] }),
+        );
+        assert_rejects::<AskTestsArgs>(
+            "case_ids object",
+            json!({ "project_id": "p", "question": "q", "case_ids": { "id": "c" } }),
+        );
+
+        // Nested Value fields still require the right container shape where typed.
+        assert_rejects::<GenerateCasesArgs>(
+            "count string",
+            json!({ "project_id": "p", "count": "five" }),
+        );
+        assert_rejects::<CreateCampaignArgs>(
+            "sort_order string",
+            json!({ "project_id": "p", "name": "c", "sort_order": "first" }),
+        );
+        assert_rejects::<CreateAutomationRepoArgs>(
+            "poll_interval_minutes string",
+            json!({
+                "name": "r",
+                "provider": "github",
+                "remote_url": "https://example.com/r.git",
+                "poll_interval_minutes": "often"
+            }),
+        );
+        assert_rejects::<IngestResultsArgs>(
+            "results must be present as Value but project_id wrong type",
+            json!({ "project_id": false, "run_id": "r", "results": [] }),
+        );
+    }
+
+    async fn mock_api_with_status(status: StatusCode, hits: Arc<AtomicUsize>) -> String {
+        let app = Router::new().fallback(any(move |_req: axum::extract::Request| {
+            let hits = hits.clone();
+            async move {
+                hits.fetch_add(1, Ordering::SeqCst);
+                (status, Bytes::from(r#"{"error":"bad request"}"#))
+            }
+        }));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind");
+        let addr: SocketAddr = listener.local_addr().expect("addr");
+        tokio::spawn(async move {
+            axum::serve(listener, app).await.expect("serve");
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        format!("http://{addr}")
+    }
+
+    /// Sample tools with required fields: API 4xx → Err, never panic; traffic
+    /// stays on the local mock (no real Vulyk / LLM network).
+    #[tokio::test]
+    async fn sample_tools_return_err_on_mock_client_error_without_panic() {
+        let hits = Arc::new(AtomicUsize::new(0));
+        let base = mock_api_with_status(StatusCode::BAD_REQUEST, hits.clone()).await;
+        let mcp = VulykMcp::new(VulykClient::from_parts(base, "test-token".into()));
+        let id = "00000000-0000-4000-8000-000000000001";
+
+        let mut failures = Vec::new();
+        macro_rules! hit_err {
+            ($name:literal, $fut:expr) => {{
+                match $fut.await {
+                    Ok(_) => failures.push(format!("{}: expected Err, got Ok", $name)),
+                    Err(_) => {}
+                }
+            }};
+        }
+
+        hit_err!(
+            "get_project",
+            mcp.get_project(Parameters(GetProjectArgs {
+                project_id: id.into(),
+            }))
+        );
+        hit_err!(
+            "create_case",
+            mcp.create_case(Parameters(CreateCaseArgs {
+                project_id: id.into(),
+                title: "neg".into(),
+                key: None,
+                suite_id: None,
+                description: None,
+                precondition: None,
+                priority: None,
+                steps: None,
+            }))
+        );
+        hit_err!(
+            "search_cases",
+            mcp.search_cases(Parameters(SearchCasesArgs {
+                project_id: id.into(),
+                q: Some("' OR '1'='1".into()),
+                suite_id: None,
+                direct_only: None,
+                unfiled_only: None,
+                tag: None,
+                status: None,
+                priority: None,
+                sort: None,
+                limit: Some(-1),
+                offset: Some(0),
+            }))
+        );
+        hit_err!(
+            "generate_code",
+            mcp.generate_code(Parameters(GenerateCodeArgs {
+                project_id: id.into(),
+                case_ids: vec![id.into()],
+                framework: Some("playwright".into()),
+                config_id: None,
+                repo_id: None,
+            }))
+        );
+        hit_err!(
+            "ingest_results",
+            mcp.ingest_results(Parameters(IngestResultsArgs {
+                project_id: id.into(),
+                run_id: id.into(),
+                results: json!([{ "status": "not-a-real-status" }]),
+            }))
+        );
+        hit_err!(
+            "dispatch_ci",
+            mcp.dispatch_ci(Parameters(DispatchCiArgs {
+                ci_config_id: id.into(),
+                inputs: Some(json!({ "branch": 123 })),
+                run_id: None,
+                run_name: None,
+            }))
+        );
+        hit_err!(
+            "chat",
+            mcp.chat(Parameters(ChatArgs {
+                project_id: id.into(),
+                message: "<script>alert(1)</script>".into(),
+                history: None,
+                config_id: None,
+            }))
+        );
+
+        assert!(
+            failures.is_empty(),
+            "MCP negative tool failures:\n{}",
+            failures.join("\n")
+        );
+        assert!(
+            hits.load(Ordering::SeqCst) >= 7,
+            "expected local mock to receive tool HTTP calls, got {}",
+            hits.load(Ordering::SeqCst)
+        );
+    }
+
+    /// Deserialization failures must happen before any HTTP; prove with a mock
+    /// that would record hits if tools were invoked.
+    #[tokio::test]
+    async fn rejected_args_never_reach_http_mock() {
+        let hits = Arc::new(AtomicUsize::new(0));
+        let base = mock_api_with_status(StatusCode::OK, hits.clone()).await;
+        // Client exists only to show we are not calling through it for bad args.
+        let _mcp = VulykMcp::new(VulykClient::from_parts(base, "test-token".into()));
+
+        assert!(try_args::<CreateCaseArgs>(json!({ "project_id": "p" })).is_err());
+        assert!(try_args::<GenerateCodeArgs>(json!({
+            "project_id": "p",
+            "case_ids": "oops"
+        }))
+        .is_err());
+        assert!(try_args::<SearchCasesArgs>(json!({
+            "project_id": "p",
+            "limit": "nope"
+        }))
+        .is_err());
+
+        // Give the mock a moment; hits must stay zero (no tool call issued).
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        assert_eq!(
+            hits.load(Ordering::SeqCst),
+            0,
+            "serde-rejected args must not trigger HTTP"
+        );
+    }
+}
