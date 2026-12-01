@@ -363,7 +363,6 @@ export function ReviewQueue({ projectId }: Props) {
                                 setEditingTitleId(null)
                               }
                             }}
-                            autoFocus
                             {...testIdProps(TestIds.reviewQueueItemTitleInput)}
                           />
                         ) : (

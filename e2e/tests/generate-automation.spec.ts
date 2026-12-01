@@ -66,7 +66,8 @@ test('Generate page: model dropdown, case picker, stubbed LLM code', {
   await expect(model.locator('option')).toContainText([/Mock/i])
 
   await gen.generateDrafts('Users can reset passwords via email link')
-  await expect(page.locator('.notice')).toContainText(/mock/i, {
+  // Generate may also show a "Review N drafts" notice alongside the result toast.
+  await expect(page.locator('.notice').filter({ hasText: /mock/i })).toBeVisible({
     timeout: 20_000,
   })
 
