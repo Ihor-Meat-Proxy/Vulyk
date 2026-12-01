@@ -1,0 +1,62 @@
+{
+  "feature": "bdd-gherkin-ui",
+  "suites": [
+    {
+      "name": {
+        "en": "BDD / Gherkin UI",
+        "uk": "UI BDD / Gherkin",
+        "fr": "UI BDD / Gherkin",
+        "es": "UI BDD / Gherkin",
+        "de": "BDD-/Gherkin-UI"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Upload Cucumber JSON and see Gherkin importer",
+            "uk": "Завантажити Cucumber JSON і побачити імпортер Gherkin",
+            "fr": "Importer du JSON Cucumber et voir l’importeur Gherkin",
+            "es": "Subir JSON Cucumber y ver el importador Gherkin",
+            "de": "Cucumber-JSON hochladen und Gherkin-Importer sehen"
+          },
+          "description": {
+            "en": "UI coverage for Cucumber result upload and Gherkin feature importer.",
+            "uk": "Покриття UI для завантаження результатів Cucumber та імпортера Gherkin.",
+            "fr": "Couverture UI de l’import Cucumber et de l’importeur Gherkin.",
+            "es": "Cobertura UI de subida Cucumber e importador Gherkin.",
+            "de": "UI-Abdeckung für Cucumber-Upload und Gherkin-Importer."
+          },
+          "precondition": {
+            "en": "Project with upload permission; cucumber_json ingest available.",
+            "uk": "Проєкт із правом завантаження; доступний ingest cucumber_json.",
+            "fr": "Projet avec droit d’import ; ingest cucumber_json disponible.",
+            "es": "Proyecto con permiso de subida; ingest cucumber_json disponible.",
+            "de": "Projekt mit Upload-Recht; cucumber_json-Ingest verfügbar."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["bdd", "cucumber", "gherkin", "ui", "type:functional"],
+          "steps": [
+            {
+              "action": {
+                "en": "On Runs, select Cucumber JSON format and upload a report; open Import and find gherkin",
+                "uk": "У «Прогони» оберіть формат Cucumber JSON і завантажте звіт; у «Імпорт» знайдіть gherkin",
+                "fr": "Dans Exécutions, choisir JSON Cucumber et importer un rapport ; ouvrir Import et trouver gherkin",
+                "es": "En Ejecuciones, elegir JSON Cucumber y subir un informe; abrir Importar y hallar gherkin",
+                "de": "Unter Läufe Cucumber-JSON wählen und Bericht hochladen; Import öffnen und gherkin finden"
+              },
+              "expected_result": {
+                "en": "Ingest succeeds; Import lists the Gherkin importer",
+                "uk": "Імпорт успішний; у «Імпорт» є імпортер Gherkin",
+                "fr": "L’ingest réussit ; Import liste l’importeur Gherkin",
+                "es": "El ingest tiene éxito; Importar lista el importador Gherkin",
+                "de": "Ingest gelingt; Import listet den Gherkin-Importer"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

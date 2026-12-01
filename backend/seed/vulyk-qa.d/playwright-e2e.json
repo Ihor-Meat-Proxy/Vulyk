@@ -8058,6 +8058,66 @@
             }
           ],
           "key": "VQA-383"
+        },
+        {
+          "title": {
+            "en": "Cucumber JSON upload format and gherkin importer",
+            "uk": "Cucumber JSON upload format and gherkin importer",
+            "fr": "Cucumber JSON upload format and gherkin importer",
+            "es": "Cucumber JSON upload format and gherkin importer",
+            "de": "Cucumber JSON upload format and gherkin importer"
+          },
+          "description": {
+            "en": "Playwright: bdd-gherkin.spec.ts — cucumber upload + gherkin importer.",
+            "uk": "Playwright: bdd-gherkin.spec.ts — cucumber upload + gherkin importer.",
+            "fr": "Playwright: bdd-gherkin.spec.ts — cucumber upload + gherkin importer.",
+            "es": "Playwright: bdd-gherkin.spec.ts — cucumber upload + gherkin importer.",
+            "de": "Playwright: bdd-gherkin.spec.ts — cucumber upload + gherkin importer."
+          },
+          "precondition": {
+            "en": "Isolated e2e stack; seeded admin.",
+            "uk": "Isolated e2e stack; seeded admin.",
+            "fr": "Isolated e2e stack; seeded admin.",
+            "es": "Isolated e2e stack; seeded admin.",
+            "de": "Isolated e2e stack; seeded admin."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "bdd",
+            "cucumber"
+          ],
+          "external_key": "e2e:bdd-gherkin.spec.ts cucumber JSON upload format and gherkin importer",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test bdd-gherkin.spec.ts -g \"cucumber JSON upload format and gherkin importer\"",
+                "uk": "Run npx playwright test bdd-gherkin.spec.ts -g \"cucumber JSON upload format and gherkin importer\"",
+                "fr": "Run npx playwright test bdd-gherkin.spec.ts -g \"cucumber JSON upload format and gherkin importer\"",
+                "es": "Run npx playwright test bdd-gherkin.spec.ts -g \"cucumber JSON upload format and gherkin importer\"",
+                "de": "Run npx playwright test bdd-gherkin.spec.ts -g \"cucumber JSON upload format and gherkin importer\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-384"
         }
       ]
     }

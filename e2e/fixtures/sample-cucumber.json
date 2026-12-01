@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Login",
+    "uri": "features/login.feature",
+    "elements": [
+      {
+        "id": "login;ok",
+        "name": "Happy path",
+        "type": "scenario",
+        "keyword": "Scenario",
+        "tags": [{ "name": "@smoke" }],
+        "steps": [
+          {
+            "keyword": "Given ",
+            "name": "the app is open",
+            "result": { "status": "passed", "duration": 1000000 }
+          },
+          {
+            "keyword": "When ",
+            "name": "I sign in",
+            "result": { "status": "passed", "duration": 2000000 }
+          },
+          {
+            "keyword": "Then ",
+            "name": "I see home",
+            "result": { "status": "passed", "duration": 500000 }
+          }
+        ]
+      }
+    ]
+  }
+]

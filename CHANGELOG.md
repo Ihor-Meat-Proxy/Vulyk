@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **BDD UI** — Runs upload format picker (JUnit / Cucumber JSON), Case Detail
+  Gherkin keyword helpers, and Playwright coverage for upload + Gherkin importer
+  (Closes #243).
+
 - **Cucumber JSON ingest + Gherkin importer** — `cucumber_json` format on run/project
   ingest (CLI/`vulyk-upload.sh` auto-detect), scenario→result mapping with `@KEY`
   tags, and `gherkin` importer for `.feature` → cases (Part of #243).
