@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Cucumber JSON ingest + Gherkin importer** — `cucumber_json` format on run/project
+  ingest (CLI/`vulyk-upload.sh` auto-detect), scenario→result mapping with `@KEY`
+  tags, and `gherkin` importer for `.feature` → cases (Part of #243).
+
 - **Defects page + create-from-failure** — nav/route for Defects library
   (list/filters, link existing, close/reopen), shared file-defect dialog, and
   Run execution “File defect” CTA on failed/blocked/error results (Closes #242).

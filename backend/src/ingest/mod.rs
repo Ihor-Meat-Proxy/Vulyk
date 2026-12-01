@@ -1,6 +1,7 @@
-//! Parsers for automated result formats (JUnit XML, Vulyk JSON, Playwright, pytest).
+//! Parsers for automated result formats (JUnit XML, Vulyk JSON, Playwright, pytest, Cucumber).
 
 mod case_key;
+mod cucumber_json;
 mod junit;
 mod playwright_json;
 mod pytest_json;
@@ -10,6 +11,7 @@ pub use case_key::{
     extract_case_key, extract_case_key_with_project, resolve_case_key,
     resolve_case_key_with_project,
 };
+pub use cucumber_json::parse_cucumber_json;
 pub use junit::parse_junit;
 pub use playwright_json::parse_playwright_json;
 pub use pytest_json::parse_pytest_json;
@@ -67,8 +69,16 @@ pub fn parse_payload_with_project(
                 run_name: Some("pytest".into()),
             })
         }
+        "cucumber_json" | "cucumber" => {
+            let mut results = parse_cucumber_json(content)?;
+            enrich_case_keys(&mut results, project_key);
+            Ok(ParsedIngest {
+                results,
+                run_name: Some("Cucumber".into()),
+            })
+        }
         other => Err(format!(
-            "unsupported format '{other}'; expected junit, vulyk_json, playwright_json, or pytest_json"
+            "unsupported format '{other}'; expected junit, vulyk_json, playwright_json, pytest_json, or cucumber_json"
         )),
     }
 }

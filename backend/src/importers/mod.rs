@@ -1,6 +1,7 @@
 //! Pluggable test-case importers (Xray, Zephyr, Squash, TestLink, TestRail, …).
 
 pub mod csv_generic;
+pub mod gherkin;
 pub mod kiwi;
 pub mod mapping;
 pub mod persist;
@@ -37,6 +38,7 @@ fn registry() -> &'static HashMap<&'static str, &'static dyn Importer> {
         let mut m: HashMap<&'static str, &'static dyn Importer> = HashMap::new();
         let importers: &[&'static dyn Importer] = &[
             &csv_generic::GenericCsvImporter,
+            &gherkin::GherkinImporter,
             &xray::XrayImporter,
             &zephyr::ZephyrImporter,
             &squash::SquashImporter,
