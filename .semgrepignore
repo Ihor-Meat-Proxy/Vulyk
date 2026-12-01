@@ -12,3 +12,5 @@ frontend/lighthouse-report.json
 backend/seed/
 *.lock
 package-lock.json
+# Generated OpenAPI SDKs (regenerated via scripts/generate-clients.sh).
+clients/

@@ -207,6 +207,10 @@ gen_java() {
   if [[ -f "${out}/README.md" ]]; then
     mv "${out}/README.md" "${out}/GENERATOR.md"
   fi
+  api_client="${out}/src/main/java/io/github/vulyk/client/ApiClient.java"
+  if [[ -f "${api_client}" ]]; then
+    python3 "${ROOT}/scripts/clients_postprocess.py" java-api-client "${api_client}"
+  fi
 }
 
 case "${ONLY_LANG}" in

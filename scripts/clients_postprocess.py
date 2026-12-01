@@ -75,19 +75,43 @@ def patch_python_pyproject(path: Path, version: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def patch_java_api_client(path: Path) -> None:
+    """Prefer TLSv1.2 over generic TLS in the okhttp ApiClient SSL setup."""
+    text = path.read_text(encoding="utf-8")
+    updated = text.replace(
+        'SSLContext.getInstance("TLS")',
+        'SSLContext.getInstance("TLSv1.2")',
+    )
+    if updated == text:
+        # Already patched or generator changed the call site.
+        return
+    path.write_text(updated, encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("typescript-package", "python-pyproject"))
+    parser.add_argument(
+        "kind",
+        choices=("typescript-package", "python-pyproject", "java-api-client"),
+    )
     parser.add_argument("path", type=Path)
-    parser.add_argument("version")
+    parser.add_argument("version", nargs="?", default="")
     args = parser.parse_args()
     if not args.path.is_file():
         print(f"error: missing {args.path}", file=sys.stderr)
         return 1
     if args.kind == "typescript-package":
+        if not args.version:
+            print("error: version required for typescript-package", file=sys.stderr)
+            return 1
         patch_typescript_package(args.path, args.version)
-    else:
+    elif args.kind == "python-pyproject":
+        if not args.version:
+            print("error: version required for python-pyproject", file=sys.stderr)
+            return 1
         patch_python_pyproject(args.path, args.version)
+    else:
+        patch_java_api_client(args.path)
     return 0
 
 

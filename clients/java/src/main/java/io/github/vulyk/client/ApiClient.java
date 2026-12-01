@@ -1661,7 +1661,7 @@ public class ApiClient {
                 }
             }
 
-            SSLContext sslContext = SSLContext.getInstance("TLS");
+            SSLContext sslContext = SSLContext.getInstance("TLSv1.2");
             sslContext.init(keyManagers, trustManagers, new SecureRandom());
             httpClient = httpClient.newBuilder()
                             .sslSocketFactory(sslContext.getSocketFactory(), (X509TrustManager) trustManagers[0])
