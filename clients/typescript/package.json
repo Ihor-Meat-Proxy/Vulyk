@@ -1,0 +1,23 @@
+{
+  "name": "@vulyk/client",
+  "version": "0.6.0",
+  "description": "Generated Vulyk HTTP API client (typescript-fetch). Not published to npm from this repository.",
+  "author": "OpenAPI-Generator",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ihor-Meat-Proxy/Vulyk.git",
+    "directory": "clients/typescript"
+  },
+  "license": "AGPL-3.0-only",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/esm/index.js",
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc && tsc -p tsconfig.esm.json"
+  },
+  "devDependencies": {
+    "typescript": "^4.0 || ^5.0"
+  },
+  "private": true
+}
