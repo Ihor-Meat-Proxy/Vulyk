@@ -1,10 +1,8 @@
-use axum::{extract::State, routing::get, Json, Router};
+use axum::{extract::State, http::StatusCode, routing::get, Json, Router};
 use serde::Serialize;
-use sqlx::PgPool;
 use utoipa::ToSchema;
 
 use crate::db;
-use crate::error::{AppError, AppResult};
 use crate::routes::AppState;
 
 #[derive(Serialize, ToSchema)]
@@ -49,19 +47,18 @@ pub async fn health() -> Json<HealthResponse> {
         (status = 503, description = "Database unavailable")
     )
 )]
-pub async fn ready(State(state): State<AppState>) -> AppResult<Json<ReadyResponse>> {
-    ping_db(&state.pool).await?;
-    Ok(Json(ReadyResponse {
-        status: "ok",
-        database: "up",
-        version: db::crate_version(),
-    }))
-}
-
-pub async fn ping_db(pool: &PgPool) -> AppResult<()> {
-    sqlx::query("SELECT 1")
-        .execute(pool)
-        .await
-        .map_err(AppError::from)?;
-    Ok(())
+pub async fn ready(State(state): State<AppState>) -> Result<Json<ReadyResponse>, StatusCode> {
+    // Map DB failures to 503 specifically for readiness probes. Generic
+    // `AppError::Db` is 500 elsewhere; probes must not report "ready" as 500.
+    match sqlx::query("SELECT 1").execute(&state.pool).await {
+        Ok(_) => Ok(Json(ReadyResponse {
+            status: "ok",
+            database: "up",
+            version: db::crate_version(),
+        })),
+        Err(error) => {
+            tracing::warn!(error = %error, "readiness database ping failed");
+            Err(StatusCode::SERVICE_UNAVAILABLE)
+        }
+    }
 }

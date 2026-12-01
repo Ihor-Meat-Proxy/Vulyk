@@ -3426,3 +3426,413 @@ async fn identifier_gets_return_not_found_for_random_ids() {
         failures.join("\n")
     );
 }
+
+#[tokio::test]
+async fn ready_returns_503_when_database_unreachable() {
+    let app = app_router(test_state(lazy_pool(), false));
+    let response = app
+        .oneshot(
+            Request::builder()
+                .method(Method::GET)
+                .uri("/ready")
+                .body(Body::empty())
+                .expect("ready request"),
+        )
+        .await
+        .expect("ready response");
+    assert_eq!(
+        response.status(),
+        StatusCode::SERVICE_UNAVAILABLE,
+        "unreachable DB must yield readiness 503"
+    );
+    credit_status("GET /ready", 503, "api_coverage::ready_503");
+}
+
+async fn response_text(response: axum::response::Response) -> String {
+    let bytes = response
+        .into_body()
+        .collect()
+        .await
+        .expect("collect body")
+        .to_bytes();
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+
+#[tokio::test]
+async fn sso_start_and_callback_redirect_with_mock_idp() {
+    let Ok(database_url) = std::env::var("DATABASE_URL") else {
+        eprintln!("skipping SSO redirect coverage: DATABASE_URL not set");
+        return;
+    };
+    std::env::set_var("VULYK_EGRESS_ALLOW_PRIVATE", "1");
+
+    let pool = vulyk_api::db::connect(&database_url)
+        .await
+        .expect("connect API coverage database");
+    vulyk_api::db::migrate(&pool)
+        .await
+        .expect("migrate API coverage database");
+    let token = insert_admin_token(&pool).await;
+    let app = app_router(test_state(pool.clone(), true));
+    let suffix = uuid::Uuid::new_v4().simple();
+    let sso_email = format!("sso-cov-{suffix}@example.com");
+    let sso_subject = format!("sub-{suffix}");
+
+    // Existing user so JIT can link under registration_mode=disabled.
+    let password = format!("sso-{}", uuid::Uuid::new_v4());
+    sqlx::query(
+        r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
+           VALUES ($1, 'SSO Coverage', $2, FALSE)"#,
+    )
+    .bind(&sso_email)
+    .bind(vulyk_api::auth::hash_password(&password).expect("hash"))
+    .execute(&pool)
+    .await
+    .expect("insert SSO user");
+
+    let mock_listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind SSO mock");
+    let mock_addr = mock_listener.local_addr().expect("SSO mock addr");
+    let mock_base = format!("http://{mock_addr}");
+    let userinfo_email = sso_email.clone();
+    let userinfo_subject = sso_subject.clone();
+    tokio::spawn(async move {
+        let mock_app = axum::Router::new()
+            .route(
+                "/authorize",
+                axum::routing::get(|| async { "authorize ok" }),
+            )
+            .route(
+                "/token",
+                axum::routing::post(|| async {
+                    axum::Json(serde_json::json!({
+                        "access_token": format!("atok-{}", uuid::Uuid::new_v4()),
+                        "token_type": "bearer",
+                        "expires_in": 3600
+                    }))
+                }),
+            )
+            .route(
+                "/userinfo",
+                axum::routing::get(move || {
+                    let email = userinfo_email.clone();
+                    let subject = userinfo_subject.clone();
+                    async move {
+                        axum::Json(serde_json::json!({
+                            "sub": subject,
+                            "email": email,
+                            "email_verified": true,
+                            "name": "SSO Coverage"
+                        }))
+                    }
+                }),
+            );
+        axum::serve(mock_listener, mock_app)
+            .await
+            .expect("serve SSO mock");
+    });
+    tokio::time::sleep(Duration::from_millis(30)).await;
+
+    let provider_id: uuid::Uuid =
+        sqlx::query_scalar("SELECT id FROM sso_providers WHERE provider_key = 'oidc'")
+            .fetch_one(&pool)
+            .await
+            .expect("seeded OIDC provider");
+    let client_id = format!("cov-client-{}", uuid::Uuid::new_v4());
+    let client_secret = format!("cov-secret-{}", uuid::Uuid::new_v4());
+    let configure = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/admin/sso/providers/{provider_id}"),
+            &token,
+            Some(serde_json::json!({
+                "enabled": true,
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "authorization_endpoint": format!("{mock_base}/authorize"),
+                "token_endpoint": format!("{mock_base}/token"),
+                "userinfo_endpoint": format!("{mock_base}/userinfo"),
+                "issuer_url": mock_base,
+                "scopes": "openid email profile"
+            })),
+        ))
+        .await
+        .expect("configure SSO provider");
+    let configure_status = configure.status();
+    if configure_status != StatusCode::OK {
+        panic!("configure SSO: {}", response_text(configure).await);
+    }
+
+    let start = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::GET)
+                .uri("/api/v1/auth/sso/oidc/start?redirect_to=%2Fprojects")
+                .body(Body::empty())
+                .expect("SSO start request"),
+        )
+        .await
+        .expect("SSO start response");
+    assert_eq!(
+        start.status(),
+        StatusCode::TEMPORARY_REDIRECT,
+        "SSO start must redirect with 307"
+    );
+    credit_status(
+        "GET /api/v1/auth/sso/{key}/start",
+        307,
+        "api_coverage::sso_mock_idp",
+    );
+    let location = start
+        .headers()
+        .get(header::LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .expect("SSO start Location")
+        .to_string();
+    assert!(
+        location.starts_with(&format!("{mock_base}/authorize")),
+        "authorize URL should target mock IdP: {location}"
+    );
+    // URL-safe base64 state is not percent-encoded by urlencoding for these chars.
+    let state = location
+        .split(['?', '&'])
+        .find_map(|part| part.strip_prefix("state="))
+        .expect("state in authorize URL")
+        .to_string();
+
+    let callback = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::GET)
+                .uri(format!(
+                    "/api/v1/auth/sso/callback?code={}&state={}",
+                    uuid::Uuid::new_v4(),
+                    urlencoding::encode(&state)
+                ))
+                .body(Body::empty())
+                .expect("SSO callback request"),
+        )
+        .await
+        .expect("SSO callback response");
+    let callback_status = callback.status();
+    if callback_status != StatusCode::TEMPORARY_REDIRECT {
+        panic!(
+            "SSO callback must redirect with 307: {}",
+            response_text(callback).await
+        );
+    }
+    credit_status(
+        "GET /api/v1/auth/sso/callback",
+        307,
+        "api_coverage::sso_mock_idp",
+    );
+
+    // Disable provider again so other suites are not surprised.
+    let _ = app
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/admin/sso/providers/{provider_id}"),
+            &token,
+            Some(serde_json::json!({
+                "enabled": false,
+                "client_id": "",
+                "client_secret": ""
+            })),
+        ))
+        .await;
+}
+
+#[tokio::test]
+async fn admin_updates_apply_rollback_download_with_mock_sidecar() {
+    let Ok(database_url) = std::env::var("DATABASE_URL") else {
+        eprintln!("skipping updater sidecar coverage: DATABASE_URL not set");
+        return;
+    };
+
+    // Process-wide env; serialize with other updater-sensitive work in this binary.
+    static UPDATER_ENV_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _guard = UPDATER_ENV_LOCK.lock().await;
+
+    let pool = vulyk_api::db::connect(&database_url)
+        .await
+        .expect("connect API coverage database");
+    vulyk_api::db::migrate(&pool)
+        .await
+        .expect("migrate API coverage database");
+    let token = insert_admin_token(&pool).await;
+    let app = app_router(test_state(pool.clone(), true));
+
+    let _ = sqlx::query(
+        "UPDATE update_jobs SET status = 'failed', finished_at = NOW(), updated_at = NOW() \
+         WHERE status IN ('pending', 'running')",
+    )
+    .execute(&pool)
+    .await;
+
+    let mock_listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind updater mock");
+    let mock_addr = mock_listener.local_addr().expect("updater mock addr");
+    let mock_base = format!("http://{mock_addr}");
+    let updater_token = format!("upd-token-{}", uuid::Uuid::new_v4());
+    let expected_token = updater_token.clone();
+    tokio::spawn(async move {
+        use axum::response::IntoResponse;
+
+        async fn upgrade(
+            headers: axum::http::HeaderMap,
+            axum::extract::State(expected): axum::extract::State<String>,
+        ) -> axum::response::Response {
+            let got = headers
+                .get("X-Vulyk-Updater-Token")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("");
+            if got != expected {
+                return (
+                    StatusCode::UNAUTHORIZED,
+                    axum::Json(serde_json::json!({"error": "bad token"})),
+                )
+                    .into_response();
+            }
+            (
+                StatusCode::OK,
+                axum::Json(serde_json::json!({
+                    "job_id": uuid::Uuid::new_v4().to_string()
+                })),
+            )
+                .into_response()
+        }
+        async fn rollback(
+            headers: axum::http::HeaderMap,
+            axum::extract::State(expected): axum::extract::State<String>,
+        ) -> axum::response::Response {
+            let got = headers
+                .get("X-Vulyk-Updater-Token")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("");
+            if got != expected {
+                return (StatusCode::UNAUTHORIZED, "bad token").into_response();
+            }
+            (
+                StatusCode::OK,
+                axum::Json(serde_json::json!({
+                    "job_id": uuid::Uuid::new_v4().to_string()
+                })),
+            )
+                .into_response()
+        }
+        async fn job_status() -> axum::Json<serde_json::Value> {
+            axum::Json(serde_json::json!({
+                "status": "succeeded",
+                "progress": 100,
+                "message": "done",
+                "log": "ok"
+            }))
+        }
+        async fn download_backup() -> axum::response::Response {
+            (
+                StatusCode::OK,
+                [(
+                    header::CONTENT_TYPE,
+                    axum::http::HeaderValue::from_static("application/gzip"),
+                )],
+                vec![0x1fu8, 0x8b, 0x08, 0x00],
+            )
+                .into_response()
+        }
+        let mock_app = axum::Router::new()
+            .route("/v1/upgrade", axum::routing::post(upgrade))
+            .route("/v1/rollback", axum::routing::post(rollback))
+            .route("/v1/jobs/{id}", axum::routing::get(job_status))
+            .route(
+                "/v1/version-backups/{backup_id}/download",
+                axum::routing::get(download_backup),
+            )
+            .with_state(expected_token);
+        axum::serve(mock_listener, mock_app)
+            .await
+            .expect("serve updater mock");
+    });
+    tokio::time::sleep(Duration::from_millis(30)).await;
+
+    std::env::set_var("VULYK_UPDATER_URL", &mock_base);
+    std::env::set_var("VULYK_UPDATER_TOKEN", &updater_token);
+
+    let apply = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/updates/apply",
+            &token,
+            Some(serde_json::json!({ "version": "9.9.9" })),
+        ))
+        .await
+        .expect("apply update");
+    let apply_status = apply.status();
+    if apply_status != StatusCode::ACCEPTED {
+        panic!("apply with sidecar: {}", response_text(apply).await);
+    }
+    credit_status(
+        "POST /api/v1/admin/updates/apply",
+        202,
+        "api_coverage::updater_sidecar",
+    );
+
+    let _ = sqlx::query(
+        "UPDATE update_jobs SET status = 'succeeded', finished_at = NOW(), updated_at = NOW() \
+         WHERE status IN ('pending', 'running')",
+    )
+    .execute(&pool)
+    .await;
+
+    let rollback = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/updates/rollback",
+            &token,
+            Some(serde_json::json!({
+                "confirm": "ROLLBACK",
+                "version": "9.9.8"
+            })),
+        ))
+        .await
+        .expect("rollback update");
+    let rollback_status = rollback.status();
+    if rollback_status != StatusCode::ACCEPTED {
+        panic!("rollback with sidecar: {}", response_text(rollback).await);
+    }
+    credit_status(
+        "POST /api/v1/admin/updates/rollback",
+        202,
+        "api_coverage::updater_sidecar",
+    );
+
+    let backup_id = format!("vb-{}", uuid::Uuid::new_v4().simple());
+    let download = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/updates/version-backups/{backup_id}/download"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("download backup");
+    let download_status = download.status();
+    if download_status != StatusCode::OK {
+        panic!("backup download: {}", response_text(download).await);
+    }
+    credit_status(
+        "GET /api/v1/admin/updates/version-backups/{backup_id}/download",
+        200,
+        "api_coverage::updater_sidecar",
+    );
+
+    std::env::remove_var("VULYK_UPDATER_URL");
+    std::env::remove_var("VULYK_UPDATER_TOKEN");
+}
