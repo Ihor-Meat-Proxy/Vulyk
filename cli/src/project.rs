@@ -79,10 +79,17 @@ pub fn resolve_format(format: &str, file: &Path, content: &str) -> Result<String
     {
         return Ok("junit".into());
     }
-    if ext == "json" || trimmed.starts_with('{') {
+    if trimmed.contains("\"elements\"")
+        && (trimmed.contains("\"uri\"") || trimmed.contains("\"keyword\""))
+    {
+        return Ok("cucumber_json".into());
+    }
+    if ext == "json" || trimmed.starts_with('{') || trimmed.starts_with('[') {
         return Ok("vulyk_json".into());
     }
-    bail!("cannot detect format; pass --format junit|vulyk_json|playwright_json|pytest_json");
+    bail!(
+        "cannot detect format; pass --format junit|vulyk_json|playwright_json|pytest_json|cucumber_json"
+    );
 }
 
 pub fn wait_for_job(client: &HttpClient, job_id: &str) -> Result<Value> {

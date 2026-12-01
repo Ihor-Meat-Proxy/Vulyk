@@ -395,7 +395,7 @@ detect_format() {
   local f="$1" content
   content="$(head -c 512 "${f}" || true)"
   case "${FORMAT}" in
-    junit|vulyk_json|playwright_json|pytest_json) echo "${FORMAT}"; return ;;
+    junit|vulyk_json|playwright_json|pytest_json|cucumber_json) echo "${FORMAT}"; return ;;
     auto) ;;
     *) echo "error: bad --format" >&2; exit 2 ;;
   esac
@@ -405,7 +405,9 @@ detect_format() {
     echo playwright_json
   elif [[ "${content}" == *"\"nodeid\""* ]] || [[ "${content}" == *"\"created\""* && "${content}" == *"\"tests\""* ]]; then
     echo pytest_json
-  elif [[ "${f}" == *.json ]] || [[ "${content}" == "{"* ]]; then
+  elif [[ "${content}" == *"\"elements\""* ]] && { [[ "${content}" == *"\"uri\""* ]] || [[ "${content}" == *"\"keyword\""* ]]; }; then
+    echo cucumber_json
+  elif [[ "${f}" == *.json ]] || [[ "${content}" == "{"* ]] || [[ "${content}" == "["* ]]; then
     echo vulyk_json
   else
     echo "error: cannot detect format; pass --format" >&2

@@ -406,7 +406,7 @@ pub struct BulkResultsResponse {
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct IngestRequest {
-    /// `junit`, `vulyk_json`, `playwright_json`, or `pytest_json`
+    /// `junit`, `vulyk_json`, `playwright_json`, `pytest_json`, or `cucumber_json`
     pub format: String,
     /// Raw payload (XML or JSON text). Prefer multipart/file via CLI for large bodies.
     pub content: String,
