@@ -104,7 +104,9 @@ export function AuditPanel({ users, onError }: Props) {
     async (filters: FilterDraft, pageOffset: number) => {
       setBusy(true)
       try {
-        const page = await api.listAuditEvents(draftToParams(filters, pageOffset))
+        const page = await api.listAuditEvents(
+          draftToParams(filters, pageOffset),
+        )
         setItems(page.items)
         setTotal(page.total)
       } catch (err) {
@@ -348,7 +350,10 @@ export function AuditPanel({ users, onError }: Props) {
             >
               {t('common.previous')}
             </button>
-            <span className="muted" {...testIdProps(TestIds.adminAuditPageInfo)}>
+            <span
+              className="muted"
+              {...testIdProps(TestIds.adminAuditPageInfo)}
+            >
               {total === 0
                 ? '0'
                 : `${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} / ${total}`}
