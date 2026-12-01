@@ -14,9 +14,10 @@ The machine-readable OpenAPI document is generated via **utoipa** (`ApiDoc` in
 copy lives at [`docs/api/openapi.json`](./api/openapi.json) for drift CI
 (`./scripts/generate-openapi.sh`, `./scripts/check-openapi-drift.sh` — fails on
 diff, and on `oasdiff` breaking changes unless `VERSION` is bumped). Generated
-TypeScript / Python / Java clients under [`clients/`](../clients/README.md) are
-kept in sync with that document (`./scripts/generate-clients.sh`,
-`./scripts/check-clients-drift.sh`). The docs UI loads a vendored
+TypeScript / Python / Java clients are generated from that document on demand
+(`./scripts/generate-clients.sh`, CI smoke via `./scripts/check-clients-generate.sh`;
+see [`clients/README.md`](../clients/README.md) — generated trees are gitignored).
+The docs UI loads a vendored
 `@scalar/api-reference` bundle from `/api/docs/assets/scalar.js` under a
 path-scoped CSP (`script-src 'self'`, `connect-src 'self'`,
 `withDefaultFonts: false` — no `fonts.scalar.com`).

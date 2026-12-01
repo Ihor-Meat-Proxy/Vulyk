@@ -90,10 +90,11 @@ CI open/upload/close helpers: `scripts/vulyk-upload.sh` and [.github/actions/vul
 The expanded `vulyk` CLI (`cases`, `runs`, `ingest`, `export`) is documented in
 [`cli/README.md`](../../cli/README.md).
 
-Generated HTTP clients (TypeScript, Python, Java) live under
-[`clients/`](../../clients/README.md) — regenerate with
-`./scripts/generate-clients.sh` after OpenAPI changes. Auth uses the same
-bearer `VULYK_API_TOKEN` as curl/CLI.
+Generated HTTP clients (TypeScript, Python, Java) are produced with
+`./scripts/generate-clients.sh` into gitignored `clients/{typescript,python,java}`
+(see [`clients/README.md`](../../clients/README.md); CI uploads a
+`vulyk-api-clients` artifact). Auth uses the same bearer `VULYK_API_TOKEN` as
+curl/CLI.
 
 ## Major surfaces
 

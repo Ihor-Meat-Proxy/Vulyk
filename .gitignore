@@ -11,9 +11,17 @@ frontend/dist/
 
 # OpenAPI Generator CLI JAR cache (clients use Docker or downloaded JAR)
 clients/.tools/
+# Generated SDK trees (produce with ./scripts/generate-clients.sh; CI smokes them)
+clients/typescript/
+clients/python/
+clients/java/
 # Local smoke installs for unpublished generated clients
 clients/**/package-lock.json
 clients/**/dist/
+clients/**/node_modules/
+clients/**/.venv/
+clients/**/target/
+clients/**/.gradle/
 
 # Env / local
 .env

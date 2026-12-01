@@ -4,7 +4,7 @@ Index of automated gates beyond the narrative in [ci-failures.md](ci-failures.md
 Local mirrors live in `./scripts/check.sh`, `./scripts/check-security.sh`,
 `./scripts/check-quality.sh`, `./scripts/check-shell-docker.sh`,
 `./scripts/check-pr-hygiene.sh`, `./scripts/check-openapi-drift.sh`,
-`./scripts/check-clients-drift.sh`, `./scripts/check-bundle-size.sh`,
+`./scripts/check-clients-generate.sh`, `./scripts/check-bundle-size.sh`,
 `./scripts/check-api-coverage.sh`, and `./scripts/check-doc-links.sh`.
 Frontend: `npm run check:i18n` / `npm run check:test-ids`.
 
@@ -38,7 +38,7 @@ Stable job names for branch protection (workflow **Fast CI gates**):
 | `Test ID guard` | Duplicate `data-testid` + every `TestIds` value in `docs/dev/testing/test-ids.md` catalog | `(cd frontend && npm run check:test-ids)`; refresh catalog with `-- --write-catalog` |
 | `OpenAPI drift` | Committed `docs/api/openapi.json` must match `ApiDoc`; `oasdiff breaking` vs base unless `VERSION` bumped | `./scripts/generate-openapi.sh` then `./scripts/check-openapi-drift.sh` |
 | `OpenAPI Spectral` | Stoplight Spectral lint (`.spectral.yaml`): every operation has a summary; `ProblemDetails` + shared problem response components | `./scripts/check-openapi-spectral.sh` |
-| `API clients drift` | Committed `clients/{typescript,python,java}` must match OpenAPI Generator `v7.28.0` output from `docs/api/openapi.json` | `./scripts/generate-clients.sh` then `./scripts/check-clients-drift.sh` |
+| `API clients drift` | Generate `clients/{typescript,python,java}` from `docs/api/openapi.json` (OpenAPI Generator `v7.28.0`) and smoke (tsc / compileall / Maven); upload `vulyk-api-clients` artifact | `./scripts/check-clients-generate.sh` |
 | `Bundle size budget` | Main `frontend/dist/assets/index-*.js` must not grow **>10%** vs base ref | `./scripts/check-bundle-size.sh` |
 | `Accessibility smoke` | Playwright project `a11y-smoke`: axe on login/cases/runs/docs/settings; **serious/critical** fail (`color-contrast` disabled like other a11y specs) | `(cd e2e && npx playwright test --project=a11y-smoke)` with API + preview running |
 
@@ -59,7 +59,7 @@ Already required in **CI** (keep these names stable):
 | i18n JSX literals | Add regex to `frontend/scripts/i18n-literal-allowlist.txt` |
 | Test ID catalog | `(cd frontend && npm run check:test-ids -- --write-catalog)` |
 | OpenAPI drift | `./scripts/generate-openapi.sh` (commit `docs/api/openapi.json`) |
-| API clients drift | `./scripts/generate-clients.sh` (commit `clients/**`) |
+| API clients generate | `./scripts/generate-clients.sh` (trees gitignored; CI uploads artifact) |
 | OpenAPI breaking | Bump `VERSION` + workspace `version` in the same PR |
 | Bundle size | Shrink the entry chunk, or intentionally exceed only with review (no silent raise of `BUNDLE_GROWTH_MAX` in CI) |
 | cargo deny / gitleaks | Prefer fixes; justified ignores in `deny.toml` / `.gitleaks.toml` with review-by dates |

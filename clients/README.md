@@ -12,6 +12,14 @@ Generated HTTP clients for the Vulyk REST API (OpenAPI 3.1 → OpenAPI Generator
 local / air-gapped use — **this repository does not publish** them to npm, PyPI, or
 Maven Central.
 
+**Generated output is not committed.** Produce `clients/{typescript,python,java}`
+locally or download the **`vulyk-api-clients`** artifact from the
+**API clients drift** CI job (Fast CI gates). Keep generator config/templates here:
+
+- [`openapi-generator.yaml`](openapi-generator.yaml)
+- [`.openapi-generator-version`](.openapi-generator-version) (pin)
+- `./scripts/generate-clients.sh` / `./scripts/check-clients-generate.sh`
+
 **Version:** package versions track the repo root [`VERSION`](../VERSION) file
 (currently regenerated as that semver).
 
@@ -33,7 +41,7 @@ Source of truth for the schema is the committed
 ### TypeScript
 
 ```bash
-# from a checkout (not published to npm in this PR)
+./scripts/generate-clients.sh typescript
 cd clients/typescript
 npm install --ignore-scripts
 ```
@@ -53,6 +61,7 @@ const list = await projects.listProjects();
 ### Python
 
 ```bash
+./scripts/generate-clients.sh python
 cd clients/python
 python3 -m pip install -e .
 ```
@@ -73,6 +82,7 @@ with ApiClient(configuration) as api_client:
 ### Java
 
 ```bash
+./scripts/generate-clients.sh java
 cd clients/java
 # requires Maven locally
 mvn -q -DskipTests package
@@ -100,7 +110,7 @@ After changing the API / committed OpenAPI:
 ./scripts/generate-openapi.sh          # if ApiDoc changed
 ./scripts/generate-clients.sh          # all languages
 ./scripts/generate-clients.sh python   # one language
-./scripts/check-clients-drift.sh       # CI mirror
+./scripts/check-clients-generate.sh    # CI mirror (generate + smoke)
 ```
 
 Codegen applies a **deterministic preprocess**
@@ -113,13 +123,10 @@ Config notes: [`openapi-generator.yaml`](openapi-generator.yaml).
 ## Local smoke
 
 ```bash
-# TypeScript
+./scripts/check-clients-generate.sh
+# or piecemeal after generate:
 (cd clients/typescript && npm install --ignore-scripts && npx tsc --noEmit)
-
-# Python
 python3 -m compileall -q clients/python/vulyk_client
-
-# Java (optional; needs Maven)
 (cd clients/java && mvn -q -DskipTests compile)
 ```
 
