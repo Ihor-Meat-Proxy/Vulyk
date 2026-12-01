@@ -457,10 +457,9 @@ pub async fn update_run(
         progress,
         items,
     };
-    crate::services::outbound_webhooks::enqueue_event(
+    crate::services::outbound_webhooks::enqueue_run_updated(
         &state.pool,
         project_id,
-        crate::services::outbound_webhooks::EVENT_RUN_UPDATED,
         serde_json::json!({
             "id": run.id,
             "display_id": run.display_id,
@@ -1464,10 +1463,9 @@ pub async fn update_run_by_id(
     .bind(milestone_id)
     .fetch_one(&state.pool)
     .await?;
-    crate::services::outbound_webhooks::enqueue_event(
+    crate::services::outbound_webhooks::enqueue_run_updated(
         &state.pool,
         existing.project_id,
-        crate::services::outbound_webhooks::EVENT_RUN_UPDATED,
         serde_json::json!({
             "id": row.id,
             "display_id": row.display_id,

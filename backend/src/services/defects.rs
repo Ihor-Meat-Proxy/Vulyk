@@ -266,6 +266,23 @@ pub async fn create_defect(
     )
     .await?;
 
+    crate::services::outbound_webhooks::enqueue_event(
+        &state.pool,
+        project_id,
+        crate::services::outbound_webhooks::EVENT_DEFECT_CREATED,
+        json!({
+            "id": defect.id,
+            "title": defect.title,
+            "external_key": defect.external_key,
+            "external_url": defect.external_url,
+            "status": defect.status,
+            "integration_id": defect.integration_id,
+            "case_id": defect.case_id,
+            "result_id": defect.result_id,
+        }),
+    )
+    .await;
+
     enrich_view(&state.pool, defect).await
 }
 
@@ -361,6 +378,24 @@ pub async fn link_defect(
     })?;
 
     dual_write_defect_link(pool, &defect, &provider, key.clone()).await?;
+
+    crate::services::outbound_webhooks::enqueue_event(
+        pool,
+        project_id,
+        crate::services::outbound_webhooks::EVENT_DEFECT_CREATED,
+        json!({
+            "id": defect.id,
+            "title": defect.title,
+            "external_key": defect.external_key,
+            "external_url": defect.external_url,
+            "status": defect.status,
+            "integration_id": defect.integration_id,
+            "case_id": defect.case_id,
+            "result_id": defect.result_id,
+            "linked": true,
+        }),
+    )
+    .await;
 
     enrich_view(pool, defect).await
 }

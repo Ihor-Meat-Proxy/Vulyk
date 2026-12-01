@@ -17,8 +17,10 @@ use crate::models::{
 use crate::routes::cases::ensure_project;
 use crate::routes::AppState;
 use crate::services::outbound_webhooks::{
-    enqueue_test, generate_secret, redeliver, SUBSCRIBABLE_EVENTS,
+    enqueue_test, generate_secret, redeliver, validate_format, SUBSCRIBABLE_EVENTS,
 };
+
+const ENDPOINT_COLS: &str = "id, project_id, name, url, secret_ciphertext, secret_nonce, events, format, enabled, created_at, updated_at";
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -85,13 +87,12 @@ pub async fn list_endpoints(
     )
     .await?;
     ensure_project(&state.pool, project_id).await?;
-    let rows = sqlx::query_as::<_, OutboundWebhookEndpoint>(
-        r#"SELECT id, project_id, name, url, secret_ciphertext, secret_nonce, events, enabled,
-                  created_at, updated_at
+    let rows = sqlx::query_as::<_, OutboundWebhookEndpoint>(sqlx::AssertSqlSafe(format!(
+        r#"SELECT {ENDPOINT_COLS}
            FROM outbound_webhook_endpoints
            WHERE project_id = $1
-           ORDER BY created_at DESC"#,
-    )
+           ORDER BY created_at DESC"#
+    )))
     .bind(project_id)
     .fetch_all(&state.pool)
     .await?;
@@ -130,24 +131,26 @@ pub async fn create_endpoint(
         return Err(AppError::BadRequest("name required".into()));
     }
     validate_events(&body.events)?;
+    let format = body.format.trim().to_ascii_lowercase();
+    validate_format(&format)?;
     validate_webhook_url(&state, &body.url).await?;
 
     let secret = generate_secret();
     let (ct, nonce) = state.secrets.encrypt(&secret)?;
 
-    let row = sqlx::query_as::<_, OutboundWebhookEndpoint>(
+    let row = sqlx::query_as::<_, OutboundWebhookEndpoint>(sqlx::AssertSqlSafe(format!(
         r#"INSERT INTO outbound_webhook_endpoints
-             (project_id, name, url, secret_ciphertext, secret_nonce, events, enabled)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           RETURNING id, project_id, name, url, secret_ciphertext, secret_nonce, events, enabled,
-                     created_at, updated_at"#,
-    )
+             (project_id, name, url, secret_ciphertext, secret_nonce, events, format, enabled)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           RETURNING {ENDPOINT_COLS}"#
+    )))
     .bind(project_id)
     .bind(body.name.trim())
     .bind(body.url.trim())
     .bind(ct)
     .bind(nonce)
     .bind(&body.events)
+    .bind(&format)
     .bind(body.enabled)
     .fetch_one(&state.pool)
     .await?;
@@ -223,6 +226,13 @@ pub async fn update_endpoint(
     };
     let events = body.events.unwrap_or(existing.events);
     validate_events(&events)?;
+    let format = if let Some(f) = body.format.as_deref() {
+        let f = f.trim().to_ascii_lowercase();
+        validate_format(&f)?;
+        f
+    } else {
+        existing.format
+    };
     let enabled = body.enabled.unwrap_or(existing.enabled);
 
     let (secret_plain, ct, nonce) = if body.rotate_secret {
@@ -233,14 +243,13 @@ pub async fn update_endpoint(
         (None, existing.secret_ciphertext, existing.secret_nonce)
     };
 
-    let row = sqlx::query_as::<_, OutboundWebhookEndpoint>(
+    let row = sqlx::query_as::<_, OutboundWebhookEndpoint>(sqlx::AssertSqlSafe(format!(
         r#"UPDATE outbound_webhook_endpoints
            SET name = $3, url = $4, secret_ciphertext = $5, secret_nonce = $6,
-               events = $7, enabled = $8, updated_at = NOW()
+               events = $7, format = $8, enabled = $9, updated_at = NOW()
            WHERE project_id = $1 AND id = $2
-           RETURNING id, project_id, name, url, secret_ciphertext, secret_nonce, events, enabled,
-                     created_at, updated_at"#,
-    )
+           RETURNING {ENDPOINT_COLS}"#
+    )))
     .bind(project_id)
     .bind(id)
     .bind(name)
@@ -248,6 +257,7 @@ pub async fn update_endpoint(
     .bind(ct)
     .bind(nonce)
     .bind(events)
+    .bind(format)
     .bind(enabled)
     .fetch_one(&state.pool)
     .await?;
@@ -440,11 +450,10 @@ async fn load_endpoint(
     project_id: Uuid,
     id: Uuid,
 ) -> AppResult<OutboundWebhookEndpoint> {
-    sqlx::query_as::<_, OutboundWebhookEndpoint>(
-        r#"SELECT id, project_id, name, url, secret_ciphertext, secret_nonce, events, enabled,
-                  created_at, updated_at
-           FROM outbound_webhook_endpoints WHERE project_id = $1 AND id = $2"#,
-    )
+    sqlx::query_as::<_, OutboundWebhookEndpoint>(sqlx::AssertSqlSafe(format!(
+        r#"SELECT {ENDPOINT_COLS}
+           FROM outbound_webhook_endpoints WHERE project_id = $1 AND id = $2"#
+    )))
     .bind(project_id)
     .bind(id)
     .fetch_optional(pool)

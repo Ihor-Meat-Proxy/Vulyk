@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Slack / Teams outbound webhook formats** — `outbound_webhook_endpoints.format`
+  (`generic`|`slack`|`teams`); Slack Incoming Webhook + Teams MessageCard
+  renderers (no HMAC for chat formats); events `run.failed` and `defect.created`.
+  Migration `20261201080300_outbound_webhook_formats.sql` (Part of #248).
+
 - **Tracker adapters (GitLab / Linear / Azure Boards)** — ALM adapters for
   `gitlab_issues`, `linear`, and `azure_boards` (fixture + live create), Admin
   Integrations kind picker options, and integration docs (Part of #247).

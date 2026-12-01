@@ -13,6 +13,8 @@ pub struct OutboundWebhookEndpoint {
     pub secret_ciphertext: Vec<u8>,
     pub secret_nonce: Vec<u8>,
     pub events: Vec<String>,
+    /// Delivery payload shape: `generic` | `slack` | `teams`.
+    pub format: String,
     pub enabled: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -26,6 +28,7 @@ pub struct OutboundWebhookEndpointPublic {
     pub url: String,
     pub has_secret: bool,
     pub events: Vec<String>,
+    pub format: String,
     pub enabled: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -40,6 +43,7 @@ impl From<OutboundWebhookEndpoint> for OutboundWebhookEndpointPublic {
             url: row.url,
             has_secret: !row.secret_ciphertext.is_empty(),
             events: row.events,
+            format: row.format,
             enabled: row.enabled,
             created_at: row.created_at,
             updated_at: row.updated_at,
@@ -53,6 +57,9 @@ pub struct CreateOutboundWebhook {
     pub url: String,
     #[serde(default)]
     pub events: Vec<String>,
+    /// `generic` (default, HMAC envelope), `slack`, or `teams`.
+    #[serde(default = "default_format")]
+    pub format: String,
     #[serde(default = "default_enabled")]
     pub enabled: bool,
 }
@@ -61,11 +68,16 @@ fn default_enabled() -> bool {
     true
 }
 
+fn default_format() -> String {
+    "generic".into()
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct UpdateOutboundWebhook {
     pub name: Option<String>,
     pub url: Option<String>,
     pub events: Option<Vec<String>>,
+    pub format: Option<String>,
     pub enabled: Option<bool>,
     #[serde(default)]
     pub rotate_secret: bool,
@@ -75,6 +87,7 @@ pub struct UpdateOutboundWebhook {
 pub struct CreateOutboundWebhookResponse {
     pub endpoint: OutboundWebhookEndpointPublic,
     /// Plaintext signing secret — shown once on create or secret rotation.
+    /// Unused for `slack` / `teams` formats (URL is the credential).
     pub secret: String,
 }
 

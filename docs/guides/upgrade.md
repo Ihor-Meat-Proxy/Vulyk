@@ -423,6 +423,14 @@ keys. Configure endpoints in **Settings → Outbound webhooks** or via the
 `outbound-webhooks` OpenAPI tag. Existing installs gain empty tables until
 operators add endpoints. See [outbound-webhooks.md](./outbound-webhooks.md).
 
+### Slack / Teams webhook formats (#248)
+
+Forward migration `20261201080300_outbound_webhook_formats.sql` adds
+`outbound_webhook_endpoints.format` (`generic`|`slack`|`teams`, default
+`generic`). Existing endpoints stay generic (HMAC envelope). Slack/Teams formats
+post chat-shaped JSON and omit `X-Vulyk-Signature`. New events: `run.failed`,
+`defect.created`. No new `.env` keys. See [outbound-webhooks.md](./outbound-webhooks.md).
+
 ### Datasets / multi-row run items (#237)
 
 Forward migration `20261201003000_datasets.sql` adds project-scoped `datasets`
