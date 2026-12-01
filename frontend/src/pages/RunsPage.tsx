@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   api,
   isAbortError,
+  type ConfigurationGroupDetail,
   type Suite,
   type TestPlan,
   type TestRun,
@@ -15,6 +16,7 @@ import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
 import { hasLiveRuns, LIVE_RUN_POLL_MS } from '../lib/liveRun'
+import { matrixComboCount } from '../lib/runConfigurationLabels'
 import { runPath } from '../lib/runUrls'
 import { applyUnlessCancelled, createStaleGuard } from '../lib/staleGuard'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
@@ -66,6 +68,10 @@ export function RunsPage({ projectId, suites }: Props) {
   const [uploading, setUploading] = useState(false)
   const [uploadMessage, setUploadMessage] = useState<string | null>(null)
   const [abandoningId, setAbandoningId] = useState<string | null>(null)
+  const [configGroups, setConfigGroups] = useState<ConfigurationGroupDetail[]>(
+    [],
+  )
+  const [selectedConfigIds, setSelectedConfigIds] = useState<string[]>([])
 
   const abandonRun = async (runId: string) => {
     if (!projectId) return
@@ -103,6 +109,8 @@ export function RunsPage({ projectId, suites }: Props) {
       setRuns([])
       setRunsTotal(0)
       setPlans([])
+      setConfigGroups([])
+      setSelectedConfigIds([])
       return
     }
     const ac = new AbortController()
@@ -110,11 +118,19 @@ export function RunsPage({ projectId, suites }: Props) {
     Promise.all([
       api.listRuns(projectId, RUNS_PAGE_SIZE, 0, { signal: ac.signal }),
       api.listPlans(projectId),
+      api.listConfigurationGroups(projectId).then(async (summaries) => {
+        const details = await Promise.all(
+          summaries.map((g) => api.getConfigurationGroup(projectId, g.id)),
+        )
+        return details
+      }),
     ])
-      .then(([runPage, planList]) => {
+      .then(([runPage, planList, groups]) => {
         if (ac.signal.aborted) return
         applyRunsPage(runPage, false)
         setPlans(planList)
+        setConfigGroups(groups)
+        setSelectedConfigIds([])
         setError(null)
       })
       .catch((err: Error) => {
@@ -128,6 +144,24 @@ export function RunsPage({ projectId, suites }: Props) {
       ac.abort()
     }
   }, [projectId])
+
+  const matrixCombos = useMemo(
+    () =>
+      matrixComboCount(
+        configGroups.map((g) => ({
+          id: g.id,
+          configurationIds: g.configurations.map((c) => c.id),
+        })),
+        selectedConfigIds,
+      ),
+    [configGroups, selectedConfigIds],
+  )
+
+  const toggleConfigId = (id: string) => {
+    setSelectedConfigIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    )
+  }
 
   // Keep StatusBadges fresh while any listed run is still live.
   const liveList = hasLiveRuns(runs)
@@ -183,8 +217,12 @@ export function RunsPage({ projectId, suites }: Props) {
       if (planId) body.plan_id = planId
       if (suiteId) body.suite_ids = [suiteId]
       if (!planId && !suiteId) body.include_all_cases = true
+      if (selectedConfigIds.length > 0) {
+        body.configuration_ids = selectedConfigIds
+      }
       const detail = await api.createRun(projectId, body)
       setName('')
+      setSelectedConfigIds([])
       const runPage = await api.listRuns(projectId, RUNS_PAGE_SIZE, 0)
       applyRunsPage(runPage, false)
       navigate(runPath(detail.run))
@@ -296,6 +334,77 @@ export function RunsPage({ projectId, suites }: Props) {
               {creating ? t('runs.creating') : t('runs.create')}
             </button>
           </div>
+          {configGroups.some((g) => g.configurations.length > 0) && (
+            <div
+              style={{ marginTop: '0.85rem' }}
+              {...testIdProps(TestIds.runsConfigPicker)}
+            >
+              <div className="muted" style={{ marginBottom: '0.35rem' }}>
+                {t('runs.configurationsHelp')}
+              </div>
+              <div style={{ display: 'grid', gap: '0.65rem' }}>
+                {configGroups.map((group, groupIndex) =>
+                  group.configurations.length === 0 ? null : (
+                    <fieldset
+                      key={group.id}
+                      style={{
+                        margin: 0,
+                        border: '1px solid var(--border, #ddd)',
+                        borderRadius: '6px',
+                        padding: '0.5rem 0.75rem',
+                      }}
+                      {...listItemProps(TestIds.runsConfigGroup, {
+                        entityId: group.id,
+                        index: groupIndex,
+                      })}
+                    >
+                      <legend style={{ padding: '0 0.25rem' }}>
+                        {group.name}
+                      </legend>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: '0.5rem 1rem',
+                        }}
+                      >
+                        {group.configurations.map((cfg, cfgIndex) => (
+                          <label
+                            key={cfg.id}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.35rem',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={selectedConfigIds.includes(cfg.id)}
+                              onChange={() => toggleConfigId(cfg.id)}
+                              {...listItemProps(TestIds.runsConfigOption, {
+                                entityId: cfg.id,
+                                index: cfgIndex,
+                              })}
+                            />
+                            <span>{cfg.name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ),
+                )}
+              </div>
+              {matrixCombos > 0 && (
+                <p
+                  className="muted"
+                  style={{ margin: '0.5rem 0 0' }}
+                  {...testIdProps(TestIds.runsConfigMatrixPreview)}
+                >
+                  {t('runs.matrixPreview', { count: matrixCombos })}
+                </p>
+              )}
+            </div>
+          )}
         </section>
       )}
 

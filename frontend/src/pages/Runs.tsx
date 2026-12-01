@@ -4,6 +4,7 @@ import {
   api,
   type CiConfig,
   type CiDispatch,
+  type RunConfigurationView,
   type TestResult,
   type TestRun,
 } from '../api'
@@ -84,6 +85,10 @@ export function Runs({ projectId }: Props) {
   const [dispatches, setDispatches] = useState<CiDispatch[]>([])
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null)
   const [results, setResults] = useState<TestResult[]>([])
+  const [runConfigurations, setRunConfigurations] = useState<
+    RunConfigurationView[]
+  >([])
+  const [resultsConfigFilter, setResultsConfigFilter] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [runName, setRunName] = useState(() => t('runs.manualSmoke'))
@@ -126,13 +131,38 @@ export function Runs({ projectId }: Props) {
   }, [refresh])
 
   useEffect(() => {
+    if (!selectedRunId || !projectId) {
+      setResults([])
+      setRunConfigurations([])
+      setResultsConfigFilter('')
+      return
+    }
+    let cancelled = false
+    setResultsConfigFilter('')
+    void api
+      .listRunConfigurations(projectId, selectedRunId)
+      .then((cells) => {
+        if (!cancelled) setRunConfigurations(cells)
+      })
+      .catch(() => {
+        if (!cancelled) setRunConfigurations([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [selectedRunId, projectId])
+
+  useEffect(() => {
     if (!selectedRunId) {
       setResults([])
       return
     }
     let cancelled = false
     api
-      .listResults(selectedRunId, { limit: 500 })
+      .listResults(selectedRunId, {
+        limit: 500,
+        configuration_id: resultsConfigFilter || undefined,
+      })
       .then((data) => {
         if (!cancelled) setResults(data.items)
       })
@@ -142,7 +172,7 @@ export function Runs({ projectId }: Props) {
     return () => {
       cancelled = true
     }
-  }, [selectedRunId])
+  }, [selectedRunId, resultsConfigFilter])
 
   const applyProviderDefaults = (next: CiProvider) => {
     setProvider(next)
@@ -357,6 +387,24 @@ export function Runs({ projectId }: Props) {
             >
               {t('runs.results')}
             </h3>
+            {runConfigurations.length > 0 && (
+              <div className="form-row" style={{ marginBottom: '0.65rem' }}>
+                <select
+                  className="filter-input"
+                  value={resultsConfigFilter}
+                  onChange={(e) => setResultsConfigFilter(e.target.value)}
+                  aria-label={t('runs.filterConfiguration')}
+                  {...testIdProps(TestIds.runsResultsConfigFilter)}
+                >
+                  <option value="">{t('runs.filterConfigurationAll')}</option>
+                  {runConfigurations.map((cell) => (
+                    <option key={cell.id} value={cell.id}>
+                      {cell.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             {results.length === 0 ? (
               <p className="muted">{t('runs.noResults')}</p>
             ) : (

@@ -1,0 +1,79 @@
+{
+  "feature": "configurations-ui",
+  "suites": [
+    {
+      "name": {
+        "en": "Configurations UI",
+        "uk": "UI конфігурацій",
+        "fr": "UI des configurations",
+        "es": "UI de configuraciones",
+        "de": "Konfigurations-UI"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Create configuration group and config, start matrix run",
+            "uk": "Створити групу й конфігурацію, запустити матричний прогін",
+            "fr": "Créer un groupe et une configuration, démarrer une exécution matrice",
+            "es": "Crear grupo y configuración, iniciar ejecución matricial",
+            "de": "Konfigurationsgruppe und Konfiguration erstellen, Matrixlauf starten"
+          },
+          "description": {
+            "en": "UI coverage for configuration groups/library and create-run matrix selection.",
+            "uk": "Покриття UI для груп/бібліотеки конфігурацій і вибору матриці під час створення запуску.",
+            "fr": "Couverture UI des groupes/bibliothèque de configurations et sélection de matrice à la création d’exécution.",
+            "es": "Cobertura UI de grupos/biblioteca de configuraciones y selección de matriz al crear la ejecución.",
+            "de": "UI-Abdeckung für Konfigurationsgruppen/Bibliothek und Matrixauswahl beim Laufstart."
+          },
+          "precondition": {
+            "en": "Project with edit and execute permissions; configurations API available.",
+            "uk": "Проєкт із правами редагування та виконання; доступне API конфігурацій.",
+            "fr": "Projet avec droits d’édition et d’exécution ; API des configurations disponible.",
+            "es": "Proyecto con permisos de edición y ejecución; API de configuraciones disponible.",
+            "de": "Projekt mit Bearbeitungs- und Ausführungsrechten; Konfigurations-API verfügbar."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["configurations", "matrix", "ui", "type:functional"],
+          "steps": [
+            {
+              "action": {
+                "en": "Open Configurations, create a group and a configuration with a variable",
+                "uk": "Відкрийте «Конфігурації», створіть групу та конфігурацію зі змінною",
+                "fr": "Ouvrir Configurations, créer un groupe et une configuration avec une variable",
+                "es": "Abrir Configuraciones, crear un grupo y una configuración con una variable",
+                "de": "Konfigurationen öffnen, Gruppe und Konfiguration mit Variable erstellen"
+              },
+              "expected_result": {
+                "en": "Group and configuration appear in the library",
+                "uk": "Група та конфігурація з’являються в бібліотеці",
+                "fr": "Le groupe et la configuration apparaissent dans la bibliothèque",
+                "es": "El grupo y la configuración aparecen en la biblioteca",
+                "de": "Gruppe und Konfiguration erscheinen in der Bibliothek"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            },
+            {
+              "action": {
+                "en": "Start a run with that configuration selected and open the run queue",
+                "uk": "Запустіть прогін із вибраною конфігурацією та відкрийте чергу запуску",
+                "fr": "Démarrer une exécution avec cette configuration sélectionnée et ouvrir la file",
+                "es": "Iniciar una ejecución con esa configuración seleccionada y abrir la cola",
+                "de": "Lauf mit ausgewählter Konfiguration starten und Warteschlange öffnen"
+              },
+              "expected_result": {
+                "en": "Matrix preview shows combo count; run queue shows configuration cell labels",
+                "uk": "Перегляд матриці показує кількість комбінацій; черга показує мітки комірок конфігурації",
+                "fr": "L’aperçu de matrice montre le nombre de combinaisons ; la file affiche les libellés de cellules",
+                "es": "La vista previa de matriz muestra el número de combinaciones; la cola muestra etiquetas de celda",
+                "de": "Matrixvorschau zeigt Kombinationszahl; Warteschlange zeigt Konfigurationszellen-Labels"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
