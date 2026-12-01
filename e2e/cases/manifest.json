@@ -39,7 +39,7 @@
     {
       "name": "LLM & chat",
       "file": "llm-chat.json",
-      "count": 7
+      "count": 8
     },
     {
       "name": "Meta",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 155,
+  "case_count": 156,
   "generated": "2026-11-15T17:55:00.000Z"
 }
