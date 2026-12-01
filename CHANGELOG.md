@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Expanded `vulyk` CLI** — `cases` (list/get/create/update/delete/search),
+  `runs` (list/get/create/update/delete), `ingest` (run + optional `--pipeline`
+  project ingest; `report` kept as compat alias), and `export`
+  (case PDF / bulk cases / report CSV|PDF). Shared `--api-url` /
+  `--token` / `--json` globals and `--project` id-or-key resolution (Part of
+  #239; SDK generation is a follow-up).
+
 - **Configurations / matrix runs (API)** — project-scoped configuration groups
   and configurations (with variables) under
   `/api/v1/projects/{project_id}/configuration-groups`. `CreateRun` accepts
