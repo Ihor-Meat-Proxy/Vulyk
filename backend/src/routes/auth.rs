@@ -511,7 +511,7 @@ pub struct SsoStartQuery {
     path = "/api/v1/auth/sso/{key}/start",
     tag = "auth",
     params(("key" = String, Path, description = "Provider key")),
-    responses((status = 302, description = "Redirect to IdP"))
+    responses((status = 307, description = "Temporary redirect to IdP (axum Redirect::temporary)"))
 )]
 pub async fn sso_start(
     State(state): State<AppState>,
@@ -552,7 +552,7 @@ pub struct SsoCallbackQuery {
     get,
     path = "/api/v1/auth/sso/callback",
     tag = "auth",
-    responses((status = 302, description = "Redirect after SSO login"))
+    responses((status = 307, description = "Temporary redirect after SSO login (axum Redirect::temporary)"))
 )]
 pub async fn sso_callback(
     State(state): State<AppState>,

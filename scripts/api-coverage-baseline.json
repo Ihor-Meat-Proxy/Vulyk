@@ -1,13 +1,5 @@
 {
   "schema_version": 1,
   "generated_note": "Uncovered matrix cells temporarily allowed. Delete entries when credits land; never grow without shrinking elsewhere in the same PR.",
-  "cells": {
-    "GET /api/docs|status:500": "OpenAPI JSON serialization failure is effectively unreachable in tests; leave until a deliberate inject path exists",
-    "GET /api/v1/admin/updates/version-backups/{backup_id}/download|status:200": "Needs updater sidecar version-backup download fixture",
-    "GET /api/v1/auth/sso/callback|status:302": "Requires live IdP redirect dance; no cheap mock yet",
-    "GET /api/v1/auth/sso/{key}/start|status:302": "Requires live IdP redirect dance; no cheap mock yet",
-    "GET /ready|status:503": "Documented 503 but AppError::Db currently maps to 500; needs readiness-specific mapping before credit",
-    "POST /api/v1/admin/updates/apply|status:202": "Needs updater sidecar accepting apply; updates_admin only covers 400 without sidecar",
-    "POST /api/v1/admin/updates/rollback|status:202": "Needs updater sidecar accepting rollback; updates_admin only covers 400 without sidecar"
-  }
+  "cells": {}
 }

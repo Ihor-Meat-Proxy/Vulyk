@@ -44,11 +44,13 @@ pub fn router() -> Router<crate::routes::AppState> {
     path = "/api/docs",
     tag = "system",
     responses(
-        (status = 200, description = "Self-hosted Scalar OpenAPI UI (HTML)"),
-        (status = 500, description = "Failed to render OpenAPI document")
+        (status = 200, description = "Self-hosted Scalar OpenAPI UI (HTML)")
     )
 )]
 pub async fn docs_html() -> Response {
+    // `ApiDoc::openapi()` is a compile-time schema; serialization failure is
+    // effectively unreachable, so OpenAPI no longer documents a 500. Keep a
+    // defensive branch for operators if utoipa ever emits a non-JSON value.
     let spec = match serde_json::to_string(&ApiDoc::openapi()) {
         Ok(s) => s,
         Err(e) => {
