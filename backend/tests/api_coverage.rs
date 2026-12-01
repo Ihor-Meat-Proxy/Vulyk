@@ -407,6 +407,65 @@ async fn authenticated_json_operations_reject_malformed_payload() {
 }
 
 #[tokio::test]
+async fn authenticated_collection_gets_return_success() {
+    let Ok(database_url) = std::env::var("DATABASE_URL") else {
+        eprintln!("skipping authenticated collection GET success sweep: DATABASE_URL not set");
+        return;
+    };
+    let pool = vulyk_api::db::connect(&database_url)
+        .await
+        .expect("connect API coverage database");
+    vulyk_api::db::migrate(&pool)
+        .await
+        .expect("migrate API coverage database");
+    let token = insert_admin_token(&pool).await;
+    let (operations, manifest) = inventory();
+    let app = app_router(test_state(pool, true))
+        .fallback(|| async { (MISSING_ROUTE_STATUS, "API coverage missing-route sentinel") });
+    let mut failures = Vec::new();
+
+    for operation in operations.iter().filter(|operation| {
+        operation.method == "GET"
+            && !operation.has_path_parameters
+            // Session-oriented auth routes are covered by dedicated auth suites.
+            && !operation.path.starts_with("/api/v1/auth/")
+            && operation
+                .documented_statuses
+                .iter()
+                .any(|status| (200..300).contains(status))
+    }) {
+        let key = operation.key();
+        let bearer = if manifest.public_operations.contains_key(&key) {
+            None
+        } else {
+            Some(token.as_str())
+        };
+        let response = app
+            .clone()
+            .oneshot(request_for(operation, false, bearer))
+            .await
+            .unwrap_or_else(|error| panic!("{key}: router request failed: {error}"));
+        let status = response.status();
+        if !(200..300).contains(&status.as_u16()) {
+            failures.push(format!(
+                "{key}: collection GET returned {status}, expected 2xx"
+            ));
+            continue;
+        }
+        credit_status(
+            &key,
+            status.as_u16(),
+            "api_coverage::authenticated_collection_gets",
+        );
+    }
+    assert!(
+        failures.is_empty(),
+        "collection GET success coverage failures:\n{}",
+        failures.join("\n")
+    );
+}
+
+#[tokio::test]
 async fn sso_put_and_patch_aliases_have_success_and_not_found_coverage() {
     let Ok(database_url) = std::env::var("DATABASE_URL") else {
         eprintln!("skipping SSO PUT/PATCH integration coverage: DATABASE_URL not set");

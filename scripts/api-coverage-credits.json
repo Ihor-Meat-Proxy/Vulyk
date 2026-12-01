@@ -102,6 +102,9 @@
     "GET /api/v1/admin/sample-data|status:200": [
       "backend/tests/sample_data_admin.rs"
     ],
+    "GET /api/v1/admin/settings|status:200": [
+      "backend/tests/audit_admin.rs"
+    ],
     "GET /api/v1/admin/sso/providers|status:200": [
       "backend/tests/api_coverage.rs"
     ],
@@ -503,6 +506,9 @@
     "PUT /api/v1/admin/lists/{id}|status:200": [
       "backend/tests/custom_fields_config.rs"
     ],
+    "PUT /api/v1/admin/settings|status:200": [
+      "backend/tests/audit_admin.rs"
+    ],
     "PUT /api/v1/projects/{id}|status:200": [
       "backend/tests/ai_review_queue.rs",
       "backend/tests/api_smoke.rs",
@@ -556,129 +562,255 @@
     "mcp:ask_tests|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:ask_tests|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:chat_confirm|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:chat_confirm|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:chat|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:chat|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:create_campaign|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:create_campaign|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:create_case|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:create_case|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:create_iteration|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:create_iteration|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:create_repo|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:create_repo|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:create_requirement|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:create_requirement|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:create_run|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:create_run|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:dispatch_ci|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:dispatch_ci|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:generate_cases|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:generate_cases|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:generate_code|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:generate_code|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:get_campaign|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:get_campaign|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:get_case|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:get_case|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:get_dispatch|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:get_dispatch|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:get_iteration|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:get_iteration|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:get_project|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:get_project|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:get_repo|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:get_repo|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:get_requirement|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:get_requirement|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:get_run|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:get_run|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:ingest_results|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:ingest_results|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:link_requirement|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:link_requirement|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:list_campaigns|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:list_campaigns|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:list_case_results|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:list_case_results|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:list_ci_configs|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:list_ci_configs|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:list_iterations|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:list_iterations|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:list_projects|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error",
       "mcp/tests/tool_coverage.rs::pattern (client must map 401 to Err)"
     ],
+    "mcp:list_projects|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:list_repos|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:list_repos|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:list_requirements|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:list_requirements|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:list_results|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:list_results|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:list_runs|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:list_runs|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:list_suites|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:list_suites|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:report_coverage|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:report_coverage|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:report_dashboard|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:report_dashboard|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:report_flaky|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:report_flaky|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:report_run_detail|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:report_run_detail|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:report_run_summary|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:report_run_summary|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:report_trends|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:report_trends|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:search_cases|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:search_cases|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:trigger_run|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:trigger_run|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ],
     "mcp:update_case|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
     ],
+    "mcp:update_case|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
     "mcp:update_run|auth_fail": [
       "mcp/tests/client_unit.rs::client_maps_http_401_to_error"
+    ],
+    "mcp:update_run|success": [
+      "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
     ]
   }
 }
