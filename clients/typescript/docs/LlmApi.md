@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**askTests**](LlmApi.md#asktestsoperation) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests |
+| [**bulkReviewQueue**](LlmApi.md#bulkreviewqueue) | **POST** /api/v1/projects/{project_id}/llm/review-queue/bulk | Bulk review queue |
 | [**chatConfirm**](LlmApi.md#chatconfirmoperation) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm |
 | [**chatPropose**](LlmApi.md#chatproposeoperation) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose |
 | [**contextPreview**](LlmApi.md#contextpreview) | **POST** /api/v1/projects/{project_id}/llm/context-preview | Context preview |
@@ -22,6 +23,7 @@ All URIs are relative to *http://localhost*
 | [**listConfigs**](LlmApi.md#listconfigs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs |
 | [**listContextPresets**](LlmApi.md#listcontextpresets) | **GET** /api/v1/projects/{project_id}/llm/context-presets | List context presets |
 | [**listProviderKinds**](LlmApi.md#listproviderkinds) | **GET** /api/v1/llm/providers | List provider kinds |
+| [**listReviewQueue**](LlmApi.md#listreviewqueue) | **GET** /api/v1/projects/{project_id}/llm/review-queue | List review queue |
 | [**updateConfig**](LlmApi.md#updateconfig) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config |
 | [**updateContextPreset**](LlmApi.md#updatecontextpreset) | **PUT** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Update context preset |
 
@@ -80,6 +82,78 @@ example().catch(console.error);
 ### Return type
 
 [**AskTestsResponse**](AskTestsResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## bulkReviewQueue
+
+> ReviewQueueBulkResponse bulkReviewQueue(projectId, reviewQueueBulkRequest)
+
+Bulk review queue
+
+### Example
+
+```ts
+import {
+  Configuration,
+  LlmApi,
+} from '@vulyk/client';
+import type { BulkReviewQueueRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new LlmApi(config);
+
+  const body = {
+    // string | Project id
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // ReviewQueueBulkRequest
+    reviewQueueBulkRequest: ...,
+  } satisfies BulkReviewQueueRequest;
+
+  try {
+    const data = await api.bulkReviewQueue(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` | Project id | [Defaults to `undefined`] |
+| **reviewQueueBulkRequest** | [ReviewQueueBulkRequest](ReviewQueueBulkRequest.md) |  | |
+
+### Return type
+
+[**ReviewQueueBulkResponse**](ReviewQueueBulkResponse.md)
 
 ### Authorization
 
@@ -1277,6 +1351,87 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**Array&lt;ProviderKindInfo&gt;**](ProviderKindInfo.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## listReviewQueue
+
+> PageReviewQueueItem listReviewQueue(projectId, source, model, limit, offset)
+
+List review queue
+
+### Example
+
+```ts
+import {
+  Configuration,
+  LlmApi,
+} from '@vulyk/client';
+import type { ListReviewQueueRequest } from '@vulyk/client';
+
+async function example() {
+  console.log("🚀 Testing @vulyk/client SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearer_auth
+    accessToken: "YOUR <VULYK_API_TOKEN>",
+  });
+  const api = new LlmApi(config);
+
+  const body = {
+    // string | Project id
+    projectId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // string | Filter by generation source: `requirements` | `diff` | `chat` | `other`. (optional)
+    source: source_example,
+    // string | Filter by exact `llm_model`. (optional)
+    model: model_example,
+    // number (optional)
+    limit: 789,
+    // number (optional)
+    offset: 789,
+  } satisfies ListReviewQueueRequest;
+
+  try {
+    const data = await api.listReviewQueue(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | `string` | Project id | [Defaults to `undefined`] |
+| **source** | `string` | Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;. | [Optional] [Defaults to `undefined`] |
+| **model** | `string` | Filter by exact &#x60;llm_model&#x60;. | [Optional] [Defaults to `undefined`] |
+| **limit** | `number` |  | [Optional] [Defaults to `undefined`] |
+| **offset** | `number` |  | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**PageReviewQueueItem**](PageReviewQueueItem.md)
 
 ### Authorization
 

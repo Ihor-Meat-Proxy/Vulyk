@@ -5509,6 +5509,64 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/cases/{case_id}/similar": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "List similar cases",
+        "operationId": "list_similar_cases",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "case_id",
+            "in": "path",
+            "description": "Case id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Max neighbors (default 10, max 50)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Similar cases with field diffs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarCasesResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/cases/{case_id}/versions": {
       "get": {
         "tags": [
@@ -9374,6 +9432,140 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GenerateCodeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/llm/review-queue": {
+      "get": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "List review queue",
+        "operationId": "list_review_queue",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "Filter by generation source: `requirements` | `diff` | `chat` | `other`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "description": "Filter by exact `llm_model`.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ReviewQueueItem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/llm/review-queue/bulk": {
+      "post": {
+        "tags": [
+          "llm"
+        ],
+        "summary": "Bulk review queue",
+        "operationId": "bulk_review_queue",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewQueueBulkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueueBulkResponse"
                 }
               }
             }
@@ -15996,6 +16188,30 @@
           }
         }
       },
+      "CaseFieldDiff": {
+        "type": "object",
+        "description": "Structured field-level comparison for similar-case review.",
+        "required": [
+          "field",
+          "left",
+          "right",
+          "changed"
+        ],
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "field": {
+            "type": "string"
+          },
+          "left": {
+            "type": "string"
+          },
+          "right": {
+            "type": "string"
+          }
+        }
+      },
       "CaseGenerationSource": {
         "type": "object",
         "required": [
@@ -16004,7 +16220,8 @@
           "provider",
           "base_ref",
           "head_ref",
-          "included_paths"
+          "included_paths",
+          "created_at"
         ],
         "properties": {
           "base_ref": {
@@ -16020,6 +16237,10 @@
               "null"
             ]
           },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
           "head_ref": {
             "type": "string"
           },
@@ -16029,11 +16250,28 @@
               "type": "string"
             }
           },
+          "llm_config_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Optional FK to the project/global `llm_configs` row used at generation time."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "Model id that produced the case."
+          },
+          "llm_provider": {
+            "type": "string",
+            "description": "LLM vendor id (`mock`, `openai`, `openrouter`, …)."
+          },
           "meta": {
             "type": "object"
           },
           "provider": {
-            "type": "string"
+            "type": "string",
+            "description": "Git host for the diff path (`github` / `gitlab` / …). Not the LLM vendor."
           },
           "pull_number": {
             "type": [
@@ -23213,6 +23451,55 @@
           }
         }
       },
+      "Page_ReviewQueueItem": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Draft case awaiting AI review (`GET …/llm/review-queue`).",
+              "required": [
+                "case",
+                "steps",
+                "generation"
+              ],
+              "properties": {
+                "case": {
+                  "$ref": "#/components/schemas/TestCase"
+                },
+                "generation": {
+                  "$ref": "#/components/schemas/CaseGenerationSource"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TestStep"
+                  }
+                }
+              }
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "Page_RunItemView": {
         "type": "object",
         "required": [
@@ -25311,6 +25598,118 @@
           }
         }
       },
+      "ReviewQueueBulkItem": {
+        "type": "object",
+        "required": [
+          "case_id"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "precondition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "steps": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateStep"
+            }
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional title patch applied before accept."
+          }
+        }
+      },
+      "ReviewQueueBulkRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "items"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "`accept` sets status `ready` (after optional per-item patches).\n`reject` **deletes** the draft case (clear “discard from queue” semantics;\nuse normal case APIs to deprecate already-accepted cases)."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewQueueBulkItem"
+            }
+          }
+        }
+      },
+      "ReviewQueueBulkResponse": {
+        "type": "object",
+        "required": [
+          "action",
+          "affected",
+          "case_ids"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "affected": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "case_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "ReviewQueueItem": {
+        "type": "object",
+        "description": "Draft case awaiting AI review (`GET …/llm/review-queue`).",
+        "required": [
+          "case",
+          "steps",
+          "generation"
+        ],
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/TestCase"
+          },
+          "generation": {
+            "$ref": "#/components/schemas/CaseGenerationSource"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestStep"
+            }
+          }
+        }
+      },
       "RoleMatrixResponse": {
         "type": "object",
         "required": [
@@ -26492,6 +26891,54 @@
           }
         }
       },
+      "SimilarCaseNeighbor": {
+        "type": "object",
+        "required": [
+          "case",
+          "score",
+          "duplicate_warning",
+          "field_diffs"
+        ],
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/TestCase"
+          },
+          "duplicate_warning": {
+            "type": "boolean",
+            "description": "True when score suggests a likely duplicate (≥ 0.85 or exact title match)."
+          },
+          "field_diffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseFieldDiff"
+            }
+          },
+          "score": {
+            "type": "number",
+            "format": "double",
+            "description": "Combined FTS / trigram similarity in `[0, 1]` (higher = closer)."
+          }
+        }
+      },
+      "SimilarCasesResponse": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "neighbors"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "neighbors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimilarCaseNeighbor"
+            }
+          }
+        }
+      },
       "SlowTestSummary": {
         "type": "object",
         "required": [
@@ -27021,7 +27468,7 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CaseGenerationSource",
-                "description": "Present when the case was AI-generated from a PR/branch diff (#256)."
+                "description": "Present when the case was AI-generated (requirements / diff / chat) (#246/#256)."
               },
               {
                 "type": "null"

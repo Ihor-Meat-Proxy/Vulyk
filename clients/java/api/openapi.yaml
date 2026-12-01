@@ -4118,6 +4118,51 @@ paths:
       - cases
       x-accepts:
       - application/json
+  /api/v1/projects/{project_id}/cases/{case_id}/similar:
+    get:
+      operationId: list_similar_cases
+      parameters:
+      - description: Project id
+        explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Case id
+        explode: false
+        in: path
+        name: case_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: "Max neighbors (default 10, max 50)"
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          format: int64
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimilarCasesResponse"
+          description: Similar cases with field diffs
+      security:
+      - bearer_auth: []
+      summary: List similar cases
+      tags:
+      - cases
+      x-accepts:
+      - application/json
   /api/v1/projects/{project_id}/cases/{case_id}/versions:
     get:
       operationId: list_versions
@@ -6991,6 +7036,104 @@ paths:
       security:
       - bearer_auth: []
       summary: Generate code
+      tags:
+      - llm
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/projects/{project_id}/llm/review-queue:
+    get:
+      operationId: list_review_queue
+      parameters:
+      - description: Project id
+        explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: "Filter by generation source: `requirements` | `diff` | `chat`\
+          \ | `other`."
+        explode: true
+        in: query
+        name: source
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - description: Filter by exact `llm_model`.
+        explode: true
+        in: query
+        name: model
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          format: int64
+          nullable: true
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          format: int64
+          nullable: true
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page_ReviewQueueItem"
+          description: OK
+      security:
+      - bearer_auth: []
+      summary: List review queue
+      tags:
+      - llm
+      x-accepts:
+      - application/json
+  /api/v1/projects/{project_id}/llm/review-queue/bulk:
+    post:
+      operationId: bulk_review_queue
+      parameters:
+      - description: Project id
+        explode: false
+        in: path
+        name: project_id
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewQueueBulkRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewQueueBulkResponse"
+          description: OK
+      security:
+      - bearer_auth: []
+      summary: Bulk review queue
       tags:
       - llm
       x-content-type: application/json
@@ -12317,7 +12460,46 @@ components:
       - pass_rate
       - sparkline
       - total
+    CaseFieldDiff:
+      description: Structured field-level comparison for similar-case review.
+      example:
+        changed: true
+        field: field
+        left: left
+        right: right
+      properties:
+        changed:
+          type: boolean
+        field:
+          type: string
+        left:
+          type: string
+        right:
+          type: string
+      required:
+      - changed
+      - field
+      - left
+      - right
     CaseGenerationSource:
+      example:
+        base_ref: base_ref
+        case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        commit_sha: commit_sha
+        created_at: 2000-01-23T04:56:07.000+00:00
+        head_ref: head_ref
+        included_paths:
+        - included_paths
+        - included_paths
+        llm_config_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        llm_model: llm_model
+        llm_provider: llm_provider
+        meta: {}
+        provider: provider
+        pull_number: 0
+        pull_url: pull_url
+        repo_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        source: source
       properties:
         base_ref:
           type: string
@@ -12327,6 +12509,9 @@ components:
         commit_sha:
           nullable: true
           type: string
+        created_at:
+          format: date-time
+          type: string
         head_ref:
           type: string
         included_paths:
@@ -12334,9 +12519,23 @@ components:
             type: string
           type: array
           default: null
+        llm_config_id:
+          description: Optional FK to the project/global `llm_configs` row used at
+            generation time.
+          format: uuid
+          nullable: true
+          type: string
+        llm_model:
+          description: Model id that produced the case.
+          type: string
+        llm_provider:
+          description: "LLM vendor id (`mock`, `openai`, `openrouter`, …)."
+          type: string
         meta:
           type: object
         provider:
+          description: Git host for the diff path (`github` / `gitlab` / …). Not the
+            LLM vendor.
           type: string
         pull_number:
           format: int32
@@ -12354,6 +12553,7 @@ components:
       required:
       - base_ref
       - case_id
+      - created_at
       - head_ref
       - included_paths
       - provider
@@ -19802,6 +20002,156 @@ components:
       - limit
       - offset
       - total
+    Page_ReviewQueueItem:
+      example:
+        items:
+        - case:
+            automation_id: automation_id
+            created_at: 2000-01-23T04:56:07.000+00:00
+            custom_fields:
+            - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              field_type: field_type
+              key: key
+              name: name
+              value: ""
+            - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              field_type: field_type
+              key: key
+              name: name
+              value: ""
+            description: description
+            external_key: external_key
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            key: key
+            precondition: precondition
+            priority: priority
+            project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            sort_order: 0
+            status: status
+            suite_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            title: title
+            updated_at: 2000-01-23T04:56:07.000+00:00
+            version: 6
+          generation:
+            base_ref: base_ref
+            case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            commit_sha: commit_sha
+            created_at: 2000-01-23T04:56:07.000+00:00
+            head_ref: head_ref
+            included_paths:
+            - included_paths
+            - included_paths
+            llm_config_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            llm_model: llm_model
+            llm_provider: llm_provider
+            meta: {}
+            provider: provider
+            pull_number: 0
+            pull_url: pull_url
+            repo_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            source: source
+          steps:
+          - action: action
+            called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            data: data
+            expected_result: expected_result
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            position: 1
+            shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - action: action
+            called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            data: data
+            expected_result: expected_result
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            position: 1
+            shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - case:
+            automation_id: automation_id
+            created_at: 2000-01-23T04:56:07.000+00:00
+            custom_fields:
+            - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              field_type: field_type
+              key: key
+              name: name
+              value: ""
+            - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              field_type: field_type
+              key: key
+              name: name
+              value: ""
+            description: description
+            external_key: external_key
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            key: key
+            precondition: precondition
+            priority: priority
+            project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            sort_order: 0
+            status: status
+            suite_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            title: title
+            updated_at: 2000-01-23T04:56:07.000+00:00
+            version: 6
+          generation:
+            base_ref: base_ref
+            case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            commit_sha: commit_sha
+            created_at: 2000-01-23T04:56:07.000+00:00
+            head_ref: head_ref
+            included_paths:
+            - included_paths
+            - included_paths
+            llm_config_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            llm_model: llm_model
+            llm_provider: llm_provider
+            meta: {}
+            provider: provider
+            pull_number: 0
+            pull_url: pull_url
+            repo_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            source: source
+          steps:
+          - action: action
+            called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            data: data
+            expected_result: expected_result
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            position: 1
+            shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - action: action
+            called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            data: data
+            expected_result: expected_result
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            position: 1
+            shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        limit: 6
+        offset: 1
+        total: 5
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/Page_ReviewQueueItem_items_inner"
+          type: array
+          default: null
+        limit:
+          format: int64
+          type: integer
+        offset:
+          format: int64
+          type: integer
+        total:
+          format: int64
+          type: integer
+      required:
+      - items
+      - limit
+      - offset
+      - total
     Page_RunItemView:
       example:
         items:
@@ -21590,6 +21940,139 @@ components:
       - position
       - result_id
       - status
+    ReviewQueueBulkItem:
+      example:
+        case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        description: description
+        precondition: precondition
+        priority: priority
+        steps:
+        - action: action
+          called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          data: data
+          expected_result: expected_result
+          shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - action: action
+          called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          data: data
+          expected_result: expected_result
+          shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        title: title
+      properties:
+        case_id:
+          format: uuid
+          type: string
+        description:
+          nullable: true
+          type: string
+        precondition:
+          nullable: true
+          type: string
+        priority:
+          nullable: true
+          type: string
+        steps:
+          items:
+            $ref: "#/components/schemas/CreateStep"
+          nullable: true
+          type: array
+          default: null
+        title:
+          description: Optional title patch applied before accept.
+          nullable: true
+          type: string
+      required:
+      - case_id
+    ReviewQueueBulkRequest:
+      example:
+        action: action
+        items:
+        - case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          description: description
+          precondition: precondition
+          priority: priority
+          steps:
+          - action: action
+            called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            data: data
+            expected_result: expected_result
+            shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - action: action
+            called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            data: data
+            expected_result: expected_result
+            shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          title: title
+        - case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          description: description
+          precondition: precondition
+          priority: priority
+          steps:
+          - action: action
+            called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            data: data
+            expected_result: expected_result
+            shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          - action: action
+            called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            data: data
+            expected_result: expected_result
+            shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          title: title
+      properties:
+        action:
+          description: |-
+            `accept` sets status `ready` (after optional per-item patches).
+            `reject` **deletes** the draft case (clear “discard from queue” semantics;
+            use normal case APIs to deprecate already-accepted cases).
+          type: string
+        items:
+          items:
+            $ref: "#/components/schemas/ReviewQueueBulkItem"
+          type: array
+          default: null
+      required:
+      - action
+      - items
+    ReviewQueueBulkResponse:
+      example:
+        action: action
+        affected: 0
+        case_ids:
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        action:
+          type: string
+        affected:
+          format: int64
+          type: integer
+        case_ids:
+          items:
+            format: uuid
+            type: string
+          type: array
+          default: null
+      required:
+      - action
+      - affected
+      - case_ids
+    ReviewQueueItem:
+      description: Draft case awaiting AI review (`GET …/llm/review-queue`).
+      properties:
+        case:
+          $ref: "#/components/schemas/TestCase"
+        generation:
+          $ref: "#/components/schemas/CaseGenerationSource"
+        steps:
+          items:
+            $ref: "#/components/schemas/TestStep"
+          type: array
+          default: null
+      required:
+      - case
+      - generation
+      - steps
     RoleMatrixResponse:
       example:
         roles:
@@ -22983,6 +23466,159 @@ components:
       - project_id
       - updated_at
       - usage_count
+    SimilarCaseNeighbor:
+      example:
+        case:
+          automation_id: automation_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          custom_fields:
+          - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            field_type: field_type
+            key: key
+            name: name
+            value: ""
+          - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            field_type: field_type
+            key: key
+            name: name
+            value: ""
+          description: description
+          external_key: external_key
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          key: key
+          precondition: precondition
+          priority: priority
+          project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          sort_order: 0
+          status: status
+          suite_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          title: title
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          version: 6
+        duplicate_warning: true
+        field_diffs:
+        - changed: true
+          field: field
+          left: left
+          right: right
+        - changed: true
+          field: field
+          left: left
+          right: right
+        score: 0.8008281904610115
+      properties:
+        case:
+          $ref: "#/components/schemas/TestCase"
+        duplicate_warning:
+          description: True when score suggests a likely duplicate (≥ 0.85 or exact
+            title match).
+          type: boolean
+        field_diffs:
+          items:
+            $ref: "#/components/schemas/CaseFieldDiff"
+          type: array
+          default: null
+        score:
+          description: "Combined FTS / trigram similarity in `[0, 1]` (higher = closer)."
+          format: double
+          type: number
+      required:
+      - case
+      - duplicate_warning
+      - field_diffs
+      - score
+    SimilarCasesResponse:
+      example:
+        case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        neighbors:
+        - case:
+            automation_id: automation_id
+            created_at: 2000-01-23T04:56:07.000+00:00
+            custom_fields:
+            - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              field_type: field_type
+              key: key
+              name: name
+              value: ""
+            - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              field_type: field_type
+              key: key
+              name: name
+              value: ""
+            description: description
+            external_key: external_key
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            key: key
+            precondition: precondition
+            priority: priority
+            project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            sort_order: 0
+            status: status
+            suite_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            title: title
+            updated_at: 2000-01-23T04:56:07.000+00:00
+            version: 6
+          duplicate_warning: true
+          field_diffs:
+          - changed: true
+            field: field
+            left: left
+            right: right
+          - changed: true
+            field: field
+            left: left
+            right: right
+          score: 0.8008281904610115
+        - case:
+            automation_id: automation_id
+            created_at: 2000-01-23T04:56:07.000+00:00
+            custom_fields:
+            - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              field_type: field_type
+              key: key
+              name: name
+              value: ""
+            - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              field_type: field_type
+              key: key
+              name: name
+              value: ""
+            description: description
+            external_key: external_key
+            id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            key: key
+            precondition: precondition
+            priority: priority
+            project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            sort_order: 0
+            status: status
+            suite_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            title: title
+            updated_at: 2000-01-23T04:56:07.000+00:00
+            version: 6
+          duplicate_warning: true
+          field_diffs:
+          - changed: true
+            field: field
+            left: left
+            right: right
+          - changed: true
+            field: field
+            left: left
+            right: right
+          score: 0.8008281904610115
+      properties:
+        case_id:
+          format: uuid
+          type: string
+        neighbors:
+          items:
+            $ref: "#/components/schemas/SimilarCaseNeighbor"
+          type: array
+          default: null
+      required:
+      - case_id
+      - neighbors
     SlowTestSummary:
       example:
         case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -23504,8 +24140,8 @@ components:
         generation:
           allOf:
           - $ref: "#/components/schemas/CaseGenerationSource"
-          description: Present when the case was AI-generated from a PR/branch diff
-            (#256).
+          description: Present when the case was AI-generated (requirements / diff
+            / chat) (#246/#256).
           nullable: true
         steps:
           items:
@@ -26106,6 +26742,85 @@ components:
       - project_id
       - status
       - updated_at
+    Page_ReviewQueueItem_items_inner:
+      description: Draft case awaiting AI review (`GET …/llm/review-queue`).
+      example:
+        case:
+          automation_id: automation_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          custom_fields:
+          - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            field_type: field_type
+            key: key
+            name: name
+            value: ""
+          - field_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            field_type: field_type
+            key: key
+            name: name
+            value: ""
+          description: description
+          external_key: external_key
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          key: key
+          precondition: precondition
+          priority: priority
+          project_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          sort_order: 0
+          status: status
+          suite_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          title: title
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          version: 6
+        generation:
+          base_ref: base_ref
+          case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          commit_sha: commit_sha
+          created_at: 2000-01-23T04:56:07.000+00:00
+          head_ref: head_ref
+          included_paths:
+          - included_paths
+          - included_paths
+          llm_config_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          llm_model: llm_model
+          llm_provider: llm_provider
+          meta: {}
+          provider: provider
+          pull_number: 0
+          pull_url: pull_url
+          repo_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          source: source
+        steps:
+        - action: action
+          called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          data: data
+          expected_result: expected_result
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          position: 1
+          shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - action: action
+          called_case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          case_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          data: data
+          expected_result: expected_result
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          position: 1
+          shared_step_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+      properties:
+        case:
+          $ref: "#/components/schemas/TestCase"
+        generation:
+          $ref: "#/components/schemas/CaseGenerationSource"
+        steps:
+          items:
+            $ref: "#/components/schemas/TestStep"
+          type: array
+          default: null
+      required:
+      - case
+      - generation
+      - steps
     Page_RunItemView_items_inner:
       example:
         case_key: case_key

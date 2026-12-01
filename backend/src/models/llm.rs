@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use utoipa::ToSchema;
+use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -383,6 +383,7 @@ pub struct CaseGenerationSource {
     pub case_id: Uuid,
     pub source: String,
     pub repo_id: Option<Uuid>,
+    /// Git host for the diff path (`github` / `gitlab` / …). Not the LLM vendor.
     pub provider: String,
     pub pull_number: Option<i32>,
     pub pull_url: Option<String>,
@@ -393,6 +394,85 @@ pub struct CaseGenerationSource {
     #[serde(default)]
     #[schema(value_type = Object)]
     pub meta: serde_json::Value,
+    /// LLM vendor id (`mock`, `openai`, `openrouter`, …).
+    #[serde(default)]
+    pub llm_provider: String,
+    /// Model id that produced the case.
+    #[serde(default)]
+    pub llm_model: String,
+    /// Optional FK to the project/global `llm_configs` row used at generation time.
+    pub llm_config_id: Option<Uuid>,
+    pub created_at: DateTime<Utc>,
+}
+
+/// Draft case awaiting AI review (`GET …/llm/review-queue`).
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ReviewQueueItem {
+    pub case: crate::models::TestCase,
+    pub steps: Vec<crate::models::TestStep>,
+    pub generation: CaseGenerationSource,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub struct ReviewQueueQuery {
+    /// Filter by generation source: `requirements` | `diff` | `chat` | `other`.
+    pub source: Option<String>,
+    /// Filter by exact `llm_model`.
+    pub model: Option<String>,
+    pub limit: Option<i64>,
+    pub offset: Option<i64>,
+}
+
+/// Structured field-level comparison for similar-case review.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct CaseFieldDiff {
+    pub field: String,
+    pub left: String,
+    pub right: String,
+    pub changed: bool,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SimilarCaseNeighbor {
+    pub case: crate::models::TestCase,
+    /// Combined FTS / trigram similarity in `[0, 1]` (higher = closer).
+    pub score: f64,
+    /// True when score suggests a likely duplicate (≥ 0.85 or exact title match).
+    pub duplicate_warning: bool,
+    pub field_diffs: Vec<CaseFieldDiff>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SimilarCasesResponse {
+    pub case_id: Uuid,
+    pub neighbors: Vec<SimilarCaseNeighbor>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ReviewQueueBulkItem {
+    pub case_id: Uuid,
+    /// Optional title patch applied before accept.
+    pub title: Option<String>,
+    pub description: Option<String>,
+    pub precondition: Option<String>,
+    pub priority: Option<String>,
+    pub steps: Option<Vec<crate::models::CreateStep>>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ReviewQueueBulkRequest {
+    /// `accept` sets status `ready` (after optional per-item patches).
+    /// `reject` **deletes** the draft case (clear “discard from queue” semantics;
+    /// use normal case APIs to deprecate already-accepted cases).
+    pub action: String,
+    pub items: Vec<ReviewQueueBulkItem>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ReviewQueueBulkResponse {
+    pub action: String,
+    pub affected: i64,
+    pub case_ids: Vec<Uuid>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

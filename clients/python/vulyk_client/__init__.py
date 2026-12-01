@@ -100,6 +100,7 @@ __all__ = [
     "CaseDatasetBinding",
     "CaseExecutionHistoryItem",
     "CaseExecutionHistoryPage",
+    "CaseFieldDiff",
     "CaseGenerationSource",
     "CaseListColumnPref",
     "CaseListColumnsConfig",
@@ -293,6 +294,8 @@ __all__ = [
     "PageAutomatedSuiteItemsInner",
     "PageOutboundWebhookDeliveryPublic",
     "PageOutboundWebhookDeliveryPublicItemsInner",
+    "PageReviewQueueItem",
+    "PageReviewQueueItemItemsInner",
     "PageRunItemView",
     "PageRunItemViewItemsInner",
     "PageSuiteResultRow",
@@ -340,6 +343,10 @@ __all__ = [
     "RestorePreview",
     "RestoreRequest",
     "ResultStep",
+    "ReviewQueueBulkItem",
+    "ReviewQueueBulkRequest",
+    "ReviewQueueBulkResponse",
+    "ReviewQueueItem",
     "RoleMatrixResponse",
     "RoleMatrixRow",
     "RollbackPointInfo",
@@ -374,6 +381,8 @@ __all__ = [
     "SharedStepDetail",
     "SharedStepLine",
     "SharedStepSummary",
+    "SimilarCaseNeighbor",
+    "SimilarCasesResponse",
     "SlowTestSummary",
     "SsoProviderAdmin",
     "SsoProviderPublic",
@@ -535,6 +544,7 @@ from vulyk_client.models.campaign import Campaign as Campaign
 from vulyk_client.models.case_dataset_binding import CaseDatasetBinding as CaseDatasetBinding
 from vulyk_client.models.case_execution_history_item import CaseExecutionHistoryItem as CaseExecutionHistoryItem
 from vulyk_client.models.case_execution_history_page import CaseExecutionHistoryPage as CaseExecutionHistoryPage
+from vulyk_client.models.case_field_diff import CaseFieldDiff as CaseFieldDiff
 from vulyk_client.models.case_generation_source import CaseGenerationSource as CaseGenerationSource
 from vulyk_client.models.case_list_column_pref import CaseListColumnPref as CaseListColumnPref
 from vulyk_client.models.case_list_columns_config import CaseListColumnsConfig as CaseListColumnsConfig
@@ -728,6 +738,8 @@ from vulyk_client.models.page_automated_suite import PageAutomatedSuite as PageA
 from vulyk_client.models.page_automated_suite_items_inner import PageAutomatedSuiteItemsInner as PageAutomatedSuiteItemsInner
 from vulyk_client.models.page_outbound_webhook_delivery_public import PageOutboundWebhookDeliveryPublic as PageOutboundWebhookDeliveryPublic
 from vulyk_client.models.page_outbound_webhook_delivery_public_items_inner import PageOutboundWebhookDeliveryPublicItemsInner as PageOutboundWebhookDeliveryPublicItemsInner
+from vulyk_client.models.page_review_queue_item import PageReviewQueueItem as PageReviewQueueItem
+from vulyk_client.models.page_review_queue_item_items_inner import PageReviewQueueItemItemsInner as PageReviewQueueItemItemsInner
 from vulyk_client.models.page_run_item_view import PageRunItemView as PageRunItemView
 from vulyk_client.models.page_run_item_view_items_inner import PageRunItemViewItemsInner as PageRunItemViewItemsInner
 from vulyk_client.models.page_suite_result_row import PageSuiteResultRow as PageSuiteResultRow
@@ -775,6 +787,10 @@ from vulyk_client.models.restore_counts import RestoreCounts as RestoreCounts
 from vulyk_client.models.restore_preview import RestorePreview as RestorePreview
 from vulyk_client.models.restore_request import RestoreRequest as RestoreRequest
 from vulyk_client.models.result_step import ResultStep as ResultStep
+from vulyk_client.models.review_queue_bulk_item import ReviewQueueBulkItem as ReviewQueueBulkItem
+from vulyk_client.models.review_queue_bulk_request import ReviewQueueBulkRequest as ReviewQueueBulkRequest
+from vulyk_client.models.review_queue_bulk_response import ReviewQueueBulkResponse as ReviewQueueBulkResponse
+from vulyk_client.models.review_queue_item import ReviewQueueItem as ReviewQueueItem
 from vulyk_client.models.role_matrix_response import RoleMatrixResponse as RoleMatrixResponse
 from vulyk_client.models.role_matrix_row import RoleMatrixRow as RoleMatrixRow
 from vulyk_client.models.rollback_point_info import RollbackPointInfo as RollbackPointInfo
@@ -809,6 +825,8 @@ from vulyk_client.models.shared_step import SharedStep as SharedStep
 from vulyk_client.models.shared_step_detail import SharedStepDetail as SharedStepDetail
 from vulyk_client.models.shared_step_line import SharedStepLine as SharedStepLine
 from vulyk_client.models.shared_step_summary import SharedStepSummary as SharedStepSummary
+from vulyk_client.models.similar_case_neighbor import SimilarCaseNeighbor as SimilarCaseNeighbor
+from vulyk_client.models.similar_cases_response import SimilarCasesResponse as SimilarCasesResponse
 from vulyk_client.models.slow_test_summary import SlowTestSummary as SlowTestSummary
 from vulyk_client.models.sso_provider_admin import SsoProviderAdmin as SsoProviderAdmin
 from vulyk_client.models.sso_provider_public import SsoProviderPublic as SsoProviderPublic

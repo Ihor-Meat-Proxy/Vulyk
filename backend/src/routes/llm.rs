@@ -1,7 +1,7 @@
 //! LLM config admin + generate cases / automation / Q&A (W9).
 
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     routing::get,
     Json, Router,
 };
@@ -17,7 +17,8 @@ use crate::models::{
     DiffPreviewResponse, GenerateCasesFromDiffRequest, GenerateCasesFromDiffResponse,
     GenerateCasesRequest, GenerateCasesResponse, GenerateCodeRequest, GenerateCodeResponse,
     GeneratedCaseDraft, LlmConfigPublic, LlmConfigRow, LlmContextPreset, LlmContextPreviewResponse,
-    LlmContextSelection, ProjectDocument, TestCase, TestCaseDetail, UpdateLlmConfig,
+    LlmContextSelection, Page, ProjectDocument, ReviewQueueBulkRequest, ReviewQueueBulkResponse,
+    ReviewQueueItem, ReviewQueueQuery, TestCase, TestCaseDetail, UpdateLlmConfig,
     UpdateLlmContextPreset,
 };
 use crate::routes::cases::{ensure_project, load_steps, replace_steps};
@@ -75,6 +76,14 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/projects/{project_id}/llm/ask",
             axum::routing::post(ask_tests),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/llm/review-queue",
+            get(list_review_queue),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/llm/review-queue/bulk",
+            axum::routing::post(bulk_review_queue),
         )
         .route("/api/v1/llm/providers", get(list_provider_kinds))
 }
@@ -386,7 +395,7 @@ pub async fn generate_cases(
     )
     .await?;
     ensure_project(&state.pool, project_id).await?;
-    let provider = resolve_provider(&state, project_id, body.config_id).await?;
+    let resolved = resolve_provider(&state, project_id, body.config_id).await?;
 
     let selection = body.context_selection();
     let assembled = llm_context::assemble(&state.pool, project_id, &selection).await?;
@@ -404,7 +413,8 @@ pub async fn generate_cases(
          existing cases, repository files, documents) as ground truth. Return ONLY JSON.",
         body.count.clamp(1, 20)
     );
-    let resp = provider
+    let resp = resolved
+        .provider
         .complete(LlmRequest {
             system,
             user: assembled.prompt_text,
@@ -415,6 +425,11 @@ pub async fn generate_cases(
     let drafts = parse_case_drafts(&resp.text, project_id, &state.pool).await?;
     let mut persisted = Vec::new();
     if body.persist {
+        let attr = crate::services::case_generation::GenerationAttribution::requirements(
+            &resp.provider,
+            &resp.model,
+            resolved.config_id,
+        );
         for draft in &drafts {
             let create = CreateCase {
                 key: None,
@@ -431,7 +446,15 @@ pub async fn generate_cases(
                 automation_id: None,
                 sort_order: None,
             };
-            persisted.push(insert_case(&state.pool, project_id, create).await?);
+            let mut detail = insert_case(&state.pool, project_id, create).await?;
+            let generation = crate::services::case_generation::upsert_generation_source(
+                &state.pool,
+                detail.case.id,
+                &attr,
+            )
+            .await?;
+            detail.generation = Some(generation);
+            persisted.push(detail);
         }
     }
 
@@ -1099,7 +1122,7 @@ pub async fn generate_cases_from_diff(
     )
     .await?;
     ensure_project(&state.pool, project_id).await?;
-    let provider = resolve_provider(&state, project_id, body.config_id).await?;
+    let resolved = resolve_provider(&state, project_id, body.config_id).await?;
     let sel = resolve_diff_selection(
         &state,
         project_id,
@@ -1154,7 +1177,8 @@ pub async fn generate_cases_from_diff(
         user.push_str(body.extra_instructions.trim());
     }
 
-    let resp = provider
+    let resp = resolved
+        .provider
         .complete(LlmRequest {
             system,
             user,
@@ -1164,8 +1188,7 @@ pub async fn generate_cases_from_diff(
     let drafts = parse_case_drafts(&resp.text, project_id, &state.pool).await?;
     let included_paths: Vec<String> = sel.selected_files.iter().map(|f| f.path.clone()).collect();
     let mut persisted = Vec::new();
-    let mut generation_template = CaseGenerationSource {
-        case_id: Uuid::nil(),
+    let attr = crate::services::case_generation::GenerationAttribution {
         source: "diff".into(),
         repo_id: Some(sel.repo_id),
         provider: sel.provider.clone(),
@@ -1179,6 +1202,26 @@ pub async fn generate_cases_from_diff(
             "token_budget": sel.token_budget,
             "selected_approx_tokens": sel.selected_approx_tokens,
         }),
+        llm_provider: resp.provider.clone(),
+        llm_model: resp.model.clone(),
+        llm_config_id: resolved.config_id,
+    };
+    let mut generation_template = CaseGenerationSource {
+        case_id: Uuid::nil(),
+        source: attr.source.clone(),
+        repo_id: attr.repo_id,
+        provider: attr.provider.clone(),
+        pull_number: attr.pull_number,
+        pull_url: attr.pull_url.clone(),
+        base_ref: attr.base_ref.clone(),
+        head_ref: attr.head_ref.clone(),
+        commit_sha: attr.commit_sha.clone(),
+        included_paths: attr.included_paths.clone(),
+        meta: attr.meta.clone(),
+        llm_provider: attr.llm_provider.clone(),
+        llm_model: attr.llm_model.clone(),
+        llm_config_id: attr.llm_config_id,
+        created_at: chrono::Utc::now(),
     };
     if body.persist {
         for draft in &drafts {
@@ -1198,38 +1241,14 @@ pub async fn generate_cases_from_diff(
                 sort_order: None,
             };
             let mut detail = insert_case(&state.pool, project_id, create).await?;
-            sqlx::query(
-                r#"INSERT INTO case_generation_sources
-                    (case_id, source, repo_id, provider, pull_number, pull_url,
-                     base_ref, head_ref, commit_sha, included_paths, meta)
-                   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-                   ON CONFLICT (case_id) DO UPDATE SET
-                     source = EXCLUDED.source,
-                     repo_id = EXCLUDED.repo_id,
-                     provider = EXCLUDED.provider,
-                     pull_number = EXCLUDED.pull_number,
-                     pull_url = EXCLUDED.pull_url,
-                     base_ref = EXCLUDED.base_ref,
-                     head_ref = EXCLUDED.head_ref,
-                     commit_sha = EXCLUDED.commit_sha,
-                     included_paths = EXCLUDED.included_paths,
-                     meta = EXCLUDED.meta"#,
+            let generation = crate::services::case_generation::upsert_generation_source(
+                &state.pool,
+                detail.case.id,
+                &attr,
             )
-            .bind(detail.case.id)
-            .bind(&generation_template.source)
-            .bind(generation_template.repo_id)
-            .bind(&generation_template.provider)
-            .bind(generation_template.pull_number)
-            .bind(&generation_template.pull_url)
-            .bind(&generation_template.base_ref)
-            .bind(&generation_template.head_ref)
-            .bind(&generation_template.commit_sha)
-            .bind(&generation_template.included_paths)
-            .bind(&generation_template.meta)
-            .execute(&state.pool)
             .await?;
-            generation_template.case_id = detail.case.id;
-            detail.generation = Some(generation_template.clone());
+            generation_template = generation.clone();
+            detail.generation = Some(generation);
             persisted.push(detail);
         }
     }
@@ -1248,14 +1267,7 @@ pub async fn generate_cases_from_diff(
         model: resp.model,
         drafts,
         persisted,
-        generation: if generation_template.case_id != Uuid::nil() {
-            Some(generation_template)
-        } else {
-            Some(CaseGenerationSource {
-                case_id: Uuid::nil(),
-                ..generation_template
-            })
-        },
+        generation: Some(generation_template),
         selected_files: selected_meta,
         selected_approx_tokens: sel.selected_approx_tokens,
         head_sha: sel.head_sha,
@@ -1264,6 +1276,87 @@ pub async fn generate_cases_from_diff(
         pull_number: sel.pull_number,
         pull_url: sel.pull_url,
     }))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/llm/review-queue",
+    tag = "llm",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ReviewQueueQuery
+    ),
+    responses((status = 200, body = Page<ReviewQueueItem>)),
+    security(("bearer_auth" = []))
+)]
+pub async fn list_review_queue(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+    Query(query): Query<ReviewQueueQuery>,
+) -> AppResult<Json<Page<ReviewQueueItem>>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ViewProject,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    let page = crate::services::case_generation::list_review_queue(
+        &state.pool,
+        project_id,
+        query.source.as_deref(),
+        query.model.as_deref(),
+        query.limit,
+        query.offset,
+    )
+    .await?;
+    Ok(Json(page))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/projects/{project_id}/llm/review-queue/bulk",
+    tag = "llm",
+    request_body = ReviewQueueBulkRequest,
+    params(("project_id" = Uuid, Path, description = "Project id")),
+    responses((status = 200, body = ReviewQueueBulkResponse)),
+    security(("bearer_auth" = []))
+)]
+pub async fn bulk_review_queue(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+    Json(body): Json<ReviewQueueBulkRequest>,
+) -> AppResult<Json<ReviewQueueBulkResponse>> {
+    let permission = match body.action.as_str() {
+        "reject" => Permission::DeleteCases,
+        "accept" => Permission::CreateEditCases,
+        other => {
+            return Err(AppError::BadRequest(format!(
+                "invalid action '{other}'; expected accept|reject"
+            )));
+        }
+    };
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        permission,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    let resp = crate::services::case_generation::bulk_review_queue(
+        &state.pool,
+        project_id,
+        &body.action,
+        &body.items,
+    )
+    .await?;
+    Ok(Json(resp))
 }
 
 #[utoipa::path(
@@ -1293,7 +1386,7 @@ pub async fn generate_code(
     if body.case_ids.is_empty() {
         return Err(AppError::BadRequest("case_ids required".into()));
     }
-    let provider = resolve_provider(&state, project_id, body.config_id).await?;
+    let resolved = resolve_provider(&state, project_id, body.config_id).await?;
     let framework = body.framework.to_lowercase();
     if framework != "playwright" && framework != "pytest" {
         return Err(AppError::BadRequest(
@@ -1372,7 +1465,8 @@ pub async fn generate_code(
             "FRAMEWORK: {framework}\n\n## Repository context (reuse patterns/imports)\n{repo_context}\n\n## Cases to automate\n{bundle}"
         )
     };
-    let resp = provider
+    let resp = resolved
+        .provider
         .complete(LlmRequest {
             system,
             user,
@@ -1416,7 +1510,7 @@ pub async fn ask_tests(
     if body.question.trim().is_empty() {
         return Err(AppError::BadRequest("question required".into()));
     }
-    let provider = resolve_provider(&state, project_id, body.config_id).await?;
+    let resolved = resolve_provider(&state, project_id, body.config_id).await?;
 
     let cases: Vec<TestCase> = if body.case_ids.is_empty() {
         sqlx::query_as::<_, TestCase>(
@@ -1451,7 +1545,8 @@ pub async fn ask_tests(
         }
     }
 
-    let resp = provider
+    let resp = resolved
+        .provider
         .complete(LlmRequest {
             system: "You are a Q&A assistant over a project's test cases. Be concise and cite case keys when relevant.".into(),
             user: format!("Question: {}\n\n{ctx}", body.question.trim()),
@@ -1502,6 +1597,12 @@ async fn load_config_row(
     .ok_or_else(|| AppError::NotFound("llm config".into()))
 }
 
+/// Resolved LLM adapter plus optional `llm_configs` row id (for provenance).
+pub(crate) struct ResolvedLlm {
+    pub provider: Box<dyn crate::llm::LlmProvider>,
+    pub config_id: Option<Uuid>,
+}
+
 /// Resolve which LLM provider to use for chat / generate-cases / generate-code.
 ///
 /// Order (when `config_id` is omitted):
@@ -1518,7 +1619,7 @@ pub(crate) async fn resolve_provider(
     state: &AppState,
     project_id: Uuid,
     config_id: Option<Uuid>,
-) -> AppResult<Box<dyn crate::llm::LlmProvider>> {
+) -> AppResult<ResolvedLlm> {
     let row = if let Some(id) = config_id {
         load_config_row(&state.pool, project_id, id).await?
     } else {
@@ -1544,22 +1645,29 @@ pub(crate) async fn resolve_provider(
         match found {
             Some(r) => r,
             None => {
-                return Ok(Box::new(crate::llm::providers::MockProvider));
+                return Ok(ResolvedLlm {
+                    provider: Box::new(crate::llm::providers::MockProvider),
+                    config_id: None,
+                });
             }
         }
     };
 
+    let resolved_config_id = Some(row.id);
     let kind = ProviderKind::parse(&row.provider)?;
     let api_key = match (&row.api_key_ciphertext, &row.api_key_nonce) {
         (Some(ct), Some(nonce)) => Some(state.secrets.decrypt(ct, nonce)?),
         _ => None,
     };
 
-    build_provider(&ProviderConfig {
-        kind,
-        base_url: row.base_url,
-        model: row.model,
-        api_key,
+    Ok(ResolvedLlm {
+        provider: build_provider(&ProviderConfig {
+            kind,
+            base_url: row.base_url,
+            model: row.model,
+            api_key,
+        })?,
+        config_id: resolved_config_id,
     })
 }
 

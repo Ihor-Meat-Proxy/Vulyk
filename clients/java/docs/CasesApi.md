@@ -17,6 +17,7 @@ All URIs are relative to *http://localhost*
 | [**listCaseResultsById**](CasesApi.md#listCaseResultsById) | **GET** /api/v1/cases/{case_id}/results | List case results by id |
 | [**listCaseResultsProject**](CasesApi.md#listCaseResultsProject) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/results | List case results project |
 | [**listCases**](CasesApi.md#listCases) | **GET** /api/v1/projects/{project_id}/cases | List cases |
+| [**listSimilarCases**](CasesApi.md#listSimilarCases) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/similar | List similar cases |
 | [**listVersions**](CasesApi.md#listVersions) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/versions | List versions |
 | [**searchCases**](CasesApi.md#searchCases) | **GET** /api/v1/projects/{project_id}/cases/search | Search cases |
 | [**setCustomFields**](CasesApi.md#setCustomFields) | **POST** /api/v1/projects/{project_id}/cases/{case_id}/custom-fields | Set custom fields |
@@ -960,6 +961,75 @@ public class Example {
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Paginated cases |  -  |
+
+<a id="listSimilarCases"></a>
+# **listSimilarCases**
+> SimilarCasesResponse listSimilarCases(projectId, caseId, limit)
+
+List similar cases
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.CasesApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    CasesApi apiInstance = new CasesApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    UUID caseId = UUID.randomUUID(); // UUID | Case id
+    Long limit = 56L; // Long | Max neighbors (default 10, max 50)
+    try {
+      SimilarCasesResponse result = apiInstance.listSimilarCases(projectId, caseId, limit);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling CasesApi#listSimilarCases");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **caseId** | **UUID**| Case id | |
+| **limit** | **Long**| Max neighbors (default 10, max 50) | [optional] |
+
+### Return type
+
+[**SimilarCasesResponse**](SimilarCasesResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Similar cases with field diffs |  -  |
 
 <a id="listVersions"></a>
 # **listVersions**

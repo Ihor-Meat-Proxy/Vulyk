@@ -220,6 +220,7 @@ Class | Method | HTTP request | Description
 *CasesApi* | [**listCaseResultsById**](docs/CasesApi.md#listCaseResultsById) | **GET** /api/v1/cases/{case_id}/results | List case results by id
 *CasesApi* | [**listCaseResultsProject**](docs/CasesApi.md#listCaseResultsProject) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/results | List case results project
 *CasesApi* | [**listCases**](docs/CasesApi.md#listCases) | **GET** /api/v1/projects/{project_id}/cases | List cases
+*CasesApi* | [**listSimilarCases**](docs/CasesApi.md#listSimilarCases) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/similar | List similar cases
 *CasesApi* | [**listVersions**](docs/CasesApi.md#listVersions) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/versions | List versions
 *CasesApi* | [**searchCases**](docs/CasesApi.md#searchCases) | **GET** /api/v1/projects/{project_id}/cases/search | Search cases
 *CasesApi* | [**setCustomFields**](docs/CasesApi.md#setCustomFields) | **POST** /api/v1/projects/{project_id}/cases/{case_id}/custom-fields | Set custom fields
@@ -319,6 +320,7 @@ Class | Method | HTTP request | Description
 *IntegrationsApi* | [**updateIntegration**](docs/IntegrationsApi.md#updateIntegration) | **PUT** /api/v1/projects/{project_id}/integrations/{id} | Update integration
 *JobsApi* | [**getJobJobs**](docs/JobsApi.md#getJobJobs) | **GET** /api/v1/jobs/{id} | Get job
 *LlmApi* | [**askTests**](docs/LlmApi.md#askTests) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests
+*LlmApi* | [**bulkReviewQueue**](docs/LlmApi.md#bulkReviewQueue) | **POST** /api/v1/projects/{project_id}/llm/review-queue/bulk | Bulk review queue
 *LlmApi* | [**chatConfirm**](docs/LlmApi.md#chatConfirm) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm
 *LlmApi* | [**chatPropose**](docs/LlmApi.md#chatPropose) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose
 *LlmApi* | [**contextPreview**](docs/LlmApi.md#contextPreview) | **POST** /api/v1/projects/{project_id}/llm/context-preview | Context preview
@@ -336,6 +338,7 @@ Class | Method | HTTP request | Description
 *LlmApi* | [**listConfigs**](docs/LlmApi.md#listConfigs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs
 *LlmApi* | [**listContextPresets**](docs/LlmApi.md#listContextPresets) | **GET** /api/v1/projects/{project_id}/llm/context-presets | List context presets
 *LlmApi* | [**listProviderKinds**](docs/LlmApi.md#listProviderKinds) | **GET** /api/v1/llm/providers | List provider kinds
+*LlmApi* | [**listReviewQueue**](docs/LlmApi.md#listReviewQueue) | **GET** /api/v1/projects/{project_id}/llm/review-queue | List review queue
 *LlmApi* | [**updateConfig**](docs/LlmApi.md#updateConfig) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config
 *LlmApi* | [**updateContextPreset**](docs/LlmApi.md#updateContextPreset) | **PUT** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Update context preset
 *MembershipsApi* | [**deleteMembership**](docs/MembershipsApi.md#deleteMembership) | **DELETE** /api/v1/projects/{project_id}/memberships/{membership_id} | Delete membership
@@ -495,6 +498,7 @@ Class | Method | HTTP request | Description
  - [CaseDatasetBinding](docs/CaseDatasetBinding.md)
  - [CaseExecutionHistoryItem](docs/CaseExecutionHistoryItem.md)
  - [CaseExecutionHistoryPage](docs/CaseExecutionHistoryPage.md)
+ - [CaseFieldDiff](docs/CaseFieldDiff.md)
  - [CaseGenerationSource](docs/CaseGenerationSource.md)
  - [CaseListColumnPref](docs/CaseListColumnPref.md)
  - [CaseListColumnsConfig](docs/CaseListColumnsConfig.md)
@@ -688,6 +692,8 @@ Class | Method | HTTP request | Description
  - [PageAutomatedSuiteItemsInner](docs/PageAutomatedSuiteItemsInner.md)
  - [PageOutboundWebhookDeliveryPublic](docs/PageOutboundWebhookDeliveryPublic.md)
  - [PageOutboundWebhookDeliveryPublicItemsInner](docs/PageOutboundWebhookDeliveryPublicItemsInner.md)
+ - [PageReviewQueueItem](docs/PageReviewQueueItem.md)
+ - [PageReviewQueueItemItemsInner](docs/PageReviewQueueItemItemsInner.md)
  - [PageRunItemView](docs/PageRunItemView.md)
  - [PageRunItemViewItemsInner](docs/PageRunItemViewItemsInner.md)
  - [PageSuiteResultRow](docs/PageSuiteResultRow.md)
@@ -735,6 +741,10 @@ Class | Method | HTTP request | Description
  - [RestorePreview](docs/RestorePreview.md)
  - [RestoreRequest](docs/RestoreRequest.md)
  - [ResultStep](docs/ResultStep.md)
+ - [ReviewQueueBulkItem](docs/ReviewQueueBulkItem.md)
+ - [ReviewQueueBulkRequest](docs/ReviewQueueBulkRequest.md)
+ - [ReviewQueueBulkResponse](docs/ReviewQueueBulkResponse.md)
+ - [ReviewQueueItem](docs/ReviewQueueItem.md)
  - [RoleMatrixResponse](docs/RoleMatrixResponse.md)
  - [RoleMatrixRow](docs/RoleMatrixRow.md)
  - [RollbackPointInfo](docs/RollbackPointInfo.md)
@@ -769,6 +779,8 @@ Class | Method | HTTP request | Description
  - [SharedStepDetail](docs/SharedStepDetail.md)
  - [SharedStepLine](docs/SharedStepLine.md)
  - [SharedStepSummary](docs/SharedStepSummary.md)
+ - [SimilarCaseNeighbor](docs/SimilarCaseNeighbor.md)
+ - [SimilarCasesResponse](docs/SimilarCasesResponse.md)
  - [SlowTestSummary](docs/SlowTestSummary.md)
  - [SsoProviderAdmin](docs/SsoProviderAdmin.md)
  - [SsoProviderPublic](docs/SsoProviderPublic.md)

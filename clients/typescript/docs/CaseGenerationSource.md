@@ -9,8 +9,12 @@ Name | Type
 `base_ref` | string
 `case_id` | string
 `commit_sha` | string
+`created_at` | Date
 `head_ref` | string
 `included_paths` | Array&lt;string&gt;
+`llm_config_id` | string
+`llm_model` | string
+`llm_provider` | string
 `meta` | object
 `provider` | string
 `pull_number` | number
@@ -28,8 +32,12 @@ const example = {
   "base_ref": null,
   "case_id": null,
   "commit_sha": null,
+  "created_at": null,
   "head_ref": null,
   "included_paths": null,
+  "llm_config_id": null,
+  "llm_model": null,
+  "llm_provider": null,
   "meta": null,
   "provider": null,
   "pull_number": null,

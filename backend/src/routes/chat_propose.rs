@@ -74,8 +74,15 @@ pub async fn chat_propose(
     let model = load_model_name(&state, project_id, body.config_id)
         .await
         .unwrap_or_else(|| "mock-1".into());
-    let provider = resolve_provider(&state, project_id, body.config_id).await?;
-    let resp = run_chat_propose(&state.pool, project_id, provider.as_ref(), &model, &body).await?;
+    let resolved = resolve_provider(&state, project_id, body.config_id).await?;
+    let resp = run_chat_propose(
+        &state.pool,
+        project_id,
+        resolved.provider.as_ref(),
+        &model,
+        &body,
+    )
+    .await?;
     Ok(Json(resp))
 }
 

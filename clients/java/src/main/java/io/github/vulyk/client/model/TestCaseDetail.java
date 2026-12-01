@@ -139,7 +139,7 @@ public class TestCaseDetail {
   }
 
   /**
-   * Present when the case was AI-generated from a PR/branch diff (#256).
+   * Present when the case was AI-generated (requirements / diff / chat) (#246/#256).
    * @return generation
    */
   @javax.annotation.Nullable

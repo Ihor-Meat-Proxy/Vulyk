@@ -8,6 +8,7 @@ pub mod backup;
 pub mod call_to_test;
 pub mod campaigns;
 pub mod case_export;
+pub mod case_generation;
 pub mod case_keys;
 pub mod case_list;
 pub mod cases;

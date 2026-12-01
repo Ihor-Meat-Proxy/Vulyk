@@ -575,7 +575,18 @@ pub async fn confirm_proposal(
         replace_steps(&mut tx, case_id, &steps).await?;
         let tag_ids = resolve_tag_ids(&mut tx, project_id, &[], &draft.tags).await?;
         replace_case_tags(&mut tx, case_id, &tag_ids).await?;
-        let detail = load_case_detail_tx(&mut tx, project_id, case_id).await?;
+        let generation = crate::services::case_generation::upsert_generation_source_tx(
+            &mut tx,
+            case_id,
+            &crate::services::case_generation::GenerationAttribution::chat(
+                provider,
+                model,
+                body.config_id,
+            ),
+        )
+        .await?;
+        let mut detail = load_case_detail_tx(&mut tx, project_id, case_id).await?;
+        detail.generation = Some(generation);
         snapshot_case(&mut tx, &detail.case, "created via chat").await?;
 
         record_event(

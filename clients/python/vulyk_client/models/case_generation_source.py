@@ -17,7 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from typing import Optional, Set
@@ -31,15 +32,19 @@ class CaseGenerationSource(BaseModel):
     base_ref: StrictStr
     case_id: UUID
     commit_sha: Optional[StrictStr] = None
+    created_at: datetime
     head_ref: StrictStr
     included_paths: List[StrictStr]
+    llm_config_id: Optional[UUID] = Field(default=None, description="Optional FK to the project/global `llm_configs` row used at generation time.")
+    llm_model: Optional[StrictStr] = Field(default=None, description="Model id that produced the case.")
+    llm_provider: Optional[StrictStr] = Field(default=None, description="LLM vendor id (`mock`, `openai`, `openrouter`, …).")
     meta: Optional[Dict[str, Any]] = None
-    provider: StrictStr
+    provider: StrictStr = Field(description="Git host for the diff path (`github` / `gitlab` / …). Not the LLM vendor.")
     pull_number: Optional[StrictInt] = None
     pull_url: Optional[StrictStr] = None
     repo_id: Optional[UUID] = None
     source: StrictStr
-    __properties: ClassVar[List[str]] = ["base_ref", "case_id", "commit_sha", "head_ref", "included_paths", "meta", "provider", "pull_number", "pull_url", "repo_id", "source"]
+    __properties: ClassVar[List[str]] = ["base_ref", "case_id", "commit_sha", "created_at", "head_ref", "included_paths", "llm_config_id", "llm_model", "llm_provider", "meta", "provider", "pull_number", "pull_url", "repo_id", "source"]
 
     model_config = ConfigDict(
         validate_by_name=True,
@@ -85,6 +90,11 @@ class CaseGenerationSource(BaseModel):
         if self.commit_sha is None and "commit_sha" in self.model_fields_set:
             _dict['commit_sha'] = None
 
+        # set to None if llm_config_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.llm_config_id is None and "llm_config_id" in self.model_fields_set:
+            _dict['llm_config_id'] = None
+
         # set to None if pull_number (nullable) is None
         # and model_fields_set contains the field
         if self.pull_number is None and "pull_number" in self.model_fields_set:
@@ -115,8 +125,12 @@ class CaseGenerationSource(BaseModel):
             "base_ref": obj.get("base_ref"),
             "case_id": obj.get("case_id"),
             "commit_sha": obj.get("commit_sha"),
+            "created_at": obj.get("created_at"),
             "head_ref": obj.get("head_ref"),
             "included_paths": obj.get("included_paths"),
+            "llm_config_id": obj.get("llm_config_id"),
+            "llm_model": obj.get("llm_model"),
+            "llm_provider": obj.get("llm_provider"),
             "meta": obj.get("meta"),
             "provider": obj.get("provider"),
             "pull_number": obj.get("pull_number"),

@@ -114,6 +114,11 @@ import {
     LlmContextSelectionToJSON,
 } from '../models/LlmContextSelection';
 import {
+    type PageReviewQueueItem,
+    PageReviewQueueItemFromJSON,
+    PageReviewQueueItemToJSON,
+} from '../models/PageReviewQueueItem';
+import {
     type ProblemDetails,
     ProblemDetailsFromJSON,
     ProblemDetailsToJSON,
@@ -123,6 +128,16 @@ import {
     ProviderKindInfoFromJSON,
     ProviderKindInfoToJSON,
 } from '../models/ProviderKindInfo';
+import {
+    type ReviewQueueBulkRequest,
+    ReviewQueueBulkRequestFromJSON,
+    ReviewQueueBulkRequestToJSON,
+} from '../models/ReviewQueueBulkRequest';
+import {
+    type ReviewQueueBulkResponse,
+    ReviewQueueBulkResponseFromJSON,
+    ReviewQueueBulkResponseToJSON,
+} from '../models/ReviewQueueBulkResponse';
 import {
     type UpdateLlmConfig,
     UpdateLlmConfigFromJSON,
@@ -143,6 +158,17 @@ export interface AskTestsOperationRequest {
      * 
      */
     askTestsRequest: AskTestsRequest;
+}
+
+export interface BulkReviewQueueRequest {
+    /**
+     * Project id
+     */
+    projectId: string;
+    /**
+     * 
+     */
+    reviewQueueBulkRequest: ReviewQueueBulkRequest;
 }
 
 export interface ChatConfirmOperationRequest {
@@ -302,6 +328,29 @@ export interface ListContextPresetsRequest {
     projectId: string;
 }
 
+export interface ListReviewQueueRequest {
+    /**
+     * Project id
+     */
+    projectId: string;
+    /**
+     * Filter by generation source: `requirements` | `diff` | `chat` | `other`.
+     */
+    source?: string | null;
+    /**
+     * Filter by exact `llm_model`.
+     */
+    model?: string | null;
+    /**
+     * 
+     */
+    limit?: number | null;
+    /**
+     * 
+     */
+    offset?: number | null;
+}
+
 export interface UpdateConfigRequest {
     /**
      * Project id
@@ -363,6 +412,31 @@ export interface LlmApiInterface {
      * Ask tests
      */
     askTests(requestParameters: AskTestsOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AskTestsResponse>;
+
+    /**
+     * Creates request options for bulkReviewQueue without sending the request
+     * @param {string} projectId Project id
+     * @param {ReviewQueueBulkRequest} reviewQueueBulkRequest 
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    bulkReviewQueueRequestOpts(requestParameters: BulkReviewQueueRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary Bulk review queue
+     * @param {string} projectId Project id
+     * @param {ReviewQueueBulkRequest} reviewQueueBulkRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    bulkReviewQueueRaw(requestParameters: BulkReviewQueueRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReviewQueueBulkResponse>>;
+
+    /**
+     * Bulk review queue
+     */
+    bulkReviewQueue(requestParameters: BulkReviewQueueRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReviewQueueBulkResponse>;
 
     /**
      * Creates request options for chatConfirm without sending the request
@@ -778,6 +852,37 @@ export interface LlmApiInterface {
     listProviderKinds(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ProviderKindInfo>>;
 
     /**
+     * Creates request options for listReviewQueue without sending the request
+     * @param {string} projectId Project id
+     * @param {string} [source] Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;.
+     * @param {string} [model] Filter by exact &#x60;llm_model&#x60;.
+     * @param {number} [limit] 
+     * @param {number} [offset] 
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    listReviewQueueRequestOpts(requestParameters: ListReviewQueueRequest): Promise<runtime.RequestOpts>;
+
+    /**
+     * 
+     * @summary List review queue
+     * @param {string} projectId Project id
+     * @param {string} [source] Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;.
+     * @param {string} [model] Filter by exact &#x60;llm_model&#x60;.
+     * @param {number} [limit] 
+     * @param {number} [offset] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LlmApiInterface
+     */
+    listReviewQueueRaw(requestParameters: ListReviewQueueRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PageReviewQueueItem>>;
+
+    /**
+     * List review queue
+     */
+    listReviewQueue(requestParameters: ListReviewQueueRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PageReviewQueueItem>;
+
+    /**
      * Creates request options for updateConfig without sending the request
      * @param {string} projectId Project id
      * @param {string} configId Config id
@@ -898,6 +1003,69 @@ export class LlmApi extends runtime.BaseAPI implements LlmApiInterface {
      */
     async askTests(requestParameters: AskTestsOperationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AskTestsResponse> {
         const response = await this.askTestsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for bulkReviewQueue without sending the request
+     */
+    async bulkReviewQueueRequestOpts(requestParameters: BulkReviewQueueRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling bulkReviewQueue().'
+            );
+        }
+
+        if (requestParameters['reviewQueueBulkRequest'] == null) {
+            throw new runtime.RequiredError(
+                'reviewQueueBulkRequest',
+                'Required parameter "reviewQueueBulkRequest" was null or undefined when calling bulkReviewQueue().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/llm/review-queue/bulk`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: ReviewQueueBulkRequestToJSON(requestParameters['reviewQueueBulkRequest']),
+        };
+    }
+
+    /**
+     * Bulk review queue
+     */
+    async bulkReviewQueueRaw(requestParameters: BulkReviewQueueRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReviewQueueBulkResponse>> {
+        const requestOptions = await this.bulkReviewQueueRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => ReviewQueueBulkResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Bulk review queue
+     */
+    async bulkReviewQueue(requestParameters: BulkReviewQueueRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReviewQueueBulkResponse> {
+        const response = await this.bulkReviewQueueRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1902,6 +2070,75 @@ export class LlmApi extends runtime.BaseAPI implements LlmApiInterface {
      */
     async listProviderKinds(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ProviderKindInfo>> {
         const response = await this.listProviderKindsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listReviewQueue without sending the request
+     */
+    async listReviewQueueRequestOpts(requestParameters: ListReviewQueueRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['projectId'] == null) {
+            throw new runtime.RequiredError(
+                'projectId',
+                'Required parameter "projectId" was null or undefined when calling listReviewQueue().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['source'] != null) {
+            queryParameters['source'] = requestParameters['source'];
+        }
+
+        if (requestParameters['model'] != null) {
+            queryParameters['model'] = requestParameters['model'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearer_auth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/api/v1/projects/{project_id}/llm/review-queue`;
+        urlPath = urlPath.replace('{project_id}', encodeURIComponent(String(requestParameters['projectId'])));
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     * List review queue
+     */
+    async listReviewQueueRaw(requestParameters: ListReviewQueueRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PageReviewQueueItem>> {
+        const requestOptions = await this.listReviewQueueRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => PageReviewQueueItemFromJSON(jsonValue));
+    }
+
+    /**
+     * List review queue
+     */
+    async listReviewQueue(requestParameters: ListReviewQueueRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PageReviewQueueItem> {
+        const response = await this.listReviewQueueRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

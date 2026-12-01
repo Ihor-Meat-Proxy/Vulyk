@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**askTests**](LlmApi.md#askTests) | **POST** /api/v1/projects/{project_id}/llm/ask | Ask tests |
+| [**bulkReviewQueue**](LlmApi.md#bulkReviewQueue) | **POST** /api/v1/projects/{project_id}/llm/review-queue/bulk | Bulk review queue |
 | [**chatConfirm**](LlmApi.md#chatConfirm) | **POST** /api/v1/projects/{project_id}/llm/chat/confirm | Chat confirm |
 | [**chatPropose**](LlmApi.md#chatPropose) | **POST** /api/v1/projects/{project_id}/llm/chat | Chat propose |
 | [**contextPreview**](LlmApi.md#contextPreview) | **POST** /api/v1/projects/{project_id}/llm/context-preview | Context preview |
@@ -22,6 +23,7 @@ All URIs are relative to *http://localhost*
 | [**listConfigs**](LlmApi.md#listConfigs) | **GET** /api/v1/projects/{project_id}/llm/configs | List configs |
 | [**listContextPresets**](LlmApi.md#listContextPresets) | **GET** /api/v1/projects/{project_id}/llm/context-presets | List context presets |
 | [**listProviderKinds**](LlmApi.md#listProviderKinds) | **GET** /api/v1/llm/providers | List provider kinds |
+| [**listReviewQueue**](LlmApi.md#listReviewQueue) | **GET** /api/v1/projects/{project_id}/llm/review-queue | List review queue |
 | [**updateConfig**](LlmApi.md#updateConfig) | **PUT** /api/v1/projects/{project_id}/llm/configs/{config_id} | Update config |
 | [**updateContextPreset**](LlmApi.md#updateContextPreset) | **PUT** /api/v1/projects/{project_id}/llm/context-presets/{preset_id} | Update context preset |
 
@@ -78,6 +80,73 @@ public class Example {
 ### Return type
 
 [**AskTestsResponse**](AskTestsResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="bulkReviewQueue"></a>
+# **bulkReviewQueue**
+> ReviewQueueBulkResponse bulkReviewQueue(projectId, reviewQueueBulkRequest)
+
+Bulk review queue
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    ReviewQueueBulkRequest reviewQueueBulkRequest = new ReviewQueueBulkRequest(); // ReviewQueueBulkRequest | 
+    try {
+      ReviewQueueBulkResponse result = apiInstance.bulkReviewQueue(projectId, reviewQueueBulkRequest);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#bulkReviewQueue");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **reviewQueueBulkRequest** | [**ReviewQueueBulkRequest**](ReviewQueueBulkRequest.md)|  | |
+
+### Return type
+
+[**ReviewQueueBulkResponse**](ReviewQueueBulkResponse.md)
 
 ### Authorization
 
@@ -1199,6 +1268,79 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**List&lt;ProviderKindInfo&gt;**](ProviderKindInfo.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="listReviewQueue"></a>
+# **listReviewQueue**
+> PageReviewQueueItem listReviewQueue(projectId, source, model, limit, offset)
+
+List review queue
+
+### Example
+```java
+// Import classes:
+import io.github.vulyk.client.ApiClient;
+import io.github.vulyk.client.ApiException;
+import io.github.vulyk.client.Configuration;
+import io.github.vulyk.client.auth.*;
+import io.github.vulyk.client.models.*;
+import io.github.vulyk.client.api.LlmApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://localhost");
+    
+    // Configure HTTP bearer authorization: bearer_auth
+    HttpBearerAuth bearer_auth = (HttpBearerAuth) defaultClient.getAuthentication("bearer_auth");
+    bearer_auth.setBearerToken("<VULYK_API_TOKEN>");
+
+    LlmApi apiInstance = new LlmApi(defaultClient);
+    UUID projectId = UUID.randomUUID(); // UUID | Project id
+    String source = "source_example"; // String | Filter by generation source: `requirements` | `diff` | `chat` | `other`.
+    String model = "model_example"; // String | Filter by exact `llm_model`.
+    Long limit = 56L; // Long | 
+    Long offset = 56L; // Long | 
+    try {
+      PageReviewQueueItem result = apiInstance.listReviewQueue(projectId, source, model, limit, offset);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling LlmApi#listReviewQueue");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **projectId** | **UUID**| Project id | |
+| **source** | **String**| Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;. | [optional] |
+| **model** | **String**| Filter by exact &#x60;llm_model&#x60;. | [optional] |
+| **limit** | **Long**|  | [optional] |
+| **offset** | **Long**|  | [optional] |
+
+### Return type
+
+[**PageReviewQueueItem**](PageReviewQueueItem.md)
 
 ### Authorization
 

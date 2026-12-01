@@ -47,8 +47,11 @@ import io.github.vulyk.client.model.LlmConfigPublic;
 import io.github.vulyk.client.model.LlmContextPreset;
 import io.github.vulyk.client.model.LlmContextPreviewResponse;
 import io.github.vulyk.client.model.LlmContextSelection;
+import io.github.vulyk.client.model.PageReviewQueueItem;
 import io.github.vulyk.client.model.ProblemDetails;
 import io.github.vulyk.client.model.ProviderKindInfo;
+import io.github.vulyk.client.model.ReviewQueueBulkRequest;
+import io.github.vulyk.client.model.ReviewQueueBulkResponse;
 import java.util.UUID;
 import io.github.vulyk.client.model.UpdateLlmConfig;
 import io.github.vulyk.client.model.UpdateLlmContextPreset;
@@ -230,6 +233,143 @@ public class LlmApi {
 
         okhttp3.Call localVarCall = askTestsValidateBeforeCall(projectId, askTestsRequest, _callback);
         Type localVarReturnType = new TypeToken<AskTestsResponse>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for bulkReviewQueue
+     * @param projectId Project id (required)
+     * @param reviewQueueBulkRequest  (required)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call bulkReviewQueueCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull ReviewQueueBulkRequest reviewQueueBulkRequest, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = reviewQueueBulkRequest;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/llm/review-queue/bulk"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+            "application/json"
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "POST", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call bulkReviewQueueValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull ReviewQueueBulkRequest reviewQueueBulkRequest, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling bulkReviewQueue(Async)");
+        }
+
+        // verify the required parameter 'reviewQueueBulkRequest' is set
+        if (reviewQueueBulkRequest == null) {
+            throw new ApiException("Missing the required parameter 'reviewQueueBulkRequest' when calling bulkReviewQueue(Async)");
+        }
+
+        return bulkReviewQueueCall(projectId, reviewQueueBulkRequest, _callback);
+
+    }
+
+    /**
+     * Bulk review queue
+     * 
+     * @param projectId Project id (required)
+     * @param reviewQueueBulkRequest  (required)
+     * @return ReviewQueueBulkResponse
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public ReviewQueueBulkResponse bulkReviewQueue(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull ReviewQueueBulkRequest reviewQueueBulkRequest) throws ApiException {
+        ApiResponse<ReviewQueueBulkResponse> localVarResp = bulkReviewQueueWithHttpInfo(projectId, reviewQueueBulkRequest);
+        return localVarResp.getData();
+    }
+
+    /**
+     * Bulk review queue
+     * 
+     * @param projectId Project id (required)
+     * @param reviewQueueBulkRequest  (required)
+     * @return ApiResponse&lt;ReviewQueueBulkResponse&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<ReviewQueueBulkResponse> bulkReviewQueueWithHttpInfo(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull ReviewQueueBulkRequest reviewQueueBulkRequest) throws ApiException {
+        okhttp3.Call localVarCall = bulkReviewQueueValidateBeforeCall(projectId, reviewQueueBulkRequest, null);
+        Type localVarReturnType = new TypeToken<ReviewQueueBulkResponse>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * Bulk review queue (asynchronously)
+     * 
+     * @param projectId Project id (required)
+     * @param reviewQueueBulkRequest  (required)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call bulkReviewQueueAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nonnull ReviewQueueBulkRequest reviewQueueBulkRequest, final ApiCallback<ReviewQueueBulkResponse> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = bulkReviewQueueValidateBeforeCall(projectId, reviewQueueBulkRequest, _callback);
+        Type localVarReturnType = new TypeToken<ReviewQueueBulkResponse>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }
@@ -2489,6 +2629,165 @@ public class LlmApi {
 
         okhttp3.Call localVarCall = listProviderKindsValidateBeforeCall(_callback);
         Type localVarReturnType = new TypeToken<List<ProviderKindInfo>>(){}.getType();
+        localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
+        return localVarCall;
+    }
+    /**
+     * Build call for listReviewQueue
+     * @param projectId Project id (required)
+     * @param source Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;. (optional)
+     * @param model Filter by exact &#x60;llm_model&#x60;. (optional)
+     * @param limit  (optional)
+     * @param offset  (optional)
+     * @param _callback Callback for upload/download progress
+     * @return Call to execute
+     * @throws ApiException If fail to serialize the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call listReviewQueueCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nullable String source, @javax.annotation.Nullable String model, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset, final ApiCallback _callback) throws ApiException {
+        String basePath = null;
+        // Operation Servers
+        String[] localBasePaths = new String[] {  };
+
+        // Determine Base Path to Use
+        if (localCustomBaseUrl != null){
+            basePath = localCustomBaseUrl;
+        } else if ( localBasePaths.length > 0 ) {
+            basePath = localBasePaths[localHostIndex];
+        } else {
+            basePath = null;
+        }
+
+        Object localVarPostBody = null;
+
+        // create path and map variables
+        String localVarPath = "/api/v1/projects/{project_id}/llm/review-queue"
+            .replace("{" + "project_id" + "}", localVarApiClient.escapeString(projectId.toString()));
+
+        List<Pair> localVarQueryParams = new ArrayList<Pair>();
+        List<Pair> localVarCollectionQueryParams = new ArrayList<Pair>();
+        Map<String, String> localVarHeaderParams = new HashMap<String, String>();
+        Map<String, String> localVarCookieParams = new HashMap<String, String>();
+        Map<String, Object> localVarFormParams = new HashMap<String, Object>();
+
+        if (source != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("source", source));
+        }
+
+        if (model != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("model", model));
+        }
+
+        if (limit != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("limit", limit));
+        }
+
+        if (offset != null) {
+            localVarQueryParams.addAll(localVarApiClient.parameterToPair("offset", offset));
+        }
+
+        final String[] localVarAccepts = {
+            "application/json"
+        };
+        final String localVarAccept = localVarApiClient.selectHeaderAccept(localVarAccepts);
+        if (localVarAccept != null) {
+            localVarHeaderParams.put("Accept", localVarAccept);
+        }
+
+        final String[] localVarContentTypes = {
+        };
+        final String localVarContentType = localVarApiClient.selectHeaderContentType(localVarContentTypes);
+        if (localVarContentType != null) {
+            localVarHeaderParams.put("Content-Type", localVarContentType);
+        }
+
+        String[] localVarAuthNames = new String[] { "bearer_auth" };
+        return localVarApiClient.buildCall(basePath, localVarPath, "GET", localVarQueryParams, localVarCollectionQueryParams, localVarPostBody, localVarHeaderParams, localVarCookieParams, localVarFormParams, localVarAuthNames, _callback);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private okhttp3.Call listReviewQueueValidateBeforeCall(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nullable String source, @javax.annotation.Nullable String model, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset, final ApiCallback _callback) throws ApiException {
+        // verify the required parameter 'projectId' is set
+        if (projectId == null) {
+            throw new ApiException("Missing the required parameter 'projectId' when calling listReviewQueue(Async)");
+        }
+
+        return listReviewQueueCall(projectId, source, model, limit, offset, _callback);
+
+    }
+
+    /**
+     * List review queue
+     * 
+     * @param projectId Project id (required)
+     * @param source Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;. (optional)
+     * @param model Filter by exact &#x60;llm_model&#x60;. (optional)
+     * @param limit  (optional)
+     * @param offset  (optional)
+     * @return PageReviewQueueItem
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public PageReviewQueueItem listReviewQueue(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nullable String source, @javax.annotation.Nullable String model, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset) throws ApiException {
+        ApiResponse<PageReviewQueueItem> localVarResp = listReviewQueueWithHttpInfo(projectId, source, model, limit, offset);
+        return localVarResp.getData();
+    }
+
+    /**
+     * List review queue
+     * 
+     * @param projectId Project id (required)
+     * @param source Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;. (optional)
+     * @param model Filter by exact &#x60;llm_model&#x60;. (optional)
+     * @param limit  (optional)
+     * @param offset  (optional)
+     * @return ApiResponse&lt;PageReviewQueueItem&gt;
+     * @throws ApiException If fail to call the API, e.g. server error or cannot deserialize the response body
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public ApiResponse<PageReviewQueueItem> listReviewQueueWithHttpInfo(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nullable String source, @javax.annotation.Nullable String model, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset) throws ApiException {
+        okhttp3.Call localVarCall = listReviewQueueValidateBeforeCall(projectId, source, model, limit, offset, null);
+        Type localVarReturnType = new TypeToken<PageReviewQueueItem>(){}.getType();
+        return localVarApiClient.execute(localVarCall, localVarReturnType);
+    }
+
+    /**
+     * List review queue (asynchronously)
+     * 
+     * @param projectId Project id (required)
+     * @param source Filter by generation source: &#x60;requirements&#x60; | &#x60;diff&#x60; | &#x60;chat&#x60; | &#x60;other&#x60;. (optional)
+     * @param model Filter by exact &#x60;llm_model&#x60;. (optional)
+     * @param limit  (optional)
+     * @param offset  (optional)
+     * @param _callback The callback to be executed when the API call finishes
+     * @return The request call
+     * @throws ApiException If fail to process the API call, e.g. serializing the request body object
+     * @http.response.details
+     <table border="1">
+       <caption>Response Details</caption>
+        <tr><td> Status Code </td><td> Description </td><td> Response Headers </td></tr>
+        <tr><td> 200 </td><td> OK </td><td>  -  </td></tr>
+     </table>
+     */
+    public okhttp3.Call listReviewQueueAsync(@javax.annotation.Nonnull UUID projectId, @javax.annotation.Nullable String source, @javax.annotation.Nullable String model, @javax.annotation.Nullable Long limit, @javax.annotation.Nullable Long offset, final ApiCallback<PageReviewQueueItem> _callback) throws ApiException {
+
+        okhttp3.Call localVarCall = listReviewQueueValidateBeforeCall(projectId, source, model, limit, offset, _callback);
+        Type localVarReturnType = new TypeToken<PageReviewQueueItem>(){}.getType();
         localVarApiClient.executeAsync(localVarCall, localVarReturnType, _callback);
         return localVarCall;
     }

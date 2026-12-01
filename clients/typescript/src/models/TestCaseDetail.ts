@@ -64,7 +64,7 @@ export interface TestCaseDetail {
      */
     custom_fields?: Array<CustomFieldValue>;
     /**
-     * Present when the case was AI-generated from a PR/branch diff (#256).
+     * Present when the case was AI-generated (requirements / diff / chat) (#246/#256).
      */
     generation?: CaseGenerationSource | null;
     /**

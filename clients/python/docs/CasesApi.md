@@ -17,6 +17,7 @@ Method | HTTP request | Description
 [**list_case_results_by_id**](CasesApi.md#list_case_results_by_id) | **GET** /api/v1/cases/{case_id}/results | List case results by id
 [**list_case_results_project**](CasesApi.md#list_case_results_project) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/results | List case results project
 [**list_cases**](CasesApi.md#list_cases) | **GET** /api/v1/projects/{project_id}/cases | List cases
+[**list_similar_cases**](CasesApi.md#list_similar_cases) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/similar | List similar cases
 [**list_versions**](CasesApi.md#list_versions) | **GET** /api/v1/projects/{project_id}/cases/{case_id}/versions | List versions
 [**search_cases**](CasesApi.md#search_cases) | **GET** /api/v1/projects/{project_id}/cases/search | Search cases
 [**set_custom_fields**](CasesApi.md#set_custom_fields) | **POST** /api/v1/projects/{project_id}/cases/{case_id}/custom-fields | Set custom fields
@@ -1097,6 +1098,86 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Paginated cases |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_similar_cases**
+> SimilarCasesResponse list_similar_cases(project_id, case_id, limit=limit)
+
+List similar cases
+
+### Example
+
+* Bearer (JWT or API token) Authentication (bearer_auth):
+
+```python
+import vulyk_client
+from vulyk_client.models.similar_cases_response import SimilarCasesResponse
+from vulyk_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://localhost
+# See configuration.py for a list of all supported configuration parameters.
+configuration = vulyk_client.Configuration(
+    host = "http://localhost"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT or API token): bearer_auth
+configuration = vulyk_client.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with vulyk_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = vulyk_client.CasesApi(api_client)
+    project_id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | Project id
+    case_id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID | Case id
+    limit = 56 # int | Max neighbors (default 10, max 50) (optional)
+
+    try:
+        # List similar cases
+        api_response = api_instance.list_similar_cases(project_id, case_id, limit=limit)
+        print("The response of CasesApi->list_similar_cases:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling CasesApi->list_similar_cases: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **project_id** | **UUID**| Project id | 
+ **case_id** | **UUID**| Case id | 
+ **limit** | **int**| Max neighbors (default 10, max 50) | [optional] 
+
+### Return type
+
+[**SimilarCasesResponse**](SimilarCasesResponse.md)
+
+### Authorization
+
+[bearer_auth](../README.md#bearer_auth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Similar cases with field diffs |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **case** | [**TestCase**](TestCase.md) |  | 
 **custom_fields** | [**List[CustomFieldValue]**](CustomFieldValue.md) |  | [optional] 
-**generation** | [**CaseGenerationSource**](CaseGenerationSource.md) | Present when the case was AI-generated from a PR/branch diff (#256). | [optional] 
+**generation** | [**CaseGenerationSource**](CaseGenerationSource.md) | Present when the case was AI-generated (requirements / diff / chat) (#246/#256). | [optional] 
 **steps** | [**List[TestStep]**](TestStep.md) |  | 
 **tags** | [**List[Tag]**](Tag.md) |  | [optional] 
 

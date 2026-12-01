@@ -49,6 +49,7 @@ docs/Campaign.md
 docs/CaseDatasetBinding.md
 docs/CaseExecutionHistoryItem.md
 docs/CaseExecutionHistoryPage.md
+docs/CaseFieldDiff.md
 docs/CaseGenerationSource.md
 docs/CaseListColumnPref.md
 docs/CaseListColumnsConfig.md
@@ -259,6 +260,8 @@ docs/PageAutomatedSuite.md
 docs/PageAutomatedSuiteItemsInner.md
 docs/PageOutboundWebhookDeliveryPublic.md
 docs/PageOutboundWebhookDeliveryPublicItemsInner.md
+docs/PageReviewQueueItem.md
+docs/PageReviewQueueItemItemsInner.md
 docs/PageRunItemView.md
 docs/PageRunItemViewItemsInner.md
 docs/PageSuiteResultRow.md
@@ -311,6 +314,10 @@ docs/RestoreCounts.md
 docs/RestorePreview.md
 docs/RestoreRequest.md
 docs/ResultStep.md
+docs/ReviewQueueBulkItem.md
+docs/ReviewQueueBulkRequest.md
+docs/ReviewQueueBulkResponse.md
+docs/ReviewQueueItem.md
 docs/RoleMatrixResponse.md
 docs/RoleMatrixRow.md
 docs/RollbackPointInfo.md
@@ -347,6 +354,8 @@ docs/SharedStepDetail.md
 docs/SharedStepLine.md
 docs/SharedStepSummary.md
 docs/SharedStepsApi.md
+docs/SimilarCaseNeighbor.md
+docs/SimilarCasesResponse.md
 docs/SlowTestSummary.md
 docs/SsoProviderAdmin.md
 docs/SsoProviderPublic.md
@@ -525,6 +534,7 @@ src/main/java/io/github/vulyk/client/model/Campaign.java
 src/main/java/io/github/vulyk/client/model/CaseDatasetBinding.java
 src/main/java/io/github/vulyk/client/model/CaseExecutionHistoryItem.java
 src/main/java/io/github/vulyk/client/model/CaseExecutionHistoryPage.java
+src/main/java/io/github/vulyk/client/model/CaseFieldDiff.java
 src/main/java/io/github/vulyk/client/model/CaseGenerationSource.java
 src/main/java/io/github/vulyk/client/model/CaseListColumnPref.java
 src/main/java/io/github/vulyk/client/model/CaseListColumnsConfig.java
@@ -718,6 +728,8 @@ src/main/java/io/github/vulyk/client/model/PageAutomatedSuite.java
 src/main/java/io/github/vulyk/client/model/PageAutomatedSuiteItemsInner.java
 src/main/java/io/github/vulyk/client/model/PageOutboundWebhookDeliveryPublic.java
 src/main/java/io/github/vulyk/client/model/PageOutboundWebhookDeliveryPublicItemsInner.java
+src/main/java/io/github/vulyk/client/model/PageReviewQueueItem.java
+src/main/java/io/github/vulyk/client/model/PageReviewQueueItemItemsInner.java
 src/main/java/io/github/vulyk/client/model/PageRunItemView.java
 src/main/java/io/github/vulyk/client/model/PageRunItemViewItemsInner.java
 src/main/java/io/github/vulyk/client/model/PageSuiteResultRow.java
@@ -765,6 +777,10 @@ src/main/java/io/github/vulyk/client/model/RestoreCounts.java
 src/main/java/io/github/vulyk/client/model/RestorePreview.java
 src/main/java/io/github/vulyk/client/model/RestoreRequest.java
 src/main/java/io/github/vulyk/client/model/ResultStep.java
+src/main/java/io/github/vulyk/client/model/ReviewQueueBulkItem.java
+src/main/java/io/github/vulyk/client/model/ReviewQueueBulkRequest.java
+src/main/java/io/github/vulyk/client/model/ReviewQueueBulkResponse.java
+src/main/java/io/github/vulyk/client/model/ReviewQueueItem.java
 src/main/java/io/github/vulyk/client/model/RoleMatrixResponse.java
 src/main/java/io/github/vulyk/client/model/RoleMatrixRow.java
 src/main/java/io/github/vulyk/client/model/RollbackPointInfo.java
@@ -799,6 +815,8 @@ src/main/java/io/github/vulyk/client/model/SharedStep.java
 src/main/java/io/github/vulyk/client/model/SharedStepDetail.java
 src/main/java/io/github/vulyk/client/model/SharedStepLine.java
 src/main/java/io/github/vulyk/client/model/SharedStepSummary.java
+src/main/java/io/github/vulyk/client/model/SimilarCaseNeighbor.java
+src/main/java/io/github/vulyk/client/model/SimilarCasesResponse.java
 src/main/java/io/github/vulyk/client/model/SlowTestSummary.java
 src/main/java/io/github/vulyk/client/model/SsoProviderAdmin.java
 src/main/java/io/github/vulyk/client/model/SsoProviderPublic.java
