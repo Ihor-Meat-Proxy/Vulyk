@@ -184,7 +184,9 @@ test('expand row shows steps; export filtered CSV; Backspace returns', {
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/\.csv$/i)
 
-  await page.locator('body').click()
+  // Focus a non-editable surface (status <select> still holds focus after
+  // selectOption, which makes Backspace-to-parent a no-op).
+  await page.getByTestId(TestIds.reportsRunPage).click()
   await page.keyboard.press('Backspace')
   await expect(page).toHaveURL(/\/reports\/?$/)
 })
