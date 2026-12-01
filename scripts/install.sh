@@ -2079,7 +2079,7 @@ if [[ "${MODE}" == "prod" ]]; then
   PROD_COMPOSE_FILES=(-f docker-compose.prod.yml)
   if caddy_overlay_enabled ".env.prod" && [[ -f docker-compose.caddy.yml ]]; then
     PROD_COMPOSE_FILES+=(-f docker-compose.caddy.yml)
-    log "Caddy TLS overlay enabled (VULYK_CADDY=1) — see docs/guides/production-hosting.md"
+    log "Caddy TLS overlay enabled (VULYK_CADDY=1) - see docs/guides/production-hosting.md"
   fi
   if [[ -n "${RELEASE_VERSION}" ]]; then
     log "Pulling and starting Vulyk production Compose (GHCR ${RELEASE_VERSION})..."
@@ -2123,7 +2123,7 @@ Vulyk production stack is starting (auth required).
   Health:    http://localhost:${API_PORT:-8080}/health
 
 TLS front (optional): set VULYK_CADDY=1 + VULYK_DOMAIN in .env.prod
-  — see docs/guides/production-hosting.md
+  - see docs/guides/production-hosting.md
 
 Admin seeding: VULYK_ADMIN_* from .env.prod (registration=${REGISTRATION_MODE}, seed_demo=${SEED_DEMO}).
 If setup did not complete via env seed, run:
