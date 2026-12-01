@@ -49,7 +49,7 @@
     {
       "name": "Plans & runs",
       "file": "plans-runs.json",
-      "count": 4
+      "count": 5
     },
     {
       "name": "Projects & cases",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 156,
+  "case_count": 157,
   "generated": "2026-11-15T17:55:00.000Z"
 }

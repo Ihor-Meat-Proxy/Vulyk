@@ -1,0 +1,62 @@
+{
+  "feature": "milestones-ui",
+  "suites": [
+    {
+      "name": {
+        "en": "Milestones UI",
+        "uk": "UI майлстоунів",
+        "fr": "UI des jalons",
+        "es": "UI de hitos",
+        "de": "Meilenstein-UI"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Create milestone and open report",
+            "uk": "Створити майлстоун і відкрити звіт",
+            "fr": "Créer un jalon et ouvrir le rapport",
+            "es": "Crear hito y abrir el informe",
+            "de": "Meilenstein erstellen und Bericht öffnen"
+          },
+          "description": {
+            "en": "UI coverage for project milestones: CRUD library and per-milestone report panel.",
+            "uk": "Покриття UI для майлстоунів проєкту: CRUD бібліотеки та панель звіту.",
+            "fr": "Couverture UI des jalons du projet : CRUD bibliothèque et panneau de rapport.",
+            "es": "Cobertura UI de hitos del proyecto: CRUD de biblioteca y panel de informe.",
+            "de": "UI-Abdeckung für Projekt-Meilensteine: Bibliotheks-CRUD und Berichtspanel."
+          },
+          "precondition": {
+            "en": "Project with edit permission; milestones API available.",
+            "uk": "Проєкт із правом редагування; доступне API майлстоунів.",
+            "fr": "Projet avec droit d’édition ; API des jalons disponible.",
+            "es": "Proyecto con permiso de edición; API de hitos disponible.",
+            "de": "Projekt mit Bearbeitungsrecht; Meilenstein-API verfügbar."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["milestones", "releases", "ui", "type:functional"],
+          "steps": [
+            {
+              "action": {
+                "en": "Open Milestones, create an open milestone, then open its report",
+                "uk": "Відкрийте «Майлстоуни», створіть відкритий майлстоун, потім відкрийте звіт",
+                "fr": "Ouvrir Jalons, créer un jalon ouvert, puis ouvrir son rapport",
+                "es": "Abrir Hitos, crear un hito abierto y abrir su informe",
+                "de": "Meilensteine öffnen, offenen Meilenstein erstellen und Bericht öffnen"
+              },
+              "expected_result": {
+                "en": "Milestone appears in the list; report panel shows zero linked counts",
+                "uk": "Майлстоун з’являється в списку; панель звіту показує нульові лічильники",
+                "fr": "Le jalon apparaît dans la liste ; le panneau de rapport affiche des compteurs à zéro",
+                "es": "El hito aparece en la lista; el panel de informe muestra conteos en cero",
+                "de": "Meilenstein erscheint in der Liste; Berichtspanel zeigt Null-Zähler"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

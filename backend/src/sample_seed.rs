@@ -230,6 +230,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "ai-review-queue-ui",
         include_str!("../seed/vulyk-qa.d/ai-review-queue-ui.json"),
     ),
+    (
+        "milestones-ui",
+        include_str!("../seed/vulyk-qa.d/milestones-ui.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

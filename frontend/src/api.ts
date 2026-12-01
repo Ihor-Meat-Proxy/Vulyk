@@ -402,6 +402,53 @@ export type Tag = {
   created_at: string
 }
 
+export type Milestone = {
+  id: string
+  project_id: string
+  name: string
+  description: string
+  kind: string
+  status: string
+  start_date: string | null
+  end_date: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type CreateMilestone = {
+  name: string
+  description?: string
+  kind?: string
+  status?: string
+  start_date?: string | null
+  end_date?: string | null
+}
+
+export type UpdateMilestone = {
+  name?: string
+  description?: string
+  kind?: string
+  status?: string
+  start_date?: string | null
+  end_date?: string | null
+}
+
+export type MilestoneReport = {
+  milestone: Milestone
+  plan_count: number
+  campaign_count: number
+  run_count: number
+  runs_passed: number
+  runs_failed: number
+  runs_other: number
+  items_total: number
+  items_passed: number
+  items_failed: number
+  items_blocked: number
+  items_skipped: number
+  items_untested: number
+}
+
 export type CustomFieldValue = {
   field_id: string
   name: string
@@ -661,6 +708,7 @@ export type TestPlan = {
   description: string
   created_at: string
   updated_at: string
+  milestone_id?: string | null
 }
 
 export type TestPlanDetail = {
@@ -706,6 +754,7 @@ export type TestRun = {
   /** Canonical URL slug, e.g. VQA-R-jenkins-42-20261116T163512Z. */
   slug?: string
   seq_number?: number
+  milestone_id?: string | null
 }
 
 export type RunProgress = {
@@ -825,6 +874,7 @@ export type Campaign = {
   /** Human-readable never-reused id, e.g. VQA-C-3. */
   display_id?: string
   seq_number?: number
+  milestone_id?: string | null
 }
 
 export type CreateCampaign = {
@@ -832,6 +882,7 @@ export type CreateCampaign = {
   description?: string
   parent_id?: string | null
   sort_order?: number
+  milestone_id?: string | null
 }
 
 export type UpdateCampaign = {
@@ -839,6 +890,7 @@ export type UpdateCampaign = {
   description?: string
   parent_id?: string | null
   sort_order?: number
+  milestone_id?: string | null
 }
 
 export type Iteration = {
@@ -2964,7 +3016,12 @@ export const api = {
     request<TestPlan[]>(`/api/v1/projects/${projectId}/plans`),
   createPlan: (
     projectId: string,
-    body: { name: string; description?: string; case_ids?: string[] },
+    body: {
+      name: string
+      description?: string
+      case_ids?: string[]
+      milestone_id?: string | null
+    },
   ) =>
     request<TestPlanDetail>(`/api/v1/projects/${projectId}/plans`, {
       method: 'POST',
@@ -3238,6 +3295,34 @@ export const api = {
     request<void>(
       `/api/v1/projects/${projectId}/shared-steps/${sharedStepId}`,
       { method: 'DELETE' },
+    ),
+  listMilestones: (projectId: string) =>
+    request<Milestone[]>(`/api/v1/projects/${projectId}/milestones`),
+  getMilestone: (projectId: string, milestoneId: string) =>
+    request<Milestone>(
+      `/api/v1/projects/${projectId}/milestones/${milestoneId}`,
+    ),
+  createMilestone: (projectId: string, body: CreateMilestone) =>
+    request<Milestone>(`/api/v1/projects/${projectId}/milestones`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateMilestone: (
+    projectId: string,
+    milestoneId: string,
+    body: UpdateMilestone,
+  ) =>
+    request<Milestone>(
+      `/api/v1/projects/${projectId}/milestones/${milestoneId}`,
+      { method: 'PUT', body: JSON.stringify(body) },
+    ),
+  deleteMilestone: (projectId: string, milestoneId: string) =>
+    request<void>(`/api/v1/projects/${projectId}/milestones/${milestoneId}`, {
+      method: 'DELETE',
+    }),
+  getMilestoneReport: (projectId: string, milestoneId: string) =>
+    request<MilestoneReport>(
+      `/api/v1/projects/${projectId}/milestones/${milestoneId}/report`,
     ),
   listDatasets: (projectId: string) =>
     request<DatasetSummary[]>(`/api/v1/projects/${projectId}/datasets`),
