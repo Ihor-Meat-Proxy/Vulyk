@@ -1128,6 +1128,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `settings-outbound-wh-secret` | `settingsOutboundWhSecret` |
 | `settings-outbound-wh-test-button` | `settingsOutboundWhTestButton` |
 | `settings-outbound-wh-url-input` | `settingsOutboundWhUrlInput` |
+| `settings-outbound-wh-format-select` | `settingsOutboundWhFormatSelect` |
 | `settings-page` | `settingsPage` |
 | `settings-save-profile-button` | `settingsSaveProfileButton` |
 | `settings-sign-in-link` | `settingsSignInLink` |

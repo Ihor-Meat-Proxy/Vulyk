@@ -906,6 +906,7 @@ export const TestIds = {
   settingsOutboundWhProjectSelect: 'settings-outbound-wh-project-select',
   settingsOutboundWhNameInput: 'settings-outbound-wh-name-input',
   settingsOutboundWhUrlInput: 'settings-outbound-wh-url-input',
+  settingsOutboundWhFormatSelect: 'settings-outbound-wh-format-select',
   settingsOutboundWhEvents: 'settings-outbound-wh-events',
   settingsOutboundWhEventCheckbox: 'settings-outbound-wh-event-checkbox',
   settingsOutboundWhCreateButton: 'settings-outbound-wh-create-button',

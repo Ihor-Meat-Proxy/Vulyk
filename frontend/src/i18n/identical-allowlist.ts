@@ -186,4 +186,7 @@ export const IDENTICAL_TO_EN_ALLOWLIST = new Set<string>([
   'settings.automationTriggerLabel',
   'settings.ciTokenAliasLine',
   'settings.notifications',
+  'settings.outboundWhFormat',
+  'settings.outboundWhFormatSlack',
+  'settings.outboundWhFormatTeams',
 ])

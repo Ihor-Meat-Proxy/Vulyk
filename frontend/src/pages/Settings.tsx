@@ -212,6 +212,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
   const [whEndpoints, setWhEndpoints] = useState<OutboundWebhookEndpoint[]>([])
   const [whName, setWhName] = useState('integrations')
   const [whUrl, setWhUrl] = useState('')
+  const [whFormat, setWhFormat] = useState('generic')
   const [whEvents, setWhEvents] = useState<string[]>([
     'run.created',
     'result.created',
@@ -856,8 +857,9 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
         name: whName.trim() || 'webhook',
         url: whUrl.trim(),
         events: whEvents,
+        format: whFormat,
       })
-      setWhSecretOnce(res.secret)
+      setWhSecretOnce(whFormat === 'generic' && res.secret ? res.secret : null)
       setWhSelectedId(res.endpoint.id)
       await refreshOutboundWebhooks(whProjectId)
     } catch (err) {
@@ -1972,6 +1974,28 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
                 {...testIdProps(TestIds.settingsOutboundWhUrlInput)}
               />
             </label>
+            <label className="field">
+              <span>{t('settings.outboundWhFormat')}</span>
+              <select
+                value={whFormat}
+                onChange={(e) => setWhFormat(e.target.value)}
+                disabled={!whProjectId || whBusy}
+                {...testIdProps(TestIds.settingsOutboundWhFormatSelect)}
+              >
+                <option value="generic">
+                  {t('settings.outboundWhFormatGeneric')}
+                </option>
+                <option value="slack">
+                  {t('settings.outboundWhFormatSlack')}
+                </option>
+                <option value="teams">
+                  {t('settings.outboundWhFormatTeams')}
+                </option>
+              </select>
+            </label>
+            {whFormat !== 'generic' ? (
+              <p className="muted">{t('settings.outboundWhFormatChatHint')}</p>
+            ) : null}
             <fieldset
               className="field"
               {...testIdProps(TestIds.settingsOutboundWhEvents)}
@@ -2024,7 +2048,8 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
                     onClick={() => setWhSelectedId(ep.id)}
                     {...listChildProps(TestIds.settingsOutboundWhRow, 'select')}
                   >
-                    <strong>{ep.name}</strong> · {ep.url}
+                    <strong>{ep.name}</strong> · {ep.format || 'generic'} ·{' '}
+                    {ep.url}
                   </button>
                   <button
                     type="button"
