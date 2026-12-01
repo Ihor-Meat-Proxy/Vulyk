@@ -22,6 +22,9 @@
     "DELETE /api/v1/admin/sample-data|status:200": [
       "backend/tests/sample_data_admin.rs"
     ],
+    "DELETE /api/v1/admin/sample-data|status:403": [
+      "backend/tests/sample_data_admin.rs"
+    ],
     "DELETE /api/v1/automation-repos/{id}|status:204": [
       "backend/tests/automation_repo.rs",
       "backend/tests/generate_from_diff.rs",
@@ -32,14 +35,29 @@
       "backend/tests/api_smoke.rs",
       "backend/tests/auth_rbac.rs"
     ],
+    "DELETE /api/v1/projects/{project_id}/cases/{case_id}/dataset|status:204": [
+      "backend/tests/datasets.rs"
+    ],
+    "DELETE /api/v1/projects/{project_id}/cases/{case_id}|status:204": [
+      "backend/tests/case_by_key.rs"
+    ],
     "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}|status:409": [
+      "backend/tests/configurations.rs"
+    ],
+    "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}|status:204": [
       "backend/tests/configurations.rs"
     ],
     "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}|status:409": [
       "backend/tests/configurations.rs"
     ],
+    "DELETE /api/v1/projects/{project_id}/datasets/{dataset_id}|status:204": [
+      "backend/tests/datasets.rs"
+    ],
     "DELETE /api/v1/projects/{project_id}/datasets/{dataset_id}|status:409": [
       "backend/tests/datasets.rs"
+    ],
+    "DELETE /api/v1/projects/{project_id}/documents/{document_id}|status:204": [
+      "backend/tests/llm_context.rs"
     ],
     "DELETE /api/v1/projects/{project_id}/llm/configs/{config_id}|status:204": [
       "backend/tests/ai_review_queue.rs",
@@ -49,14 +67,23 @@
     "DELETE /api/v1/projects/{project_id}/llm/context-presets/{preset_id}|status:204": [
       "backend/tests/llm_context.rs"
     ],
+    "DELETE /api/v1/projects/{project_id}/milestones/{milestone_id}|status:204": [
+      "backend/tests/milestones.rs"
+    ],
     "DELETE /api/v1/projects/{project_id}/preferences/case-list-columns|status:200": [
       "backend/tests/case_list_columns.rs"
+    ],
+    "DELETE /api/v1/projects/{project_id}/requirement-folders/{folder_id}|status:204": [
+      "backend/tests/requirement_folders.rs"
     ],
     "DELETE /api/v1/projects/{project_id}/shared-steps/{shared_step_id}|status:204": [
       "backend/tests/shared_steps.rs"
     ],
     "DELETE /api/v1/projects/{project_id}/shared-steps/{shared_step_id}|status:409": [
       "backend/tests/shared_steps.rs"
+    ],
+    "DELETE /api/v1/projects/{project_id}/suites/{suite_id}|status:204": [
+      "backend/tests/case_keys_folders.rs"
     ],
     "DELETE /api/v1/runs/{id}|status:204": [
       "backend/tests/case_export_pdf.rs",
@@ -73,6 +100,9 @@
       "backend/tests/chat_propose.rs"
     ],
     "GET /api/v1/admin/audit-events|status:200": [
+      "backend/tests/audit_admin.rs"
+    ],
+    "GET /api/v1/admin/audit-events|status:403": [
       "backend/tests/audit_admin.rs"
     ],
     "GET /api/v1/admin/backups/destinations/{id}|status:200": [
@@ -120,6 +150,12 @@
     "GET /api/v1/auth/status|status:200": [
       "backend/tests/auth_rbac.rs"
     ],
+    "GET /api/v1/automation-repos/{id}/branches|status:200": [
+      "backend/tests/automation_repo.rs"
+    ],
+    "GET /api/v1/automation-repos/{id}/pulls|status:200": [
+      "backend/tests/generate_from_diff.rs"
+    ],
     "GET /api/v1/automation-repos/{id}|status:200": [
       "backend/tests/automation_repo.rs",
       "backend/tests/generate_from_diff.rs",
@@ -136,6 +172,9 @@
     "GET /api/v1/cases/by-key/{key}|status:410": [
       "backend/tests/case_by_key.rs"
     ],
+    "GET /api/v1/cases/{id_or_key}/export.pdf|status:200": [
+      "backend/tests/case_export_pdf.rs"
+    ],
     "GET /api/v1/importers|status:200": [
       "backend/tests/w6_w7_api.rs"
     ],
@@ -150,11 +189,32 @@
       "backend/tests/api_smoke.rs",
       "backend/tests/auth_rbac.rs"
     ],
+    "GET /api/v1/projects/{project_id}/automation-repos|status:200": [
+      "backend/tests/multi_repo_project.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/automation-repo|status:200": [
+      "backend/tests/automation_repo.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/campaigns/{campaign_id}|status:200": [
+      "backend/tests/milestones.rs"
+    ],
     "GET /api/v1/projects/{project_id}/cases/search|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
+    "GET /api/v1/projects/{project_id}/cases/{case_id}/executions|status:200": [
+      "backend/tests/executions_api.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/cases/{case_id}/similar|status:200": [
+      "backend/tests/ai_review_queue.rs"
+    ],
     "GET /api/v1/projects/{project_id}/cases/{case_id}/versions|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
+    ],
+    "GET /api/v1/projects/{project_id}/cases/{case_id}|status:200": [
+      "backend/tests/generate_from_diff.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/cases/{id_or_key}/export.pdf|status:200": [
+      "backend/tests/case_export_pdf.rs"
     ],
     "GET /api/v1/projects/{project_id}/cases|status:200": [
       "backend/tests/api_smoke.rs::health_and_project_case_crud"
@@ -178,6 +238,9 @@
     ],
     "GET /api/v1/projects/{project_id}/defects|status:200": [
       "backend/tests/defects.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/documents|status:200": [
+      "backend/tests/llm_context.rs"
     ],
     "GET /api/v1/projects/{project_id}/executions/tree|status:200": [
       "backend/tests/executions_api.rs"
@@ -210,6 +273,9 @@
     "GET /api/v1/projects/{project_id}/milestones|status:200": [
       "backend/tests/milestones.rs"
     ],
+    "GET /api/v1/projects/{project_id}/plans/{plan_id}|status:200": [
+      "backend/tests/milestones.rs"
+    ],
     "GET /api/v1/projects/{project_id}/preferences/case-list-columns|status:200": [
       "backend/tests/case_list_columns.rs"
     ],
@@ -230,12 +296,30 @@
     "GET /api/v1/projects/{project_id}/reports/flaky|status:200": [
       "backend/tests/reports_api.rs"
     ],
+    "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/cases/{case_id}|status:200": [
+      "backend/tests/run_report_drilldown.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/groups|status:200": [
+      "backend/tests/run_report_drilldown.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/results|status:200": [
+      "backend/tests/run_report_drilldown.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/summary|status:200": [
+      "backend/tests/run_counters_sot.rs"
+    ],
     "GET /api/v1/projects/{project_id}/reports/runs/{run_id}|status:200": [
       "backend/tests/run_counters_sot.rs",
       "backend/tests/run_report_drilldown.rs"
     ],
     "GET /api/v1/projects/{project_id}/reports/trends|status:200": [
       "backend/tests/reports_api.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/requirement-folders|status:200": [
+      "backend/tests/requirement_folders.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/requirements/{id}|status:200": [
+      "backend/tests/requirement_folders.rs"
     ],
     "GET /api/v1/projects/{project_id}/runs/{run_id}/configurations|status:200": [
       "backend/tests/configurations.rs"
@@ -325,6 +409,9 @@
     "POST /api/v1/admin/sample-data/reseed|status:200": [
       "backend/tests/sample_data_admin.rs"
     ],
+    "POST /api/v1/admin/updates/check|status:200": [
+      "backend/tests/updates_admin.rs"
+    ],
     "POST /api/v1/auth/bootstrap|status:200": [
       "backend/tests/auth_rbac.rs"
     ],
@@ -384,6 +471,15 @@
     "POST /api/v1/projects/{project_id}/cases/export|status:200": [
       "backend/tests/case_export_pdf.rs"
     ],
+    "POST /api/v1/projects/{project_id}/cases/{case_id}/clone|status:200": [
+      "backend/tests/clone_case.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/cases/{case_id}/clone|status:403": [
+      "backend/tests/clone_case.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/cases/{case_id}/clone|status:404": [
+      "backend/tests/clone_case.rs"
+    ],
     "POST /api/v1/projects/{project_id}/cases/{case_id}/custom-fields|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
@@ -408,10 +504,16 @@
     "POST /api/v1/projects/{project_id}/configuration-groups|status:200": [
       "backend/tests/configurations.rs"
     ],
+    "POST /api/v1/projects/{project_id}/configuration-groups|status:409": [
+      "backend/tests/configurations.rs"
+    ],
     "POST /api/v1/projects/{project_id}/custom-fields|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
     "POST /api/v1/projects/{project_id}/datasets|status:200": [
+      "backend/tests/datasets.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/datasets|status:409": [
       "backend/tests/datasets.rs"
     ],
     "POST /api/v1/projects/{project_id}/defects:link|status:200": [
@@ -436,6 +538,9 @@
       "backend/tests/chat_propose.rs"
     ],
     "POST /api/v1/projects/{project_id}/llm/context-presets|status:200": [
+      "backend/tests/llm_context.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/llm/context-presets|status:409": [
       "backend/tests/llm_context.rs"
     ],
     "POST /api/v1/projects/{project_id}/llm/context-preview|status:200": [
@@ -468,6 +573,12 @@
     "POST /api/v1/projects/{project_id}/plans|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
+    "POST /api/v1/projects/{project_id}/runs/{run_id}/abandon|status:200": [
+      "backend/tests/stale_run_abandon.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/runs/{run_id}/abandon|status:403": [
+      "backend/tests/stale_run_abandon.rs"
+    ],
     "POST /api/v1/projects/{project_id}/runs/{run_id}/results/execute|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
@@ -475,6 +586,9 @@
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
     "POST /api/v1/projects/{project_id}/shared-steps|status:200": [
+      "backend/tests/shared_steps.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/shared-steps|status:409": [
       "backend/tests/shared_steps.rs"
     ],
     "POST /api/v1/projects/{project_id}/suites|status:200": [
@@ -508,6 +622,9 @@
     ],
     "PUT /api/v1/admin/settings|status:200": [
       "backend/tests/audit_admin.rs"
+    ],
+    "PUT /api/v1/admin/updates/preferences|status:200": [
+      "backend/tests/updates_admin.rs"
     ],
     "PUT /api/v1/projects/{id}|status:200": [
       "backend/tests/ai_review_queue.rs",
@@ -545,6 +662,9 @@
     ],
     "PUT /api/v1/projects/{project_id}/preferences/case-list-columns|status:200": [
       "backend/tests/case_list_columns.rs"
+    ],
+    "PUT /api/v1/projects/{project_id}/requirement-folders/{folder_id}|status:200": [
+      "backend/tests/requirement_folders.rs"
     ],
     "PUT /api/v1/projects/{project_id}/shared-steps/{shared_step_id}|status:200": [
       "backend/tests/shared_steps.rs"
