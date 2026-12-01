@@ -1462,7 +1462,10 @@ async fn authenticated_resource_crud_credits_round_two() {
         .await
         .expect("dataset rename conflict");
     assert_eq!(ds_conflict.status(), StatusCode::CONFLICT);
-    credit("PUT /api/v1/projects/{project_id}/datasets/{dataset_id}", 409);
+    credit(
+        "PUT /api/v1/projects/{project_id}/datasets/{dataset_id}",
+        409,
+    );
 
     let version_get = app
         .clone()
@@ -1578,7 +1581,10 @@ async fn authenticated_resource_crud_credits_round_two() {
             .expect("create attachment"),
     )
     .await;
-    let attachment_id = attachment["id"].as_str().expect("attachment id").to_string();
+    let attachment_id = attachment["id"]
+        .as_str()
+        .expect("attachment id")
+        .to_string();
     let att_get = app
         .clone()
         .oneshot(json_request(
@@ -1722,7 +1728,10 @@ async fn authenticated_resource_crud_credits_round_two() {
             .expect("create member user"),
     )
     .await;
-    let member_user_id = member_user["id"].as_str().expect("member user id").to_string();
+    let member_user_id = member_user["id"]
+        .as_str()
+        .expect("member user id")
+        .to_string();
     let membership = read_json(
         app.clone()
             .oneshot(json_request(
@@ -2080,10 +2089,7 @@ async fn authenticated_resource_crud_credits_round_two() {
         .await
         .expect("list run items");
     assert_eq!(items.status(), StatusCode::OK);
-    credit(
-        "GET /api/v1/projects/{project_id}/runs/{run_id}/items",
-        200,
-    );
+    credit("GET /api/v1/projects/{project_id}/runs/{run_id}/items", 200);
     let history = app
         .clone()
         .oneshot(json_request(
@@ -2250,14 +2256,8 @@ async fn authenticated_resource_crud_credits_round_two() {
         .fetch_one(&pool)
         .await
         .expect("insert non-admin");
-        vulyk_api::auth::issue_jwt(
-            user_id,
-            &email,
-            false,
-            "api-coverage-test-jwt-secret",
-            1,
-        )
-        .expect("issue non-admin JWT")
+        vulyk_api::auth::issue_jwt(user_id, &email, false, "api-coverage-test-jwt-secret", 1)
+            .expect("issue non-admin JWT")
     };
     let sample_get_403 = app
         .clone()
@@ -2299,7 +2299,6 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("create user as non-admin");
     assert_eq!(users_403.status(), StatusCode::FORBIDDEN);
     credit("POST /api/v1/users", 403);
-
 }
 
 #[tokio::test]
