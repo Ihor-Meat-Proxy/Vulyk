@@ -16,6 +16,9 @@
     "DELETE /api/v1/admin/invites/{id}|status:403": [
       "backend/tests/invites_admin.rs"
     ],
+    "DELETE /api/v1/admin/lists/{id}/items/{item_id}|status:200": [
+      "backend/tests/custom_fields_config.rs"
+    ],
     "DELETE /api/v1/admin/lists/{id}|status:200": [
       "backend/tests/custom_fields_config.rs"
     ],
@@ -172,11 +175,21 @@
     "GET /api/v1/cases/by-key/{key}|status:410": [
       "backend/tests/case_by_key.rs"
     ],
+    "GET /api/v1/cases/{case_id}/results|status:200": [
+      "backend/tests/result_history.rs"
+    ],
     "GET /api/v1/cases/{id_or_key}/export.pdf|status:200": [
       "backend/tests/case_export_pdf.rs"
     ],
+    "GET /api/v1/ci-dispatches/{id}|status:200": [
+      "backend/tests/jenkins_ci.rs",
+      "backend/tests/woodpecker_ci.rs"
+    ],
     "GET /api/v1/importers|status:200": [
       "backend/tests/w6_w7_api.rs"
+    ],
+    "GET /api/v1/jobs/{id}|status:200": [
+      "backend/tests/ingest_ci.rs"
     ],
     "GET /api/v1/llm/chat-tools|status:200": [
       "backend/tests/chat_propose.rs"
@@ -203,6 +216,9 @@
     ],
     "GET /api/v1/projects/{project_id}/cases/{case_id}/executions|status:200": [
       "backend/tests/executions_api.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/cases/{case_id}/results|status:200": [
+      "backend/tests/result_history.rs"
     ],
     "GET /api/v1/projects/{project_id}/cases/{case_id}/similar|status:200": [
       "backend/tests/ai_review_queue.rs"
@@ -339,8 +355,14 @@
     "GET /api/v1/projects/{project_id}/shared-steps|status:200": [
       "backend/tests/shared_steps.rs"
     ],
+    "GET /api/v1/projects/{project_id}/suites-runs/{run_id}/results|status:200": [
+      "backend/tests/executions_api.rs"
+    ],
     "GET /api/v1/projects|status:200": [
       "backend/tests/auth_rbac.rs"
+    ],
+    "GET /api/v1/runs/{id}/results|status:200": [
+      "backend/tests/ingest_ci.rs"
     ],
     "GET /api/v1/runs/{id}|status:200": [
       "backend/tests/case_export_pdf.rs",
@@ -372,6 +394,9 @@
       "backend/tests/automation_repo.rs",
       "backend/tests/generate_from_diff.rs",
       "backend/tests/multi_repo_project.rs"
+    ],
+    "POST /api/v1/admin/backups/destinations/{id}/test|status:200": [
+      "backend/tests/content_backup.rs"
     ],
     "POST /api/v1/admin/backups/destinations|status:200": [
       "backend/tests/content_backup.rs"
@@ -445,6 +470,9 @@
     "POST /api/v1/automation-repos/test|status:200": [
       "backend/tests/automation_repo.rs"
     ],
+    "POST /api/v1/automation-repos/{id}/reindex|status:200": [
+      "backend/tests/automation_repo.rs"
+    ],
     "POST /api/v1/automation-repos/{id}/test|status:200": [
       "backend/tests/automation_repo.rs"
     ],
@@ -452,6 +480,15 @@
       "backend/tests/automation_repo.rs",
       "backend/tests/generate_from_diff.rs",
       "backend/tests/multi_repo_project.rs"
+    ],
+    "POST /api/v1/ci-configs/{id}/dispatch|status:200": [
+      "backend/tests/jenkins_ci.rs",
+      "backend/tests/woodpecker_ci.rs",
+      "backend/tests/forgejo_dispatch_run_url.rs"
+    ],
+    "POST /api/v1/ci-configs/{id}/test|status:200": [
+      "backend/tests/jenkins_ci.rs",
+      "backend/tests/woodpecker_ci.rs"
     ],
     "POST /api/v1/projects/{project_id}/attachments|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
@@ -486,6 +523,11 @@
     "POST /api/v1/projects/{project_id}/cases|status:200": [
       "backend/tests/api_smoke.rs::health_and_project_case_crud"
     ],
+    "POST /api/v1/projects/{project_id}/ci-configs|status:200": [
+      "backend/tests/jenkins_ci.rs",
+      "backend/tests/woodpecker_ci.rs",
+      "backend/tests/ingest_ci.rs"
+    ],
     "POST /api/v1/projects/{project_id}/ci-tokens|status:200": [
       "backend/tests/ci_reporting.rs"
     ],
@@ -494,6 +536,12 @@
     ],
     "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/ingest|status:200": [
       "backend/tests/ci_reporting.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/results|status:200": [
+      "backend/tests/ci_reporting.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/start|status:200": [
+      "backend/tests/run_in_ci.rs"
     ],
     "POST /api/v1/projects/{project_id}/ci/runs|status:200": [
       "backend/tests/ci_reporting.rs"
@@ -521,6 +569,18 @@
     ],
     "POST /api/v1/projects/{project_id}/defects|status:200": [
       "backend/tests/defects.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/documents|status:200": [
+      "backend/tests/llm_context.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports:preview|status:200": [
+      "backend/tests/w6_w7_api.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports|status:200": [
+      "backend/tests/w6_w7_api.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/ingest|status:200": [
+      "backend/tests/executions_api.rs"
     ],
     "POST /api/v1/projects/{project_id}/llm/ask|status:200": [
       "backend/tests/llm_mock.rs",
@@ -573,6 +633,13 @@
     "POST /api/v1/projects/{project_id}/plans|status:200": [
       "backend/tests/api_smoke.rs::case_depth_and_run_execution"
     ],
+    "POST /api/v1/projects/{project_id}/requirements:link|status:200": [
+      "backend/tests/reports_api.rs",
+      "backend/tests/w6_w7_api.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/run-in-ci|status:200": [
+      "backend/tests/run_in_ci.rs"
+    ],
     "POST /api/v1/projects/{project_id}/runs/{run_id}/abandon|status:200": [
       "backend/tests/stale_run_abandon.rs"
     ],
@@ -597,6 +664,9 @@
     "POST /api/v1/projects|status:200": [
       "backend/tests/api_smoke.rs::health_and_project_case_crud"
     ],
+    "POST /api/v1/runs/{id}/results:bulk|status:200": [
+      "backend/tests/result_history.rs"
+    ],
     "POST /api/v1/tokens|status:200": [
       "backend/tests/auth_rbac.rs"
     ],
@@ -612,6 +682,9 @@
       "backend/tests/ingest_ci.rs"
     ],
     "POST /api/v1/webhooks/gitlab|status:200": [
+      "backend/tests/ingest_ci.rs"
+    ],
+    "POST /api/v1/webhooks/gitlab|status:401": [
       "backend/tests/ingest_ci.rs"
     ],
     "PUT /api/v1/admin/custom-fields/{field_id}|status:200": [
@@ -633,6 +706,9 @@
     ],
     "PUT /api/v1/projects/{project_id}/automation-repos/default|status:200": [
       "backend/tests/multi_repo_project.rs"
+    ],
+    "PUT /api/v1/projects/{project_id}/automation-repo|status:200": [
+      "backend/tests/automation_repo.rs"
     ],
     "PUT /api/v1/projects/{project_id}/cases/{case_id}/dataset|status:200": [
       "backend/tests/datasets.rs"

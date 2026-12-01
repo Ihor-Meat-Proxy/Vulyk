@@ -541,7 +541,7 @@ async fn authenticated_project_scoped_gets_return_success() {
             &token,
             Some(serde_json::json!({
                 "name": format!("Coverage Project {suffix}"),
-                "key": format!("CV{}", &suffix.to_string()[..6].to_uppercase())
+                "key": format!("CV{}", suffix.to_string()[..6].to_uppercase())
             })),
         ))
         .await
@@ -653,7 +653,7 @@ async fn authenticated_resource_crud_credits_easy_wins() {
             &token,
             Some(serde_json::json!({
                 "name": format!("CRUD Coverage {suffix}"),
-                "key": format!("CR{}", &suffix.to_string()[..6].to_uppercase())
+                "key": format!("CR{}", suffix.to_string()[..6].to_uppercase())
             })),
         ))
         .await
@@ -1031,6 +1031,1274 @@ async fn authenticated_resource_crud_credits_easy_wins() {
         "DELETE /api/v1/projects/{project_id}/requirements/{id}",
         204,
     );
+}
+
+#[tokio::test]
+async fn authenticated_resource_crud_credits_round_two() {
+    let Ok(database_url) = std::env::var("DATABASE_URL") else {
+        eprintln!("skipping resource CRUD credit sweep round two: DATABASE_URL not set");
+        return;
+    };
+    std::env::set_var("VULYK_EGRESS_ALLOW_PRIVATE", "1");
+    let pool = vulyk_api::db::connect(&database_url)
+        .await
+        .expect("connect API coverage database");
+    vulyk_api::db::migrate(&pool)
+        .await
+        .expect("migrate API coverage database");
+    let token = insert_admin_token(&pool).await;
+    let app = app_router(test_state(pool.clone(), true));
+    let credit = |op: &str, status: u16| {
+        credit_status(op, status, "api_coverage::authenticated_resource_crud_r2");
+    };
+
+    let suffix = uuid::Uuid::new_v4().simple();
+    let project_key = format!("R2{}", suffix.to_string()[..6].to_uppercase());
+    let project_resp = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/projects",
+            &token,
+            Some(serde_json::json!({
+                "name": format!("CRUD R2 {suffix}"),
+                "key": project_key
+            })),
+        ))
+        .await
+        .expect("create project");
+    assert_eq!(project_resp.status(), StatusCode::OK);
+    let project = read_json(project_resp).await;
+    let project_id = project["id"].as_str().expect("project id").to_string();
+    let p = |suffix: &str| format!("/api/v1/projects/{project_id}{suffix}");
+
+    // Duplicate project key → 409.
+    let dup_project = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/projects",
+            &token,
+            Some(serde_json::json!({
+                "name": format!("CRUD R2 dup {suffix}"),
+                "key": project_key
+            })),
+        ))
+        .await
+        .expect("dup project");
+    assert_eq!(dup_project.status(), StatusCode::CONFLICT);
+    credit("POST /api/v1/projects", 409);
+
+    // Configuration group + configuration GET/PUT/DELETE + 409s.
+    let group = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/configuration-groups"),
+                &token,
+                Some(serde_json::json!({ "name": "Browser" })),
+            ))
+            .await
+            .expect("create configuration group"),
+    )
+    .await;
+    let group_id = group["id"].as_str().expect("group id").to_string();
+    let _group2 = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/configuration-groups"),
+                &token,
+                Some(serde_json::json!({ "name": "OS" })),
+            ))
+            .await
+            .expect("create second configuration group"),
+    )
+    .await;
+    let group_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/configuration-groups/{group_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get configuration group");
+    assert_eq!(group_get.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/configuration-groups/{group_id}",
+        200,
+    );
+    let group_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/configuration-groups/{group_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "Browser renamed" })),
+        ))
+        .await
+        .expect("put configuration group");
+    assert_eq!(group_put.status(), StatusCode::OK);
+    credit(
+        "PUT /api/v1/projects/{project_id}/configuration-groups/{group_id}",
+        200,
+    );
+    let group_conflict = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/configuration-groups/{group_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "OS" })),
+        ))
+        .await
+        .expect("put configuration group conflict");
+    assert_eq!(group_conflict.status(), StatusCode::CONFLICT);
+    credit(
+        "PUT /api/v1/projects/{project_id}/configuration-groups/{group_id}",
+        409,
+    );
+
+    let cfg = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p(&format!("/configuration-groups/{group_id}/configurations")),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Chrome",
+                    "variables": { "browser": "Chrome" }
+                })),
+            ))
+            .await
+            .expect("create configuration"),
+    )
+    .await;
+    let cfg_id = cfg["id"].as_str().expect("configuration id").to_string();
+    let cfg_dup = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p(&format!("/configuration-groups/{group_id}/configurations")),
+            &token,
+            Some(serde_json::json!({ "name": "Chrome" })),
+        ))
+        .await
+        .expect("dup configuration");
+    assert_eq!(cfg_dup.status(), StatusCode::CONFLICT);
+    credit(
+        "POST /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations",
+        409,
+    );
+    let cfg_alt = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p(&format!("/configuration-groups/{group_id}/configurations")),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Firefox",
+                    "variables": { "browser": "Firefox" }
+                })),
+            ))
+            .await
+            .expect("create second configuration"),
+    )
+    .await;
+    let cfg_list = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/configuration-groups/{group_id}/configurations")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("list configurations");
+    assert_eq!(cfg_list.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations",
+        200,
+    );
+    let cfg_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!(
+                "/configuration-groups/{group_id}/configurations/{cfg_id}"
+            )),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get configuration");
+    assert_eq!(cfg_get.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
+        200,
+    );
+    let cfg_put_conflict = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!(
+                "/configuration-groups/{group_id}/configurations/{cfg_id}"
+            )),
+            &token,
+            Some(serde_json::json!({ "name": "Firefox" })),
+        ))
+        .await
+        .expect("put configuration conflict");
+    assert_eq!(cfg_put_conflict.status(), StatusCode::CONFLICT);
+    credit(
+        "PUT /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
+        409,
+    );
+    let _ = cfg_alt;
+    let cfg_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!(
+                "/configuration-groups/{group_id}/configurations/{cfg_id}"
+            )),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete configuration");
+    assert_eq!(cfg_del.status(), StatusCode::NO_CONTENT);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
+        204,
+    );
+
+    // Admin option-list items POST/PUT/reorder.
+    let list = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/admin/lists",
+                &token,
+                Some(serde_json::json!({
+                    "key": format!("r2_{suffix}"),
+                    "name": "R2 browsers",
+                    "items": [
+                        { "label": "Chrome", "key": "chrome", "sort_order": 0 },
+                        { "label": "Firefox", "key": "firefox", "sort_order": 1 }
+                    ]
+                })),
+            ))
+            .await
+            .expect("create admin list"),
+    )
+    .await;
+    let list_id = list["id"].as_str().expect("list id").to_string();
+    let item_a = list["items"][0]["id"].as_str().expect("item a").to_string();
+    let item_b = list["items"][1]["id"].as_str().expect("item b").to_string();
+    let item_new = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/admin/lists/{list_id}/items"),
+                &token,
+                Some(serde_json::json!({
+                    "label": "Safari",
+                    "key": "safari",
+                    "sort_order": 2
+                })),
+            ))
+            .await
+            .expect("create list item"),
+    )
+    .await;
+    credit("POST /api/v1/admin/lists/{id}/items", 200);
+    let item_c = item_new["id"].as_str().expect("item c").to_string();
+    let item_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/admin/lists/{list_id}/items/{item_c}"),
+            &token,
+            Some(serde_json::json!({ "label": "Safari renamed" })),
+        ))
+        .await
+        .expect("put list item");
+    assert_eq!(item_put.status(), StatusCode::OK);
+    credit("PUT /api/v1/admin/lists/{id}/items/{item_id}", 200);
+    let reorder = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/admin/lists/{list_id}/items/reorder"),
+            &token,
+            Some(serde_json::json!({
+                "item_ids": [item_c, item_b, item_a]
+            })),
+        ))
+        .await
+        .expect("reorder list items");
+    assert_eq!(reorder.status(), StatusCode::OK);
+    credit("PUT /api/v1/admin/lists/{id}/items/reorder", 200);
+
+    // Documents GET-by-id.
+    let doc = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/documents"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "notes.txt",
+                    "content": "Coverage document body"
+                })),
+            ))
+            .await
+            .expect("create document"),
+    )
+    .await;
+    let document_id = doc["id"].as_str().expect("document id").to_string();
+    let doc_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/documents/{document_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get document");
+    assert_eq!(doc_get.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/documents/{document_id}",
+        200,
+    );
+
+    // Case + dataset binding GET, version snapshot GET, requirements link/unlink.
+    let case = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/cases"),
+                &token,
+                Some(serde_json::json!({
+                    "title": "Coverage case R2",
+                    "steps": [{ "action": "Open app", "expected_result": "Loads" }]
+                })),
+            ))
+            .await
+            .expect("create case"),
+    )
+    .await;
+    let case_id = case["case"]["id"].as_str().expect("case id").to_string();
+    let dataset = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/datasets"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Browsers",
+                    "parameters": [{ "name": "browser" }],
+                    "rows": [{ "label": "Chrome", "values": { "browser": "Chrome" } }]
+                })),
+            ))
+            .await
+            .expect("create dataset"),
+    )
+    .await;
+    let dataset_id = dataset["id"].as_str().expect("dataset id").to_string();
+    let _bound = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/cases/{case_id}/dataset")),
+            &token,
+            Some(serde_json::json!({ "dataset_id": dataset_id })),
+        ))
+        .await
+        .expect("bind dataset");
+    let dataset_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/cases/{case_id}/dataset")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get case dataset");
+    assert_eq!(dataset_get.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/cases/{case_id}/dataset",
+        200,
+    );
+    let ds2 = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/datasets"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Browsers 2",
+                    "parameters": [{ "name": "browser" }]
+                })),
+            ))
+            .await
+            .expect("create dataset 2"),
+    )
+    .await;
+    let ds2_id = ds2["id"].as_str().expect("dataset 2 id").to_string();
+    let ds_conflict = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/datasets/{ds2_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "Browsers" })),
+        ))
+        .await
+        .expect("dataset rename conflict");
+    assert_eq!(ds_conflict.status(), StatusCode::CONFLICT);
+    credit(
+        "PUT /api/v1/projects/{project_id}/datasets/{dataset_id}",
+        409,
+    );
+
+    let version_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/cases/{case_id}/versions/1")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get case version");
+    assert_eq!(version_get.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/cases/{case_id}/versions/{version}",
+        200,
+    );
+    let case_conflict = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/cases/{case_id}")),
+            &token,
+            Some(serde_json::json!({
+                "title": "stale",
+                "expected_version": 999
+            })),
+        ))
+        .await
+        .expect("case version conflict");
+    assert_eq!(case_conflict.status(), StatusCode::CONFLICT);
+    credit("PUT /api/v1/projects/{project_id}/cases/{case_id}", 409);
+
+    let requirement = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/requirements"),
+                &token,
+                Some(serde_json::json!({ "title": "Coverage requirement R2" })),
+            ))
+            .await
+            .expect("create requirement"),
+    )
+    .await;
+    let requirement_id = requirement["id"]
+        .as_str()
+        .expect("requirement id")
+        .to_string();
+    let link = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p("/requirements:link"),
+            &token,
+            Some(serde_json::json!({
+                "case_id": case_id,
+                "requirement_id": requirement_id
+            })),
+        ))
+        .await
+        .expect("link requirement");
+    assert_eq!(link.status(), StatusCode::OK);
+    let case_reqs = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/cases/{case_id}/requirements")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("list case requirements");
+    assert_eq!(case_reqs.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/cases/{case_id}/requirements",
+        200,
+    );
+    let unlink = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p("/requirements:unlink"),
+            &token,
+            Some(serde_json::json!({
+                "case_id": case_id,
+                "requirement_id": requirement_id
+            })),
+        ))
+        .await
+        .expect("unlink requirement");
+    assert_eq!(unlink.status(), StatusCode::NO_CONTENT);
+    credit(
+        "POST /api/v1/projects/{project_id}/requirements:unlink",
+        204,
+    );
+
+    // Attachments GET/DELETE (POST already credited by smoke).
+    let attachment = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/attachments"),
+                &token,
+                Some(serde_json::json!({
+                    "entity_type": "case",
+                    "entity_id": case_id,
+                    "filename": "note.txt",
+                    "content_type": "text/plain",
+                    "content_base64": "b2s="
+                })),
+            ))
+            .await
+            .expect("create attachment"),
+    )
+    .await;
+    let attachment_id = attachment["id"]
+        .as_str()
+        .expect("attachment id")
+        .to_string();
+    let att_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/attachments/{attachment_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get attachment");
+    assert_eq!(att_get.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/attachments/{attachment_id}",
+        200,
+    );
+    let att_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!("/attachments/{attachment_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete attachment");
+    assert_eq!(att_del.status(), StatusCode::NO_CONTENT);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/attachments/{attachment_id}",
+        204,
+    );
+
+    // Shared-steps + LLM context-preset name conflicts on PUT.
+    let shared = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/shared-steps"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Login",
+                    "lines": [{ "action": "Open login" }]
+                })),
+            ))
+            .await
+            .expect("create shared step"),
+    )
+    .await;
+    let shared_id = shared["id"].as_str().expect("shared id").to_string();
+    let _shared2 = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/shared-steps"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Logout",
+                    "lines": [{ "action": "Click logout" }]
+                })),
+            ))
+            .await
+            .expect("create shared step 2"),
+    )
+    .await;
+    let shared_conflict = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/shared-steps/{shared_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "Logout" })),
+        ))
+        .await
+        .expect("shared step rename conflict");
+    assert_eq!(shared_conflict.status(), StatusCode::CONFLICT);
+    credit(
+        "PUT /api/v1/projects/{project_id}/shared-steps/{shared_step_id}",
+        409,
+    );
+
+    let preset = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/llm/context-presets"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Default",
+                    "payload": { "requirements_text": "Coverage", "token_budget": 1000 }
+                })),
+            ))
+            .await
+            .expect("create context preset"),
+    )
+    .await;
+    let preset_id = preset["id"].as_str().expect("preset id").to_string();
+    let _preset2 = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/llm/context-presets"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Alt",
+                    "payload": { "requirements_text": "Alt", "token_budget": 1000 }
+                })),
+            ))
+            .await
+            .expect("create context preset 2"),
+    )
+    .await;
+    let preset_conflict = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/llm/context-presets/{preset_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "Alt" })),
+        ))
+        .await
+        .expect("preset rename conflict");
+    assert_eq!(preset_conflict.status(), StatusCode::CONFLICT);
+    credit(
+        "PUT /api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+        409,
+    );
+
+    // Membership PUT/DELETE via second user.
+    let member_user = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/users",
+                &token,
+                Some(serde_json::json!({
+                    "email": format!("r2-member-{suffix}@example.com"),
+                    "display_name": "R2 Member",
+                    "password": format!("Member-{suffix}-Aa1!")
+                })),
+            ))
+            .await
+            .expect("create member user"),
+    )
+    .await;
+    let member_user_id = member_user["id"]
+        .as_str()
+        .expect("member user id")
+        .to_string();
+    let membership = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/memberships"),
+                &token,
+                Some(serde_json::json!({
+                    "user_id": member_user_id,
+                    "role": "developer"
+                })),
+            ))
+            .await
+            .expect("create membership"),
+    )
+    .await;
+    let membership_id = membership["id"]
+        .as_str()
+        .expect("membership id")
+        .to_string();
+    let membership_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/memberships/{membership_id}")),
+            &token,
+            Some(serde_json::json!({ "role": "viewer" })),
+        ))
+        .await
+        .expect("put membership");
+    assert_eq!(membership_put.status(), StatusCode::OK);
+    credit(
+        "PUT /api/v1/projects/{project_id}/memberships/{membership_id}",
+        200,
+    );
+    let membership_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!("/memberships/{membership_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete membership");
+    assert_eq!(membership_del.status(), StatusCode::NO_CONTENT);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/memberships/{membership_id}",
+        204,
+    );
+
+    // CI token revoke.
+    let ci_token = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/ci-tokens"),
+                &token,
+                Some(serde_json::json!({ "name": "coverage-ci" })),
+            ))
+            .await
+            .expect("create ci token"),
+    )
+    .await;
+    let ci_token_id = ci_token["token"]["id"]
+        .as_str()
+        .or_else(|| ci_token["id"].as_str())
+        .expect("ci token id")
+        .to_string();
+    let ci_token_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!("/ci-tokens/{ci_token_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete ci token");
+    assert_eq!(ci_token_del.status(), StatusCode::NO_CONTENT);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/ci-tokens/{token_id}",
+        204,
+    );
+
+    // Outbound webhook CRUD (public HTTPS URL; egress hatch enabled above).
+    let webhook = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/outbound-webhooks"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "coverage-hook",
+                    "url": "https://example.com/vulyk-hook",
+                    "events": ["case.created"],
+                    "format": "generic",
+                    "enabled": true
+                })),
+            ))
+            .await
+            .expect("create outbound webhook"),
+    )
+    .await;
+    credit("POST /api/v1/projects/{project_id}/outbound-webhooks", 200);
+    let webhook_id = webhook["endpoint"]["id"]
+        .as_str()
+        .or_else(|| webhook["id"].as_str())
+        .expect("webhook id")
+        .to_string();
+    let webhook_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/outbound-webhooks/{webhook_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get outbound webhook");
+    assert_eq!(webhook_get.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/outbound-webhooks/{id}",
+        200,
+    );
+    let deliveries = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/outbound-webhooks/{webhook_id}/deliveries")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("list deliveries");
+    assert_eq!(deliveries.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/outbound-webhooks/{id}/deliveries",
+        200,
+    );
+    let webhook_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/outbound-webhooks/{webhook_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "coverage-hook-renamed" })),
+        ))
+        .await
+        .expect("put outbound webhook");
+    assert_eq!(webhook_put.status(), StatusCode::OK);
+    credit(
+        "PUT /api/v1/projects/{project_id}/outbound-webhooks/{id}",
+        200,
+    );
+    let webhook_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!("/outbound-webhooks/{webhook_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete outbound webhook");
+    assert_eq!(webhook_del.status(), StatusCode::NO_CONTENT);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/outbound-webhooks/{id}",
+        204,
+    );
+
+    // Project custom-field GET/PUT/override/DELETE (+ add of a selected-scope field).
+    let field = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/custom-fields"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Severity",
+                    "field_type": "text",
+                    "key": format!("sev_{suffix}")
+                })),
+            ))
+            .await
+            .expect("create custom field"),
+    )
+    .await;
+    let field_id = field["id"].as_str().expect("field id").to_string();
+    let field_get = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/custom-fields/{field_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get custom field");
+    assert_eq!(field_get.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/custom-fields/{field_id}",
+        200,
+    );
+    let field_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/custom-fields/{field_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "Severity renamed" })),
+        ))
+        .await
+        .expect("put custom field");
+    assert_eq!(field_put.status(), StatusCode::OK);
+    credit(
+        "PUT /api/v1/projects/{project_id}/custom-fields/{field_id}",
+        200,
+    );
+    let field_override = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/custom-fields/{field_id}/override")),
+            &token,
+            Some(serde_json::json!({
+                "required_override": true,
+                "enabled": true
+            })),
+        ))
+        .await
+        .expect("override custom field");
+    assert_eq!(field_override.status(), StatusCode::OK);
+    credit(
+        "PUT /api/v1/projects/{project_id}/custom-fields/{field_id}/override",
+        200,
+    );
+    // Selected-scope field seeded on a throwaway project so it is "available to add".
+    let other_project = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/projects",
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("CRUD R2 other {suffix}"),
+                    "key": format!("O2{}", suffix.to_string()[..6].to_uppercase())
+                })),
+            ))
+            .await
+            .expect("create other project"),
+    )
+    .await;
+    let other_project_id = other_project["id"].as_str().expect("other project id");
+    let admin_field_resp = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/custom-fields",
+            &token,
+            Some(serde_json::json!({
+                "key": format!("avail_{suffix}"),
+                "name": "Available field",
+                "field_type": "text",
+                "entity": "test_case",
+                "scope": "selected",
+                "project_ids": [other_project_id]
+            })),
+        ))
+        .await
+        .expect("create admin available field");
+    assert_eq!(
+        admin_field_resp.status(),
+        StatusCode::OK,
+        "admin custom field create must succeed"
+    );
+    let admin_field = read_json(admin_field_resp).await;
+    let admin_field_id = admin_field["id"]
+        .as_str()
+        .expect("admin field id")
+        .to_string();
+    // Disable on the throwaway project so it appears in available-to-add for the main one.
+    let _ = sqlx::query(
+        "UPDATE custom_field_projects SET enabled = FALSE WHERE field_id = $1 AND project_id = $2",
+    )
+    .bind(uuid::Uuid::parse_str(&admin_field_id).unwrap())
+    .bind(uuid::Uuid::parse_str(other_project_id).unwrap())
+    .execute(&pool)
+    .await
+    .expect("disable throwaway project field link");
+    let field_add = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p(&format!("/custom-fields/{admin_field_id}/add")),
+            &token,
+            Some(serde_json::json!({})),
+        ))
+        .await
+        .expect("add custom field to project");
+    assert_eq!(field_add.status(), StatusCode::OK);
+    credit(
+        "POST /api/v1/projects/{project_id}/custom-fields/{field_id}/add",
+        200,
+    );
+    let field_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!("/custom-fields/{field_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete custom field");
+    assert!(
+        field_del.status().is_success(),
+        "delete custom field returned {}",
+        field_del.status()
+    );
+    credit(
+        "DELETE /api/v1/projects/{project_id}/custom-fields/{field_id}",
+        200,
+    );
+
+    // Run items GET + run PUT/DELETE.
+    let run = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                p("/runs"),
+                &token,
+                Some(serde_json::json!({
+                    "name": "Coverage run R2",
+                    "case_ids": [case_id],
+                    "start": true
+                })),
+            ))
+            .await
+            .expect("create run"),
+    )
+    .await;
+    let run_id = run["run"]["id"]
+        .as_str()
+        .or_else(|| run["id"].as_str())
+        .expect("run id")
+        .to_string();
+    let items = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/runs/{run_id}/items")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("list run items");
+    assert_eq!(items.status(), StatusCode::OK);
+    credit("GET /api/v1/projects/{project_id}/runs/{run_id}/items", 200);
+    let history = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/runs/{run_id}/results/history")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("run results history");
+    assert_eq!(history.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/runs/{run_id}/results/history",
+        200,
+    );
+    let items_json = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::GET,
+                p(&format!("/runs/{run_id}/items")),
+                &token,
+                None,
+            ))
+            .await
+            .expect("list run items again"),
+    )
+    .await;
+    let item_id = items_json["items"][0]["item"]["id"]
+        .as_str()
+        .or_else(|| items_json["items"][0]["id"].as_str())
+        .or_else(|| items_json[0]["item"]["id"].as_str())
+        .or_else(|| items_json[0]["id"].as_str())
+        .expect("run item id")
+        .to_string();
+    let item_results = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!("/runs/{run_id}/items/{item_id}/results")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("item results");
+    assert_eq!(item_results.status(), StatusCode::OK);
+    credit(
+        "GET /api/v1/projects/{project_id}/runs/{run_id}/items/{item_id}/results",
+        200,
+    );
+    let item_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/runs/{run_id}/items/{item_id}")),
+            &token,
+            Some(serde_json::json!({ "comment": "coverage note", "status": "Passed" })),
+        ))
+        .await
+        .expect("put run item");
+    assert_eq!(item_put.status(), StatusCode::OK);
+    credit(
+        "PUT /api/v1/projects/{project_id}/runs/{run_id}/items/{item_id}",
+        200,
+    );
+    let run_put = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            p(&format!("/runs/{run_id}")),
+            &token,
+            Some(serde_json::json!({ "name": "Coverage run R2 renamed" })),
+        ))
+        .await
+        .expect("put run");
+    assert_eq!(run_put.status(), StatusCode::OK);
+    credit("PUT /api/v1/projects/{project_id}/runs/{run_id}", 200);
+    let run_results = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            p(&format!("/runs/{run_id}/results")),
+            &token,
+            Some(serde_json::json!({
+                "results": [{
+                    "case_id": case_id,
+                    "status": "passed"
+                }]
+            })),
+        ))
+        .await
+        .expect("post run results");
+    assert_eq!(run_results.status(), StatusCode::OK);
+    credit(
+        "POST /api/v1/projects/{project_id}/runs/{run_id}/results",
+        200,
+    );
+    let run_del = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            p(&format!("/runs/{run_id}")),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete run");
+    assert_eq!(run_del.status(), StatusCode::NO_CONTENT);
+    credit("DELETE /api/v1/projects/{project_id}/runs/{run_id}", 204);
+
+    // Cheap auth/webhook error cells.
+    let mfa_unauth = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/auth/mfa/verify",
+            &token,
+            Some(serde_json::json!({
+                "mfa_token": "not-a-real-mfa-token",
+                "code": "000000"
+            })),
+        ))
+        .await
+        .expect("mfa verify bad token");
+    assert_eq!(mfa_unauth.status(), StatusCode::UNAUTHORIZED);
+    credit("POST /api/v1/auth/mfa/verify", 401);
+
+    let missing_invite = uuid::Uuid::new_v4();
+    let invite_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/invites/{missing_invite}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing invite");
+    assert_eq!(invite_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/admin/invites/{id}", 404);
+
+    let export_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p("/reports/export?format=csv&report=run"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("export missing run_id");
+    assert_eq!(export_400.status(), StatusCode::BAD_REQUEST);
+    credit("GET /api/v1/projects/{project_id}/reports/export", 400);
+
+    let member_token = {
+        // Non-admin JWT for 403 sample-data cells.
+        let email = format!("r2-nonadmin-{suffix}@example.com");
+        let password = format!("NonAdmin-{suffix}-Aa1!");
+        let user_id: uuid::Uuid = sqlx::query_scalar(
+            r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
+               VALUES ($1, 'R2 NonAdmin', $2, FALSE) RETURNING id"#,
+        )
+        .bind(&email)
+        .bind(vulyk_api::auth::hash_password(&password).expect("hash"))
+        .fetch_one(&pool)
+        .await
+        .expect("insert non-admin");
+        vulyk_api::auth::issue_jwt(user_id, &email, false, "api-coverage-test-jwt-secret", 1)
+            .expect("issue non-admin JWT")
+    };
+    let sample_get_403 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            "/api/v1/admin/sample-data",
+            &member_token,
+            None,
+        ))
+        .await
+        .expect("sample-data get as non-admin");
+    assert_eq!(sample_get_403.status(), StatusCode::FORBIDDEN);
+    credit("GET /api/v1/admin/sample-data", 403);
+    let sample_reseed_403 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/sample-data/reseed",
+            &member_token,
+            Some(serde_json::json!({ "locale": "en" })),
+        ))
+        .await
+        .expect("sample-data reseed as non-admin");
+    assert_eq!(sample_reseed_403.status(), StatusCode::FORBIDDEN);
+    credit("POST /api/v1/admin/sample-data/reseed", 403);
+    let users_403 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/users",
+            &member_token,
+            Some(serde_json::json!({
+                "email": format!("r2-denied-{suffix}@example.com"),
+                "display_name": "Denied",
+                "password": format!("Denied-{suffix}-Aa1!")
+            })),
+        ))
+        .await
+        .expect("create user as non-admin");
+    assert_eq!(users_403.status(), StatusCode::FORBIDDEN);
+    credit("POST /api/v1/users", 403);
 }
 
 #[tokio::test]
