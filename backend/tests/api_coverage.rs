@@ -17,6 +17,12 @@ use vulyk_api::api_coverage::{
     build_report, default_manifest_path, load_manifest, manifest_errors, openapi_operations,
     parity_errors, report_markdown, ApiOperation,
 };
+use vulyk_api::api_coverage_matrix::{
+    credit_auth, credit_status, credits_jsonl_path, default_baseline_path,
+    default_mcp_manifest_path, default_static_credits_path, evaluate_matrix, load_baseline,
+    load_jsonl_credits, load_static_credits, matrix_markdown, mcp_tool_names_from_manifest,
+    merge_credits, required_api_cells, required_mcp_cells,
+};
 use vulyk_api::auth::{AuthConfig, LoginThrottle, PasswordPolicy};
 use vulyk_api::crypto::SecretsKey;
 use vulyk_api::routes::{app_router, AppState};
@@ -159,16 +165,23 @@ async fn every_openapi_operation_is_registered_and_protected_as_declared() {
             failures.push(format!("{key}: route dispatch returned {status}"));
             continue;
         }
-        if !public.contains(&key) && status != StatusCode::UNAUTHORIZED {
-            let body = response
-                .into_body()
-                .collect()
-                .await
-                .map(|body| String::from_utf8_lossy(&body.to_bytes()).into_owned())
-                .unwrap_or_default();
-            failures.push(format!(
-                "{key}: protected operation returned {status}, expected 401; body={body}"
-            ));
+        if !public.contains(&key) {
+            if status == StatusCode::UNAUTHORIZED {
+                credit_auth(&key, "api_coverage::unauthenticated_sweep");
+                credit_status(&key, 401, "api_coverage::unauthenticated_sweep");
+            } else {
+                let body = response
+                    .into_body()
+                    .collect()
+                    .await
+                    .map(|body| String::from_utf8_lossy(&body.to_bytes()).into_owned())
+                    .unwrap_or_default();
+                failures.push(format!(
+                    "{key}: protected operation returned {status}, expected 401; body={body}"
+                ));
+            }
+        } else {
+            credit_status(&key, status.as_u16(), "api_coverage::public_dispatch_sweep");
         }
     }
     assert!(
@@ -205,6 +218,74 @@ async fn every_openapi_operation_is_registered_and_protected_as_declared() {
             report_markdown(&report),
         )
         .expect("write Markdown API coverage summary");
+    }
+}
+
+#[tokio::test]
+async fn writes_matrix_coverage_report() {
+    let Ok(output_dir) = std::env::var("API_COVERAGE_OUTPUT_DIR") else {
+        eprintln!("skipping matrix report: API_COVERAGE_OUTPUT_DIR not set");
+        return;
+    };
+    let output_dir = PathBuf::from(output_dir);
+    std::fs::create_dir_all(&output_dir).expect("create API coverage output directory");
+
+    let (operations, manifest) = inventory();
+    let mut required = required_api_cells(&operations, &manifest);
+    let tools = mcp_tool_names_from_manifest(&default_mcp_manifest_path())
+        .expect("load MCP tool names for matrix");
+    required.extend(required_mcp_cells(&tools));
+
+    let runtime = load_jsonl_credits(&credits_jsonl_path(&output_dir));
+    let static_credits =
+        load_static_credits(&default_static_credits_path()).expect("load static matrix credits");
+    let credits = merge_credits(runtime, static_credits);
+
+    // When SEED_API_COVERAGE_BASELINE=1, rewrite baseline to uncovered cells.
+    if std::env::var("SEED_API_COVERAGE_BASELINE").ok().as_deref() == Some("1") {
+        let credited: std::collections::BTreeSet<_> = credits.keys().cloned().collect();
+        let mut cells = std::collections::BTreeMap::new();
+        for cell in &required {
+            if !credited.contains(&cell.id) {
+                cells.insert(
+                    cell.id.clone(),
+                    format!("await focused credit ({})", cell.kind),
+                );
+            }
+        }
+        let seeded = vulyk_api::api_coverage_matrix::MatrixBaseline {
+            schema_version: 1,
+            generated_note: "Uncovered matrix cells temporarily allowed. Delete entries when credits land; never grow without shrinking elsewhere in the same PR.".into(),
+            cells,
+        };
+        let path = default_baseline_path();
+        let json = serde_json::to_vec_pretty(&seeded).expect("serialize seeded baseline");
+        std::fs::write(&path, json).expect("write seeded baseline");
+        eprintln!(
+            "seeded {} baseline cells at {}",
+            seeded.cells.len(),
+            path.display()
+        );
+    }
+
+    let baseline = load_baseline(&default_baseline_path()).expect("load matrix baseline");
+    match evaluate_matrix(&required, &credits, &baseline) {
+        Ok(matrix) => {
+            let json = serde_json::to_vec_pretty(&matrix).expect("serialize matrix report");
+            std::fs::write(output_dir.join("matrix-report.json"), json)
+                .expect("write matrix report");
+            std::fs::write(
+                output_dir.join("matrix-summary.md"),
+                matrix_markdown(&matrix),
+            )
+            .expect("write matrix summary");
+        }
+        Err(errors) => {
+            panic!(
+                "API/MCP coverage matrix baseline hygiene failed:\n{}",
+                errors.join("\n")
+            );
+        }
     }
 }
 
@@ -248,6 +329,12 @@ async fn every_json_operation_rejects_malformed_payload() {
                     "{key}: malformed JSON returned {status}, expected 400/415/422"
                 ));
             }
+        } else {
+            credit_status(
+                &key,
+                status.as_u16(),
+                "api_coverage::public_malformed_json_sweep",
+            );
         }
     }
     assert!(
@@ -304,6 +391,12 @@ async fn authenticated_json_operations_reject_malformed_payload() {
             failures.push(format!(
                 "{key}: authenticated malformed JSON returned {status}, expected 400/401/404/415/422"
             ));
+        } else {
+            credit_status(
+                &key,
+                status.as_u16(),
+                "api_coverage::authenticated_malformed_json_sweep",
+            );
         }
     }
     assert!(
@@ -352,6 +445,8 @@ async fn sso_put_and_patch_aliases_have_success_and_not_found_coverage() {
             StatusCode::OK,
             "{method} SSO update must succeed"
         );
+        let op_key = format!("{method} /api/v1/admin/sso/providers/{{id}}");
+        credit_status(&op_key, 200, "api_coverage::sso_put_patch_aliases");
 
         let response = app
             .clone()
@@ -371,6 +466,7 @@ async fn sso_put_and_patch_aliases_have_success_and_not_found_coverage() {
             StatusCode::NOT_FOUND,
             "{method} missing SSO provider must return 404"
         );
+        credit_status(&op_key, 404, "api_coverage::sso_put_patch_aliases");
     }
 }
 
@@ -418,6 +514,8 @@ async fn identifier_gets_return_not_found_for_random_ids() {
             failures.push(format!(
                 "{key}: random identifier returned {status}, expected 400/403/404/410"
             ));
+        } else {
+            credit_status(&key, status.as_u16(), "api_coverage::random_id_get_sweep");
         }
     }
     assert!(

@@ -23,7 +23,10 @@ pub struct ApiOperation {
     pub method: String,
     pub path: String,
     pub operation_id: Option<String>,
+    /// Documented 2xx/3xx responses (success contract).
     pub success_statuses: Vec<u16>,
+    /// Every numeric OpenAPI response status for this operation.
+    pub documented_statuses: Vec<u16>,
     pub has_request_body: bool,
     pub has_path_parameters: bool,
 }
@@ -112,16 +115,21 @@ pub fn openapi_operations() -> Result<Vec<ApiOperation>, String> {
             let Some(operation) = item.get(method).and_then(Value::as_object) else {
                 continue;
             };
-            let mut success_statuses = operation
+            let mut documented_statuses = operation
                 .get("responses")
                 .and_then(Value::as_object)
                 .into_iter()
                 .flatten()
                 .filter_map(|(status, _)| status.parse::<u16>().ok())
+                .collect::<Vec<_>>();
+            documented_statuses.sort_unstable();
+            documented_statuses.dedup();
+            let success_statuses = documented_statuses
+                .iter()
+                .copied()
                 // Redirects are the successful contract for browser-driven SSO.
                 .filter(|status| (200..400).contains(status))
                 .collect::<Vec<_>>();
-            success_statuses.sort_unstable();
 
             operations.push(ApiOperation {
                 method: method.to_ascii_uppercase(),
@@ -131,6 +139,7 @@ pub fn openapi_operations() -> Result<Vec<ApiOperation>, String> {
                     .and_then(Value::as_str)
                     .map(str::to_owned),
                 success_statuses,
+                documented_statuses,
                 has_request_body: operation.get("requestBody").is_some(),
                 has_path_parameters: path.contains('{'),
             });
