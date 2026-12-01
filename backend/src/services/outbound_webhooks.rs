@@ -1,4 +1,5 @@
 //! Outbound project webhooks: HMAC-signed delivery with job-queue retries.
+//! Formats: `generic` (Vulyk envelope + HMAC), `slack`, `teams` (chat payloads, #248).
 
 use std::time::Duration;
 
@@ -23,7 +24,9 @@ pub const EVENT_CASE_UPDATED: &str = "case.updated";
 pub const EVENT_CASE_DELETED: &str = "case.deleted";
 pub const EVENT_RUN_CREATED: &str = "run.created";
 pub const EVENT_RUN_UPDATED: &str = "run.updated";
+pub const EVENT_RUN_FAILED: &str = "run.failed";
 pub const EVENT_RESULT_CREATED: &str = "result.created";
+pub const EVENT_DEFECT_CREATED: &str = "defect.created";
 pub const EVENT_WEBHOOK_TEST: &str = "webhook.test";
 
 pub const SUBSCRIBABLE_EVENTS: &[&str] = &[
@@ -32,9 +35,17 @@ pub const SUBSCRIBABLE_EVENTS: &[&str] = &[
     EVENT_CASE_DELETED,
     EVENT_RUN_CREATED,
     EVENT_RUN_UPDATED,
+    EVENT_RUN_FAILED,
     EVENT_RESULT_CREATED,
+    EVENT_DEFECT_CREATED,
     EVENT_WEBHOOK_TEST,
 ];
+
+pub const FORMAT_GENERIC: &str = "generic";
+pub const FORMAT_SLACK: &str = "slack";
+pub const FORMAT_TEAMS: &str = "teams";
+
+pub const KNOWN_FORMATS: &[&str] = &[FORMAT_GENERIC, FORMAT_SLACK, FORMAT_TEAMS];
 
 const USER_AGENT: &str = "Vulyk-Webhooks/0.6";
 const HTTP_TIMEOUT: Duration = Duration::from_secs(15);
@@ -48,6 +59,16 @@ pub fn sign_body(secret: &str, body: &[u8]) -> String {
     let mut mac = HmacSha256::new_from_slice(secret.as_bytes()).expect("hmac key");
     mac.update(body);
     format!("sha256={}", hex::encode(mac.finalize().into_bytes()))
+}
+
+pub fn validate_format(format: &str) -> AppResult<()> {
+    if KNOWN_FORMATS.contains(&format) {
+        Ok(())
+    } else {
+        Err(AppError::BadRequest(format!(
+            "unknown webhook format: {format} (expected generic|slack|teams)"
+        )))
+    }
 }
 
 #[derive(Serialize)]
@@ -65,6 +86,7 @@ struct DeliveryEndpointRow {
     secret_ciphertext: Vec<u8>,
     secret_nonce: Vec<u8>,
     enabled: bool,
+    format: String,
 }
 
 /// Best-effort fan-out to all enabled endpoints subscribed to `event_type`.
@@ -102,6 +124,14 @@ pub async fn enqueue_event(pool: &PgPool, project_id: Uuid, event_type: &str, da
                 "outbound webhook: enqueue delivery failed"
             );
         }
+    }
+}
+
+/// Emit `run.updated` and, when status is `failed`, also `run.failed`.
+pub async fn enqueue_run_updated(pool: &PgPool, project_id: Uuid, data: Value) {
+    enqueue_event(pool, project_id, EVENT_RUN_UPDATED, data.clone()).await;
+    if data.get("status").and_then(|s| s.as_str()) == Some("failed") {
+        enqueue_event(pool, project_id, EVENT_RUN_FAILED, data).await;
     }
 }
 
@@ -241,24 +271,24 @@ pub async fn deliver_one(
         project_id: row.delivery.project_id,
         data: &row.delivery.payload,
     };
-    let body = serde_json::to_vec(&envelope).map_err(|e| e.to_string())?;
-    let signature = sign_body(&secret, &body);
+    let body = render_body(&row.format, &envelope).map_err(|e| e.to_string())?;
+    let sign = row.format == FORMAT_GENERIC;
 
     let client = reqwest::Client::builder()
         .timeout(HTTP_TIMEOUT)
         .build()
         .map_err(|e| e.to_string())?;
 
-    let res = client
+    let mut req = client
         .post(&row.url)
         .header("Content-Type", "application/json")
-        .header("X-Vulyk-Signature", signature)
         .header("X-Vulyk-Event", &row.delivery.event_type)
         .header("X-Vulyk-Delivery", delivery_id.to_string())
-        .header(reqwest::header::USER_AGENT, USER_AGENT)
-        .body(body)
-        .send()
-        .await;
+        .header(reqwest::header::USER_AGENT, USER_AGENT);
+    if sign {
+        req = req.header("X-Vulyk-Signature", sign_body(&secret, &body));
+    }
+    let res = req.body(body).send().await;
 
     match res {
         Ok(resp) => {
@@ -324,6 +354,95 @@ pub async fn deliver_one(
     }
 }
 
+fn render_body(format: &str, envelope: &WebhookEnvelope<'_>) -> Result<Vec<u8>, serde_json::Error> {
+    match format {
+        FORMAT_SLACK => serde_json::to_vec(&slack_payload(envelope)),
+        FORMAT_TEAMS => serde_json::to_vec(&teams_payload(envelope)),
+        _ => serde_json::to_vec(envelope),
+    }
+}
+
+fn event_summary(envelope: &WebhookEnvelope<'_>) -> String {
+    let title = envelope
+        .data
+        .get("title")
+        .or_else(|| envelope.data.get("name"))
+        .or_else(|| envelope.data.get("message"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let key = envelope
+        .data
+        .get("key")
+        .or_else(|| envelope.data.get("external_key"))
+        .or_else(|| envelope.data.get("display_id"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let status = envelope
+        .data
+        .get("status")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+
+    let mut parts = vec![format!("Vulyk · {}", envelope.event)];
+    if !key.is_empty() {
+        parts.push(key.to_string());
+    }
+    if !title.is_empty() {
+        parts.push(title.to_string());
+    }
+    if !status.is_empty() {
+        parts.push(format!("status={status}"));
+    }
+    parts.join(" — ")
+}
+
+fn slack_payload(envelope: &WebhookEnvelope<'_>) -> Value {
+    let text = event_summary(envelope);
+    json!({
+        "text": text,
+        "blocks": [
+            {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": format!("*{text}*") }
+            },
+            {
+                "type": "context",
+                "elements": [
+                    {
+                        "type": "mrkdwn",
+                        "text": format!(
+                            "project `{project}` · delivery `{id}`",
+                            project = envelope.project_id,
+                            id = envelope.id
+                        )
+                    }
+                ]
+            }
+        ]
+    })
+}
+
+fn teams_payload(envelope: &WebhookEnvelope<'_>) -> Value {
+    let text = event_summary(envelope);
+    json!({
+        "@type": "MessageCard",
+        "@context": "https://schema.org/extensions",
+        "summary": text,
+        "themeColor": "0078D4",
+        "title": format!("Vulyk · {}", envelope.event),
+        "text": text,
+        "sections": [
+            {
+                "facts": [
+                    { "name": "Project", "value": envelope.project_id.to_string() },
+                    { "name": "Delivery", "value": envelope.id.to_string() },
+                    { "name": "Event", "value": envelope.event },
+                ]
+            }
+        ]
+    })
+}
+
 async fn load_delivery_endpoint(
     pool: &PgPool,
     delivery_id: Uuid,
@@ -338,24 +457,34 @@ async fn load_delivery_endpoint(
     .await?
     .ok_or_else(|| AppError::NotFound("delivery".into()))?;
 
-    let endpoint: Option<(String, Vec<u8>, Vec<u8>, bool)> = sqlx::query_as(
-        r#"SELECT url, secret_ciphertext, secret_nonce, enabled
+    #[derive(sqlx::FromRow)]
+    struct EndpointLoadRow {
+        url: String,
+        secret_ciphertext: Vec<u8>,
+        secret_nonce: Vec<u8>,
+        enabled: bool,
+        format: String,
+    }
+
+    let endpoint = sqlx::query_as::<_, EndpointLoadRow>(
+        r#"SELECT url, secret_ciphertext, secret_nonce, enabled, format
            FROM outbound_webhook_endpoints WHERE id = $1"#,
     )
     .bind(row.endpoint_id)
     .fetch_optional(pool)
     .await?;
 
-    let Some((url, secret_ciphertext, secret_nonce, enabled)) = endpoint else {
+    let Some(ep) = endpoint else {
         return Err(AppError::NotFound("endpoint".into()));
     };
 
     Ok(DeliveryEndpointRow {
         delivery: row,
-        url,
-        secret_ciphertext,
-        secret_nonce,
-        enabled,
+        url: ep.url,
+        secret_ciphertext: ep.secret_ciphertext,
+        secret_nonce: ep.secret_nonce,
+        enabled: ep.enabled,
+        format: ep.format,
     })
 }
 
@@ -390,4 +519,40 @@ fn truncate_body(text: &str) -> String {
         end -= 1;
     }
     format!("{}…", &text[..end])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn slack_body_has_text() {
+        let envelope = WebhookEnvelope {
+            id: Uuid::nil(),
+            event: EVENT_DEFECT_CREATED,
+            created_at: Utc::now(),
+            project_id: Uuid::nil(),
+            data: &json!({ "title": "NPE", "external_key": "#7" }),
+        };
+        let body: Value =
+            serde_json::from_slice(&render_body(FORMAT_SLACK, &envelope).unwrap()).unwrap();
+        assert!(body["text"].as_str().unwrap().contains("defect.created"));
+        assert!(body["text"].as_str().unwrap().contains("#7"));
+        assert!(body.get("blocks").is_some());
+    }
+
+    #[test]
+    fn teams_body_is_message_card() {
+        let envelope = WebhookEnvelope {
+            id: Uuid::nil(),
+            event: EVENT_RUN_FAILED,
+            created_at: Utc::now(),
+            project_id: Uuid::nil(),
+            data: &json!({ "name": "Nightly", "status": "failed" }),
+        };
+        let body: Value =
+            serde_json::from_slice(&render_body(FORMAT_TEAMS, &envelope).unwrap()).unwrap();
+        assert_eq!(body["@type"], "MessageCard");
+        assert!(body["summary"].as_str().unwrap().contains("run.failed"));
+    }
 }

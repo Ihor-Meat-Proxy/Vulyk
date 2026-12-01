@@ -1,12 +1,26 @@
 # Outbound webhooks
 
-Project-scoped HTTPS endpoints receive signed JSON when cases, runs, or results change.
+Project-scoped HTTPS endpoints receive JSON when cases, runs, results, or defects
+change. Choose a **format** per endpoint: generic (signed Vulyk envelope), Slack
+Incoming Webhook, or Microsoft Teams Incoming Webhook / Connector.
 
 ## Setup
 
 1. Open **Settings → Outbound webhooks** (requires **manage CI config** on the project).
-2. Create an endpoint: name, public HTTPS URL, and event checkboxes.
-3. Copy the signing secret when shown — it is not returned again (use **rotate secret** on update to mint a new one).
+2. Create an endpoint: name, public HTTPS URL, format, and event checkboxes.
+3. For **generic**, copy the signing secret when shown — it is not returned again
+   (use **rotate secret** on update to mint a new one). For **slack** / **teams**,
+   the incoming-webhook URL is the credential; HMAC is not sent.
+
+## Formats
+
+| Format | Body | Signature |
+| --- | --- | --- |
+| `generic` (default) | Vulyk envelope (`id`, `event`, `created_at`, `project_id`, `data`) | `X-Vulyk-Signature: sha256=<hex>` |
+| `slack` | Slack Incoming Webhook (`text` + Block Kit) | omitted |
+| `teams` | Office 365 MessageCard | omitted |
+
+Create via API with `"format": "slack"` or `"format": "teams"` (UI picker lands in a follow-up).
 
 ## Events
 
@@ -17,10 +31,12 @@ Project-scoped HTTPS endpoints receive signed JSON when cases, runs, or results 
 | `case.deleted` | Case deleted |
 | `run.created` | Run created |
 | `run.updated` | Run updated |
+| `run.failed` | Run status becomes `failed` (also emits `run.updated`) |
 | `result.created` | Batch ingest inserted results (summary: `inserted`, `run_id`) |
+| `defect.created` | Defect filed or linked |
 | `webhook.test` | Test button only |
 
-## Delivery
+## Delivery (generic)
 
 POST body:
 
@@ -34,7 +50,8 @@ POST body:
 }
 ```
 
-Headers: `Content-Type: application/json`, `X-Vulyk-Signature: sha256=<hex>`, `X-Vulyk-Event`, `X-Vulyk-Delivery`, `User-Agent: Vulyk-Webhooks/0.6`.
+Headers: `Content-Type: application/json`, `X-Vulyk-Signature: sha256=<hex>` (generic only),
+`X-Vulyk-Event`, `X-Vulyk-Delivery`, `User-Agent: Vulyk-Webhooks/0.6`.
 
 Verify HMAC-SHA256 over the raw body with the endpoint secret (same `sha256=` format as GitHub webhooks).
 

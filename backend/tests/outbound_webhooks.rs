@@ -166,3 +166,105 @@ async fn delivers_signed_webhook_payload() {
         sig
     ));
 }
+
+#[tokio::test]
+async fn delivers_slack_format_without_signature() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skipping: DATABASE_URL not set");
+        return;
+    }
+
+    std::env::set_var("VULYK_EGRESS_ALLOW_PRIVATE", "1");
+    let secrets = vulyk_api::crypto::SecretsKey::parse("test-secrets-key-outbound-slack");
+
+    let (hook_url, sink) = spawn_sink().await;
+
+    let pool = vulyk_api::db::connect(
+        &std::env::var("DATABASE_URL").expect("DATABASE_URL must be set for integration tests"),
+    )
+    .await
+    .expect("connect");
+    vulyk_api::db::migrate(&pool).await.expect("migrate");
+
+    let suffix = uuid::Uuid::new_v4().simple().to_string()[..4].to_uppercase();
+    let prefix = format!("SL{suffix}");
+    let key = format!("SLK_{suffix}");
+    let project_id: uuid::Uuid = sqlx::query_scalar(
+        r#"INSERT INTO projects (name, key, case_key_prefix)
+           VALUES ($1, $2, $3)
+           RETURNING id"#,
+    )
+    .bind(format!("SLK {key}"))
+    .bind(&key)
+    .bind(&prefix)
+    .fetch_one(&pool)
+    .await
+    .expect("project");
+
+    let plain_secret = vulyk_api::services::outbound_webhooks::generate_secret();
+    let (ct, nonce) = secrets.encrypt(&plain_secret).expect("encrypt");
+
+    let endpoint_id: uuid::Uuid = sqlx::query_scalar(
+        r#"INSERT INTO outbound_webhook_endpoints
+             (project_id, name, url, secret_ciphertext, secret_nonce, events, format, enabled)
+           VALUES ($1, 'slack-sink', $2, $3, $4, ARRAY['defect.created']::text[], 'slack', true)
+           RETURNING id"#,
+    )
+    .bind(project_id)
+    .bind(&hook_url)
+    .bind(ct)
+    .bind(nonce)
+    .fetch_one(&pool)
+    .await
+    .expect("endpoint");
+
+    vulyk_api::services::outbound_webhooks::enqueue_event(
+        &pool,
+        project_id,
+        vulyk_api::services::outbound_webhooks::EVENT_DEFECT_CREATED,
+        json!({ "title": "Auth NPE", "external_key": "#42" }),
+    )
+    .await;
+
+    for _ in 0..40 {
+        let status: Option<String> = sqlx::query_scalar(
+            "SELECT status FROM outbound_webhook_deliveries WHERE endpoint_id = $1 ORDER BY created_at DESC LIMIT 1",
+        )
+        .bind(endpoint_id)
+        .fetch_optional(&pool)
+        .await
+        .expect("status");
+        if status.as_deref() == Some("succeeded") {
+            break;
+        }
+        let _ = vulyk_api::jobs::process_one(&pool, &secrets, "owh-slack").await;
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+
+    let status: String = sqlx::query_scalar(
+        "SELECT status FROM outbound_webhook_deliveries WHERE endpoint_id = $1 ORDER BY created_at DESC LIMIT 1",
+    )
+    .bind(endpoint_id)
+    .fetch_one(&pool)
+    .await
+    .expect("final status");
+    assert_eq!(status, "succeeded");
+
+    let bodies = sink.bodies.lock().unwrap();
+    assert_eq!(bodies.len(), 1, "expected one POST");
+    let parsed: Value = serde_json::from_slice(&bodies[0]).expect("json body");
+    assert!(parsed["text"].as_str().unwrap().contains("defect.created"));
+    assert!(parsed.get("blocks").is_some());
+
+    let headers = sink.headers.lock().unwrap();
+    assert!(
+        headers[0].get("x-vulyk-signature").is_none(),
+        "slack format must omit HMAC signature"
+    );
+    assert_eq!(
+        headers[0]
+            .get("x-vulyk-event")
+            .and_then(|v| v.to_str().ok()),
+        Some("defect.created")
+    );
+}

@@ -1880,7 +1880,9 @@ export const OUTBOUND_WEBHOOK_EVENTS = [
   'case.deleted',
   'run.created',
   'run.updated',
+  'run.failed',
   'result.created',
+  'defect.created',
   'webhook.test',
 ] as const
 
@@ -1891,6 +1893,8 @@ export type OutboundWebhookEndpoint = {
   url: string
   has_secret: boolean
   events: string[]
+  /** `generic` | `slack` | `teams` */
+  format: string
   enabled: boolean
   created_at: string
   updated_at: string
@@ -3972,7 +3976,13 @@ export const api = {
     ),
   createOutboundWebhook: (
     projectId: string,
-    body: { name: string; url: string; events: string[]; enabled?: boolean },
+    body: {
+      name: string
+      url: string
+      events: string[]
+      format?: string
+      enabled?: boolean
+    },
   ) =>
     request<{ endpoint: OutboundWebhookEndpoint; secret: string }>(
       `/api/v1/projects/${projectId}/outbound-webhooks`,
@@ -3985,6 +3995,7 @@ export const api = {
       name?: string
       url?: string
       events?: string[]
+      format?: string
       enabled?: boolean
       rotate_secret?: boolean
     },

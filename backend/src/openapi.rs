@@ -842,7 +842,7 @@ use crate::sso::{SsoProviderAdmin, UpdateSsoProviderRequest};
         ),
         (name = "automation-repo", description = "Test automation Git repositories (multi-project)"),
         (name = "tokens", description = "API tokens for MCP / automation"),
-        (name = "outbound-webhooks", description = "Signed outbound webhooks for case/run/result events"),
+        (name = "outbound-webhooks", description = "Outbound webhooks (generic HMAC, Slack, or Teams) for case/run/result/defect events"),
     )
 )]
 pub struct ApiDoc;
