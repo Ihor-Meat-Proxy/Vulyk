@@ -27,7 +27,8 @@ CREATE INDEX IF NOT EXISTS user_mfa_recovery_codes_user_id_idx
 CREATE TABLE IF NOT EXISTS mfa_login_challenges (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    token_hash TEXT NOT NULL UNIQUE,
+    -- Argon2id PHC of the secret segment of vulyk_mfa_{id}_{secret}.
+    token_hash TEXT NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

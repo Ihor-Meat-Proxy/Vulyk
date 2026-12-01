@@ -15,7 +15,6 @@ use uuid::Uuid;
 use crate::auth::{
     hash_recovery_code_async, totp, verify_password_async, verify_recovery_code_async, RequireAuth,
 };
-use crate::crypto::hash_token;
 use crate::error::{AppError, AppResult};
 use crate::routes::AppState;
 use crate::settings;
@@ -305,14 +304,14 @@ pub async fn mfa_verify(
     State(state): State<AppState>,
     Json(body): Json<MfaVerifyRequest>,
 ) -> AppResult<(axum::http::HeaderMap, Json<crate::models::AuthResponse>)> {
-    // High-entropy opaque challenge token (UUID); SHA-256 lookup hash like sessions.
-    let token_hash = hash_token(body.mfa_token.trim());
+    let (challenge_id, challenge_secret) = parse_mfa_token(body.mfa_token.trim())
+        .ok_or_else(|| AppError::Unauthorized("invalid or expired MFA challenge".into()))?;
     let challenge = sqlx::query_as::<_, ChallengeRow>(
-        r#"SELECT id, user_id, expires_at
+        r#"SELECT id, user_id, token_hash, expires_at
            FROM mfa_login_challenges
-           WHERE token_hash = $1"#,
+           WHERE id = $1"#,
     )
-    .bind(&token_hash)
+    .bind(challenge_id)
     .fetch_optional(&state.pool)
     .await?
     .ok_or_else(|| AppError::Unauthorized("invalid or expired MFA challenge".into()))?;
@@ -322,6 +321,12 @@ pub async fn mfa_verify(
             .bind(challenge.id)
             .execute(&state.pool)
             .await?;
+        return Err(AppError::Unauthorized(
+            "invalid or expired MFA challenge".into(),
+        ));
+    }
+
+    if !verify_recovery_code_async(challenge_secret, challenge.token_hash).await? {
         return Err(AppError::Unauthorized(
             "invalid or expired MFA challenge".into(),
         ));
@@ -374,13 +379,17 @@ pub async fn create_login_challenge(
     state: &AppState,
     user_id: Uuid,
 ) -> AppResult<MfaChallengeResponse> {
-    let raw = format!("vulyk_mfa_{}", Uuid::new_v4());
-    let token_hash = hash_token(&raw);
+    // Token shape: vulyk_mfa_{id}_{secret}. Secret is stored as Argon2id (no SHA-256).
+    let id = Uuid::new_v4();
+    let secret_bytes: [u8; 32] = rand::rng().random();
+    let secret = hex::encode(secret_bytes);
+    let token_hash = hash_recovery_code_async(secret.clone()).await?;
     let expires_at = Utc::now() + Duration::minutes(MFA_CHALLENGE_TTL_MINUTES);
     sqlx::query(
-        r#"INSERT INTO mfa_login_challenges (user_id, token_hash, expires_at)
-           VALUES ($1, $2, $3)"#,
+        r#"INSERT INTO mfa_login_challenges (id, user_id, token_hash, expires_at)
+           VALUES ($1, $2, $3, $4)"#,
     )
+    .bind(id)
     .bind(user_id)
     .bind(&token_hash)
     .bind(expires_at)
@@ -389,17 +398,27 @@ pub async fn create_login_challenge(
     // Drop other challenges for this user to limit pile-up.
     sqlx::query(
         r#"DELETE FROM mfa_login_challenges
-           WHERE user_id = $1 AND token_hash <> $2"#,
+           WHERE user_id = $1 AND id <> $2"#,
     )
     .bind(user_id)
-    .bind(&token_hash)
+    .bind(id)
     .execute(&state.pool)
     .await?;
     Ok(MfaChallengeResponse {
         mfa_required: true,
-        mfa_token: raw,
+        mfa_token: format!("vulyk_mfa_{id}_{secret}"),
         expires_in_seconds: MFA_CHALLENGE_TTL_MINUTES * 60,
     })
+}
+
+fn parse_mfa_token(raw: &str) -> Option<(Uuid, String)> {
+    let rest = raw.strip_prefix("vulyk_mfa_")?;
+    let (id_str, secret) = rest.split_once('_')?;
+    if secret.is_empty() {
+        return None;
+    }
+    let id = Uuid::parse_str(id_str).ok()?;
+    Some((id, secret.to_string()))
 }
 
 pub async fn user_mfa_enabled(state: &AppState, user_id: Uuid) -> AppResult<bool> {
@@ -474,5 +493,6 @@ struct EnabledSecretRow {
 struct ChallengeRow {
     id: Uuid,
     user_id: Uuid,
+    token_hash: String,
     expires_at: chrono::DateTime<Utc>,
 }
