@@ -7,6 +7,17 @@ commits, or PR text — use neutral wording such as **run report**. For
 milestone 0.10.0 (#316–#327), implement exactly to each issue’s **Report
 behaviour details** section.
 
+## Ponytail (coding + PR review)
+
+Use vendored skills under [`.cursor/skills/`](.cursor/skills/) (see
+[`VENDOR.md`](.cursor/skills/VENDOR.md) and
+[`.cursor/rules/ponytail.mdc`](.cursor/rules/ponytail.mdc)):
+
+- **ponytail** at level **full** when writing or changing code.
+- **ponytail-review** on every PR diff; post findings in the PR description or a comment.
+- Never cut tests, coverage-matrix gates, upgrade-path work, validation,
+  security, migration safety, or other existing repo rules.
+
 ## Pre-merge checklist
 
 1. **Rebase onto latest `main` right before you expect to merge** (not only at PR open). Parallel agents land shared-file changes constantly.
