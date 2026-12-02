@@ -2788,6 +2788,103 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("delete missing tag");
     assert_eq!(del_tag_404.status(), StatusCode::NOT_FOUND);
     credit("DELETE /api/v1/projects/{project_id}/tags/{tag_id}", 404);
+
+    // Plan route 4xx docs.
+    let plan = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/plans"),
+                &token,
+                Some(serde_json::json!({ "name": format!("R2 Plan {suffix}") })),
+            ))
+            .await
+            .expect("create plan for 4xx credits"),
+    )
+    .await;
+    let plan_id = plan["plan"]["id"].as_str().expect("plan id").to_string();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/plans"),
+            "GET /api/v1/projects/{project_id}/plans",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/plans/{plan_id}"),
+            "GET /api/v1/projects/{project_id}/plans/{plan_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/plans"),
+            "POST /api/v1/projects/{project_id}/plans",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/plans/{plan_id}"),
+            "PUT /api/v1/projects/{project_id}/plans/{plan_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/plans/{plan_id}"),
+            "DELETE /api/v1/projects/{project_id}/plans/{plan_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("plan op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_plan = uuid::Uuid::new_v4();
+    let missing_project = uuid::Uuid::new_v4();
+    let create_plan_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/plans"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create plan missing project");
+    assert_eq!(create_plan_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/plans", 404);
+
+    let put_plan_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/plans/{missing_plan}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing plan");
+    assert_eq!(put_plan_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/projects/{project_id}/plans/{plan_id}", 404);
+
+    let del_plan_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/plans/{missing_plan}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing plan");
+    assert_eq!(del_plan_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/projects/{project_id}/plans/{plan_id}", 404);
 }
 
 #[tokio::test]
