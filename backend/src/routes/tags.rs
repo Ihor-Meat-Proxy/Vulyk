@@ -28,7 +28,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/tags",
     tag = "tags",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, description = "Tags", body = [Tag])),
+    responses(
+        (status = 200, description = "Tags", body = [Tag]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_tags(
@@ -61,7 +66,13 @@ pub async fn list_tags(
     tag = "tags",
     params(("project_id" = Uuid, Path)),
     request_body = CreateTag,
-    responses((status = 200, description = "Created", body = Tag)),
+    responses(
+        (status = 200, description = "Created", body = Tag),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_tag(
@@ -101,7 +112,12 @@ pub async fn create_tag(
     path = "/api/v1/projects/{project_id}/tags/{tag_id}",
     tag = "tags",
     params(("project_id" = Uuid, Path), ("tag_id" = Uuid, Path)),
-    responses((status = 200, description = "Tag", body = Tag)),
+    responses(
+        (status = 200, description = "Tag", body = Tag),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_tag(
@@ -135,7 +151,13 @@ pub async fn get_tag(
     tag = "tags",
     params(("project_id" = Uuid, Path), ("tag_id" = Uuid, Path)),
     request_body = UpdateTag,
-    responses((status = 200, description = "Updated", body = Tag)),
+    responses(
+        (status = 200, description = "Updated", body = Tag),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_tag(
@@ -183,7 +205,12 @@ pub async fn update_tag(
     path = "/api/v1/projects/{project_id}/tags/{tag_id}",
     tag = "tags",
     params(("project_id" = Uuid, Path), ("tag_id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_tag(
