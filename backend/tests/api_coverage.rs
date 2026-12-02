@@ -2305,7 +2305,7 @@ async fn authenticated_resource_crud_credits_round_two() {
         .clone()
         .oneshot(json_request(
             Method::GET,
-            &format!("/api/v1/projects/{project_id}"),
+            format!("/api/v1/projects/{project_id}"),
             &member_token,
             None,
         ))
@@ -2317,7 +2317,7 @@ async fn authenticated_resource_crud_credits_round_two() {
         .clone()
         .oneshot(json_request(
             Method::PUT,
-            &format!("/api/v1/projects/{project_id}"),
+            format!("/api/v1/projects/{project_id}"),
             &member_token,
             Some(serde_json::json!({ "name": "Nope" })),
         ))
@@ -2329,7 +2329,7 @@ async fn authenticated_resource_crud_credits_round_two() {
         .clone()
         .oneshot(json_request(
             Method::DELETE,
-            &format!("/api/v1/projects/{project_id}"),
+            format!("/api/v1/projects/{project_id}"),
             &member_token,
             None,
         ))
