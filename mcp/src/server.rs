@@ -1753,4 +1753,48 @@ mod tool_negative_tests {
             "serde-rejected args must not trigger HTTP"
         );
     }
+
+    /// Empty strings satisfy serde `String` (unlike missing/wrong-type) but are
+    /// not valid UUIDs; tools must return Err from the HTTP layer without panic.
+    #[tokio::test]
+    async fn empty_string_ids_deserialize_then_err_on_http() {
+        let empty_project = try_args::<GetProjectArgs>(json!({ "project_id": "" }))
+            .expect("empty project_id is still a string for serde");
+        assert_eq!(empty_project.0.project_id, "");
+
+        let empty_case = try_args::<GetCaseArgs>(json!({
+            "project_id": "",
+            "case_id": ""
+        }))
+        .expect("empty case ids deserialize");
+        assert_eq!(empty_case.0.case_id, "");
+
+        let whitespace = try_args::<RunIdArgs>(json!({
+            "project_id": "   ",
+            "run_id": "   "
+        }))
+        .expect("whitespace ids deserialize");
+        assert_eq!(whitespace.0.run_id, "   ");
+
+        let hits = Arc::new(AtomicUsize::new(0));
+        let base = mock_api_with_status(StatusCode::BAD_REQUEST, hits.clone()).await;
+        let mcp = VulykMcp::new(VulykClient::from_parts(base, "test-token".into()));
+
+        assert!(
+            mcp.get_project(empty_project).await.is_err(),
+            "empty project_id must Err via HTTP"
+        );
+        assert!(
+            mcp.get_case(empty_case).await.is_err(),
+            "empty case_id must Err via HTTP"
+        );
+        assert!(
+            mcp.get_run(whitespace).await.is_err(),
+            "whitespace run_id must Err via HTTP"
+        );
+        assert!(
+            hits.load(Ordering::SeqCst) >= 3,
+            "empty/whitespace ids must still reach the local mock"
+        );
+    }
 }

@@ -152,6 +152,58 @@ async fn create_project(app: &axum::Router, token: &str, suffix: &str) -> String
     project["id"].as_str().expect("project id").to_string()
 }
 
+/// Explicit malformed JSON shapes (complements the `{`-only sweep in `api_coverage`).
+#[tokio::test]
+async fn malformed_json_bodies_reject_with_4xx() {
+    let Some(pool) = connect_pool().await else {
+        return;
+    };
+    let token = insert_admin_token(&pool).await;
+    let app = app_router(test_state(pool));
+    let suffix = uuid::Uuid::new_v4().simple().to_string();
+    let project_id = create_project(&app, &token, &suffix).await;
+
+    let cases: Vec<(&str, &[u8])> = vec![
+        ("truncated", b"{"),
+        ("empty_body", b""),
+        ("null_literal", b"null"),
+        ("bare_array", b"[]"),
+        ("trailing_junk", br#"{"name":"x","key":"MJUNK"} trailing"#),
+        ("unquoted_key", br#"{name:"x","key":"MUNQ"}"#),
+        ("single_quotes", br#"{'name':'x','key':'MSQ'}"#),
+    ];
+
+    for (label, raw) in cases {
+        let response = app
+            .clone()
+            .oneshot(raw_json_request(
+                Method::POST,
+                "/api/v1/projects",
+                &token,
+                raw,
+            ))
+            .await
+            .unwrap_or_else(|error| panic!("{label}: request failed: {error}"));
+        assert_client_error(
+            &format!("POST /projects malformed {label}"),
+            response.status(),
+        );
+    }
+
+    // Nested path with truncated body must also stay 4xx (not 500 after path parse).
+    let nested = app
+        .clone()
+        .oneshot(raw_json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/cases"),
+            &token,
+            b"{\"title\":",
+        ))
+        .await
+        .expect("malformed nested case create");
+    assert_client_error("POST /cases truncated JSON", nested.status());
+}
+
 /// Wrong JSON types (string where UUID/number expected, object where array, etc.).
 #[tokio::test]
 async fn wrong_json_types_are_rejected() {
@@ -415,6 +467,67 @@ async fn invalid_enums_are_rejected() {
         bad_status.status(),
         StatusCode::BAD_REQUEST,
         "invalid milestone status must be 400"
+    );
+
+    // Tracker integration kind is a closed set.
+    let bad_integration = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/integrations"),
+            &token,
+            Some(json!({
+                "kind": "not-a-tracker",
+                "name": "Bogus",
+                "base_url": "https://example.com",
+                "config": {},
+                "secrets": {},
+                "enabled": false
+            })),
+        ))
+        .await
+        .expect("invalid integration kind");
+    assert_eq!(
+        bad_integration.status(),
+        StatusCode::BAD_REQUEST,
+        "invalid integration kind must be 400"
+    );
+
+    // Admin invite status filter is pending|accepted|all.
+    let bad_invite_filter = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            "/api/v1/admin/invites?status=expired",
+            &token,
+            None,
+        ))
+        .await
+        .expect("invalid invite status filter");
+    assert_eq!(
+        bad_invite_filter.status(),
+        StatusCode::BAD_REQUEST,
+        "invalid invite status filter must be 400"
+    );
+
+    // Bulk case action is a closed set.
+    let bad_bulk = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/cases/bulk"),
+            &token,
+            Some(json!({
+                "action": "explode",
+                "case_ids": [uuid::Uuid::new_v4().to_string()]
+            })),
+        ))
+        .await
+        .expect("invalid bulk action");
+    assert_eq!(
+        bad_bulk.status(),
+        StatusCode::BAD_REQUEST,
+        "unknown bulk action must be 400"
     );
 }
 
@@ -701,6 +814,36 @@ async fn duplicate_and_version_conflicts_return_409() {
         stale.status(),
         StatusCode::CONFLICT,
         "stale expected_version must be 409"
+    );
+
+    // Second unique-name conflict path (beyond tags / project keys).
+    let milestone_name = format!("rel-{suffix}");
+    let ms1 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/milestones"),
+            &token,
+            Some(json!({ "name": milestone_name })),
+        ))
+        .await
+        .expect("first milestone");
+    assert_eq!(ms1.status(), StatusCode::OK);
+
+    let ms2 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/milestones"),
+            &token,
+            Some(json!({ "name": milestone_name })),
+        ))
+        .await
+        .expect("duplicate milestone");
+    assert_eq!(
+        ms2.status(),
+        StatusCode::CONFLICT,
+        "duplicate milestone name must be 409"
     );
 }
 
