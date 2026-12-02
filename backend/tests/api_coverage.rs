@@ -2688,6 +2688,106 @@ async fn authenticated_resource_crud_credits_round_two() {
         "POST /api/v1/projects/{project_id}/runs/{run_id}/abandon",
         404,
     );
+
+    // Tag route 4xx docs.
+    let tag = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/tags"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("r2-tag-{suffix}"),
+                    "color": "#112233"
+                })),
+            ))
+            .await
+            .expect("create tag for 4xx credits"),
+    )
+    .await;
+    let tag_id = tag["id"].as_str().expect("tag id").to_string();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/tags"),
+            "GET /api/v1/projects/{project_id}/tags",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/tags/{tag_id}"),
+            "GET /api/v1/projects/{project_id}/tags/{tag_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/tags"),
+            "POST /api/v1/projects/{project_id}/tags",
+            Some(serde_json::json!({ "name": "denied", "color": "#000" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/tags/{tag_id}"),
+            "PUT /api/v1/projects/{project_id}/tags/{tag_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/tags/{tag_id}"),
+            "DELETE /api/v1/projects/{project_id}/tags/{tag_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("tag op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_tag = uuid::Uuid::new_v4();
+    let missing_project = uuid::Uuid::new_v4();
+    let create_tag_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/tags"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost", "color": "#000" })),
+        ))
+        .await
+        .expect("create tag missing project");
+    assert_eq!(create_tag_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/tags", 404);
+
+    let put_tag_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/tags/{missing_tag}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing tag");
+    assert_eq!(put_tag_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/projects/{project_id}/tags/{tag_id}", 404);
+
+    let del_tag_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/tags/{missing_tag}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing tag");
+    assert_eq!(del_tag_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/projects/{project_id}/tags/{tag_id}", 404);
 }
 
 #[tokio::test]
