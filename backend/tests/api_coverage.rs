@@ -2299,6 +2299,77 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("create user as non-admin");
     assert_eq!(users_403.status(), StatusCode::FORBIDDEN);
     credit("POST /api/v1/users", 403);
+
+    // Project 403 cells: non-member JWT cannot view/update/delete; scoped API tokens cannot create.
+    let project_get_403 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            &format!("/api/v1/projects/{project_id}"),
+            &member_token,
+            None,
+        ))
+        .await
+        .expect("get project as non-member");
+    assert_eq!(project_get_403.status(), StatusCode::FORBIDDEN);
+    credit("GET /api/v1/projects/{id}", 403);
+    let project_put_403 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            &format!("/api/v1/projects/{project_id}"),
+            &member_token,
+            Some(serde_json::json!({ "name": "Nope" })),
+        ))
+        .await
+        .expect("put project as non-member");
+    assert_eq!(project_put_403.status(), StatusCode::FORBIDDEN);
+    credit("PUT /api/v1/projects/{id}", 403);
+    let project_del_403 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            &format!("/api/v1/projects/{project_id}"),
+            &member_token,
+            None,
+        ))
+        .await
+        .expect("delete project as non-member");
+    assert_eq!(project_del_403.status(), StatusCode::FORBIDDEN);
+    credit("DELETE /api/v1/projects/{id}", 403);
+
+    let minted = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/tokens",
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("r2-view-{suffix}"),
+                    "project_id": project_id,
+                    "permissions": ["view_project"]
+                })),
+            ))
+            .await
+            .expect("mint scoped API token"),
+    )
+    .await;
+    let scoped_secret = minted["secret"].as_str().expect("token secret").to_string();
+    let create_403 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/projects",
+            &scoped_secret,
+            Some(serde_json::json!({
+                "name": format!("R2 Denied {suffix}"),
+                "key": format!("D{}", &suffix.to_string()[..6].to_uppercase())
+            })),
+        ))
+        .await
+        .expect("create project with scoped token");
+    assert_eq!(create_403.status(), StatusCode::FORBIDDEN);
+    credit("POST /api/v1/projects", 403);
 }
 
 #[tokio::test]
