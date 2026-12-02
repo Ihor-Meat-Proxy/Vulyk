@@ -3729,6 +3729,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
           }
         }
       },
@@ -3761,6 +3764,12 @@
           },
           "400": {
             "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           },
           "409": {
             "$ref": "#/components/responses/ProblemConflict"
@@ -3797,6 +3806,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           },
           "404": {
             "$ref": "#/components/responses/ProblemNotFound"
@@ -3842,6 +3857,15 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
           "404": {
             "$ref": "#/components/responses/ProblemNotFound"
           }
@@ -3868,6 +3892,12 @@
         "responses": {
           "204": {
             "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           },
           "404": {
             "$ref": "#/components/responses/ProblemNotFound"

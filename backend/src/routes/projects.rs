@@ -32,7 +32,10 @@ pub fn router() -> Router<AppState> {
     get,
     path = "/api/v1/projects",
     tag = "projects",
-    responses((status = 200, description = "List projects", body = [Project]))
+    responses(
+        (status = 200, description = "List projects", body = [Project]),
+        (status = 401, description = "Unauthorized")
+    )
 )]
 pub async fn list_projects(
     State(state): State<AppState>,
@@ -93,6 +96,8 @@ pub async fn list_projects(
     responses(
         (status = 200, description = "Created project", body = Project),
         (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
         (status = 409, description = "Key conflict")
     )
 )]
@@ -234,6 +239,8 @@ pub async fn create_project(
     params(("id" = Uuid, Path, description = "Project id")),
     responses(
         (status = 200, description = "Project", body = Project),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
         (status = 404, description = "Not found")
     )
 )]
@@ -269,6 +276,9 @@ pub async fn get_project(
     request_body = UpdateProject,
     responses(
         (status = 200, description = "Updated project", body = Project),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
         (status = 404, description = "Not found")
     )
 )]
@@ -360,6 +370,8 @@ pub async fn update_project(
     params(("id" = Uuid, Path, description = "Project id")),
     responses(
         (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
         (status = 404, description = "Not found")
     )
 )]
