@@ -2370,6 +2370,92 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("create project with scoped token");
     assert_eq!(create_403.status(), StatusCode::FORBIDDEN);
     credit("POST /api/v1/projects", 403);
+
+    // Case route 4xx docs: non-member 403s, bad query 400, missing case 404 on write verbs.
+    let cases_list_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases?cf=not-json"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("list cases invalid cf");
+    assert_eq!(cases_list_400.status(), StatusCode::BAD_REQUEST);
+    credit("GET /api/v1/projects/{project_id}/cases", 400);
+
+    for (method, path, op) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases"),
+            "GET /api/v1/projects/{project_id}/cases",
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/search"),
+            "GET /api/v1/projects/{project_id}/cases/search",
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{case_id}"),
+            "GET /api/v1/projects/{project_id}/cases/{case_id}",
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/cases"),
+            "POST /api/v1/projects/{project_id}/cases",
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/cases/{case_id}"),
+            "PUT /api/v1/projects/{project_id}/cases/{case_id}",
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/cases/{case_id}"),
+            "DELETE /api/v1/projects/{project_id}/cases/{case_id}",
+        ),
+    ] {
+        let body = match method {
+            Method::POST => Some(serde_json::json!({ "title": "denied" })),
+            Method::PUT => Some(serde_json::json!({ "title": "denied" })),
+            _ => None,
+        };
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("case op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing = uuid::Uuid::new_v4();
+    let put_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/cases/{missing}"),
+            &token,
+            Some(serde_json::json!({ "title": "ghost" })),
+        ))
+        .await
+        .expect("put missing case");
+    assert_eq!(put_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/projects/{project_id}/cases/{case_id}", 404);
+    let del_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/cases/{missing}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing case");
+    assert_eq!(del_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/projects/{project_id}/cases/{case_id}", 404);
 }
 
 #[tokio::test]
