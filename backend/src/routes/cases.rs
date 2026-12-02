@@ -308,7 +308,12 @@ impl ListCasesQuery {
         ("limit" = Option<i64>, Query, description = "Page size (default 50, max 500)"),
         ("offset" = Option<i64>, Query, description = "Offset (default 0)")
     ),
-    responses((status = 200, description = "Paginated cases", body = Page<TestCaseListItem>)),
+    responses(
+        (status = 200, description = "Paginated cases", body = Page<TestCaseListItem>),
+        (status = 400, description = "Invalid query"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_cases(
@@ -582,7 +587,11 @@ async fn attach_list_custom_fields(
         ("limit" = Option<i64>, Query),
         ("offset" = Option<i64>, Query)
     ),
-    responses((status = 200, description = "FTS search results", body = Page<TestCaseListItem>)),
+    responses(
+        (status = 200, description = "FTS search results", body = Page<TestCaseListItem>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn search_cases(
@@ -614,7 +623,12 @@ pub async fn search_cases(
     tag = "cases",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = CreateCase,
-    responses((status = 200, description = "Created case", body = TestCaseDetail)),
+    responses(
+        (status = 200, description = "Created case", body = TestCaseDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_case(
@@ -705,6 +719,7 @@ pub async fn create_case(
     request_body = CloneCase,
     responses(
         (status = 200, description = "Cloned case", body = TestCaseDetail),
+        (status = 401, description = "Unauthorized"),
         (status = 403, description = "Missing create_edit_cases"),
         (status = 404, description = "Source case not found")
     ),
@@ -833,7 +848,12 @@ pub async fn clone_case(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("case_id" = Uuid, Path, description = "Case id")
     ),
-    responses((status = 200, description = "Case detail", body = TestCaseDetail)),
+    responses(
+        (status = 200, description = "Case detail", body = TestCaseDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_case(
@@ -955,6 +975,10 @@ pub async fn get_case_by_key(
     request_body = UpdateCase,
     responses(
         (status = 200, description = "Updated case", body = TestCaseDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
         (status = 409, description = "Version mismatch when expected_version was set")
     ),
     security(("bearer_auth" = []))
@@ -1106,7 +1130,12 @@ pub async fn update_case(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("case_id" = Uuid, Path, description = "Case id")
     ),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_case(
