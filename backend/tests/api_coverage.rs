@@ -2456,6 +2456,122 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("delete missing case");
     assert_eq!(del_404.status(), StatusCode::NOT_FOUND);
     credit("DELETE /api/v1/projects/{project_id}/cases/{case_id}", 404);
+
+    // Suite route 4xx docs.
+    let suite = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/suites"),
+                &token,
+                Some(serde_json::json!({ "name": format!("R2 Suite {suffix}") })),
+            ))
+            .await
+            .expect("create suite for 4xx credits"),
+    )
+    .await;
+    let suite_id = suite["id"].as_str().expect("suite id").to_string();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/suites"),
+            "GET /api/v1/projects/{project_id}/suites",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/suites/{suite_id}"),
+            "GET /api/v1/projects/{project_id}/suites/{suite_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/suites"),
+            "POST /api/v1/projects/{project_id}/suites",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/suites/{suite_id}"),
+            "PUT /api/v1/projects/{project_id}/suites/{suite_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/suites/{suite_id}"),
+            "DELETE /api/v1/projects/{project_id}/suites/{suite_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("suite op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_suite = uuid::Uuid::new_v4();
+    let missing_project = uuid::Uuid::new_v4();
+    let post_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/suites"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create suite missing project");
+    assert_eq!(post_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/suites", 404);
+
+    let put_suite_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/suites/{missing_suite}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing suite");
+    assert_eq!(put_suite_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/projects/{project_id}/suites/{suite_id}", 404);
+
+    let del_suite_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/suites/{missing_suite}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing suite");
+    assert_eq!(del_suite_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/suites/{suite_id}",
+        404,
+    );
+
+    let del_suite_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/suites/{suite_id}?on_nonempty=nope"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete suite bad policy");
+    assert_eq!(del_suite_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/suites/{suite_id}",
+        400,
+    );
 }
 
 #[tokio::test]

@@ -40,7 +40,12 @@ pub async fn ensure_project(pool: &sqlx::PgPool, project_id: Uuid) -> AppResult<
     path = "/api/v1/projects/{project_id}/suites",
     tag = "suites",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, description = "List suites/folders with recursive case_count", body = [Suite])),
+    responses(
+        (status = 200, description = "List suites/folders with recursive case_count", body = [Suite]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_suites(
@@ -68,7 +73,13 @@ pub async fn list_suites(
     tag = "suites",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = CreateSuite,
-    responses((status = 200, description = "Created suite/folder", body = Suite)),
+    responses(
+        (status = 200, description = "Created suite/folder", body = Suite),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_suite(
@@ -133,7 +144,12 @@ pub async fn create_suite(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("suite_id" = Uuid, Path, description = "Suite/folder id")
     ),
-    responses((status = 200, description = "Suite", body = Suite)),
+    responses(
+        (status = 200, description = "Suite", body = Suite),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_suite(
@@ -187,7 +203,13 @@ async fn would_create_cycle(
         ("suite_id" = Uuid, Path, description = "Suite/folder id")
     ),
     request_body = UpdateSuite,
-    responses((status = 200, description = "Updated suite/folder", body = Suite)),
+    responses(
+        (status = 200, description = "Updated suite/folder", body = Suite),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_suite(
@@ -262,7 +284,13 @@ pub async fn update_suite(
         ("suite_id" = Uuid, Path, description = "Suite/folder id"),
         ("on_nonempty" = Option<String>, Query, description = "move_to_parent (default) or delete_cases")
     ),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 400, description = "Invalid on_nonempty policy"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_suite(
