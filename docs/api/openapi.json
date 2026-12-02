@@ -25,9 +25,6 @@
         "responses": {
           "200": {
             "description": "Self-hosted Scalar OpenAPI UI (HTML)"
-          },
-          "500": {
-            "$ref": "#/components/responses/ProblemInternal"
           }
         }
       }
@@ -2646,8 +2643,8 @@
         "summary": "Sso callback",
         "operationId": "sso_callback",
         "responses": {
-          "302": {
-            "description": "Redirect after SSO login"
+          "307": {
+            "description": "Temporary redirect after SSO login (axum Redirect::temporary)"
           }
         }
       }
@@ -2695,8 +2692,8 @@
           }
         ],
         "responses": {
-          "302": {
-            "description": "Redirect to IdP"
+          "307": {
+            "description": "Temporary redirect to IdP (axum Redirect::temporary)"
           }
         }
       }
@@ -20107,6 +20104,10 @@
               "type": "string"
             }
           },
+          "format": {
+            "type": "string",
+            "description": "`generic` (default, HMAC envelope), `slack`, or `teams`."
+          },
           "name": {
             "type": "string"
           },
@@ -20127,7 +20128,7 @@
           },
           "secret": {
             "type": "string",
-            "description": "Plaintext signing secret — shown once on create or secret rotation."
+            "description": "Plaintext signing secret — shown once on create or secret rotation.\nUnused for `slack` / `teams` formats (URL is the credential)."
           }
         }
       },
@@ -24194,6 +24195,7 @@
           "url",
           "has_secret",
           "events",
+          "format",
           "enabled",
           "created_at",
           "updated_at"
@@ -24211,6 +24213,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "format": {
+            "type": "string"
           },
           "has_secret": {
             "type": "boolean"
@@ -30446,6 +30451,12 @@
               "type": "string"
             }
           },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": [
               "string",
@@ -31783,7 +31794,7 @@
     },
     {
       "name": "outbound-webhooks",
-      "description": "Signed outbound webhooks for case/run/result events"
+      "description": "Outbound webhooks (generic HMAC, Slack, or Teams) for case/run/result/defect events"
     }
   ]
 }
