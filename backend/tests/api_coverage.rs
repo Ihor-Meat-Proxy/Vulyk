@@ -2443,10 +2443,7 @@ async fn authenticated_resource_crud_credits_round_two() {
         .await
         .expect("put missing case");
     assert_eq!(put_404.status(), StatusCode::NOT_FOUND);
-    credit(
-        "PUT /api/v1/projects/{project_id}/cases/{case_id}",
-        404,
-    );
+    credit("PUT /api/v1/projects/{project_id}/cases/{case_id}", 404);
     let del_404 = app
         .clone()
         .oneshot(json_request(
@@ -2458,10 +2455,7 @@ async fn authenticated_resource_crud_credits_round_two() {
         .await
         .expect("delete missing case");
     assert_eq!(del_404.status(), StatusCode::NOT_FOUND);
-    credit(
-        "DELETE /api/v1/projects/{project_id}/cases/{case_id}",
-        404,
-    );
+    credit("DELETE /api/v1/projects/{project_id}/cases/{case_id}", 404);
 }
 
 #[tokio::test]
