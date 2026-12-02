@@ -33,20 +33,24 @@ pub struct EmptyArgs {}
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ProjectScoped {
-    /// Project UUID
+    /// Project UUID.
     pub project_id: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct GetProjectArgs {
+    /// Project UUID.
     pub project_id: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct SearchCasesArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Free-text search over case title/key.
     #[serde(default)]
     pub q: Option<String>,
+    /// Suite/folder UUID to scope results.
     #[serde(default)]
     pub suite_id: Option<String>,
     /// When true with suite_id, only cases directly in that folder.
@@ -55,96 +59,135 @@ pub struct SearchCasesArgs {
     /// When true, only cases with no suite_id.
     #[serde(default)]
     pub unfiled_only: Option<bool>,
+    /// Filter by tag name.
     #[serde(default)]
     pub tag: Option<String>,
+    /// Case status filter (e.g. Active, Draft).
     #[serde(default)]
     pub status: Option<String>,
+    /// Case priority filter (e.g. Critical, High, Medium, Low).
     #[serde(default)]
     pub priority: Option<String>,
+    /// Sort key (API-defined; e.g. key, title, updated_at).
     #[serde(default)]
     pub sort: Option<String>,
+    /// Max rows to return.
     #[serde(default)]
     pub limit: Option<i64>,
+    /// Pagination offset.
     #[serde(default)]
     pub offset: Option<i64>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct GetCaseArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Test case UUID or display key.
     pub case_id: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct CreateCaseArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Case title.
     pub title: String,
     /// Ignored — keys are allocated as PREFIX-N by the API.
     #[serde(default)]
     pub key: Option<String>,
+    /// Suite/folder UUID to place the case in.
     #[serde(default)]
     pub suite_id: Option<String>,
+    /// Longer case description / objective.
     #[serde(default)]
     pub description: Option<String>,
+    /// Preconditions text.
     #[serde(default)]
     pub precondition: Option<String>,
+    /// Priority (e.g. Critical, High, Medium, Low).
     #[serde(default)]
     pub priority: Option<String>,
+    /// Steps payload as accepted by the cases API (JSON array/object).
     #[serde(default)]
     pub steps: Option<Value>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct UpdateCaseArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Test case UUID or display key.
     pub case_id: String,
+    /// New title when set.
     #[serde(default)]
     pub title: Option<String>,
+    /// New description when set.
     #[serde(default)]
     pub description: Option<String>,
+    /// New precondition when set.
     #[serde(default)]
     pub precondition: Option<String>,
+    /// New priority when set.
     #[serde(default)]
     pub priority: Option<String>,
+    /// New case status when set (e.g. Active, Draft, Deprecated).
     #[serde(default)]
     pub status: Option<String>,
+    /// Replacement steps payload when set.
     #[serde(default)]
     pub steps: Option<Value>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ListRunsArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Run status filter (e.g. not_started, in_progress, completed).
     #[serde(default)]
     pub status: Option<String>,
+    /// Max rows to return.
     #[serde(default)]
     pub limit: Option<i64>,
+    /// Pagination offset.
     #[serde(default)]
     pub offset: Option<i64>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct CreateRunArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Run display name.
     pub name: String,
+    /// Optional run description.
     #[serde(default)]
     pub description: Option<String>,
+    /// Initial status when not starting immediately.
     #[serde(default)]
     pub status: Option<String>,
+    /// Provenance label (e.g. manual, ci, mcp).
     #[serde(default)]
     pub source: Option<String>,
+    /// External system reference string.
     #[serde(default)]
     pub external_ref: Option<String>,
+    /// Free-form metadata object stored on the run.
     #[serde(default)]
     pub meta: Option<Value>,
+    /// Plan UUID to pull cases from.
     #[serde(default)]
     pub plan_id: Option<String>,
+    /// Suite UUIDs whose cases to include.
     #[serde(default)]
     pub suite_ids: Option<Vec<String>>,
+    /// Explicit case UUIDs/keys to include.
     #[serde(default)]
     pub case_ids: Option<Vec<String>>,
+    /// Include cases matching these case statuses.
     #[serde(default)]
     pub case_statuses: Option<Vec<String>>,
+    /// Include cases that have any of these tag names.
     #[serde(default)]
     pub tag_names: Option<Vec<String>>,
     /// When true, include every project case if no other selectors are set.
@@ -157,6 +200,7 @@ pub struct CreateRunArgs {
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct RunIdArgs {
+    /// Project UUID.
     pub project_id: String,
     /// Run UUID, unique slug, or display ID (e.g. `VQA-R-12`).
     pub run_id: String,
@@ -164,44 +208,59 @@ pub struct RunIdArgs {
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct IngestResultsArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Run UUID, slug, or display ID.
     pub run_id: String,
+    /// Results payload as accepted by the ingest API.
     pub results: Value,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct AskTestsArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Natural-language question about the project's tests.
     pub question: String,
+    /// Optional case UUIDs/keys to ground the answer.
     #[serde(default)]
     pub case_ids: Option<Vec<String>>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ListCaseResultsArgs {
+    /// Test case UUID or display key.
     pub case_id: String,
     /// Optional project scope (uses project-scoped URL when set).
     #[serde(default)]
     pub project_id: Option<String>,
+    /// Limit results to one run (UUID/slug/display ID).
     #[serde(default)]
     pub run_id: Option<String>,
     /// Filter: Untested | Passed | Failed | Blocked | Skipped | Retest
     #[serde(default)]
     pub status: Option<String>,
+    /// Filter by executor user UUID.
     #[serde(default)]
     pub user_id: Option<String>,
+    /// Max rows to return.
     #[serde(default)]
     pub limit: Option<i64>,
+    /// Pagination offset.
     #[serde(default)]
     pub offset: Option<i64>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct UpdateRunArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Run UUID, slug, or display ID.
     pub run_id: String,
+    /// New run name when set.
     #[serde(default)]
     pub name: Option<String>,
+    /// New run status when set.
     #[serde(default)]
     pub status: Option<String>,
 }
@@ -210,46 +269,57 @@ pub struct UpdateRunArgs {
 pub struct DispatchCiArgs {
     /// CI config UUID (from list_ci_configs / project CI settings).
     pub ci_config_id: String,
+    /// Provider-specific workflow inputs object.
     #[serde(default)]
     pub inputs: Option<Value>,
     /// Optional Vulyk run to attach; created automatically when omitted.
     #[serde(default)]
     pub run_id: Option<String>,
+    /// Name for an auto-created run when run_id is omitted.
     #[serde(default)]
     pub run_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct GetDispatchArgs {
+    /// CI dispatch UUID.
     pub dispatch_id: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct GenerateCasesArgs {
+    /// Project UUID.
     pub project_id: String,
     /// Free-text requirements (used when requirement_ids is empty).
     #[serde(default)]
     pub requirements_text: Option<String>,
+    /// Existing requirement UUIDs to generate from.
     #[serde(default)]
     pub requirement_ids: Option<Vec<String>>,
+    /// Target number of cases to generate.
     #[serde(default)]
     pub count: Option<u32>,
+    /// Suite/folder UUID for persisted cases.
     #[serde(default)]
     pub suite_id: Option<String>,
     /// When true, persist generated drafts as cases.
     #[serde(default)]
     pub persist: Option<bool>,
+    /// LLM/config UUID override.
     #[serde(default)]
     pub config_id: Option<String>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct GenerateCodeArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Case UUIDs/keys to generate automation for.
     pub case_ids: Vec<String>,
     /// `playwright` or `pytest` (default playwright).
     #[serde(default)]
     pub framework: Option<String>,
+    /// LLM/config UUID override.
     #[serde(default)]
     pub config_id: Option<String>,
     /// When the project has multiple automation repos, select which to index.
@@ -259,16 +329,21 @@ pub struct GenerateCodeArgs {
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ChatArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// User chat message.
     pub message: String,
+    /// Prior chat turns as accepted by the chat API.
     #[serde(default)]
     pub history: Option<Value>,
+    /// LLM/config UUID override.
     #[serde(default)]
     pub config_id: Option<String>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ChatConfirmArgs {
+    /// Project UUID.
     pub project_id: String,
     /// Full ChatConfirmRequest body (proposal + placement options).
     pub body: Value,
@@ -276,56 +351,77 @@ pub struct ChatConfirmArgs {
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ListRequirementsArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Free-text search over requirement title/key.
     #[serde(default)]
     pub q: Option<String>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct GetRequirementArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Requirement UUID or display key.
     pub requirement_id: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct CreateRequirementArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Requirement title.
     pub title: String,
+    /// Longer requirement body.
     #[serde(default)]
     pub description: Option<String>,
+    /// Acceptance criteria text.
     #[serde(default)]
     pub acceptance_criteria: Option<String>,
+    /// Requirements folder UUID.
     #[serde(default)]
     pub folder_id: Option<String>,
+    /// Provenance label (e.g. manual, import).
     #[serde(default)]
     pub source: Option<String>,
+    /// External tracker key when linked.
     #[serde(default)]
     pub external_key: Option<String>,
+    /// External tracker URL when linked.
     #[serde(default)]
     pub url: Option<String>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct LinkRequirementArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Test case UUID or display key.
     pub case_id: String,
+    /// Requirement UUID or display key.
     pub requirement_id: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct CreateCampaignArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Campaign name.
     pub name: String,
+    /// Optional campaign description.
     #[serde(default)]
     pub description: Option<String>,
+    /// Parent campaign UUID when nesting.
     #[serde(default)]
     pub parent_id: Option<String>,
+    /// Sort order among siblings.
     #[serde(default)]
     pub sort_order: Option<i32>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct GetCampaignArgs {
+    /// Project UUID.
     pub project_id: String,
     /// Campaign UUID or display_id (PREFIX-C-n).
     pub campaign_id: String,
@@ -333,13 +429,16 @@ pub struct GetCampaignArgs {
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ListIterationsArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Limit to one campaign UUID/display_id.
     #[serde(default)]
     pub campaign_id: Option<String>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct GetIterationArgs {
+    /// Project UUID.
     pub project_id: String,
     /// Iteration UUID or display_id (PREFIX-IT-n).
     pub iteration_id: String,
@@ -347,62 +446,88 @@ pub struct GetIterationArgs {
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct CreateIterationArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Parent campaign UUID or display_id.
     pub campaign_id: String,
+    /// Iteration name.
     pub name: String,
+    /// External reference string.
     #[serde(default)]
     pub reference: Option<String>,
+    /// Optional iteration description.
     #[serde(default)]
     pub description: Option<String>,
+    /// Iteration status.
     #[serde(default)]
     pub status: Option<String>,
+    /// Iteration mode.
     #[serde(default)]
     pub mode: Option<String>,
+    /// Cadence label when scheduled.
     #[serde(default)]
     pub cadence: Option<String>,
+    /// Case UUIDs/keys to include.
     #[serde(default)]
     pub case_ids: Option<Vec<String>>,
+    /// Suite UUIDs whose cases to include.
     #[serde(default)]
     pub suite_ids: Option<Vec<String>>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct RepoIdArgs {
+    /// Automation repository UUID.
     pub repo_id: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct CreateAutomationRepoArgs {
+    /// Display name for the automation repo.
     pub name: String,
+    /// Git provider key (e.g. github, gitlab).
     pub provider: String,
+    /// Clone/remote URL.
     pub remote_url: String,
+    /// Default branch to track.
     #[serde(default)]
     pub branch: Option<String>,
+    /// Subdirectory inside the repo to index.
     #[serde(default)]
     pub subpath: Option<String>,
+    /// Read token for private remotes.
     #[serde(default)]
     pub token: Option<String>,
+    /// Token used to trigger CI workflows.
     #[serde(default)]
     pub actions_token: Option<String>,
+    /// Workflow file path for CI dispatch.
     #[serde(default)]
     pub ci_workflow_file: Option<String>,
+    /// Git ref for the workflow file.
     #[serde(default)]
     pub ci_workflow_ref: Option<String>,
+    /// How often to poll the remote (minutes).
     #[serde(default)]
     pub poll_interval_minutes: Option<i32>,
+    /// Vulyk project UUIDs to attach this repo to.
     #[serde(default)]
     pub project_ids: Option<Vec<String>>,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ReportRunArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Run UUID, slug, or display ID.
     pub run_id: String,
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ReportTrendsArgs {
+    /// Project UUID.
     pub project_id: String,
+    /// Max trend points / runs to include.
     #[serde(default)]
     pub limit: Option<i64>,
 }
