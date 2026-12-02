@@ -2572,6 +2572,122 @@ async fn authenticated_resource_crud_credits_round_two() {
         "DELETE /api/v1/projects/{project_id}/suites/{suite_id}",
         400,
     );
+
+    // Run route 4xx docs (fresh run — earlier R2 run may already be deleted).
+    let run4 = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/runs"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 Err {suffix}"),
+                    "include_all_cases": true
+                })),
+            ))
+            .await
+            .expect("create run for 4xx credits"),
+    )
+    .await;
+    let run4_id = run4["run"]["id"].as_str().expect("run id").to_string();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/runs"),
+            "GET /api/v1/projects/{project_id}/runs",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/runs/{run4_id}"),
+            "GET /api/v1/projects/{project_id}/runs/{run_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/runs"),
+            "POST /api/v1/projects/{project_id}/runs",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/runs/{run4_id}"),
+            "PUT /api/v1/projects/{project_id}/runs/{run_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/runs/{run4_id}"),
+            "DELETE /api/v1/projects/{project_id}/runs/{run_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("run op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_run = uuid::Uuid::new_v4();
+    let missing_project = uuid::Uuid::new_v4();
+    let create_run_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/runs"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create run missing project");
+    assert_eq!(create_run_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/runs", 404);
+
+    let put_run_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/runs/{missing_run}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing run");
+    assert_eq!(put_run_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/projects/{project_id}/runs/{run_id}", 404);
+
+    let del_run_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/runs/{missing_run}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing run");
+    assert_eq!(del_run_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/projects/{project_id}/runs/{run_id}", 404);
+
+    let abandon_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/runs/{missing_run}/abandon"),
+            &token,
+            Some(serde_json::json!({})),
+        ))
+        .await
+        .expect("abandon missing run");
+    assert_eq!(abandon_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/runs/{run_id}/abandon",
+        404,
+    );
 }
 
 #[tokio::test]

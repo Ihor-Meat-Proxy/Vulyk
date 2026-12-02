@@ -97,7 +97,12 @@ pub struct ListRunsQuery {
         ("limit" = Option<i64>, Query),
         ("offset" = Option<i64>, Query)
     ),
-    responses((status = 200, description = "Runs", body = Page<TestRun>)),
+    responses(
+        (status = 200, description = "Runs", body = Page<TestRun>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_runs(
@@ -157,7 +162,13 @@ pub async fn list_runs(
     tag = "runs",
     params(("project_id" = Uuid, Path)),
     request_body = CreateRun,
-    responses((status = 200, description = "Created run", body = TestRunDetail)),
+    responses(
+        (status = 200, description = "Created run", body = TestRunDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_run(
@@ -351,7 +362,12 @@ pub async fn create_run(
     path = "/api/v1/projects/{project_id}/runs/{run_id}",
     tag = "runs",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 200, description = "Run detail", body = TestRunDetail)),
+    responses(
+        (status = 200, description = "Run detail", body = TestRunDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_run(
@@ -386,7 +402,13 @@ pub async fn get_run(
     tag = "runs",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = UpdateRun,
-    responses((status = 200, description = "Updated", body = TestRunDetail)),
+    responses(
+        (status = 200, description = "Updated", body = TestRunDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_run(
@@ -522,7 +544,9 @@ fn is_abandonable_status(status: &str) -> bool {
     responses(
         (status = 200, description = "Run marked cancelled", body = TestRun),
         (status = 400, description = "Run is not in_progress"),
-        (status = 403, description = "Requires project admin")
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Requires project admin"),
+        (status = 404, description = "Not found")
     ),
     security(("bearer_auth" = []))
 )]
@@ -601,7 +625,12 @@ pub async fn abandon_run(
     path = "/api/v1/projects/{project_id}/runs/{run_id}",
     tag = "runs",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_run(
