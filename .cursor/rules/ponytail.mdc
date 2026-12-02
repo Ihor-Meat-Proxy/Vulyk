@@ -1,0 +1,38 @@
+---
+description: Use Ponytail when writing code; run ponytail-review on every PR diff
+alwaysApply: true
+---
+
+# Ponytail (agent coding + PR review)
+
+Skills live under `.cursor/skills/` (vendored MIT from DietrichGebert/ponytail;
+see `.cursor/skills/VENDOR.md`).
+
+## When writing or changing code
+
+- Use the **ponytail** skill at level **full** (default) for coding, fixes, and
+  refactors: smallest complete change; reuse existing helpers/patterns; no new
+  dependencies for a few lines; keep replies short.
+
+## On every PR
+
+- Run a **ponytail-review** pass on the PR diff (in addition to normal
+  correctness / security / upgrade-path review).
+- Put findings in the PR description or a PR comment (correct → safe → load →
+  tested → fast → lean).
+
+## Hard non-cuts (overrides Ponytail “lean”)
+
+Ponytail **never** cuts or skips:
+
+- Tests and **coverage-matrix** gates (`./scripts/check-api-coverage.sh`,
+  baseline hygiene)
+- Upgrade scripts / upgrade CI test updates (`.cursor/rules/upgrade-path.mdc`)
+- Input validation and security
+- Migration safety (forward-only; never edit migrations on `main`)
+- Anything required by existing repo rules (`AGENTS.md`,
+  `.cursor/rules/*.mdc`, CONTRIBUTING)
+
+If lean conflicts with those, keep the fuller change.
+
+Do not mention commercial test-management SaaS competitors in agent output.
