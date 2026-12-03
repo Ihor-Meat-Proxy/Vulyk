@@ -29,7 +29,11 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/memberships",
     tag = "memberships",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, description = "Project memberships", body = [MembershipView])),
+    responses(
+        (status = 200, description = "Project memberships", body = [MembershipView]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_memberships(
@@ -66,7 +70,12 @@ pub async fn list_memberships(
     tag = "memberships",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = UpsertMembership,
-    responses((status = 200, description = "Membership upserted", body = Membership)),
+    responses(
+        (status = 200, description = "Membership upserted", body = Membership),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or user not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn upsert_membership(
@@ -104,7 +113,12 @@ pub async fn upsert_membership(
         ("membership_id" = Uuid, Path, description = "Membership id")
     ),
     request_body = UpdateMembership,
-    responses((status = 200, description = "Updated membership", body = Membership)),
+    responses(
+        (status = 200, description = "Updated membership", body = Membership),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Membership not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_membership(
@@ -139,7 +153,12 @@ pub async fn update_membership(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("membership_id" = Uuid, Path, description = "Membership id")
     ),
-    responses((status = 204, description = "Removed")),
+    responses(
+        (status = 204, description = "Removed"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Membership not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_membership(
