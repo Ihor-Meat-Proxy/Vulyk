@@ -70,8 +70,9 @@ pub struct PasskeyCeremonyBeginResponse {
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct PasskeyRegisterFinishRequest {
     pub challenge_id: Uuid,
-    /// Browser `PublicKeyCredential` JSON (base64url fields).
-    pub credential: serde_json::Value,
+    /// Browser attestation response (base64url fields).
+    #[schema(value_type = Object)]
+    pub credential: RegisterPublicKeyCredential,
     /// Friendly name shown in account settings.
     pub name: String,
 }
@@ -95,7 +96,9 @@ pub struct PasskeyAuthenticateBeginRequest {
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct PasskeyAuthenticateFinishRequest {
     pub challenge_id: Uuid,
-    pub credential: serde_json::Value,
+    /// Browser assertion response (base64url fields).
+    #[schema(value_type = Object)]
+    pub credential: PublicKeyCredential,
 }
 
 #[derive(FromRow)]
@@ -330,12 +333,10 @@ pub async fn register_finish(
 
     let reg_state: PasskeyRegistration = serde_json::from_value(challenge.state_json)
         .map_err(|e| AppError::Internal(format!("challenge state: {e}")))?;
-    let credential: RegisterPublicKeyCredential = serde_json::from_value(body.credential)
-        .map_err(|e| AppError::BadRequest(format!("invalid credential JSON: {e}")))?;
 
     let webauthn = build_webauthn(&state).await?;
     let passkey = webauthn
-        .finish_passkey_registration(&credential, &reg_state)
+        .finish_passkey_registration(&body.credential, &reg_state)
         .map_err(map_webauthn)?;
 
     let credential_id = passkey.cred_id().to_vec();
@@ -350,7 +351,7 @@ pub async fn register_finish(
         ));
     }
 
-    let transports = extract_transports(&credential);
+    let transports = extract_transports(&body.credential);
     let passkey_json = serde_json::to_value(&passkey)
         .map_err(|e| AppError::Internal(format!("serialize passkey: {e}")))?;
     // danger-credential-internals: read counter / BE / BS for listing.
@@ -622,9 +623,6 @@ pub async fn authenticate_finish(
         .execute(&state.pool)
         .await?;
 
-    let credential: PublicKeyCredential = serde_json::from_value(body.credential)
-        .map_err(|e| AppError::BadRequest(format!("invalid credential JSON: {e}")))?;
-
     let webauthn = build_webauthn(&state).await?;
 
     let (user_id, auth_result, passkey, cred_row_id) = if purpose == "authenticate" {
@@ -642,7 +640,7 @@ pub async fn authenticate_finish(
         let auth_state: PasskeyAuthentication = serde_json::from_value(challenge.state_json)
             .map_err(|e| AppError::Internal(format!("challenge state: {e}")))?;
         let auth_result = webauthn
-            .finish_passkey_authentication(&credential, &auth_state)
+            .finish_passkey_authentication(&body.credential, &auth_state)
             .map_err(map_webauthn)?;
 
         let cred_id = auth_result.cred_id().to_vec();
@@ -658,7 +656,7 @@ pub async fn authenticate_finish(
             serde_json::from_value(challenge.state_json)
                 .map_err(|e| AppError::Internal(format!("challenge state: {e}")))?;
         let (user_id, cred_id) = webauthn
-            .identify_discoverable_authentication(&credential)
+            .identify_discoverable_authentication(&body.credential)
             .map_err(map_webauthn)?;
 
         let row = sqlx::query_as::<_, CredRow>(
@@ -676,7 +674,7 @@ pub async fn authenticate_finish(
         let passkey = passkey_from_row(&row)?;
         let dk = DiscoverableKey::from(&passkey);
         let auth_result = webauthn
-            .finish_discoverable_authentication(&credential, disc_state, &[dk])
+            .finish_discoverable_authentication(&body.credential, disc_state, &[dk])
             .map_err(map_webauthn)?;
         let mut passkey = passkey;
         let _ = passkey.update_credential(&auth_result);

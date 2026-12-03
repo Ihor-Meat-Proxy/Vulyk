@@ -1,6 +1,6 @@
 //! Passkey (WebAuthn) register → authenticate via SoftPasskey (Part of #458).
 
-use std::sync::Mutex;
+use std::sync::Once;
 use std::time::Duration;
 
 use serde_json::Value;
@@ -10,9 +10,18 @@ use webauthn_authenticator_rs::prelude::WebauthnAuthenticator;
 use webauthn_authenticator_rs::softpasskey::SoftPasskey;
 use webauthn_rs::prelude::{CreationChallengeResponse, RequestChallengeResponse};
 
-static ENV_LOCK: Mutex<()> = Mutex::new(());
+fn ensure_webauthn_env() {
+    static INIT: Once = Once::new();
+    INIT.call_once(|| {
+        // SoftPasskey requires a domainful origin (not 127.0.0.1).
+        std::env::set_var("VULYK_BASE_URL", "http://localhost:8080");
+        std::env::set_var("VULYK_WEBAUTHN_RP_ID", "localhost");
+        std::env::set_var("VULYK_WEBAUTHN_RP_ORIGIN", "http://localhost:8080");
+    });
+}
 
 async fn spawn_app() -> (String, sqlx::PgPool) {
+    ensure_webauthn_env();
     let database_url =
         std::env::var("DATABASE_URL").expect("DATABASE_URL must be set for integration tests");
     let pool = vulyk_api::db::connect(&database_url)
@@ -87,11 +96,6 @@ async fn login_token(client: &reqwest::Client, base: &str, email: &str, password
 
 #[tokio::test]
 async fn register_list_rename_delete_and_authenticate_with_softpasskey() {
-    let _guard = ENV_LOCK.lock().unwrap();
-    // SoftPasskey requires a domainful origin (not 127.0.0.1).
-    std::env::set_var("VULYK_BASE_URL", "http://localhost:8080");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ID", "localhost");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ORIGIN", "http://localhost:8080");
 
     let (base, pool) = spawn_app().await;
     let client = reqwest::Client::new();
@@ -227,10 +231,6 @@ async fn register_list_rename_delete_and_authenticate_with_softpasskey() {
 
 #[tokio::test]
 async fn authenticate_begin_unknown_email_is_401() {
-    let _guard = ENV_LOCK.lock().unwrap();
-    std::env::set_var("VULYK_BASE_URL", "http://localhost:8080");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ID", "localhost");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ORIGIN", "http://localhost:8080");
 
     let (base, _pool) = spawn_app().await;
     let client = reqwest::Client::new();
@@ -245,10 +245,6 @@ async fn authenticate_begin_unknown_email_is_401() {
 
 #[tokio::test]
 async fn passkey_error_paths_and_discoverable_begin() {
-    let _guard = ENV_LOCK.lock().unwrap();
-    std::env::set_var("VULYK_BASE_URL", "http://localhost:8080");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ID", "localhost");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ORIGIN", "http://localhost:8080");
 
     let (base, pool) = spawn_app().await;
     let client = reqwest::Client::new();
@@ -359,13 +355,23 @@ async fn passkey_error_paths_and_discoverable_begin() {
         .json()
         .await
         .expect("begin2 json");
+    // Shaped enough to deserialize; attestation bytes are garbage → 400.
+    let bogus_attestation = serde_json::json!({
+        "id": "nope",
+        "rawId": "nope",
+        "type": "public-key",
+        "response": {
+            "attestationObject": "AA",
+            "clientDataJSON": "AA"
+        }
+    });
     assert_eq!(
         client
             .post(format!("{base}/api/v1/auth/passkeys/register/finish"))
             .bearer_auth(&token)
             .json(&serde_json::json!({
                 "challenge_id": begin2["challenge_id"],
-                "credential": { "type": "public-key", "id": "nope" },
+                "credential": bogus_attestation,
                 "name": "Bad"
             }))
             .send()
@@ -375,13 +381,24 @@ async fn passkey_error_paths_and_discoverable_begin() {
         400
     );
 
+    let bogus_assertion = serde_json::json!({
+        "id": "nope",
+        "rawId": "nope",
+        "type": "public-key",
+        "response": {
+            "authenticatorData": "AA",
+            "clientDataJSON": "AA",
+            "signature": "AA"
+        }
+    });
+
     // Authenticate finish with unknown challenge → 401
     assert_eq!(
         client
             .post(format!("{base}/api/v1/auth/passkeys/authenticate/finish"))
             .json(&serde_json::json!({
                 "challenge_id": uuid::Uuid::new_v4(),
-                "credential": { "type": "public-key", "id": "nope" }
+                "credential": bogus_assertion
             }))
             .send()
             .await
@@ -390,7 +407,7 @@ async fn passkey_error_paths_and_discoverable_begin() {
         401
     );
 
-    // Authenticate finish with bad credential JSON after real begin → 400
+    // Authenticate finish with bogus assertion after real begin → 400
     let auth_begin: Value = client
         .post(format!("{base}/api/v1/auth/passkeys/authenticate/begin"))
         .json(&serde_json::json!({}))
@@ -407,7 +424,7 @@ async fn passkey_error_paths_and_discoverable_begin() {
             .post(format!("{base}/api/v1/auth/passkeys/authenticate/finish"))
             .json(&serde_json::json!({
                 "challenge_id": auth_begin["challenge_id"],
-                "credential": { "not": "a credential" }
+                "credential": bogus_assertion
             }))
             .send()
             .await
@@ -436,10 +453,6 @@ async fn passkey_error_paths_and_discoverable_begin() {
 
 #[tokio::test]
 async fn authenticate_finish_disabled_user_is_403() {
-    let _guard = ENV_LOCK.lock().unwrap();
-    std::env::set_var("VULYK_BASE_URL", "http://localhost:8080");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ID", "localhost");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ORIGIN", "http://localhost:8080");
 
     let (base, pool) = spawn_app().await;
     let client = reqwest::Client::new();
@@ -520,10 +533,6 @@ async fn authenticate_finish_disabled_user_is_403() {
 
 #[tokio::test]
 async fn register_duplicate_credential_is_409() {
-    let _guard = ENV_LOCK.lock().unwrap();
-    std::env::set_var("VULYK_BASE_URL", "http://localhost:8080");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ID", "localhost");
-    std::env::set_var("VULYK_WEBAUTHN_RP_ORIGIN", "http://localhost:8080");
 
     let (base, pool) = spawn_app().await;
     let client = reqwest::Client::new();
