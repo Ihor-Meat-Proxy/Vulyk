@@ -24,7 +24,11 @@ pub fn router() -> Router<AppState> {
     get,
     path = "/api/v1/admin/sso/providers",
     tag = "admin",
-    responses((status = 200, description = "SSO providers", body = [SsoProviderAdmin])),
+    responses(
+        (status = 200, description = "SSO providers", body = [SsoProviderAdmin]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_providers(
@@ -41,7 +45,12 @@ pub async fn list_providers(
     tag = "admin",
     params(("id" = Uuid, Path, description = "Provider id")),
     request_body = UpdateSsoProviderRequest,
-    responses((status = 200, description = "Updated provider", body = SsoProviderAdmin)),
+    responses(
+        (status = 200, description = "Updated provider", body = SsoProviderAdmin),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_provider(
@@ -76,7 +85,12 @@ pub async fn update_provider(
     tag = "admin",
     params(("id" = Uuid, Path, description = "Provider id")),
     request_body = UpdateSsoProviderRequest,
-    responses((status = 200, description = "Updated provider", body = SsoProviderAdmin)),
+    responses(
+        (status = 200, description = "Updated provider", body = SsoProviderAdmin),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn patch_provider(

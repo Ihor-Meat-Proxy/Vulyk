@@ -49,7 +49,12 @@ pub fn router() -> Router<AppState> {
     params(
         ("status" = Option<String>, Query, description = "pending (default) | accepted | all")
     ),
-    responses((status = 200, description = "Invites", body = [InvitePublic])),
+    responses(
+        (status = 200, description = "Invites", body = [InvitePublic]),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_invites(
@@ -101,6 +106,8 @@ pub async fn list_invites(
     request_body = CreateInviteRequest,
     responses(
         (status = 200, description = "Created invite (token shown once)", body = CreateInviteResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
         (status = 403, description = "Forbidden")
     ),
     security(("bearer_auth" = []))
@@ -169,8 +176,9 @@ pub async fn create_invite(
     params(("id" = Uuid, Path, description = "Invite id")),
     responses(
         (status = 204, description = "Revoked"),
-        (status = 404, description = "Not found"),
-        (status = 403, description = "Forbidden")
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
     ),
     security(("bearer_auth" = []))
 )]

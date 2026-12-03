@@ -9554,6 +9554,303 @@ async fn authenticated_resource_crud_credits_round_three() {
         .expect("generate-cases missing config");
     assert_eq!(gen_cases_404.status(), StatusCode::NOT_FOUND);
     credit("POST /api/v1/projects/{project_id}/llm/generate-cases", 404);
+
+    // Admin integrations / invites / settings / SSO 4xx docs.
+    let ghost_integration = uuid::Uuid::new_v4();
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            "/api/v1/admin/integrations".to_string(),
+            "GET /api/v1/admin/integrations",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/integrations".to_string(),
+            "POST /api/v1/admin/integrations",
+            Some(serde_json::json!({
+                "kind": "jira",
+                "name": "denied"
+            })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/integrations/{ghost_integration}"),
+            "DELETE /api/v1/admin/integrations/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/invites?status=pending".to_string(),
+            "GET /api/v1/admin/invites",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/invites".to_string(),
+            "POST /api/v1/admin/invites",
+            Some(serde_json::json!({ "email": "denied@example.com" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/invites/{ghost_integration}"),
+            "DELETE /api/v1/admin/invites/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/settings".to_string(),
+            "GET /api/v1/admin/settings",
+            None,
+        ),
+        (
+            Method::PUT,
+            "/api/v1/admin/settings".to_string(),
+            "PUT /api/v1/admin/settings",
+            Some(serde_json::json!({ "instance_name": "denied" })),
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/sso/providers".to_string(),
+            "GET /api/v1/admin/sso/providers",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/admin/sso/providers/{ghost_integration}"),
+            "PUT /api/v1/admin/sso/providers/{id}",
+            Some(serde_json::json!({ "display_name": "denied" })),
+        ),
+        (
+            Method::PATCH,
+            format!("/api/v1/admin/sso/providers/{ghost_integration}"),
+            "PATCH /api/v1/admin/sso/providers/{id}",
+            Some(serde_json::json!({ "display_name": "denied" })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("admin op as non-admin");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_integ_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/integrations",
+            &token,
+            Some(serde_json::json!({
+                "kind": "  ",
+                "name": "x"
+            })),
+        ))
+        .await
+        .expect("create integration empty kind");
+    assert_eq!(create_integ_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/integrations", 400);
+
+    let del_integ_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/integrations/{ghost_integration}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing integration");
+    assert_eq!(del_integ_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/admin/integrations/{id}", 404);
+
+    let list_invites_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            "/api/v1/admin/invites?status=nope",
+            &token,
+            None,
+        ))
+        .await
+        .expect("list invites bad status");
+    assert_eq!(list_invites_400.status(), StatusCode::BAD_REQUEST);
+    credit("GET /api/v1/admin/invites", 400);
+
+    let create_invite_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/invites",
+            &token,
+            Some(serde_json::json!({ "email": "not-an-email" })),
+        ))
+        .await
+        .expect("create invite bad email");
+    assert_eq!(create_invite_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/invites", 400);
+
+    let put_settings_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            "/api/v1/admin/settings",
+            &token,
+            Some(serde_json::json!({ "default_theme": "not-a-theme" })),
+        ))
+        .await
+        .expect("put settings bad theme");
+    assert_eq!(put_settings_400.status(), StatusCode::BAD_REQUEST);
+    credit("PUT /api/v1/admin/settings", 400);
+
+    // Admin updates 4xx docs (401 via unauthenticated sweep).
+    let member_token = {
+        let email = format!("r3-updates-nonadmin-{suffix}@example.com");
+        let password = format!("NonAdmin-{suffix}-Aa1!");
+        let user_id: uuid::Uuid = sqlx::query_scalar(
+            r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
+               VALUES ($1, 'R3 Updates NonAdmin', $2, FALSE) RETURNING id"#,
+        )
+        .bind(&email)
+        .bind(vulyk_api::auth::hash_password(&password).expect("hash"))
+        .fetch_one(&pool)
+        .await
+        .expect("insert updates non-admin");
+        vulyk_api::auth::issue_jwt(user_id, &email, false, "api-coverage-test-jwt-secret", 1)
+            .expect("issue non-admin JWT")
+    };
+    let ghost_job = uuid::Uuid::new_v4();
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            "/api/v1/admin/updates".to_string(),
+            "GET /api/v1/admin/updates",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/updates/check".to_string(),
+            "POST /api/v1/admin/updates/check",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/updates/apply".to_string(),
+            "POST /api/v1/admin/updates/apply",
+            Some(serde_json::json!({ "version": "1.0.0" })),
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/updates/rollback".to_string(),
+            "POST /api/v1/admin/updates/rollback",
+            Some(serde_json::json!({ "confirm": "ROLLBACK" })),
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/updates/jobs".to_string(),
+            "GET /api/v1/admin/updates/jobs",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/admin/updates/jobs/{ghost_job}"),
+            "GET /api/v1/admin/updates/jobs/{job_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/updates/preferences".to_string(),
+            "GET /api/v1/admin/updates/preferences",
+            None,
+        ),
+        (
+            Method::PUT,
+            "/api/v1/admin/updates/preferences".to_string(),
+            "PUT /api/v1/admin/updates/preferences",
+            Some(serde_json::json!({ "check_interval_hours": 12 })),
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/updates/version-backups".to_string(),
+            "GET /api/v1/admin/updates/version-backups",
+            None,
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/updates/version-backups/vb-x/download".to_string(),
+            "GET /api/v1/admin/updates/version-backups/{backup_id}/download",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("updates op as non-admin");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    // No Compose updater sidecar in this test → ManualOnly 400s / invalid ids.
+    std::env::remove_var("VULYK_UPDATER_URL");
+    std::env::remove_var("VULYK_UPDATER_TOKEN");
+
+    let apply_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/updates/apply",
+            &token,
+            Some(serde_json::json!({ "version": "1.2.3" })),
+        ))
+        .await
+        .expect("apply without sidecar");
+    assert_eq!(apply_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/updates/apply", 400);
+
+    let rollback_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/updates/rollback",
+            &token,
+            Some(serde_json::json!({ "confirm": "nope" })),
+        ))
+        .await
+        .expect("rollback bad confirm");
+    assert_eq!(rollback_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/updates/rollback", 400);
+
+    let job_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/updates/jobs/{ghost_job}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("missing update job");
+    assert_eq!(job_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/admin/updates/jobs/{job_id}", 404);
+
+    let dl_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            "/api/v1/admin/updates/version-backups/not-a-vb/download",
+            &token,
+            None,
+        ))
+        .await
+        .expect("download bad backup id");
+    assert_eq!(dl_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "GET /api/v1/admin/updates/version-backups/{backup_id}/download",
+        400,
+    );
 }
 
 #[tokio::test]
@@ -9981,7 +10278,12 @@ async fn admin_updates_apply_rollback_download_with_mock_sidecar() {
                 "log": "ok"
             }))
         }
-        async fn download_backup() -> axum::response::Response {
+        async fn download_backup(
+            axum::extract::Path(backup_id): axum::extract::Path<String>,
+        ) -> axum::response::Response {
+            if backup_id == "vb-missing" {
+                return StatusCode::NOT_FOUND.into_response();
+            }
             (
                 StatusCode::OK,
                 [(
@@ -10030,6 +10332,23 @@ async fn admin_updates_apply_rollback_download_with_mock_sidecar() {
         "api_coverage::updater_sidecar",
     );
 
+    let apply_409 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/updates/apply",
+            &token,
+            Some(serde_json::json!({ "version": "9.9.9" })),
+        ))
+        .await
+        .expect("apply while job active");
+    assert_eq!(apply_409.status(), StatusCode::CONFLICT);
+    credit_status(
+        "POST /api/v1/admin/updates/apply",
+        409,
+        "api_coverage::updater_sidecar",
+    );
+
     let _ = sqlx::query(
         "UPDATE update_jobs SET status = 'succeeded', finished_at = NOW(), updated_at = NOW() \
          WHERE status IN ('pending', 'running')",
@@ -10060,6 +10379,26 @@ async fn admin_updates_apply_rollback_download_with_mock_sidecar() {
         "api_coverage::updater_sidecar",
     );
 
+    let rollback_409 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/updates/rollback",
+            &token,
+            Some(serde_json::json!({
+                "confirm": "ROLLBACK",
+                "version": "9.9.8"
+            })),
+        ))
+        .await
+        .expect("rollback while job active");
+    assert_eq!(rollback_409.status(), StatusCode::CONFLICT);
+    credit_status(
+        "POST /api/v1/admin/updates/rollback",
+        409,
+        "api_coverage::updater_sidecar",
+    );
+
     let backup_id = format!("vb-{}", uuid::Uuid::new_v4().simple());
     let download = app
         .clone()
@@ -10078,6 +10417,23 @@ async fn admin_updates_apply_rollback_download_with_mock_sidecar() {
     credit_status(
         "GET /api/v1/admin/updates/version-backups/{backup_id}/download",
         200,
+        "api_coverage::updater_sidecar",
+    );
+
+    let download_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            "/api/v1/admin/updates/version-backups/vb-missing/download",
+            &token,
+            None,
+        ))
+        .await
+        .expect("download missing backup");
+    assert_eq!(download_404.status(), StatusCode::NOT_FOUND);
+    credit_status(
+        "GET /api/v1/admin/updates/version-backups/{backup_id}/download",
+        404,
         "api_coverage::updater_sidecar",
     );
 
