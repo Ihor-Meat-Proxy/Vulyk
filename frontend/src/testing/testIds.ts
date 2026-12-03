@@ -54,9 +54,16 @@ export const TestIds = {
   primaryNav: 'primary-nav',
   navLinkCases: 'nav-link-cases',
   navLinkRequirements: 'nav-link-requirements',
+  /** Cases section subnav link to Shared steps (was top-level sidebar). */
   navLinkSharedSteps: 'nav-link-shared-steps',
+  /** Cases section subnav link to Datasets (was top-level sidebar). */
   navLinkDatasets: 'nav-link-datasets',
   navLinkConfigurations: 'nav-link-configurations',
+  casesSectionSubnav: 'cases-section-subnav',
+  sectionSubnavCases: 'section-subnav-cases',
+  casesSectionBreadcrumbs: 'cases-section-breadcrumbs',
+  casesSectionBreadcrumbParent: 'cases-section-breadcrumb-parent',
+  casesSectionBreadcrumbCurrent: 'cases-section-breadcrumb-current',
   navLinkMilestones: 'nav-link-milestones',
   navLinkDefects: 'nav-link-defects',
   navLinkTags: 'nav-link-tags',

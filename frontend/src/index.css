@@ -1552,6 +1552,41 @@ input[type='radio'] {
   font-weight: 600;
 }
 
+.section-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-subnav a {
+  padding: 0.45rem 0.75rem;
+  color: var(--ink-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  border-radius: 0.35rem 0.35rem 0 0;
+}
+
+.section-subnav a:hover,
+.section-subnav a:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.section-subnav a.active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .section-subnav a {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.92rem;
+  }
+}
+
 .timeline-list {
   margin: 0;
   padding-left: 1.25rem;

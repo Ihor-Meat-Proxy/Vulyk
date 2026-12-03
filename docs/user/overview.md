@@ -15,8 +15,10 @@ Vulyk is a self-hosted **test management system** (TMS) for manual and automated
 
 | Area | Route | Purpose |
 |------|-------|---------|
-| Cases | `/` | Folder tree + case list |
+| Cases | `/` | Folder tree + case list; tabs for Shared steps and Datasets |
 | Case detail | `/cases/{KEY}` | Edit case, history, executions, PDF |
+| Shared steps | `/shared-steps` | Reusable step blocks (under Cases) |
+| Datasets | `/datasets` | Parameter matrices for cases/runs (under Cases) |
 | Requirements | `/requirements` | Requirements list and custom fields |
 | Import | `/import` | Import cases from other tools / CSV |
 | Generate | `/generate` | AI case and automation generation |

@@ -5,6 +5,8 @@ export class SharedStepsPage {
   constructor(readonly page: Page) {}
 
   async open() {
+    await this.page.getByTestId(TestIds.navLinkCases).click()
+    await expect(this.page.getByTestId(TestIds.casesSectionSubnav)).toBeVisible()
     await this.page.getByTestId(TestIds.navLinkSharedSteps).click()
     await expect(this.page.getByTestId(TestIds.sharedStepsPage)).toBeVisible()
   }
