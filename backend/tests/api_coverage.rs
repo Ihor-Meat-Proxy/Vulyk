@@ -3583,6 +3583,169 @@ async fn authenticated_resource_crud_credits_round_two() {
         "DELETE /api/v1/projects/{project_id}/requirement-folders/{folder_id}",
         400,
     );
+
+    // Project custom-field route 4xx docs.
+    let cf = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/custom-fields"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 CF {suffix}"),
+                    "field_type": "text",
+                    "key": format!("r2_cf_{suffix}")
+                })),
+            ))
+            .await
+            .expect("create custom field for 4xx credits"),
+    )
+    .await;
+    let cf_id = cf["id"].as_str().expect("custom field id").to_string();
+    let ghost_field = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/custom-fields"),
+            "GET /api/v1/projects/{project_id}/custom-fields",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/custom-fields/available"),
+            "GET /api/v1/projects/{project_id}/custom-fields/available",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/custom-fields/{cf_id}"),
+            "GET /api/v1/projects/{project_id}/custom-fields/{field_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/custom-fields"),
+            "POST /api/v1/projects/{project_id}/custom-fields",
+            Some(serde_json::json!({
+                "name": "denied",
+                "field_type": "text"
+            })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/custom-fields/{cf_id}"),
+            "PUT /api/v1/projects/{project_id}/custom-fields/{field_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/custom-fields/{cf_id}"),
+            "DELETE /api/v1/projects/{project_id}/custom-fields/{field_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/custom-fields/{cf_id}/add"),
+            "POST /api/v1/projects/{project_id}/custom-fields/{field_id}/add",
+            Some(serde_json::json!({})),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/custom-fields/{cf_id}/override"),
+            "PUT /api/v1/projects/{project_id}/custom-fields/{field_id}/override",
+            Some(serde_json::json!({ "enabled": true })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("custom-field op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_project = uuid::Uuid::new_v4();
+    let create_cf_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/custom-fields"),
+            &token,
+            Some(serde_json::json!({
+                "name": "ghost",
+                "field_type": "text"
+            })),
+        ))
+        .await
+        .expect("create custom field missing project");
+    assert_eq!(create_cf_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/custom-fields", 404);
+
+    let put_cf_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/custom-fields/{ghost_field}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing custom field");
+    assert_eq!(put_cf_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/custom-fields/{field_id}",
+        404,
+    );
+
+    let del_cf_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/custom-fields/{ghost_field}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing custom field");
+    assert_eq!(del_cf_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/custom-fields/{field_id}",
+        404,
+    );
+
+    let add_cf_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/custom-fields/{ghost_field}/add"),
+            &token,
+            Some(serde_json::json!({})),
+        ))
+        .await
+        .expect("add missing custom field");
+    assert_eq!(add_cf_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/custom-fields/{field_id}/add",
+        404,
+    );
+
+    let override_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/custom-fields/{ghost_field}/override"),
+            &token,
+            Some(serde_json::json!({ "enabled": true })),
+        ))
+        .await
+        .expect("override missing custom field");
+    assert_eq!(override_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/custom-fields/{field_id}/override",
+        404,
+    );
 }
 
 #[tokio::test]
