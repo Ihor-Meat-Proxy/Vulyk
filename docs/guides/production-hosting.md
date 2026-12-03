@@ -2,8 +2,8 @@
 
 Operator runbook for a single-VPS Compose install with HTTPS, off-box backups,
 and basic monitoring. Builds on [`docker-compose.prod.yml`](../../docker-compose.prod.yml)
-and [`./scripts/install.sh`](../../scripts/install.sh). Marketing website and
-provider bake-off are tracked separately under #249.
+and [`./scripts/install.sh`](../../scripts/install.sh). Public marketing site
+sources live in [`website/`](../../website/) (GitHub Pages workflow included).
 
 ## Provider choice
 
@@ -131,8 +131,14 @@ Caddy overlay — see [admin-guide.md](../admin-guide.md) and
 `deploy/helm/vulyk` (`ingress.tls`). The off-box backup and `/health` probe
 sections above still apply.
 
+## Public website
+
+Static sources: [`website/`](../../website/). Point `vulyk.app` (or a Pages
+custom domain) at that document root once DNS and TLS are ready. Keep the
+**product** install on its own hostname (`qa.example.com`) behind Caddy as
+above; the marketing site does not need the Compose stack.
+
 ## Out of scope for this guide
 
-- Choosing / provisioning a specific commercial VPS account
+- Choosing / provisioning a specific commercial VPS account (operator accounts)
 - CDN / DDoS product configuration beyond “put it in front”
-- Public marketing website for vulyk.app (separate #249 follow-up)

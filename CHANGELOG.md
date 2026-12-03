@@ -28,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   front proxy is not dropped. Runbook: off-box `rsync` of `./backups/` and
   `/health` probes (`docs/guides/production-hosting.md`) (Part of #249).
 
+- **Public marketing website** — static `website/` (brand hero + CTAs) and
+  GitHub Pages workflow; linked from the production hosting guide (Part of #249).
+
 - **Slack / Teams outbound webhook Settings UI** — format picker (generic / Slack /
   Teams), chat-format hint (no signing secret), list shows format; Playwright
   coverage (Closes #248).

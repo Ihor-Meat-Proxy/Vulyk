@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vulyk — Self-hosted test management</title>
+    <meta
+      name="description"
+      content="Open-source test management that stays on your infrastructure. Cases, runs, CI ingest, and requirements under AGPL-3.0."
+    />
+    <link rel="icon" href="assets/vulyk-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.bunny.net" />
+    <link
+      href="https://fonts.bunny.net/css?family=fraunces:500,600,700|source-sans-3:400,500,600"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="brand-link" href="./" aria-label="Vulyk home">
+        <img
+          class="brand-mark"
+          src="assets/vulyk-mark.svg"
+          width="36"
+          height="36"
+          alt=""
+        />
+        <span class="brand-word">Vulyk</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="https://github.com/Ihor-Meat-Proxy/Vulyk">GitHub</a>
+        <a href="https://github.com/Ihor-Meat-Proxy/Vulyk/blob/main/docs/guides/first-run-setup.md"
+          >Docs</a
+        >
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-brand">
+        <div class="hero-atmosphere" aria-hidden="true">
+          <div class="hero-grid"></div>
+          <div class="hero-glow"></div>
+          <svg class="hero-comb" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <pattern
+                id="hex"
+                width="56"
+                height="48"
+                patternUnits="userSpaceOnUse"
+                patternTransform="scale(1.4)"
+              >
+                <path
+                  d="M28 2 L50 14 L50 38 L28 50 L6 38 L6 14 Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1"
+                />
+              </pattern>
+            </defs>
+            <rect width="800" height="600" fill="url(#hex)" />
+          </svg>
+        </div>
+
+        <div class="hero-copy">
+          <p id="hero-brand" class="hero-brand">Vulyk</p>
+          <h1 class="hero-title">Test management that stays in your hive.</h1>
+          <p class="hero-lede">
+            Self-hosted cases, plans, runs, and CI results — under your keys,
+            your Postgres, your network.
+          </p>
+          <div class="hero-cta">
+            <a
+              class="btn primary"
+              href="https://github.com/Ihor-Meat-Proxy/Vulyk#quick-start"
+              >Install with Compose</a
+            >
+            <a
+              class="btn ghost"
+              href="https://github.com/Ihor-Meat-Proxy/Vulyk/blob/main/docs/guides/production-hosting.md"
+              >Production hosting</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="promise" aria-labelledby="promise-title">
+        <h2 id="promise-title">One stack. Your control plane.</h2>
+        <p>
+          Vulyk is AGPL open source for teams who will not ship QA data to a
+          vendor cloud. Run Docker Compose or Helm, keep backups off-box, and
+          wire your own SSO.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <span class="brand-word">Vulyk</span>
+        ·
+        <a href="https://github.com/Ihor-Meat-Proxy/Vulyk">Source</a>
+        ·
+        <a href="https://github.com/Ihor-Meat-Proxy/Vulyk/blob/main/LICENSE"
+          >AGPL-3.0</a
+        >
+      </p>
+    </footer>
+  </body>
+</html>
