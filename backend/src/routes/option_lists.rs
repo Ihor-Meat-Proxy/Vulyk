@@ -39,7 +39,11 @@ pub fn router() -> Router<AppState> {
     get,
     path = "/api/v1/admin/lists",
     tag = "option_lists",
-    responses((status = 200, body = [OptionList])),
+    responses(
+        (status = 200, body = [OptionList]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_lists(
@@ -54,7 +58,13 @@ pub async fn list_lists(
     path = "/api/v1/admin/lists",
     tag = "option_lists",
     request_body = CreateOptionList,
-    responses((status = 200, body = OptionListDetail)),
+    responses(
+        (status = 200, body = OptionListDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 409, description = "Option list key already exists")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_list(
@@ -70,7 +80,12 @@ pub async fn create_list(
     path = "/api/v1/admin/lists/{id}",
     tag = "option_lists",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = OptionListDetail)),
+    responses(
+        (status = 200, body = OptionListDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_list(
@@ -87,7 +102,13 @@ pub async fn get_list(
     tag = "option_lists",
     params(("id" = Uuid, Path)),
     request_body = UpdateOptionList,
-    responses((status = 200, body = OptionList)),
+    responses(
+        (status = 200, body = OptionList),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_list(
@@ -104,7 +125,12 @@ pub async fn update_list(
     path = "/api/v1/admin/lists/{id}",
     tag = "option_lists",
     params(("id" = Uuid, Path)),
-    responses((status = 200, description = "deleted or deactivated")),
+    responses(
+        (status = 200, description = "deleted or deactivated"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_list(
@@ -122,7 +148,13 @@ pub async fn delete_list(
     tag = "option_lists",
     params(("id" = Uuid, Path)),
     request_body = CreateOptionListItem,
-    responses((status = 200, body = OptionListItem)),
+    responses(
+        (status = 200, body = OptionListItem),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Option list not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_item(
@@ -140,7 +172,13 @@ pub async fn create_item(
     tag = "option_lists",
     params(("id" = Uuid, Path), ("item_id" = Uuid, Path)),
     request_body = UpdateOptionListItem,
-    responses((status = 200, body = OptionListItem)),
+    responses(
+        (status = 200, body = OptionListItem),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_item(
@@ -159,7 +197,12 @@ pub async fn update_item(
     path = "/api/v1/admin/lists/{id}/items/{item_id}",
     tag = "option_lists",
     params(("id" = Uuid, Path), ("item_id" = Uuid, Path)),
-    responses((status = 200, description = "deleted or deprecated")),
+    responses(
+        (status = 200, description = "deleted or deprecated"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_item(
@@ -177,7 +220,13 @@ pub async fn delete_item(
     tag = "option_lists",
     params(("id" = Uuid, Path)),
     request_body = ReorderOptionListItems,
-    responses((status = 200, body = [OptionListItem])),
+    responses(
+        (status = 200, body = [OptionListItem]),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Option list not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn reorder_items(
