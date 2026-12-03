@@ -327,7 +327,6 @@ export function Login() {
               value={mfaCode}
               onChange={(e) => setMfaCode(e.target.value)}
               required
-              autoFocus
               spellCheck={false}
               {...testIdProps(TestIds.loginMfaCodeInput)}
             />
