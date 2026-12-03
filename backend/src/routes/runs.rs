@@ -498,7 +498,12 @@ pub async fn update_run(
     path = "/api/v1/projects/{project_id}/runs/{run_id}/trigger",
     tag = "runs",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 200, description = "Triggered", body = TestRun)),
+    responses(
+        (status = 200, description = "Triggered", body = TestRun),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn trigger_run(
@@ -668,7 +673,12 @@ pub async fn delete_run(
         ("limit" = Option<i64>, Query, description = "Page size (default 50, max 500)"),
         ("offset" = Option<i64>, Query)
     ),
-    responses((status = 200, description = "Run items", body = Page<RunItemView>)),
+    responses(
+        (status = 200, description = "Run items", body = Page<RunItemView>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_run_items(
@@ -715,7 +725,12 @@ async fn load_item(pool: &sqlx::PgPool, run_id: Uuid, item_id: Uuid) -> AppResul
         ("run_id" = String, Path, description = "Run UUID, display_id, or slug"),
         ("item_id" = Uuid, Path)
     ),
-    responses((status = 200, description = "Execution view", body = RunItemExecution)),
+    responses(
+        (status = 200, description = "Execution view", body = RunItemExecution),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run or item not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_run_item(
@@ -796,7 +811,12 @@ pub async fn get_run_item(
         ("run_id" = String, Path, description = "Run UUID, display_id, or slug"),
         ("item_id" = Uuid, Path)
     ),
-    responses((status = 200, description = "Per-case result history timeline", body = [TestResultHistoryItem])),
+    responses(
+        (status = 200, description = "Per-case result history timeline", body = [TestResultHistoryItem]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run or item not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_run_item_results(
@@ -833,7 +853,12 @@ pub struct RunHistoryQuery {
         ("run_id" = String, Path, description = "Run UUID, display_id, or slug"),
         ("case_id" = Option<Uuid>, Query)
     ),
-    responses((status = 200, description = "Run-level result history", body = [TestResultHistoryItem])),
+    responses(
+        (status = 200, description = "Run-level result history", body = [TestResultHistoryItem]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_run_results_history_endpoint(
@@ -866,7 +891,13 @@ pub async fn list_run_results_history_endpoint(
         ("item_id" = Uuid, Path)
     ),
     request_body = UpdateRunItem,
-    responses((status = 200, description = "Updated item", body = RunItemView)),
+    responses(
+        (status = 200, description = "Updated item", body = RunItemView),
+        (status = 400, description = "Invalid status"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run or item not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_run_item(
@@ -982,7 +1013,12 @@ impl ListResultsQuery {
         ("offset" = Option<i64>, Query),
         ("configuration_id" = Option<Uuid>, Query, description = "Filter by run matrix cell")
     ),
-    responses((status = 200, description = "Results", body = Page<TestResult>)),
+    responses(
+        (status = 200, description = "Results", body = Page<TestResult>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_results(
@@ -1036,7 +1072,13 @@ pub async fn list_results(
     tag = "runs",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = BulkIngestResults,
-    responses((status = 200, description = "Ingested results", body = [TestResult])),
+    responses(
+        (status = 200, description = "Ingested results", body = [TestResult]),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn ingest_results(
@@ -1161,7 +1203,13 @@ pub async fn ingest_results(
     tag = "runs",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = CreateResult,
-    responses((status = 200, description = "Manual execution result", body = TestResultDetail)),
+    responses(
+        (status = 200, description = "Manual execution result", body = TestResultDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_result(
@@ -1397,7 +1445,12 @@ pub async fn create_result(
     path = "/api/v1/runs/{id}",
     tag = "runs",
     params(("id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 200, body = TestRun)),
+    responses(
+        (status = 200, body = TestRun),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_run_by_id(
@@ -1430,7 +1483,13 @@ pub async fn get_run_by_id(
     tag = "runs",
     request_body = UpdateRun,
     params(("id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 200, body = TestRun)),
+    responses(
+        (status = 200, body = TestRun),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_run_by_id(
@@ -1511,7 +1570,12 @@ pub async fn update_run_by_id(
     path = "/api/v1/runs/{id}",
     tag = "runs",
     params(("id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_run_by_id(
@@ -1553,7 +1617,12 @@ pub async fn delete_run_by_id(
         ("limit" = Option<i64>, Query, description = "Page size (default 50, max 500)"),
         ("offset" = Option<i64>, Query)
     ),
-    responses((status = 200, body = Page<TestResult>)),
+    responses(
+        (status = 200, body = Page<TestResult>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_results_by_id(
