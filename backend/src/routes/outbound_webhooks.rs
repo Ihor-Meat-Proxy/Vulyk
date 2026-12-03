@@ -70,7 +70,12 @@ async fn validate_webhook_url(state: &AppState, url: &str) -> AppResult<()> {
     path = "/api/v1/projects/{project_id}/outbound-webhooks",
     tag = "outbound-webhooks",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = [OutboundWebhookEndpointPublic])),
+    responses(
+        (status = 200, body = [OutboundWebhookEndpointPublic]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_endpoints(
@@ -109,7 +114,13 @@ pub async fn list_endpoints(
     tag = "outbound-webhooks",
     params(("project_id" = Uuid, Path)),
     request_body = CreateOutboundWebhook,
-    responses((status = 200, body = CreateOutboundWebhookResponse)),
+    responses(
+        (status = 200, body = CreateOutboundWebhookResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_endpoint(
@@ -166,7 +177,12 @@ pub async fn create_endpoint(
     path = "/api/v1/projects/{project_id}/outbound-webhooks/{id}",
     tag = "outbound-webhooks",
     params(("project_id" = Uuid, Path), ("id" = Uuid, Path)),
-    responses((status = 200, body = OutboundWebhookEndpointPublic)),
+    responses(
+        (status = 200, body = OutboundWebhookEndpointPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_endpoint(
@@ -192,7 +208,13 @@ pub async fn get_endpoint(
     tag = "outbound-webhooks",
     params(("project_id" = Uuid, Path), ("id" = Uuid, Path)),
     request_body = UpdateOutboundWebhook,
-    responses((status = 200, body = CreateOutboundWebhookResponse)),
+    responses(
+        (status = 200, body = CreateOutboundWebhookResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_endpoint(
@@ -273,7 +295,12 @@ pub async fn update_endpoint(
     path = "/api/v1/projects/{project_id}/outbound-webhooks/{id}",
     tag = "outbound-webhooks",
     params(("project_id" = Uuid, Path), ("id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_endpoint(
@@ -323,7 +350,12 @@ fn default_limit() -> i64 {
         ("limit" = i64, Query),
         ("offset" = i64, Query),
     ),
-    responses((status = 200, body = Page<OutboundWebhookDeliveryPublic>)),
+    responses(
+        (status = 200, body = Page<OutboundWebhookDeliveryPublic>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Endpoint not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_deliveries(
@@ -381,7 +413,12 @@ pub async fn list_deliveries(
     path = "/api/v1/projects/{project_id}/outbound-webhooks/deliveries/{delivery_id}/redeliver",
     tag = "outbound-webhooks",
     params(("project_id" = Uuid, Path), ("delivery_id" = Uuid, Path)),
-    responses((status = 200, body = OutboundWebhookDeliveryPublic)),
+    responses(
+        (status = 200, body = OutboundWebhookDeliveryPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Delivery not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn redeliver_delivery(
@@ -416,7 +453,12 @@ pub async fn redeliver_delivery(
     path = "/api/v1/projects/{project_id}/outbound-webhooks/{id}/test",
     tag = "outbound-webhooks",
     params(("project_id" = Uuid, Path), ("id" = Uuid, Path)),
-    responses((status = 200, body = OutboundWebhookDeliveryPublic)),
+    responses(
+        (status = 200, body = OutboundWebhookDeliveryPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn test_endpoint(
