@@ -26,7 +26,11 @@ pub fn router() -> Router<AppState> {
     get,
     path = "/api/v1/admin/integrations",
     tag = "admin",
-    responses((status = 200, description = "Integration settings placeholders", body = [IntegrationSetting])),
+    responses(
+        (status = 200, description = "Integration settings placeholders", body = [IntegrationSetting]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_integrations(
@@ -48,7 +52,12 @@ pub async fn list_integrations(
     path = "/api/v1/admin/integrations",
     tag = "admin",
     request_body = UpsertIntegrationSetting,
-    responses((status = 200, description = "Created integration setting", body = IntegrationSetting)),
+    responses(
+        (status = 200, description = "Created integration setting", body = IntegrationSetting),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_integration(
@@ -87,7 +96,12 @@ pub async fn create_integration(
     path = "/api/v1/admin/integrations/{id}",
     tag = "admin",
     params(("id" = Uuid, Path, description = "Integration setting id")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_integration(

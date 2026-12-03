@@ -43,7 +43,11 @@ pub struct RoleMatrixResponse {
     get,
     path = "/api/v1/admin/settings",
     tag = "admin",
-    responses((status = 200, description = "Instance settings", body = InstanceSettings)),
+    responses(
+        (status = 200, description = "Instance settings", body = InstanceSettings),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_settings(
@@ -58,7 +62,12 @@ pub async fn get_settings(
     path = "/api/v1/admin/settings",
     tag = "admin",
     request_body = UpdateInstanceSettings,
-    responses((status = 200, description = "Updated settings", body = InstanceSettings)),
+    responses(
+        (status = 200, description = "Updated settings", body = InstanceSettings),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn put_settings(
