@@ -4938,6 +4938,142 @@ async fn authenticated_resource_crud_credits_round_two() {
         "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
         404,
     );
+
+    // Case sub-route 4xx docs (similar/versions/results/bulk/custom-fields).
+    let case_sub = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/cases"),
+                &token,
+                Some(serde_json::json!({
+                    "title": format!("R2 Case Sub {suffix}")
+                })),
+            ))
+            .await
+            .expect("create case for sub-route 4xx"),
+    )
+    .await;
+    let case_sub_id = case_sub["case"]["id"]
+        .as_str()
+        .expect("case id")
+        .to_string();
+    let ghost_case_sub = uuid::Uuid::new_v4();
+    let ghost_field = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{case_sub_id}/similar"),
+            "GET /api/v1/projects/{project_id}/cases/{case_id}/similar",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{case_sub_id}/versions"),
+            "GET /api/v1/projects/{project_id}/cases/{case_id}/versions",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{case_sub_id}/versions/1"),
+            "GET /api/v1/projects/{project_id}/cases/{case_id}/versions/{version}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{case_sub_id}/results"),
+            "GET /api/v1/projects/{project_id}/cases/{case_id}/results",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/cases/{case_sub_id}/results"),
+            "GET /api/v1/cases/{case_id}/results",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/cases/bulk"),
+            "POST /api/v1/projects/{project_id}/cases/bulk",
+            Some(serde_json::json!({
+                "action": "delete",
+                "case_ids": [case_sub_id]
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/cases/{case_sub_id}/custom-fields"),
+            "POST /api/v1/projects/{project_id}/cases/{case_id}/custom-fields",
+            Some(serde_json::json!([{
+                "field_id": ghost_field,
+                "value": "x"
+            }])),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("case sub-route op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_project = uuid::Uuid::new_v4();
+    let bulk_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/cases/bulk"),
+            &token,
+            Some(serde_json::json!({
+                "action": "delete",
+                "case_ids": [case_sub_id]
+            })),
+        ))
+        .await
+        .expect("bulk cases missing project");
+    assert_eq!(bulk_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/cases/bulk", 404);
+
+    let cf_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/cases/{ghost_case_sub}/custom-fields"),
+            &token,
+            Some(serde_json::json!([{
+                "field_id": ghost_field,
+                "value": "x"
+            }])),
+        ))
+        .await
+        .expect("set custom fields missing case");
+    assert_eq!(cf_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/cases/{case_id}/custom-fields",
+        404,
+    );
+
+    let cf_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/cases/{case_sub_id}/custom-fields"),
+            &token,
+            Some(serde_json::json!([{
+                "field_id": ghost_field,
+                "value": "x"
+            }])),
+        ))
+        .await
+        .expect("set custom fields unknown field");
+    assert_eq!(cf_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "POST /api/v1/projects/{project_id}/cases/{case_id}/custom-fields",
+        400,
+    );
 }
 
 #[tokio::test]
