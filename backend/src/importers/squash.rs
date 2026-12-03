@@ -25,8 +25,8 @@ impl Importer for SquashImporter {
 
     async fn preview(&self, input: ImportInput) -> AppResult<ImportPreview> {
         let cases = match input.format.as_str() {
-            "json" => parse_json(&input.content, &input.field_mapping)?,
-            "xml" => parse_xml_as_cases(&input.content)?,
+            "json" => parse_json(input.text()?, &input.field_mapping)?,
+            "xml" => parse_xml_as_cases(input.text()?)?,
             other => {
                 return Err(AppError::BadRequest(format!(
                     "squash unsupported format: {other}"
@@ -164,7 +164,8 @@ mod tests {
         let preview = SquashImporter
             .preview(ImportInput {
                 format: "json".into(),
-                content: content.into(),
+                bytes: content.as_bytes().to_vec(),
+                filename: None,
                 field_mapping: FieldMapping::default(),
                 options: json!({}),
             })

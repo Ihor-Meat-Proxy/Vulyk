@@ -5,6 +5,7 @@ Pluggable `Importer` trait (`backend/src/importers`) with a static registry.
 | Id | Name | Formats |
 |----|------|---------|
 | `csv` | Generic CSV | csv |
+| `gherkin` | Gherkin / Cucumber feature | feature, gherkin |
 | `xray` | Jira Xray | json, csv |
 | `zephyr` | Zephyr Scale / Squad | json |
 | `squash` | Squash TM | json, xml |
@@ -13,6 +14,8 @@ Pluggable `Importer` trait (`backend/src/importers`) with a static registry.
 | `qase` | Qase | json |
 | `qtest` | qTest | json |
 | `kiwi` | Kiwi TCMS | json |
+
+`GET /api/v1/importers` also returns `accepted_extensions`, `max_bytes` (32 MiB), `multi_file`, and optional `sample_url`. Preview/import accept **JSON** (paste / CLI) or **`multipart/form-data`** (`file` plus `importer_id`).
 
 ## Field mapping
 
@@ -25,7 +28,7 @@ Clients send a `field_mapping` object (`title`, `key`, `description`, `precondit
 3. `POST /api/v1/projects/{id}/imports` with `dry_run: true` — same as preview  
 4. `POST /api/v1/projects/{id}/imports` with `dry_run: false` — persist suites/cases/steps  
 
-UI: **Import** page (`/import`) — choose importer, paste content, edit mapping, preview, then import.
+UI: **Import** page (`/import`) — choose importer, paste text or upload a file (multipart), edit mapping, preview, then import.
 
 ## Fixtures
 

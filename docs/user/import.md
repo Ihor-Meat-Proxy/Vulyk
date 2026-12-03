@@ -1,12 +1,13 @@
 # Import
 
-Bring cases into a Vulyk project from other test tools or a generic CSV file. Open **Import** at `/import`. You need the **import cases** permission (project Admin or Test Architect).
+Bring cases into a Vulyk project from other test tools or a generic CSV / Gherkin file. Open **Import** at `/import`. You need the **import cases** permission (project Admin or Test Architect).
 
 ## Supported importers
 
 | Id | Name | Formats |
 |----|------|---------|
 | `csv` | Generic CSV | csv |
+| `gherkin` | Gherkin / Cucumber feature | feature, gherkin |
 | `xray` | Jira Xray | json, csv |
 | `zephyr` | Zephyr Scale / Squad | json |
 | `squash` | Squash TM | json, xml |
@@ -16,15 +17,19 @@ Bring cases into a Vulyk project from other test tools or a generic CSV file. Op
 | `qtest` | qTest | json |
 | `kiwi` | Kiwi TCMS | json |
 
-The Import page loads this registry from the API (`GET /api/v1/importers`) and shows only adapters your server exposes.
+The Import page loads this registry from the API (`GET /api/v1/importers`) and shows only adapters your server exposes. Each descriptor includes `accepted_extensions`, `max_bytes` (32 MiB soft ceiling, shared with large CI ingest bodies), and `multi_file` when zip / multi-file upload is supported.
+
+Native spreadsheet / XML parsers for Squash, TestRail, Zephyr, Xray, TestLink, qTest, and Qase are landing in follow-up work; today those ids still accept the formats listed above.
 
 ## How import works
 
-1. Choose the **importer** and **format**.
-2. Paste or upload the file **content**.
+1. Choose the **importer** and **format** (format can be omitted on multipart upload when the filename or file bytes identify it).
+2. Provide the file via **multipart upload** (`file` field) or paste UTF-8 **JSON** body content (scripts / CLI). Binary workbooks must use multipart — they are not UTF-8 text.
 3. Review the **field mapping** (`title`, `key`, `description`, `precondition`, `priority`, `status`, `suite`, `steps`). Defaults come from the importer; edit them to match your export columns or keys.
-4. Click **Preview** (dry-run). The API parses and maps without writing. Review the preview list (first rows), total count, and any warnings.
-5. When the mapping looks correct, run the real import. Vulyk creates folders/suites, cases, and steps as needed.
+4. Call **Preview** (`POST …/imports:preview`). The API parses and maps without writing. Review the preview list (first rows), total count, and any warnings.
+5. When the mapping looks correct, run the real import (`POST …/imports`). Vulyk creates folders/suites, cases, and steps as needed.
+
+Limits: uploads over **32 MiB**, pathological ZIP/XLSX archives, more than **20 000** cases, or cells longer than **32 767** characters are rejected (413 / 400). Wrong `Content-Type` or extension/content mismatches return **415**.
 
 Imported case **keys** are allocated from the project counter (`PREFIX-N`). Original vendor IDs are stored as `external_key` when provided.
 

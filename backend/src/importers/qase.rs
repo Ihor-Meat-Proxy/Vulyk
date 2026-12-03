@@ -24,7 +24,7 @@ impl Importer for QaseImporter {
     }
 
     async fn preview(&self, input: ImportInput) -> AppResult<ImportPreview> {
-        let cases = parse_json(&input.content, &input.field_mapping)?;
+        let cases = parse_json(input.text()?, &input.field_mapping)?;
         Ok(ImportPreview {
             importer_id: self.id().into(),
             format: "json".into(),
@@ -125,7 +125,8 @@ mod tests {
         let preview = QaseImporter
             .preview(ImportInput {
                 format: "json".into(),
-                content: content.into(),
+                bytes: content.as_bytes().to_vec(),
+                filename: None,
                 field_mapping: FieldMapping::default(),
                 options: serde_json::json!({}),
             })

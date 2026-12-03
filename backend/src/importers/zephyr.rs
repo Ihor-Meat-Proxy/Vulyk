@@ -25,7 +25,7 @@ impl Importer for ZephyrImporter {
     }
 
     async fn preview(&self, input: ImportInput) -> AppResult<ImportPreview> {
-        let cases = parse_json(&input.content, &input.field_mapping)?;
+        let cases = parse_json(input.text()?, &input.field_mapping)?;
         Ok(ImportPreview {
             importer_id: self.id().into(),
             format: input.format,
@@ -119,7 +119,8 @@ mod tests {
         let preview = ZephyrImporter
             .preview(ImportInput {
                 format: "json".into(),
-                content: content.into(),
+                bytes: content.as_bytes().to_vec(),
+                filename: None,
                 field_mapping: default_mapping_for("zephyr"),
                 options: serde_json::json!({}),
             })

@@ -23,7 +23,7 @@ impl Importer for TestLinkImporter {
     }
 
     async fn preview(&self, input: ImportInput) -> AppResult<ImportPreview> {
-        let cases = parse_xml(&input.content)?;
+        let cases = parse_xml(input.text()?)?;
         Ok(ImportPreview {
             importer_id: self.id().into(),
             format: "xml".into(),
@@ -122,7 +122,8 @@ mod tests {
         let preview = TestLinkImporter
             .preview(ImportInput {
                 format: "xml".into(),
-                content: content.into(),
+                bytes: content.as_bytes().to_vec(),
+                filename: None,
                 field_mapping: FieldMapping::default(),
                 options: json!({}),
             })

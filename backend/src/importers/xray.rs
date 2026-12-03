@@ -25,7 +25,7 @@ impl Importer for XrayImporter {
 
     async fn preview(&self, input: ImportInput) -> AppResult<ImportPreview> {
         let cases = match input.format.as_str() {
-            "json" => parse_json(&input.content, &input.field_mapping)?,
+            "json" => parse_json(input.text()?, &input.field_mapping)?,
             "csv" => {
                 let mut mapping = input.field_mapping.clone();
                 if mapping.title == "title" {
@@ -36,7 +36,8 @@ impl Importer for XrayImporter {
                 super::csv_generic::GenericCsvImporter
                     .preview(ImportInput {
                         format: "csv".into(),
-                        content: input.content.clone(),
+                        bytes: input.bytes.clone(),
+                        filename: input.filename.clone(),
                         field_mapping: mapping.clone(),
                         options: input.options.clone(),
                     })
@@ -149,7 +150,8 @@ mod tests {
         let preview = XrayImporter
             .preview(ImportInput {
                 format: "json".into(),
-                content: content.into(),
+                bytes: content.as_bytes().to_vec(),
+                filename: None,
                 field_mapping: default_mapping_for("xray"),
                 options: serde_json::json!({}),
             })

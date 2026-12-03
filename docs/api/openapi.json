@@ -9656,10 +9656,16 @@
           }
         ],
         "requestBody": {
+          "description": "JSON paste body or multipart file upload. Set `dry_run` to preview without writing.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ImportRunRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportMultipartRequest"
               }
             }
           },
@@ -9680,6 +9686,15 @@
           },
           "404": {
             "$ref": "#/components/responses/ProblemNotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/ProblemPayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/ProblemUnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ProblemUnprocessableEntity"
           }
         },
         "security": [
@@ -9709,10 +9724,16 @@
           }
         ],
         "requestBody": {
+          "description": "JSON paste body or multipart file upload (`importer_id`, optional `format`, `file`, optional JSON `field_mapping` / `options`).",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ImportPreviewRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportMultipartRequest"
               }
             }
           },
@@ -9740,6 +9761,15 @@
           },
           "404": {
             "$ref": "#/components/responses/ProblemNotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/ProblemPayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/ProblemUnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ProblemUnprocessableEntity"
           }
         },
         "security": [
@@ -25090,6 +25120,52 @@
           }
         }
       },
+      "ImportMultipartRequest": {
+        "type": "object",
+        "description": "Multipart field shape documented in OpenAPI (actual parsing uses `multipart/form-data`).",
+        "required": [
+          "importer_id",
+          "file"
+        ],
+        "properties": {
+          "dry_run": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Import only; ignored on preview."
+          },
+          "field_mapping": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "JSON object as a form field (optional)."
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Upload body."
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional when the filename / magic bytes identify the format."
+          },
+          "importer_id": {
+            "type": "string"
+          },
+          "options": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "JSON object as a form field (optional)."
+          }
+        }
+      },
       "ImportPreview": {
         "type": "object",
         "required": [
@@ -25131,19 +25207,29 @@
         "type": "object",
         "required": [
           "importer_id",
-          "format",
           "content"
         ],
         "properties": {
           "content": {
             "type": "string",
-            "description": "Raw file contents (UTF-8 text or base64 for binary — Phase 1 expects UTF-8)."
+            "description": "Raw file contents as UTF-8 text (JSON/CLI paste path). Binary uploads use multipart."
           },
           "field_mapping": {
             "$ref": "#/components/schemas/FieldMapping"
           },
+          "filename": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional original filename (helps format detection / extension checks)."
+          },
           "format": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Format id (csv, xml, json, …). Optional when `filename` allows detection."
           },
           "importer_id": {
             "type": "string"
@@ -25196,7 +25282,6 @@
         "type": "object",
         "required": [
           "importer_id",
-          "format",
           "content"
         ],
         "properties": {
@@ -25210,8 +25295,17 @@
           "field_mapping": {
             "$ref": "#/components/schemas/FieldMapping"
           },
+          "filename": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "format": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "importer_id": {
             "type": "string"
@@ -25241,14 +25335,39 @@
         "required": [
           "id",
           "name",
-          "supported_formats"
+          "supported_formats",
+          "max_bytes"
         ],
         "properties": {
+          "accepted_extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Filename extensions the file picker should accept (no leading dot)."
+          },
           "id": {
             "type": "string"
           },
+          "max_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Max upload size in bytes (shared soft ceiling with large ingest bodies).",
+            "minimum": 0
+          },
+          "multi_file": {
+            "type": "boolean",
+            "description": "True when the importer accepts multiple files or a zip of files."
+          },
           "name": {
             "type": "string"
+          },
+          "sample_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional sample / template URL for operators."
           },
           "supported_formats": {
             "type": "array",
@@ -34452,6 +34571,27 @@
           }
         }
       },
+      "ProblemPayloadTooLarge": {
+        "description": "Payload too large (RFC 9457 problem+json)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "code": "payload_too_large",
+              "detail": "payload too large: body exceeds limit",
+              "error": {
+                "code": "payload_too_large",
+                "message": "payload too large: body exceeds limit"
+              },
+              "status": 413,
+              "title": "Payload Too Large",
+              "type": "urn:vulyk:api:problem:payload_too_large"
+            }
+          }
+        }
+      },
       "ProblemTooManyRequests": {
         "description": "Too many requests (RFC 9457 problem+json)",
         "content": {
@@ -34490,6 +34630,48 @@
               "status": 401,
               "title": "Unauthorized",
               "type": "urn:vulyk:api:problem:unauthorized"
+            }
+          }
+        }
+      },
+      "ProblemUnprocessableEntity": {
+        "description": "Unprocessable entity (RFC 9457 problem+json)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "code": "unprocessable_entity",
+              "detail": "unprocessable entity: invalid field values",
+              "error": {
+                "code": "unprocessable_entity",
+                "message": "unprocessable entity: invalid field values"
+              },
+              "status": 422,
+              "title": "Unprocessable Entity",
+              "type": "urn:vulyk:api:problem:unprocessable_entity"
+            }
+          }
+        }
+      },
+      "ProblemUnsupportedMediaType": {
+        "description": "Unsupported media type (RFC 9457 problem+json)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            },
+            "example": {
+              "code": "unsupported_media_type",
+              "detail": "unsupported media type: unexpected content type",
+              "error": {
+                "code": "unsupported_media_type",
+                "message": "unsupported media type: unexpected content type"
+              },
+              "status": 415,
+              "title": "Unsupported Media Type",
+              "type": "urn:vulyk:api:problem:unsupported_media_type"
             }
           }
         }

@@ -29,7 +29,8 @@ impl Importer for TestRailImporter {
                 super::csv_generic::GenericCsvImporter
                     .preview(ImportInput {
                         format: "csv".into(),
-                        content: input.content.clone(),
+                        bytes: input.bytes.clone(),
+                        filename: input.filename.clone(),
                         field_mapping: input.field_mapping.clone(),
                         options: input.options.clone(),
                     })
@@ -37,11 +38,8 @@ impl Importer for TestRailImporter {
                     .cases,
                 Vec::new(),
             ),
-            "json" | "api" => (
-                parse_json(&input.content, &input.field_mapping)?,
-                Vec::new(),
-            ),
-            "xml" => (parse_xml(&input.content)?, Vec::new()),
+            "json" | "api" => (parse_json(input.text()?, &input.field_mapping)?, Vec::new()),
+            "xml" => (parse_xml(input.text()?)?, Vec::new()),
             other => {
                 return Err(AppError::BadRequest(format!(
                     "testrail unsupported format: {other}"
@@ -179,7 +177,8 @@ mod tests {
         let preview = TestRailImporter
             .preview(ImportInput {
                 format: "json".into(),
-                content: json.into(),
+                bytes: json.as_bytes().to_vec(),
+                filename: None,
                 field_mapping: default_mapping_for("testrail"),
                 options: json!({}),
             })
@@ -191,7 +190,8 @@ mod tests {
         let preview = TestRailImporter
             .preview(ImportInput {
                 format: "csv".into(),
-                content: csv.into(),
+                bytes: csv.as_bytes().to_vec(),
+                filename: None,
                 field_mapping: default_mapping_for("testrail"),
                 options: json!({}),
             })
