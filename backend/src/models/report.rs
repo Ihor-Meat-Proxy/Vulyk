@@ -3,6 +3,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
+use super::result_attempt::ResultAttemptDetail;
+
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct StatusCounts {
     pub total: i64,
@@ -185,6 +187,13 @@ pub struct RunResultAttachment {
     pub filename: String,
     pub content_type: String,
     pub size_bytes: i64,
+    /// Typed kind: screenshot | video | trace | log | other (#316).
+    #[serde(default = "default_attachment_kind")]
+    pub kind: String,
+}
+
+fn default_attachment_kind() -> String {
+    "other".into()
 }
 
 /// One case row in a run report (paginated).
@@ -246,6 +255,9 @@ pub struct RunCaseResultExpand {
     pub result_id: Option<Uuid>,
     pub steps: Vec<RunResultStepRow>,
     pub comment_history: Vec<RunResultCommentEntry>,
+    /// In-run attempts ordered by index (#316). Empty when no result row exists.
+    #[serde(default)]
+    pub attempts: Vec<ResultAttemptDetail>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
