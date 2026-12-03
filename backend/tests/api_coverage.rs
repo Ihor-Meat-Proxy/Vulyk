@@ -3451,6 +3451,138 @@ async fn authenticated_resource_crud_credits_round_two() {
         "POST /api/v1/projects/{project_id}/requirements:unlink",
         404,
     );
+
+    // Requirement-folder + case-requirements route 4xx docs.
+    let folder = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/requirement-folders"),
+                &token,
+                Some(serde_json::json!({ "name": format!("R2 RF {suffix}") })),
+            ))
+            .await
+            .expect("create requirement folder for 4xx credits"),
+    )
+    .await;
+    let folder_id = folder["id"].as_str().expect("folder id").to_string();
+    // Permission check runs before case lookup, so any case id credits 403.
+    let case_for_req_id = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/requirement-folders"),
+            "GET /api/v1/projects/{project_id}/requirement-folders",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/requirement-folders/{folder_id}"),
+            "GET /api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/requirement-folders"),
+            "POST /api/v1/projects/{project_id}/requirement-folders",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/requirement-folders/{folder_id}"),
+            "PUT /api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/requirement-folders/{folder_id}"),
+            "DELETE /api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{case_for_req_id}/requirements"),
+            "GET /api/v1/projects/{project_id}/cases/{case_id}/requirements",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("requirement-folder op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_folder = uuid::Uuid::new_v4();
+    let missing_project = uuid::Uuid::new_v4();
+    let create_folder_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/requirement-folders"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create requirement folder missing project");
+    assert_eq!(create_folder_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/requirement-folders",
+        404,
+    );
+
+    let put_folder_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/requirement-folders/{missing_folder}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing requirement folder");
+    assert_eq!(put_folder_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+        404,
+    );
+
+    let del_folder_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/requirement-folders/{missing_folder}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing requirement folder");
+    assert_eq!(del_folder_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+        404,
+    );
+
+    let del_folder_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!(
+                "/api/v1/projects/{project_id}/requirement-folders/{folder_id}?on_nonempty=nope"
+            ),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete requirement folder bad policy");
+    assert_eq!(del_folder_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/requirement-folders/{folder_id}",
+        400,
+    );
 }
 
 #[tokio::test]
