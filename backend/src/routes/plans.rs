@@ -117,7 +117,12 @@ fn resolve_plan_bindings(cases: &[PlanCaseBinding], case_ids: &[Uuid]) -> Vec<Pl
     path = "/api/v1/projects/{project_id}/plans",
     tag = "plans",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, description = "Plans", body = [TestPlan])),
+    responses(
+        (status = 200, description = "Plans", body = [TestPlan]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_plans(
@@ -150,7 +155,13 @@ pub async fn list_plans(
     tag = "plans",
     params(("project_id" = Uuid, Path)),
     request_body = CreatePlan,
-    responses((status = 200, description = "Created", body = TestPlanDetail)),
+    responses(
+        (status = 200, description = "Created", body = TestPlanDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_plan(
@@ -200,7 +211,12 @@ pub async fn create_plan(
     path = "/api/v1/projects/{project_id}/plans/{plan_id}",
     tag = "plans",
     params(("project_id" = Uuid, Path), ("plan_id" = Uuid, Path)),
-    responses((status = 200, description = "Plan", body = TestPlanDetail)),
+    responses(
+        (status = 200, description = "Plan", body = TestPlanDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_plan(
@@ -234,7 +250,13 @@ pub async fn get_plan(
     tag = "plans",
     params(("project_id" = Uuid, Path), ("plan_id" = Uuid, Path)),
     request_body = UpdatePlan,
-    responses((status = 200, description = "Updated", body = TestPlanDetail)),
+    responses(
+        (status = 200, description = "Updated", body = TestPlanDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_plan(
@@ -298,7 +320,12 @@ pub async fn update_plan(
     path = "/api/v1/projects/{project_id}/plans/{plan_id}",
     tag = "plans",
     params(("project_id" = Uuid, Path), ("plan_id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_plan(
