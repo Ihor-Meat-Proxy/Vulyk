@@ -66,7 +66,11 @@ pub struct EntityQuery {
     get,
     path = "/api/v1/admin/custom-fields",
     tag = "custom_fields",
-    responses((status = 200, body = [CustomFieldDefinitionDetail])),
+    responses(
+        (status = 200, body = [CustomFieldDefinitionDetail]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn admin_list_fields(
@@ -81,7 +85,12 @@ pub async fn admin_list_fields(
     path = "/api/v1/admin/custom-fields",
     tag = "custom_fields",
     request_body = CreateCustomFieldDefinition,
-    responses((status = 200, body = CustomFieldDefinitionDetail)),
+    responses(
+        (status = 200, body = CustomFieldDefinitionDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn admin_create_field(
@@ -98,7 +107,12 @@ pub async fn admin_create_field(
     path = "/api/v1/admin/custom-fields/{field_id}",
     tag = "custom_fields",
     params(("field_id" = Uuid, Path)),
-    responses((status = 200, body = CustomFieldDefinitionDetail)),
+    responses(
+        (status = 200, body = CustomFieldDefinitionDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn admin_get_field(
@@ -124,7 +138,13 @@ pub struct UpdateFieldResponse {
     tag = "custom_fields",
     params(("field_id" = Uuid, Path)),
     request_body = UpdateCustomFieldDefinition,
-    responses((status = 200, body = UpdateFieldResponse)),
+    responses(
+        (status = 200, body = UpdateFieldResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn admin_update_field(
@@ -142,7 +162,12 @@ pub async fn admin_update_field(
     path = "/api/v1/admin/custom-fields/{field_id}",
     tag = "custom_fields",
     params(("field_id" = Uuid, Path)),
-    responses((status = 200, description = "deleted or deactivated")),
+    responses(
+        (status = 200, description = "deleted or deactivated"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn admin_delete_field(
