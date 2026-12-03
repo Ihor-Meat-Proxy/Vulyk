@@ -8731,47 +8731,44 @@ async fn authenticated_resource_crud_credits_round_three() {
             })
     };
 
-    let patch_pol_400 = {
-        // Need a real policy id for schedule validation after load.
-        let pol = read_json(
-            app.clone()
-                .oneshot(json_request(
-                    Method::POST,
-                    "/api/v1/admin/backups/policies",
-                    &token,
-                    Some(serde_json::json!({
-                        "destination_id": dest_id,
-                        "schedule": "manual_only"
-                    })),
-                ))
-                .await
-                .expect("create policy for 400"),
-        )
-        .await;
-        let pid = pol["id"].as_str().expect("policy id").to_string();
-        let resp = app
-            .clone()
+    // Need a real policy id for schedule validation after load.
+    let pol = read_json(
+        app.clone()
             .oneshot(json_request(
-                Method::PATCH,
-                format!("/api/v1/admin/backups/policies/{pid}"),
+                Method::POST,
+                "/api/v1/admin/backups/policies",
                 &token,
-                Some(serde_json::json!({ "schedule": "weekly" })),
+                Some(serde_json::json!({
+                    "destination_id": dest_id,
+                    "schedule": "manual_only"
+                })),
             ))
             .await
-            .expect("patch policy bad schedule");
-        assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
-        credit("PATCH /api/v1/admin/backups/policies/{id}", 400);
-        let _ = app
-            .clone()
-            .oneshot(json_request(
-                Method::DELETE,
-                format!("/api/v1/admin/backups/policies/{pid}"),
-                &token,
-                None,
-            ))
-            .await;
-    };
-    let _ = patch_pol_400;
+            .expect("create policy for 400"),
+    )
+    .await;
+    let pid = pol["id"].as_str().expect("policy id").to_string();
+    let patch_pol_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PATCH,
+            format!("/api/v1/admin/backups/policies/{pid}"),
+            &token,
+            Some(serde_json::json!({ "schedule": "weekly" })),
+        ))
+        .await
+        .expect("patch policy bad schedule");
+    assert_eq!(patch_pol_400.status(), StatusCode::BAD_REQUEST);
+    credit("PATCH /api/v1/admin/backups/policies/{id}", 400);
+    let _ = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/backups/policies/{pid}"),
+            &token,
+            None,
+        ))
+        .await;
 
     let run_400 = app
         .clone()
