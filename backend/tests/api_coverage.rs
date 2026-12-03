@@ -8441,6 +8441,461 @@ async fn authenticated_resource_crud_credits_round_three() {
         .expect("mfa disable");
     assert_eq!(disable.status(), StatusCode::NO_CONTENT);
     credit("POST /api/v1/auth/mfa/totp/disable", 204);
+
+    // Admin backups 4xx docs.
+    let member_token = {
+        let email = format!("r3-nonadmin-{suffix}@example.com");
+        let password = format!("NonAdmin-{suffix}-Aa1!");
+        let user_id: uuid::Uuid = sqlx::query_scalar(
+            r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
+               VALUES ($1, 'R3 NonAdmin', $2, FALSE) RETURNING id"#,
+        )
+        .bind(&email)
+        .bind(vulyk_api::auth::hash_password(&password).expect("hash"))
+        .fetch_one(&pool)
+        .await
+        .expect("insert non-admin");
+        vulyk_api::auth::issue_jwt(user_id, &email, false, "api-coverage-test-jwt-secret", 1)
+            .expect("issue non-admin JWT")
+    };
+    let ghost_dest = uuid::Uuid::new_v4();
+    let ghost_policy = uuid::Uuid::new_v4();
+    let ghost_run = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            "/api/v1/admin/backups/destinations".to_string(),
+            "GET /api/v1/admin/backups/destinations",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/backups/destinations".to_string(),
+            "POST /api/v1/admin/backups/destinations",
+            Some(serde_json::json!({
+                "name": "denied",
+                "kind": "local",
+                "config": { "path": "/tmp" }
+            })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/admin/backups/destinations/{ghost_dest}"),
+            "GET /api/v1/admin/backups/destinations/{id}",
+            None,
+        ),
+        (
+            Method::PATCH,
+            format!("/api/v1/admin/backups/destinations/{ghost_dest}"),
+            "PATCH /api/v1/admin/backups/destinations/{id}",
+            Some(serde_json::json!({ "name": "x" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/backups/destinations/{ghost_dest}"),
+            "DELETE /api/v1/admin/backups/destinations/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/admin/backups/destinations/{ghost_dest}/test"),
+            "POST /api/v1/admin/backups/destinations/{id}/test",
+            None,
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/backups/policies".to_string(),
+            "GET /api/v1/admin/backups/policies",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/backups/policies".to_string(),
+            "POST /api/v1/admin/backups/policies",
+            Some(serde_json::json!({
+                "destination_id": ghost_dest,
+                "schedule": "daily"
+            })),
+        ),
+        (
+            Method::PATCH,
+            format!("/api/v1/admin/backups/policies/{ghost_policy}"),
+            "PATCH /api/v1/admin/backups/policies/{id}",
+            Some(serde_json::json!({ "enabled": false })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/backups/policies/{ghost_policy}"),
+            "DELETE /api/v1/admin/backups/policies/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/backups/run".to_string(),
+            "POST /api/v1/admin/backups/run",
+            Some(serde_json::json!({
+                "destination_id": ghost_dest,
+                "pack_mode": "zip"
+            })),
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/backups/runs".to_string(),
+            "GET /api/v1/admin/backups/runs",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/admin/backups/runs/{ghost_run}"),
+            "GET /api/v1/admin/backups/runs/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/admin/backups/runs/{ghost_run}/download"),
+            "GET /api/v1/admin/backups/runs/{id}/download",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/backups/restore".to_string(),
+            "POST /api/v1/admin/backups/restore",
+            Some(serde_json::json!({ "dry_run": true })),
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/backups/restore/upload".to_string(),
+            "POST /api/v1/admin/backups/restore/upload",
+            None,
+        ),
+    ] {
+        let resp = if op == "POST /api/v1/admin/backups/restore/upload" {
+            app.clone()
+                .oneshot(
+                    Request::builder()
+                        .method(Method::POST)
+                        .uri("/api/v1/admin/backups/restore/upload?dry_run=true")
+                        .header(header::AUTHORIZATION, format!("Bearer {member_token}"))
+                        .header(header::CONTENT_TYPE, "application/octet-stream")
+                        .body(Body::from(vec![1u8, 2, 3]))
+                        .expect("upload forbidden request"),
+                )
+                .await
+                .expect("restore upload as non-admin")
+        } else {
+            app.clone()
+                .oneshot(json_request(method, path, &member_token, body))
+                .await
+                .expect("backup op as non-admin")
+        };
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_dest_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/backups/destinations",
+            &token,
+            Some(serde_json::json!({
+                "name": "bad",
+                "kind": "ftp",
+                "config": {}
+            })),
+        ))
+        .await
+        .expect("create dest bad kind");
+    assert_eq!(create_dest_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/backups/destinations", 400);
+
+    let get_dest_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/backups/destinations/{ghost_dest}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get missing dest");
+    assert_eq!(get_dest_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/admin/backups/destinations/{id}", 404);
+
+    let patch_dest_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PATCH,
+            format!("/api/v1/admin/backups/destinations/{ghost_dest}"),
+            &token,
+            Some(serde_json::json!({ "name": "x" })),
+        ))
+        .await
+        .expect("patch missing dest");
+    assert_eq!(patch_dest_404.status(), StatusCode::NOT_FOUND);
+    credit("PATCH /api/v1/admin/backups/destinations/{id}", 404);
+
+    let del_dest_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/backups/destinations/{ghost_dest}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing dest");
+    assert_eq!(del_dest_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/admin/backups/destinations/{id}", 404);
+
+    let create_pol_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/backups/policies",
+            &token,
+            Some(serde_json::json!({
+                "destination_id": ghost_dest,
+                "schedule": "weekly"
+            })),
+        ))
+        .await
+        .expect("create policy bad schedule");
+    assert_eq!(create_pol_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/backups/policies", 400);
+
+    let create_pol_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/backups/policies",
+            &token,
+            Some(serde_json::json!({
+                "destination_id": ghost_dest,
+                "schedule": "daily"
+            })),
+        ))
+        .await
+        .expect("create policy missing dest");
+    assert_eq!(create_pol_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/admin/backups/policies", 404);
+
+    let patch_pol_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PATCH,
+            format!("/api/v1/admin/backups/policies/{ghost_policy}"),
+            &token,
+            Some(serde_json::json!({ "enabled": false })),
+        ))
+        .await
+        .expect("patch missing policy");
+    assert_eq!(patch_pol_404.status(), StatusCode::NOT_FOUND);
+    credit("PATCH /api/v1/admin/backups/policies/{id}", 404);
+
+    let del_pol_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/backups/policies/{ghost_policy}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing policy");
+    assert_eq!(del_pol_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/admin/backups/policies/{id}", 404);
+
+    // Reuse destination from earlier r3 success path if still present; else create.
+    let dest_id = {
+        let listed = read_json(
+            app.clone()
+                .oneshot(json_request(
+                    Method::GET,
+                    "/api/v1/admin/backups/destinations",
+                    &token,
+                    None,
+                ))
+                .await
+                .expect("list destinations"),
+        )
+        .await;
+        listed
+            .as_array()
+            .and_then(|a| a.first())
+            .and_then(|d| d["id"].as_str())
+            .map(str::to_string)
+            .unwrap_or_else(|| {
+                panic!("expected an existing backup destination from earlier r3 credits")
+            })
+    };
+
+    // Need a real policy id for schedule validation after load.
+    let pol = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/admin/backups/policies",
+                &token,
+                Some(serde_json::json!({
+                    "destination_id": dest_id,
+                    "schedule": "manual_only"
+                })),
+            ))
+            .await
+            .expect("create policy for 400"),
+    )
+    .await;
+    let pid = pol["id"].as_str().expect("policy id").to_string();
+    let patch_pol_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PATCH,
+            format!("/api/v1/admin/backups/policies/{pid}"),
+            &token,
+            Some(serde_json::json!({ "schedule": "weekly" })),
+        ))
+        .await
+        .expect("patch policy bad schedule");
+    assert_eq!(patch_pol_400.status(), StatusCode::BAD_REQUEST);
+    credit("PATCH /api/v1/admin/backups/policies/{id}", 400);
+    let _ = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/backups/policies/{pid}"),
+            &token,
+            None,
+        ))
+        .await;
+
+    let run_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/backups/run",
+            &token,
+            Some(serde_json::json!({
+                "destination_id": dest_id,
+                "pack_mode": "tar"
+            })),
+        ))
+        .await
+        .expect("run bad pack_mode");
+    assert_eq!(run_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/backups/run", 400);
+
+    let run_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/backups/run",
+            &token,
+            Some(serde_json::json!({
+                "destination_id": ghost_dest,
+                "pack_mode": "zip"
+            })),
+        ))
+        .await
+        .expect("run missing dest");
+    assert_eq!(run_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/admin/backups/run", 404);
+
+    let get_run_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/backups/runs/{ghost_run}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get missing run");
+    assert_eq!(get_run_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/admin/backups/runs/{id}", 404);
+
+    let dl_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/backups/runs/{ghost_run}/download"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("download missing run");
+    assert_eq!(dl_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/admin/backups/runs/{id}/download", 404);
+
+    // Failed run → download 400 (status != success).
+    let failed_run_id: uuid::Uuid = sqlx::query_scalar(
+        r#"INSERT INTO backup_runs
+           (destination_id, status, trigger, started_at, finished_at, error)
+           VALUES ($1, 'failed', 'manual', NOW(), NOW(), 'boom')
+           RETURNING id"#,
+    )
+    .bind(uuid::Uuid::parse_str(&dest_id).expect("dest uuid"))
+    .fetch_one(&pool)
+    .await
+    .expect("insert failed run");
+    let dl_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/admin/backups/runs/{failed_run_id}/download"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("download failed run");
+    assert_eq!(dl_400.status(), StatusCode::BAD_REQUEST);
+    credit("GET /api/v1/admin/backups/runs/{id}/download", 400);
+
+    let restore_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/backups/restore",
+            &token,
+            Some(serde_json::json!({ "dry_run": true })),
+        ))
+        .await
+        .expect("restore missing archive");
+    assert_eq!(restore_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/backups/restore", 400);
+
+    let restore_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/backups/restore",
+            &token,
+            Some(serde_json::json!({
+                "run_id": ghost_run,
+                "dry_run": true
+            })),
+        ))
+        .await
+        .expect("restore missing run");
+    assert_eq!(restore_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/admin/backups/restore", 404);
+
+    let upload_400 = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/admin/backups/restore/upload?dry_run=true")
+                .header(header::AUTHORIZATION, format!("Bearer {token}"))
+                .header(header::CONTENT_TYPE, "application/octet-stream")
+                .body(Body::empty())
+                .expect("empty upload request"),
+        )
+        .await
+        .expect("empty restore upload");
+    assert_eq!(upload_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/backups/restore/upload", 400);
 }
 
 #[tokio::test]

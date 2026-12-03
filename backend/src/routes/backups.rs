@@ -78,7 +78,11 @@ fn default_limit() -> i64 {
     get,
     path = "/api/v1/admin/backups/destinations",
     tag = "backups",
-    responses((status = 200, body = [BackupDestination])),
+    responses(
+        (status = 200, body = [BackupDestination]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_destinations(
@@ -93,7 +97,12 @@ pub async fn list_destinations(
     path = "/api/v1/admin/backups/destinations",
     tag = "backups",
     request_body = CreateBackupDestination,
-    responses((status = 200, body = BackupDestination)),
+    responses(
+        (status = 200, body = BackupDestination),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_destination(
@@ -119,7 +128,12 @@ pub async fn create_destination(
     path = "/api/v1/admin/backups/destinations/{id}",
     tag = "backups",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = BackupDestination)),
+    responses(
+        (status = 200, body = BackupDestination),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Destination not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_destination(
@@ -136,7 +150,12 @@ pub async fn get_destination(
     tag = "backups",
     params(("id" = Uuid, Path)),
     request_body = UpdateBackupDestination,
-    responses((status = 200, body = BackupDestination)),
+    responses(
+        (status = 200, body = BackupDestination),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Destination not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_destination(
@@ -163,7 +182,12 @@ pub async fn update_destination(
     path = "/api/v1/admin/backups/destinations/{id}",
     tag = "backups",
     params(("id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Destination not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_destination(
@@ -189,7 +213,11 @@ pub async fn delete_destination(
     path = "/api/v1/admin/backups/destinations/{id}/test",
     tag = "backups",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = BackupTestResult)),
+    responses(
+        (status = 200, body = BackupTestResult),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn test_destination(
@@ -206,7 +234,11 @@ pub async fn test_destination(
     get,
     path = "/api/v1/admin/backups/policies",
     tag = "backups",
-    responses((status = 200, body = [BackupPolicy])),
+    responses(
+        (status = 200, body = [BackupPolicy]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_policies(
@@ -221,7 +253,13 @@ pub async fn list_policies(
     path = "/api/v1/admin/backups/policies",
     tag = "backups",
     request_body = CreateBackupPolicy,
-    responses((status = 200, body = BackupPolicy)),
+    responses(
+        (status = 200, body = BackupPolicy),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Destination not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_policy(
@@ -253,7 +291,13 @@ pub async fn create_policy(
     tag = "backups",
     params(("id" = Uuid, Path)),
     request_body = UpdateBackupPolicy,
-    responses((status = 200, body = BackupPolicy)),
+    responses(
+        (status = 200, body = BackupPolicy),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Policy not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_policy(
@@ -285,7 +329,12 @@ pub async fn update_policy(
     path = "/api/v1/admin/backups/policies/{id}",
     tag = "backups",
     params(("id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Policy not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_policy(
@@ -311,7 +360,13 @@ pub async fn delete_policy(
     path = "/api/v1/admin/backups/run",
     tag = "backups",
     request_body = ManualBackupRequest,
-    responses((status = 200, body = BackupRun)),
+    responses(
+        (status = 200, body = BackupRun),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Destination not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn run_manual(
@@ -345,7 +400,11 @@ pub async fn run_manual(
         ("project_id" = Option<Uuid>, Query),
         ("limit" = Option<i64>, Query),
     ),
-    responses((status = 200, body = [BackupRun])),
+    responses(
+        (status = 200, body = [BackupRun]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_runs(
@@ -363,7 +422,12 @@ pub async fn list_runs(
     path = "/api/v1/admin/backups/runs/{id}",
     tag = "backups",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = BackupRun)),
+    responses(
+        (status = 200, body = BackupRun),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_run(
@@ -379,7 +443,13 @@ pub async fn get_run(
     path = "/api/v1/admin/backups/runs/{id}/download",
     tag = "backups",
     params(("id" = Uuid, Path)),
-    responses((status = 200, description = "ZIP archive")),
+    responses(
+        (status = 200, description = "ZIP archive"),
+        (status = 400, description = "Run is not a successful backup"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn download_run(
@@ -405,7 +475,13 @@ pub async fn download_run(
     path = "/api/v1/admin/backups/restore",
     tag = "backups",
     request_body = RestoreRequest,
-    responses((status = 200, body = RestorePreview)),
+    responses(
+        (status = 200, body = RestorePreview),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn restore(
@@ -470,7 +546,12 @@ fn default_conflict() -> String {
         description = "ZIP or JSON content archive bytes",
         content_type = "application/octet-stream"
     ),
-    responses((status = 200, body = RestorePreview)),
+    responses(
+        (status = 200, body = RestorePreview),
+        (status = 400, description = "Invalid or empty archive"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn restore_upload(
