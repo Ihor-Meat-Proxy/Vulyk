@@ -127,6 +127,38 @@ AUTH_AFTER="$(grep -E '^VULYK_AUTH_REQUIRED=' "${OPERATOR_ENV}" | head -n1 | cut
   || die "upgrade must preserve operator VULYK_AUTH_REQUIRED=false (got '${AUTH_AFTER}')"
 log "VULYK_AUTH_REQUIRED preserved as false after sync (new-install default is true)"
 
+# #421: missing VULYK_SECRETS_KEY must be filled with the legacy soft-fallback
+# passphrase (same AES material as the old unset soft-fallback), never a random
+# key that would brick existing ciphertext. Existing values stay untouched.
+LEGACY_SOFT_FALLBACK="vulyk-dev-secrets-key-not-for-prod"
+MISSING_SECRETS_ENV="${WORKDIR}/.env.missing-secrets"
+cp "${OPERATOR_ENV}" "${MISSING_SECRETS_ENV}"
+# Drop any secrets key the previous example may have seeded.
+tmp_ms="${MISSING_SECRETS_ENV}.nosecrets"
+grep -vE '^VULYK_SECRETS_KEY=' "${MISSING_SECRETS_ENV}" >"${tmp_ms}" || true
+mv "${tmp_ms}" "${MISSING_SECRETS_ENV}"
+PRESERVE_SECRETS_ENV="${WORKDIR}/.env.preserve-secrets"
+cp "${OPERATOR_ENV}" "${PRESERVE_SECRETS_ENV}"
+if ! grep -qE '^VULYK_SECRETS_KEY=' "${PRESERVE_SECRETS_ENV}"; then
+  printf 'VULYK_SECRETS_KEY=operator-preserve-me\n' >>"${PRESERVE_SECRETS_ENV}"
+else
+  tmp_ps="${PRESERVE_SECRETS_ENV}.force"
+  sed 's/^VULYK_SECRETS_KEY=.*/VULYK_SECRETS_KEY=operator-preserve-me/' "${PRESERVE_SECRETS_ENV}" >"${tmp_ps}"
+  mv "${tmp_ps}" "${PRESERVE_SECRETS_ENV}"
+fi
+
+python3 scripts/env_settings.py sync --example "${ROOT}/.env.example" "${MISSING_SECRETS_ENV}" >/dev/null
+GOT_MISSING="$(grep -E '^VULYK_SECRETS_KEY=' "${MISSING_SECRETS_ENV}" | head -n1 | cut -d= -f2-)"
+[[ "${GOT_MISSING}" == "${LEGACY_SOFT_FALLBACK}" ]] \
+  || die "missing VULYK_SECRETS_KEY must sync to legacy soft-fallback (got '${GOT_MISSING}')"
+log "Missing VULYK_SECRETS_KEY → legacy soft-fallback (decrypt-compatible)"
+
+python3 scripts/env_settings.py sync --example "${ROOT}/.env.example" "${PRESERVE_SECRETS_ENV}" >/dev/null
+GOT_PRESERVE="$(grep -E '^VULYK_SECRETS_KEY=' "${PRESERVE_SECRETS_ENV}" | head -n1 | cut -d= -f2-)"
+[[ "${GOT_PRESERVE}" == "operator-preserve-me" ]] \
+  || die "upgrade must not overwrite existing VULYK_SECRETS_KEY (got '${GOT_PRESERVE}')"
+log "Existing VULYK_SECRETS_KEY preserved"
+
 # Every Compose ${VAR:?...} must be non-empty after sync (catches empty-template seeds).
 OPERATOR_ENV="${OPERATOR_ENV}" python3 - <<'PY'
 import os, re, sys
