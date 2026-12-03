@@ -9853,8 +9853,6 @@ async fn authenticated_resource_crud_credits_round_three() {
     );
 }
 
-}
-
 #[tokio::test]
 async fn sso_put_and_patch_aliases_have_success_and_not_found_coverage() {
     let Ok(database_url) = std::env::var("DATABASE_URL") else {
