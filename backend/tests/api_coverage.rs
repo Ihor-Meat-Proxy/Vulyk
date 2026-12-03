@@ -6921,7 +6921,10 @@ async fn authenticated_resource_crud_credits_round_two() {
             .expect("create generic automation repo"),
     )
     .await;
-    let generic_repo_id = generic_repo["id"].as_str().expect("generic repo id").to_string();
+    let generic_repo_id = generic_repo["id"]
+        .as_str()
+        .expect("generic repo id")
+        .to_string();
     let ghost_auto = uuid::Uuid::new_v4();
 
     for (method, path, op, body) in [
