@@ -814,17 +814,16 @@ mod tests {
             }
         });
 
-        // Control: a client forced to the private listener must be accept()'d
-        // (TLS may fail; TCP connect is enough).
+        // Control: plain HTTP client forced to the private listener must be
+        // accept()'d (proves the listener works; no TLS / invalid-cert bypass).
         {
             let control = reqwest::Client::builder()
                 .timeout(Duration::from_secs(2))
-                .danger_accept_invalid_certs(true)
                 .resolve("control.test", local)
                 .build()
                 .unwrap();
             let _ = control
-                .get(format!("https://control.test:{}/", local.port()))
+                .get(format!("http://control.test:{}/", local.port()))
                 .send()
                 .await;
             tokio::time::sleep(Duration::from_millis(80)).await;
