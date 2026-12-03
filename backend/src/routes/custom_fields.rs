@@ -162,7 +162,12 @@ pub async fn admin_delete_field(
         ("project_id" = Uuid, Path),
         ("entity" = Option<String>, Query, description = "test_case | requirement")
     ),
-    responses((status = 200, description = "Custom fields", body = [CustomField])),
+    responses(
+        (status = 200, description = "Custom fields", body = [CustomField]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_fields(
@@ -191,7 +196,12 @@ pub async fn list_fields(
     path = "/api/v1/projects/{project_id}/custom-fields/available",
     tag = "custom_fields",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = [CustomFieldDefinition])),
+    responses(
+        (status = 200, body = [CustomFieldDefinition]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_available(
@@ -219,7 +229,13 @@ pub async fn list_available(
     tag = "custom_fields",
     params(("project_id" = Uuid, Path), ("field_id" = Uuid, Path)),
     request_body = AddFieldToProject,
-    responses((status = 200, body = CustomField)),
+    responses(
+        (status = 200, body = CustomField),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or field not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn add_field_to_project(
@@ -250,7 +266,12 @@ pub async fn add_field_to_project(
     tag = "custom_fields",
     params(("project_id" = Uuid, Path), ("field_id" = Uuid, Path)),
     request_body = UpsertProjectFieldOverride,
-    responses((status = 200, body = CustomFieldProjectOverride)),
+    responses(
+        (status = 200, body = CustomFieldProjectOverride),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Custom field not on project")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn upsert_override(
@@ -278,7 +299,13 @@ pub async fn upsert_override(
     tag = "custom_fields",
     params(("project_id" = Uuid, Path)),
     request_body = CreateCustomField,
-    responses((status = 200, description = "Created (selected scope on this project)", body = CustomField)),
+    responses(
+        (status = 200, description = "Created (selected scope on this project)", body = CustomField),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_field_compat(
@@ -392,7 +419,12 @@ pub async fn create_field_compat(
     path = "/api/v1/projects/{project_id}/custom-fields/{field_id}",
     tag = "custom_fields",
     params(("project_id" = Uuid, Path), ("field_id" = Uuid, Path)),
-    responses((status = 200, description = "Field", body = CustomField)),
+    responses(
+        (status = 200, description = "Field", body = CustomField),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_field(
@@ -422,7 +454,12 @@ pub async fn get_field(
     tag = "custom_fields",
     params(("project_id" = Uuid, Path), ("field_id" = Uuid, Path)),
     request_body = UpdateCustomField,
-    responses((status = 200, description = "Updated", body = CustomField)),
+    responses(
+        (status = 200, description = "Updated", body = CustomField),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_field_compat(
@@ -500,7 +537,12 @@ pub async fn update_field_compat(
     path = "/api/v1/projects/{project_id}/custom-fields/{field_id}",
     tag = "custom_fields",
     params(("project_id" = Uuid, Path), ("field_id" = Uuid, Path)),
-    responses((status = 200, description = "Hidden from project or deactivated")),
+    responses(
+        (status = 200, description = "Hidden from project or deactivated"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_field_compat(
