@@ -159,6 +159,10 @@ pub async fn persist_results(
     // Results are immutable; `updated` stays 0 for API compatibility.
     let updated: i64 = 0;
     let mut matched_case_updates: Vec<(Uuid, String)> = Vec::new();
+    // fail_unmatched must not leave a partial insert behind: resolve the full
+    // request first, reject if any row is unmatched, then insert.
+    let defer_inserts = policy == CiUnmatchedPolicy::FailUnmatched;
+    let mut deferred_resolved: Vec<BulkResultItem> = Vec::new();
 
     for chunk in items.chunks(SYNC_BATCH) {
         let mut prepared: Vec<BulkResultItem> = Vec::with_capacity(chunk.len());
@@ -272,10 +276,33 @@ pub async fn persist_results(
             resolved.push(row);
         }
 
-        let (ins, replays, matched) = insert_batch(pool, run_id, &resolved, source).await?;
-        inserted += ins;
-        idempotent_replays += replays;
-        matched_case_updates.extend(matched);
+        if defer_inserts {
+            deferred_resolved.extend(resolved);
+        } else {
+            let (ins, replays, matched) = insert_batch(pool, run_id, &resolved, source).await?;
+            inserted += ins;
+            idempotent_replays += replays;
+            matched_case_updates.extend(matched);
+        }
+    }
+
+    unmatched_case_keys.sort();
+    unmatched_case_keys.dedup();
+
+    if policy == CiUnmatchedPolicy::FailUnmatched && !unmatched_case_keys.is_empty() {
+        return Err(AppError::BadRequest(format!(
+            "unmatched case keys (ci_unmatched_policy=fail_unmatched): {}",
+            unmatched_case_keys.join(", ")
+        )));
+    }
+
+    if defer_inserts {
+        for chunk in deferred_resolved.chunks(SYNC_BATCH) {
+            let (ins, replays, matched) = insert_batch(pool, run_id, chunk, source).await?;
+            inserted += ins;
+            idempotent_replays += replays;
+            matched_case_updates.extend(matched);
+        }
     }
 
     refresh_last_automation(pool, run_id, &matched_case_updates).await?;
@@ -344,16 +371,6 @@ pub async fn persist_results(
                 "sync_iteration_item_statuses after ingest failed"
             );
         }
-    }
-
-    unmatched_case_keys.sort();
-    unmatched_case_keys.dedup();
-
-    if policy == CiUnmatchedPolicy::FailUnmatched && !unmatched_case_keys.is_empty() {
-        return Err(AppError::BadRequest(format!(
-            "unmatched case keys (ci_unmatched_policy=fail_unmatched): {}",
-            unmatched_case_keys.join(", ")
-        )));
     }
 
     if inserted > 0 {
