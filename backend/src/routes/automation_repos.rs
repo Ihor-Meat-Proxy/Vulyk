@@ -880,7 +880,12 @@ pub async fn list_branches_preview(
     path = "/api/v1/projects/{project_id}/automation-repos",
     tag = "automation-repo",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = [AutomationRepoPublic])),
+    responses(
+        (status = 200, body = [AutomationRepoPublic]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_project_repos(
@@ -915,7 +920,13 @@ pub async fn list_project_repos(
     tag = "automation-repo",
     params(("project_id" = Uuid, Path)),
     request_body = SetProjectDefaultRepo,
-    responses((status = 200, body = AutomationRepoPublic)),
+    responses(
+        (status = 200, body = AutomationRepoPublic),
+        (status = 400, description = "Repo not linked to project"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or automation repo not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn set_project_default_repo(
@@ -950,6 +961,9 @@ pub async fn set_project_default_repo(
     params(("project_id" = Uuid, Path, description = "Project id")),
     responses(
         (status = 200, description = "Configured repo, or null when none", body = Option<AutomationRepoPublic>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
     ),
     security(("bearer_auth" = []))
 )]
@@ -979,7 +993,13 @@ pub async fn get_repo(
     tag = "automation-repo",
     request_body = UpsertAutomationRepo,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = AutomationRepoPublic)),
+    responses(
+        (status = 200, body = AutomationRepoPublic),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn upsert_repo(
@@ -1153,7 +1173,11 @@ pub async fn upsert_repo(
     path = "/api/v1/projects/{project_id}/automation-repo",
     tag = "automation-repo",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_repo(
@@ -1193,7 +1217,12 @@ pub async fn delete_repo(
     path = "/api/v1/projects/{project_id}/automation-repo/test",
     tag = "automation-repo",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = AutomationRepoTestResult)),
+    responses(
+        (status = 200, body = AutomationRepoTestResult),
+        (status = 400, description = "No automation repo configured"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn test_repo(
@@ -1242,7 +1271,12 @@ pub async fn test_repo(
     path = "/api/v1/projects/{project_id}/automation-repo/reindex",
     tag = "automation-repo",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = AutomationRepoIndexResult)),
+    responses(
+        (status = 200, body = AutomationRepoIndexResult),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Automation repo not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn reindex_repo(
