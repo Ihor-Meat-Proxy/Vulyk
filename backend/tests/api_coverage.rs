@@ -6708,6 +6708,180 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("totp confirm when already enabled");
     assert_eq!(confirm_409.status(), StatusCode::CONFLICT);
     credit("POST /api/v1/auth/mfa/totp/confirm", 409);
+
+    // Documents + jobs + requirement custom-fields leftover 4xx docs.
+    let doc = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/documents"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("r2-doc-{suffix}.md"),
+                    "content_type": "text/markdown",
+                    "content": "# hello"
+                })),
+            ))
+            .await
+            .expect("create document for 4xx"),
+    )
+    .await;
+    let doc_id = doc["id"].as_str().expect("document id").to_string();
+    let ghost_doc = uuid::Uuid::new_v4();
+
+    let req_cf = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/requirements"),
+                &token,
+                Some(serde_json::json!({
+                    "key": format!("R2-REQ-{suffix}"),
+                    "title": format!("R2 Req {suffix}")
+                })),
+            ))
+            .await
+            .expect("create requirement for CF 4xx"),
+    )
+    .await;
+    let req_cf_id = req_cf["id"].as_str().expect("requirement id").to_string();
+    let ghost_req = uuid::Uuid::new_v4();
+    let ghost_req_field = uuid::Uuid::new_v4();
+
+    let job_id: uuid::Uuid = sqlx::query_scalar(
+        r#"INSERT INTO jobs (kind, payload, max_attempts)
+           VALUES ('ingest', $1::jsonb, 1)
+           RETURNING id"#,
+    )
+    .bind(serde_json::json!({ "project_id": project_id }))
+    .fetch_one(&pool)
+    .await
+    .expect("insert scoped job for 403");
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/documents"),
+            "GET /api/v1/projects/{project_id}/documents",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/documents"),
+            "POST /api/v1/projects/{project_id}/documents",
+            Some(serde_json::json!({
+                "name": "denied.md",
+                "content_type": "text/markdown",
+                "content": "x"
+            })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/documents/{doc_id}"),
+            "GET /api/v1/projects/{project_id}/documents/{document_id}",
+            None,
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/documents/{doc_id}"),
+            "DELETE /api/v1/projects/{project_id}/documents/{document_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/jobs/{job_id}"),
+            "GET /api/v1/jobs/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/requirements/{req_cf_id}/custom-fields"),
+            "POST /api/v1/projects/{project_id}/requirements/{id}/custom-fields",
+            Some(serde_json::json!([{
+                "field_id": ghost_req_field,
+                "value": "x"
+            }])),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("documents/jobs/req-cf op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_doc_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/documents"),
+            &token,
+            Some(serde_json::json!({
+                "name": "ghost.md",
+                "content_type": "text/markdown",
+                "content": "x"
+            })),
+        ))
+        .await
+        .expect("create document missing project");
+    assert_eq!(create_doc_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/documents", 404);
+
+    let del_doc_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/documents/{ghost_doc}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing document");
+    assert_eq!(del_doc_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/documents/{document_id}",
+        404,
+    );
+
+    let req_cf_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/requirements/{ghost_req}/custom-fields"),
+            &token,
+            Some(serde_json::json!([{
+                "field_id": ghost_req_field,
+                "value": "x"
+            }])),
+        ))
+        .await
+        .expect("set requirement CF missing requirement");
+    assert_eq!(req_cf_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/requirements/{id}/custom-fields",
+        404,
+    );
+
+    let req_cf_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/requirements/{req_cf_id}/custom-fields"),
+            &token,
+            Some(serde_json::json!([{
+                "field_id": ghost_req_field,
+                "value": "x"
+            }])),
+        ))
+        .await
+        .expect("set requirement CF unknown field");
+    assert_eq!(req_cf_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "POST /api/v1/projects/{project_id}/requirements/{id}/custom-fields",
+        400,
+    );
 }
 
 #[tokio::test]

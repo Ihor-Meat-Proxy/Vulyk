@@ -231,7 +231,13 @@ pub async fn get_requirement(
         ("id" = Uuid, Path)
     ),
     request_body = Vec<SetCustomFieldValue>,
-    responses((status = 200, body = Requirement)),
+    responses(
+        (status = 200, body = Requirement),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Requirement not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn set_requirement_custom_fields(

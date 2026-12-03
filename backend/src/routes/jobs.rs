@@ -20,7 +20,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/jobs/{id}",
     tag = "jobs",
     params(("id" = Uuid, Path, description = "Job id")),
-    responses((status = 200, description = "Job", body = Job)),
+    responses(
+        (status = 200, description = "Job", body = Job),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Job not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_job(
