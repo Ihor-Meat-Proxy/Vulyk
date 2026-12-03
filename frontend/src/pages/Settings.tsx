@@ -9,6 +9,7 @@ import {
   type CiUnmatchedPolicy,
   type OutboundWebhookDelivery,
   type OutboundWebhookEndpoint,
+  type PasskeyPublic,
   type Project,
   type ProjectCiToken,
   type ProjectRole,
@@ -16,6 +17,7 @@ import {
 import { useAuth } from '../auth'
 import { PasswordRequirements } from '../components/PasswordRequirements'
 import { useToast } from '../components/ToastProvider'
+import { friendlyErrorMessage } from '../friendlyError'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { LOCALES, useI18n, type Locale } from '../i18n'
 import { writeClipboard } from '../lib/clipboard'
@@ -23,6 +25,12 @@ import { DEFAULT_PASSWORD_POLICY, passwordMeetsPolicy } from '../passwordPolicy'
 import { can, PROJECT_PERMISSIONS, type Permission } from '../permissions'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
 import { browserTimeZone, normalizeTimeZone } from '../timezone'
+import {
+  credentialToJson,
+  creationOptionsFromServer,
+  isWebAuthnCancel,
+  isWebAuthnSupported,
+} from '../webauthn'
 
 const CI_GUIDE_URL =
   'https://github.com/Ihor-Meat-Proxy/Vulyk/blob/main/docs/guides/ci-integration.md'
@@ -183,6 +191,9 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [passkeys, setPasskeys] = useState<PasskeyPublic[]>([])
+  const [passkeyBusy, setPasskeyBusy] = useState(false)
+  const [passkeyError, setPasskeyError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -240,6 +251,16 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
     }
   }
 
+  const refreshPasskeys = async () => {
+    try {
+      setPasskeys(await api.listPasskeys())
+      setPasskeyError(null)
+    } catch (err) {
+      setPasskeys([])
+      setPasskeyError(friendlyErrorMessage(err, t))
+    }
+  }
+
   const refreshRepos = async () => {
     try {
       setRepos(await api.listAutomationRepos())
@@ -263,6 +284,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
   useEffect(() => {
     if (!user) return
     void refreshTokens()
+    void refreshPasskeys()
     let cancelled = false
     void (async () => {
       try {
@@ -550,6 +572,82 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
       setBusy(false)
+    }
+  }
+
+  const onRegisterPasskey = async () => {
+    if (!isWebAuthnSupported()) {
+      setPasskeyError(t('settings.passkeyUnsupported'))
+      return
+    }
+    const name =
+      window.prompt(
+        t('settings.passkeyNamePrompt'),
+        t('settings.passkeyDefaultName'),
+      )?.trim() ?? ''
+    if (!name) return
+    setPasskeyBusy(true)
+    setPasskeyError(null)
+    setMessage(null)
+    try {
+      const begin = await api.passkeyRegisterBegin()
+      const createOptions = creationOptionsFromServer(begin.options)
+      const credential = (await navigator.credentials.create(
+        createOptions,
+      )) as PublicKeyCredential | null
+      if (!credential) {
+        throw new Error('passkey credential missing')
+      }
+      await api.passkeyRegisterFinish({
+        challenge_id: begin.challenge_id,
+        credential: credentialToJson(credential),
+        name,
+      })
+      await refreshPasskeys()
+      setMessage(t('settings.passkeyCreated'))
+    } catch (err) {
+      if (!isWebAuthnCancel(err)) {
+        setPasskeyError(friendlyErrorMessage(err, t))
+      }
+    } finally {
+      setPasskeyBusy(false)
+    }
+  }
+
+  const onRenamePasskey = async (pk: PasskeyPublic) => {
+    const name =
+      window.prompt(t('settings.passkeyNamePrompt'), pk.name)?.trim() ?? ''
+    if (!name || name === pk.name) return
+    setPasskeyBusy(true)
+    setPasskeyError(null)
+    try {
+      await api.renamePasskey(pk.id, { name })
+      await refreshPasskeys()
+      setMessage(t('settings.saved'))
+    } catch (err) {
+      setPasskeyError(friendlyErrorMessage(err, t))
+    } finally {
+      setPasskeyBusy(false)
+    }
+  }
+
+  const onDeletePasskey = async (pk: PasskeyPublic) => {
+    const ok = await confirmAsync({
+      title: t('settings.passkeyDelete'),
+      message: t('settings.passkeyDeleteConfirm', { name: pk.name }),
+      variant: 'danger',
+    })
+    if (!ok) return
+    setPasskeyBusy(true)
+    setPasskeyError(null)
+    try {
+      await api.deletePasskey(pk.id)
+      await refreshPasskeys()
+      setMessage(t('settings.saved'))
+    } catch (err) {
+      setPasskeyError(friendlyErrorMessage(err, t))
+    } finally {
+      setPasskeyBusy(false)
     }
   }
 
@@ -1112,6 +1210,80 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
           {t('settings.passwordLink')}
         </button>
       </form>
+
+      <section
+        className="panel"
+        {...testIdProps(TestIds.settingsPasskeysSection)}
+      >
+        <h3>{t('settings.passkeys')}</h3>
+        <p className="muted">{t('settings.passkeysHint')}</p>
+        {passkeyError ? (
+          <p className="error" {...testIdProps(TestIds.settingsPasskeysError)}>
+            {passkeyError}
+          </p>
+        ) : null}
+        {passkeys.length === 0 ? (
+          <p className="muted" {...testIdProps(TestIds.settingsPasskeysEmpty)}>
+            {t('settings.passkeysEmpty')}
+          </p>
+        ) : (
+          <ul
+            className="plain-list"
+            {...testIdProps(TestIds.settingsPasskeysList)}
+          >
+            {passkeys.map((pk, index) => (
+              <li
+                key={pk.id}
+                {...listItemProps(TestIds.settingsPasskeyRow, {
+                  // UUID only — passkey names are freeform
+                  entityId: pk.id,
+                  index,
+                })}
+              >
+                <strong {...testIdProps(TestIds.settingsPasskeyName)}>
+                  {pk.name}
+                </strong>
+                <div className="muted" style={{ fontSize: '0.9em' }}>
+                  {pk.last_used_at
+                    ? t('settings.passkeyLastUsed', {
+                        when: new Date(pk.last_used_at).toLocaleString(locale),
+                      })
+                    : t('settings.passkeyNeverUsed')}
+                </div>
+                <button
+                  type="button"
+                  className="linkish"
+                  disabled={passkeyBusy}
+                  onClick={() => void onRenamePasskey(pk)}
+                  {...testIdProps(TestIds.settingsPasskeyRenameButton)}
+                >
+                  {t('settings.passkeyRename')}
+                </button>
+                {' · '}
+                <button
+                  type="button"
+                  className="linkish"
+                  disabled={passkeyBusy}
+                  onClick={() => void onDeletePasskey(pk)}
+                  {...testIdProps(TestIds.settingsPasskeyDeleteButton)}
+                >
+                  {t('settings.passkeyDelete')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          className="btn"
+          style={{ marginTop: '0.75rem' }}
+          disabled={passkeyBusy || !isWebAuthnSupported()}
+          onClick={() => void onRegisterPasskey()}
+          {...testIdProps(TestIds.settingsPasskeyRegisterButton)}
+        >
+          {passkeyBusy ? t('login.working') : t('settings.passkeyRegister')}
+        </button>
+      </section>
 
       <section className="panel">
         <h3>{t('settings.tokens')}</h3>

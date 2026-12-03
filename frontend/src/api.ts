@@ -53,7 +53,8 @@ function isCredentialChallengePath(path: string): boolean {
     path.startsWith('/api/v1/auth/login') ||
     path.startsWith('/api/v1/auth/register') ||
     path.startsWith('/api/v1/auth/bootstrap') ||
-    path.startsWith('/api/v1/auth/change-password')
+    path.startsWith('/api/v1/auth/change-password') ||
+    path.startsWith('/api/v1/auth/passkeys/authenticate/')
   )
 }
 
@@ -1286,6 +1287,24 @@ export type AuthResponse = {
   user: UserPublic
 }
 
+/** Registered passkey metadata (settings list / register finish). */
+export type PasskeyPublic = {
+  id: string
+  name: string
+  transports: string[]
+  backup_eligible: boolean
+  backup_state: boolean
+  sign_count: number
+  created_at: string
+  last_used_at: string | null
+}
+
+export type PasskeyCeremonyBeginResponse = {
+  challenge_id: string
+  /** CredentialCreationOptions / CredentialRequestOptions JSON (`{ publicKey }`). */
+  options: unknown
+}
+
 export type InvitePublic = {
   id: string
   email: string
@@ -2355,6 +2374,44 @@ export const api = {
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
   changePassword: (body: { current_password?: string; new_password: string }) =>
     request<void>('/api/v1/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  listPasskeys: () => request<PasskeyPublic[]>('/api/v1/auth/passkeys'),
+  passkeyRegisterBegin: () =>
+    request<PasskeyCeremonyBeginResponse>(
+      '/api/v1/auth/passkeys/register/begin',
+      { method: 'POST' },
+    ),
+  passkeyRegisterFinish: (body: {
+    challenge_id: string
+    credential: unknown
+    name: string
+  }) =>
+    request<PasskeyPublic>('/api/v1/auth/passkeys/register/finish', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  renamePasskey: (id: string, body: { name: string }) =>
+    request<PasskeyPublic>(`/api/v1/auth/passkeys/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+  deletePasskey: (id: string) =>
+    request<void>(`/api/v1/auth/passkeys/${id}`, { method: 'DELETE' }),
+  passkeyAuthenticateBegin: (body?: {
+    email?: string
+    conditional?: boolean
+  }) =>
+    request<PasskeyCeremonyBeginResponse>(
+      '/api/v1/auth/passkeys/authenticate/begin',
+      { method: 'POST', body: JSON.stringify(body ?? {}) },
+    ),
+  passkeyAuthenticateFinish: (body: {
+    challenge_id: string
+    credential: unknown
+  }) =>
+    request<AuthResponse>('/api/v1/auth/passkeys/authenticate/finish', {
       method: 'POST',
       body: JSON.stringify(body),
     }),
