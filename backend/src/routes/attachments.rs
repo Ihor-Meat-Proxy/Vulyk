@@ -42,7 +42,12 @@ pub struct ListAttachmentsQuery {
         ("entity_type" = Option<String>, Query),
         ("entity_id" = Option<Uuid>, Query)
     ),
-    responses((status = 200, description = "Attachments", body = [AttachmentMeta])),
+    responses(
+        (status = 200, description = "Attachments", body = [AttachmentMeta]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_attachments(
@@ -83,7 +88,13 @@ pub async fn list_attachments(
     tag = "attachments",
     params(("project_id" = Uuid, Path)),
     request_body = CreateAttachment,
-    responses((status = 200, description = "Created", body = AttachmentMeta)),
+    responses(
+        (status = 200, description = "Created", body = AttachmentMeta),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_attachment(
@@ -147,7 +158,12 @@ pub async fn create_attachment(
     path = "/api/v1/projects/{project_id}/attachments/{attachment_id}",
     tag = "attachments",
     params(("project_id" = Uuid, Path), ("attachment_id" = Uuid, Path)),
-    responses((status = 200, description = "Raw file bytes")),
+    responses(
+        (status = 200, description = "Raw file bytes"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Attachment not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn download_attachment(
@@ -192,7 +208,12 @@ pub async fn download_attachment(
     path = "/api/v1/projects/{project_id}/attachments/{attachment_id}",
     tag = "attachments",
     params(("project_id" = Uuid, Path), ("attachment_id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Attachment not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_attachment(

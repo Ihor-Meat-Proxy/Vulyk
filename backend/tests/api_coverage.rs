@@ -5482,6 +5482,182 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("delete global missing run");
     assert_eq!(del_global_404.status(), StatusCode::NOT_FOUND);
     credit("DELETE /api/v1/runs/{id}", 404);
+
+    // Attachments + memberships 4xx docs.
+    let attach = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/attachments"),
+                &token,
+                Some(serde_json::json!({
+                    "entity_type": "case",
+                    "entity_id": case_sub_id,
+                    "filename": "note.txt",
+                    "content_type": "text/plain",
+                    "content_base64": "aGVsbG8="
+                })),
+            ))
+            .await
+            .expect("create attachment for 4xx"),
+    )
+    .await;
+    let attachment_id = attach["id"].as_str().expect("attachment id").to_string();
+    let ghost_attachment = uuid::Uuid::new_v4();
+    let ghost_membership = uuid::Uuid::new_v4();
+    let ghost_user = uuid::Uuid::new_v4();
+    let missing_project = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/attachments"),
+            "GET /api/v1/projects/{project_id}/attachments",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/attachments"),
+            "POST /api/v1/projects/{project_id}/attachments",
+            Some(serde_json::json!({
+                "entity_type": "case",
+                "entity_id": case_sub_id,
+                "filename": "denied.txt",
+                "content_type": "text/plain",
+                "content_base64": "YQ=="
+            })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/attachments/{attachment_id}"),
+            "GET /api/v1/projects/{project_id}/attachments/{attachment_id}",
+            None,
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/attachments/{attachment_id}"),
+            "DELETE /api/v1/projects/{project_id}/attachments/{attachment_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/memberships"),
+            "GET /api/v1/projects/{project_id}/memberships",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/memberships"),
+            "POST /api/v1/projects/{project_id}/memberships",
+            Some(serde_json::json!({
+                "user_id": ghost_user,
+                "role": "viewer"
+            })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/memberships/{ghost_membership}"),
+            "PUT /api/v1/projects/{project_id}/memberships/{membership_id}",
+            Some(serde_json::json!({ "role": "viewer" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/memberships/{ghost_membership}"),
+            "DELETE /api/v1/projects/{project_id}/memberships/{membership_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("attachment/membership op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_attach_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/attachments"),
+            &token,
+            Some(serde_json::json!({
+                "entity_type": "case",
+                "entity_id": case_sub_id,
+                "filename": "ghost.txt",
+                "content_type": "text/plain",
+                "content_base64": "YQ=="
+            })),
+        ))
+        .await
+        .expect("create attachment missing project");
+    assert_eq!(create_attach_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/attachments", 404);
+
+    let del_attach_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/attachments/{ghost_attachment}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing attachment");
+    assert_eq!(del_attach_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/attachments/{attachment_id}",
+        404,
+    );
+
+    let upsert_mem_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/memberships"),
+            &token,
+            Some(serde_json::json!({
+                "user_id": ghost_user,
+                "role": "viewer"
+            })),
+        ))
+        .await
+        .expect("upsert membership missing user");
+    assert_eq!(upsert_mem_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/memberships", 404);
+
+    let put_mem_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/memberships/{ghost_membership}"),
+            &token,
+            Some(serde_json::json!({ "role": "viewer" })),
+        ))
+        .await
+        .expect("update missing membership");
+    assert_eq!(put_mem_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/memberships/{membership_id}",
+        404,
+    );
+
+    let del_mem_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/memberships/{ghost_membership}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing membership");
+    assert_eq!(del_mem_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/memberships/{membership_id}",
+        404,
+    );
 }
 
 #[tokio::test]
