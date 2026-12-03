@@ -9554,6 +9554,158 @@ async fn authenticated_resource_crud_credits_round_three() {
         .expect("generate-cases missing config");
     assert_eq!(gen_cases_404.status(), StatusCode::NOT_FOUND);
     credit("POST /api/v1/projects/{project_id}/llm/generate-cases", 404);
+
+    // Admin integrations / invites / settings / SSO 4xx docs.
+    let ghost_integration = uuid::Uuid::new_v4();
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            "/api/v1/admin/integrations".to_string(),
+            "GET /api/v1/admin/integrations",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/integrations".to_string(),
+            "POST /api/v1/admin/integrations",
+            Some(serde_json::json!({
+                "kind": "jira",
+                "name": "denied"
+            })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/integrations/{ghost_integration}"),
+            "DELETE /api/v1/admin/integrations/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/invites?status=pending".to_string(),
+            "GET /api/v1/admin/invites",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/invites".to_string(),
+            "POST /api/v1/admin/invites",
+            Some(serde_json::json!({ "email": "denied@example.com" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/invites/{ghost_integration}"),
+            "DELETE /api/v1/admin/invites/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/settings".to_string(),
+            "GET /api/v1/admin/settings",
+            None,
+        ),
+        (
+            Method::PUT,
+            "/api/v1/admin/settings".to_string(),
+            "PUT /api/v1/admin/settings",
+            Some(serde_json::json!({ "instance_name": "denied" })),
+        ),
+        (
+            Method::GET,
+            "/api/v1/admin/sso/providers".to_string(),
+            "GET /api/v1/admin/sso/providers",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/admin/sso/providers/{ghost_integration}"),
+            "PUT /api/v1/admin/sso/providers/{id}",
+            Some(serde_json::json!({ "display_name": "denied" })),
+        ),
+        (
+            Method::PATCH,
+            format!("/api/v1/admin/sso/providers/{ghost_integration}"),
+            "PATCH /api/v1/admin/sso/providers/{id}",
+            Some(serde_json::json!({ "display_name": "denied" })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("admin op as non-admin");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_integ_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/integrations",
+            &token,
+            Some(serde_json::json!({
+                "kind": "  ",
+                "name": "x"
+            })),
+        ))
+        .await
+        .expect("create integration empty kind");
+    assert_eq!(create_integ_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/integrations", 400);
+
+    let del_integ_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/integrations/{ghost_integration}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing integration");
+    assert_eq!(del_integ_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/admin/integrations/{id}", 404);
+
+    let list_invites_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            "/api/v1/admin/invites?status=nope",
+            &token,
+            None,
+        ))
+        .await
+        .expect("list invites bad status");
+    assert_eq!(list_invites_400.status(), StatusCode::BAD_REQUEST);
+    credit("GET /api/v1/admin/invites", 400);
+
+    let create_invite_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/invites",
+            &token,
+            Some(serde_json::json!({ "email": "not-an-email" })),
+        ))
+        .await
+        .expect("create invite bad email");
+    assert_eq!(create_invite_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/admin/invites", 400);
+
+    let put_settings_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            "/api/v1/admin/settings",
+            &token,
+            Some(serde_json::json!({ "default_theme": "not-a-theme" })),
+        ))
+        .await
+        .expect("put settings bad theme");
+    assert_eq!(put_settings_400.status(), StatusCode::BAD_REQUEST);
+    credit("PUT /api/v1/admin/settings", 400);
+}
+
 }
 
 #[tokio::test]
