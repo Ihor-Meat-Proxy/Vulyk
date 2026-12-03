@@ -8298,6 +8298,66 @@
             }
           ],
           "key": "VQA-387"
+        },
+        {
+          "title": {
+            "en": "executions campaigns tree keeps long names on one line with tooltip",
+            "uk": "executions campaigns tree keeps long names on one line with tooltip",
+            "fr": "executions campaigns tree keeps long names on one line with tooltip",
+            "es": "executions campaigns tree keeps long names on one line with tooltip",
+            "de": "executions campaigns tree keeps long names on one line with tooltip"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: executions.spec.ts — executions campaigns tree keeps long names on one line with tooltip",
+            "uk": "Покриття Playwright e2e: executions.spec.ts — executions campaigns tree keeps long names on one line with tooltip",
+            "fr": "Playwright e2e coverage: executions.spec.ts — executions campaigns tree keeps long names on one line with tooltip",
+            "es": "Playwright e2e coverage: executions.spec.ts — executions campaigns tree keeps long names on one line with tooltip",
+            "de": "Playwright e2e coverage: executions.spec.ts — executions campaigns tree keeps long names on one line with tooltip"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "executions",
+            "layout"
+          ],
+          "external_key": "e2e:executions.spec.ts executions campaigns tree keeps long names on one line with tooltip",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test executions.spec.ts -g \"executions campaigns tree keeps long names on one line with tooltip\"",
+                "uk": "Run Playwright: npx playwright test executions.spec.ts -g \"executions campaigns tree keeps long names on one line with tooltip\"",
+                "fr": "Run Playwright: npx playwright test executions.spec.ts -g \"executions campaigns tree keeps long names on one line with tooltip\"",
+                "es": "Run Playwright: npx playwright test executions.spec.ts -g \"executions campaigns tree keeps long names on one line with tooltip\"",
+                "de": "Run Playwright: npx playwright test executions.spec.ts -g \"executions campaigns tree keeps long names on one line with tooltip\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-388"
         }
       ]
     }
