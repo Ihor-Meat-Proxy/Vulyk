@@ -4521,6 +4521,198 @@ async fn authenticated_resource_crud_credits_round_two() {
         "POST /api/v1/projects/{project_id}/integrations/{id}/requirements:import",
         404,
     );
+
+    // Dataset route 4xx docs.
+    let ds = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/datasets"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 DS {suffix}"),
+                    "parameters": [{ "name": "browser" }],
+                    "rows": [{ "label": "Chrome", "values": { "browser": "Chrome" } }]
+                })),
+            ))
+            .await
+            .expect("create dataset for 4xx credits"),
+    )
+    .await;
+    let ds_id = ds["id"].as_str().expect("dataset id").to_string();
+    let ghost_ds = uuid::Uuid::new_v4();
+    let ghost_case = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/datasets"),
+            "GET /api/v1/projects/{project_id}/datasets",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/datasets/{ds_id}"),
+            "GET /api/v1/projects/{project_id}/datasets/{dataset_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/datasets"),
+            "POST /api/v1/projects/{project_id}/datasets",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/datasets/{ds_id}"),
+            "PUT /api/v1/projects/{project_id}/datasets/{dataset_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/datasets/{ds_id}"),
+            "DELETE /api/v1/projects/{project_id}/datasets/{dataset_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{ghost_case}/dataset"),
+            "GET /api/v1/projects/{project_id}/cases/{case_id}/dataset",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/cases/{ghost_case}/dataset"),
+            "PUT /api/v1/projects/{project_id}/cases/{case_id}/dataset",
+            Some(serde_json::json!({ "dataset_id": ds_id })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/cases/{ghost_case}/dataset"),
+            "DELETE /api/v1/projects/{project_id}/cases/{case_id}/dataset",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("dataset op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_project = uuid::Uuid::new_v4();
+    let create_ds_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/datasets"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create dataset missing project");
+    assert_eq!(create_ds_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/datasets", 404);
+
+    let put_ds_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/datasets/{ghost_ds}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing dataset");
+    assert_eq!(put_ds_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/datasets/{dataset_id}",
+        404,
+    );
+
+    let del_ds_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/datasets/{ghost_ds}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing dataset");
+    assert_eq!(del_ds_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/datasets/{dataset_id}",
+        404,
+    );
+
+    let get_case_ds_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{ghost_case}/dataset"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get case dataset missing case");
+    assert_eq!(get_case_ds_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "GET /api/v1/projects/{project_id}/cases/{case_id}/dataset",
+        400,
+    );
+
+    let case_for_ds = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/cases"),
+                &token,
+                Some(serde_json::json!({
+                    "title": format!("R2 DS Case {suffix}")
+                })),
+            ))
+            .await
+            .expect("create case for dataset bind 404"),
+    )
+    .await;
+    let case_for_ds_id = case_for_ds["case"]["id"]
+        .as_str()
+        .expect("case id")
+        .to_string();
+    let bind_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/cases/{case_for_ds_id}/dataset"),
+            &token,
+            Some(serde_json::json!({ "dataset_id": ghost_ds })),
+        ))
+        .await
+        .expect("bind missing dataset");
+    assert_eq!(bind_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/cases/{case_id}/dataset",
+        404,
+    );
+
+    let unbind_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/cases/{ghost_case}/dataset"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("unbind case dataset missing case");
+    assert_eq!(unbind_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/cases/{case_id}/dataset",
+        400,
+    );
 }
 
 #[tokio::test]

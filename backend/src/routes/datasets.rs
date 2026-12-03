@@ -38,7 +38,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/datasets",
     tag = "datasets",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, description = "Datasets with usage counts", body = [DatasetSummary])),
+    responses(
+        (status = 200, description = "Datasets with usage counts", body = [DatasetSummary]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_datasets(
@@ -66,7 +71,11 @@ pub async fn list_datasets(
     request_body = CreateDataset,
     responses(
         (status = 200, description = "Created", body = DatasetDetail),
-        (status = 409, description = "Name already used in this project"),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found"),
+        (status = 409, description = "Name already used in this project")
     ),
     security(("bearer_auth" = []))
 )]
@@ -95,7 +104,12 @@ pub async fn create_dataset(
     path = "/api/v1/projects/{project_id}/datasets/{dataset_id}",
     tag = "datasets",
     params(("project_id" = Uuid, Path), ("dataset_id" = Uuid, Path)),
-    responses((status = 200, description = "Dataset with parameters and rows", body = DatasetDetail)),
+    responses(
+        (status = 200, description = "Dataset with parameters and rows", body = DatasetDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_dataset(
@@ -124,7 +138,11 @@ pub async fn get_dataset(
     request_body = UpdateDataset,
     responses(
         (status = 200, description = "Updated", body = DatasetDetail),
-        (status = 409, description = "Name already used in this project"),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
+        (status = 409, description = "Name already used in this project")
     ),
     security(("bearer_auth" = []))
 )]
@@ -154,7 +172,10 @@ pub async fn update_dataset(
     params(("project_id" = Uuid, Path), ("dataset_id" = Uuid, Path)),
     responses(
         (status = 204, description = "Deleted"),
-        (status = 409, description = "Dataset is still used by one or more cases or plan cases"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
+        (status = 409, description = "Dataset is still used by one or more cases or plan cases")
     ),
     security(("bearer_auth" = []))
 )]
@@ -180,7 +201,12 @@ pub async fn delete_dataset(
     path = "/api/v1/projects/{project_id}/cases/{case_id}/dataset",
     tag = "datasets",
     params(("project_id" = Uuid, Path), ("case_id" = Uuid, Path)),
-    responses((status = 200, description = "Case dataset binding", body = CaseDatasetBinding)),
+    responses(
+        (status = 200, description = "Case dataset binding", body = CaseDatasetBinding),
+        (status = 400, description = "Case not in project"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_case_dataset(
@@ -207,7 +233,13 @@ pub async fn get_case_dataset(
     tag = "datasets",
     params(("project_id" = Uuid, Path), ("case_id" = Uuid, Path)),
     request_body = BindCaseDataset,
-    responses((status = 200, description = "Bound", body = CaseDatasetBinding)),
+    responses(
+        (status = 200, description = "Bound", body = CaseDatasetBinding),
+        (status = 400, description = "Case not in project"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Dataset not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn bind_case_dataset(
@@ -234,7 +266,12 @@ pub async fn bind_case_dataset(
     path = "/api/v1/projects/{project_id}/cases/{case_id}/dataset",
     tag = "datasets",
     params(("project_id" = Uuid, Path), ("case_id" = Uuid, Path)),
-    responses((status = 204, description = "Unbound")),
+    responses(
+        (status = 204, description = "Unbound"),
+        (status = 400, description = "Case not in project"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn unbind_case_dataset(
