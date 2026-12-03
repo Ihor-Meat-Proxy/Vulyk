@@ -8896,6 +8896,664 @@ async fn authenticated_resource_crud_credits_round_three() {
         .expect("empty restore upload");
     assert_eq!(upload_400.status(), StatusCode::BAD_REQUEST);
     credit("POST /api/v1/admin/backups/restore/upload", 400);
+
+    // LLM project-scoped + catalog 4xx docs.
+    let member_token = {
+        let email = format!("r3-llm-nonadmin-{suffix}@example.com");
+        let password = format!("NonAdmin-{suffix}-Aa1!");
+        let user_id: uuid::Uuid = sqlx::query_scalar(
+            r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
+               VALUES ($1, 'R3 LLM NonAdmin', $2, FALSE) RETURNING id"#,
+        )
+        .bind(&email)
+        .bind(vulyk_api::auth::hash_password(&password).expect("hash"))
+        .fetch_one(&pool)
+        .await
+        .expect("insert non-admin");
+        vulyk_api::auth::issue_jwt(user_id, &email, false, "api-coverage-test-jwt-secret", 1)
+            .expect("issue non-admin JWT")
+    };
+    let missing_project = uuid::Uuid::new_v4();
+    let ghost_config = uuid::Uuid::new_v4();
+    let ghost_preset = uuid::Uuid::new_v4();
+    let ghost_case = uuid::Uuid::new_v4();
+    let ghost_repo = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/llm/configs"),
+            "GET /api/v1/projects/{project_id}/llm/configs",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/configs"),
+            "POST /api/v1/projects/{project_id}/llm/configs",
+            Some(serde_json::json!({
+                "provider": "mock",
+                "name": "denied"
+            })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/llm/configs/{ghost_config}"),
+            "GET /api/v1/projects/{project_id}/llm/configs/{config_id}",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/llm/configs/{ghost_config}"),
+            "PUT /api/v1/projects/{project_id}/llm/configs/{config_id}",
+            Some(serde_json::json!({ "name": "x" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/llm/configs/{ghost_config}"),
+            "DELETE /api/v1/projects/{project_id}/llm/configs/{config_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/llm/context-presets"),
+            "GET /api/v1/projects/{project_id}/llm/context-presets",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/llm/context-presets/{ghost_preset}"),
+            "GET /api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+            None,
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/llm/context-presets/{ghost_preset}"),
+            "DELETE /api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/llm/review-queue"),
+            "GET /api/v1/projects/{project_id}/llm/review-queue",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/review-queue/bulk"),
+            "POST /api/v1/projects/{project_id}/llm/review-queue/bulk",
+            Some(serde_json::json!({ "action": "accept", "items": [] })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/ask"),
+            "POST /api/v1/projects/{project_id}/llm/ask",
+            Some(serde_json::json!({ "question": "hi" })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/chat"),
+            "POST /api/v1/projects/{project_id}/llm/chat",
+            Some(serde_json::json!({ "message": "hi" })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/chat/confirm"),
+            "POST /api/v1/projects/{project_id}/llm/chat/confirm",
+            Some(serde_json::json!({
+                "proposal": {
+                    "placement": {
+                        "project_id": project_id,
+                        "folder_id": null,
+                        "folder_path": "/",
+                        "new_folder_name": null,
+                        "reason": "test"
+                    },
+                    "cases": [],
+                    "requirements": [],
+                    "links": []
+                }
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/context-preview"),
+            "POST /api/v1/projects/{project_id}/llm/context-preview",
+            Some(serde_json::json!({})),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-cases"),
+            "POST /api/v1/projects/{project_id}/llm/generate-cases",
+            Some(serde_json::json!({})),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-code"),
+            "POST /api/v1/projects/{project_id}/llm/generate-code",
+            Some(serde_json::json!({
+                "case_ids": [ghost_case],
+                "framework": "playwright"
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/diff-preview"),
+            "POST /api/v1/projects/{project_id}/llm/diff-preview",
+            Some(serde_json::json!({
+                "repo_id": ghost_repo,
+                "pull_number": 1
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-cases-from-diff"),
+            "POST /api/v1/projects/{project_id}/llm/generate-cases-from-diff",
+            Some(serde_json::json!({
+                "repo_id": ghost_repo,
+                "pull_number": 1
+            })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("llm op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{missing_project}/llm/configs"),
+            "GET /api/v1/projects/{project_id}/llm/configs",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/configs"),
+            "POST /api/v1/projects/{project_id}/llm/configs",
+            Some(serde_json::json!({ "provider": "mock", "name": "x" })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{missing_project}/llm/configs/{ghost_config}"),
+            "GET /api/v1/projects/{project_id}/llm/configs/{config_id}",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{missing_project}/llm/configs/{ghost_config}"),
+            "PUT /api/v1/projects/{project_id}/llm/configs/{config_id}",
+            Some(serde_json::json!({ "name": "x" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{missing_project}/llm/configs/{ghost_config}"),
+            "DELETE /api/v1/projects/{project_id}/llm/configs/{config_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{missing_project}/llm/context-presets"),
+            "GET /api/v1/projects/{project_id}/llm/context-presets",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{missing_project}/llm/review-queue"),
+            "GET /api/v1/projects/{project_id}/llm/review-queue",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/review-queue/bulk"),
+            "POST /api/v1/projects/{project_id}/llm/review-queue/bulk",
+            Some(serde_json::json!({ "action": "accept", "items": [] })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/ask"),
+            "POST /api/v1/projects/{project_id}/llm/ask",
+            Some(serde_json::json!({ "question": "hi" })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/chat"),
+            "POST /api/v1/projects/{project_id}/llm/chat",
+            Some(serde_json::json!({ "message": "hi" })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/chat/confirm"),
+            "POST /api/v1/projects/{project_id}/llm/chat/confirm",
+            Some(serde_json::json!({
+                "proposal": {
+                    "placement": {
+                        "project_id": missing_project,
+                        "folder_id": null,
+                        "folder_path": "/",
+                        "new_folder_name": null,
+                        "reason": "test"
+                    },
+                    "cases": [],
+                    "requirements": [],
+                    "links": []
+                }
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/context-preview"),
+            "POST /api/v1/projects/{project_id}/llm/context-preview",
+            Some(serde_json::json!({})),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/generate-cases"),
+            "POST /api/v1/projects/{project_id}/llm/generate-cases",
+            Some(serde_json::json!({})),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/generate-code"),
+            "POST /api/v1/projects/{project_id}/llm/generate-code",
+            Some(serde_json::json!({
+                "case_ids": [ghost_case],
+                "framework": "playwright"
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/diff-preview"),
+            "POST /api/v1/projects/{project_id}/llm/diff-preview",
+            Some(serde_json::json!({
+                "repo_id": ghost_repo,
+                "pull_number": 1
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/llm/generate-cases-from-diff"),
+            "POST /api/v1/projects/{project_id}/llm/generate-cases-from-diff",
+            Some(serde_json::json!({
+                "repo_id": ghost_repo,
+                "pull_number": 1
+            })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &token, body))
+            .await
+            .expect("llm op missing project");
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND, "{op}");
+        credit(op, 404);
+    }
+
+    let get_cfg_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/llm/configs/{ghost_config}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get missing config");
+    assert_eq!(get_cfg_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "GET /api/v1/projects/{project_id}/llm/configs/{config_id}",
+        404,
+    );
+
+    let put_cfg_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/llm/configs/{ghost_config}"),
+            &token,
+            Some(serde_json::json!({ "name": "x" })),
+        ))
+        .await
+        .expect("put missing config");
+    assert_eq!(put_cfg_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/llm/configs/{config_id}",
+        404,
+    );
+
+    let del_cfg_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/llm/configs/{ghost_config}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing config");
+    assert_eq!(del_cfg_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/llm/configs/{config_id}",
+        404,
+    );
+
+    let get_preset_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/llm/context-presets/{ghost_preset}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get missing preset");
+    assert_eq!(get_preset_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "GET /api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+        404,
+    );
+
+    let del_preset_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/llm/context-presets/{ghost_preset}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing preset");
+    assert_eq!(del_preset_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
+        404,
+    );
+
+    let create_cfg_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/configs"),
+            &token,
+            Some(serde_json::json!({
+                "provider": "not-a-provider",
+                "name": "x"
+            })),
+        ))
+        .await
+        .expect("create config bad provider");
+    assert_eq!(create_cfg_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/projects/{project_id}/llm/configs", 400);
+
+    let ask_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/ask"),
+            &token,
+            Some(serde_json::json!({ "question": "   " })),
+        ))
+        .await
+        .expect("ask empty question");
+    assert_eq!(ask_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/projects/{project_id}/llm/ask", 400);
+
+    let chat_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/chat"),
+            &token,
+            Some(serde_json::json!({ "message": "" })),
+        ))
+        .await
+        .expect("chat empty message");
+    assert_eq!(chat_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/projects/{project_id}/llm/chat", 400);
+
+    let confirm_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/chat/confirm"),
+            &token,
+            Some(serde_json::json!({
+                "proposal": {
+                    "placement": {
+                        "project_id": project_id,
+                        "folder_id": null,
+                        "folder_path": "/",
+                        "new_folder_name": null,
+                        "reason": "test"
+                    },
+                    "cases": [{ "title": "", "steps": [] }],
+                    "requirements": [],
+                    "links": []
+                }
+            })),
+        ))
+        .await
+        .expect("confirm empty title");
+    assert_eq!(confirm_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/projects/{project_id}/llm/chat/confirm", 400);
+
+    let preview_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/context-preview"),
+            &token,
+            Some(serde_json::json!({ "repo_id": ghost_repo })),
+        ))
+        .await
+        .expect("context-preview unlinked repo");
+    assert_eq!(preview_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "POST /api/v1/projects/{project_id}/llm/context-preview",
+        400,
+    );
+
+    let gen_cases_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-cases"),
+            &token,
+            Some(serde_json::json!({})),
+        ))
+        .await
+        .expect("generate-cases empty context");
+    assert_eq!(gen_cases_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/projects/{project_id}/llm/generate-cases", 400);
+
+    let gen_code_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-code"),
+            &token,
+            Some(serde_json::json!({
+                "case_ids": [],
+                "framework": "playwright"
+            })),
+        ))
+        .await
+        .expect("generate-code empty cases");
+    assert_eq!(gen_code_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/projects/{project_id}/llm/generate-code", 400);
+
+    // Fresh linked repo: earlier DELETE /automation-repo removed the R3 demo repo.
+    // Missing head_ref/pull_number → 400; unknown repo_id → 404 via load_repo_by_id.
+    let linked_repo = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/automation-repos",
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R3 LLM Diff {suffix}"),
+                    "provider": "generic",
+                    "remote_url": "https://github.com/acme/llm-diff.git",
+                    "branch": "main",
+                    "project_ids": [project_id]
+                })),
+            ))
+            .await
+            .expect("create linked repo for llm diff 400"),
+    )
+    .await;
+    let linked_repo_id = linked_repo["id"]
+        .as_str()
+        .expect("linked repo id")
+        .to_string();
+
+    let diff_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/diff-preview"),
+            &token,
+            Some(serde_json::json!({ "repo_id": linked_repo_id })),
+        ))
+        .await
+        .expect("diff-preview missing head");
+    assert_eq!(diff_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/projects/{project_id}/llm/diff-preview", 400);
+
+    let gen_diff_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-cases-from-diff"),
+            &token,
+            Some(serde_json::json!({ "repo_id": linked_repo_id })),
+        ))
+        .await
+        .expect("generate-from-diff missing head");
+    assert_eq!(gen_diff_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "POST /api/v1/projects/{project_id}/llm/generate-cases-from-diff",
+        400,
+    );
+
+    let diff_repo_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/diff-preview"),
+            &token,
+            Some(serde_json::json!({
+                "repo_id": ghost_repo,
+                "pull_number": 1
+            })),
+        ))
+        .await
+        .expect("diff-preview missing repo");
+    assert_eq!(diff_repo_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/llm/diff-preview", 404);
+
+    let gen_diff_repo_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-cases-from-diff"),
+            &token,
+            Some(serde_json::json!({
+                "repo_id": ghost_repo,
+                "pull_number": 1
+            })),
+        ))
+        .await
+        .expect("generate-from-diff missing repo");
+    assert_eq!(gen_diff_repo_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/llm/generate-cases-from-diff",
+        404,
+    );
+
+    let bulk_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/review-queue/bulk"),
+            &token,
+            Some(serde_json::json!({ "action": "nope", "items": [] })),
+        ))
+        .await
+        .expect("bulk bad action");
+    assert_eq!(bulk_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "POST /api/v1/projects/{project_id}/llm/review-queue/bulk",
+        400,
+    );
+
+    // Resource 404s that need real project + ghost ids (presets/config already above).
+    let gen_code_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-code"),
+            &token,
+            Some(serde_json::json!({
+                "case_ids": [ghost_case],
+                "framework": "playwright"
+            })),
+        ))
+        .await
+        .expect("generate-code missing case");
+    assert_eq!(gen_code_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/llm/generate-code", 404);
+
+    let ask_cfg_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/ask"),
+            &token,
+            Some(serde_json::json!({
+                "question": "hi",
+                "config_id": ghost_config
+            })),
+        ))
+        .await
+        .expect("ask missing config");
+    assert_eq!(ask_cfg_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/llm/ask", 404);
+
+    let chat_cfg_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/chat"),
+            &token,
+            Some(serde_json::json!({
+                "message": "hi",
+                "config_id": ghost_config
+            })),
+        ))
+        .await
+        .expect("chat missing config");
+    assert_eq!(chat_cfg_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/llm/chat", 404);
+
+    let gen_cases_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/llm/generate-cases"),
+            &token,
+            Some(serde_json::json!({
+                "config_id": ghost_config,
+                "requirements_text": "login works"
+            })),
+        ))
+        .await
+        .expect("generate-cases missing config");
+    assert_eq!(gen_cases_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/llm/generate-cases", 404);
 }
 
 #[tokio::test]

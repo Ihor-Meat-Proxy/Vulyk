@@ -30,7 +30,10 @@ pub fn router() -> Router<AppState> {
     get,
     path = "/api/v1/llm/chat-tools",
     tag = "llm",
-    responses((status = 200, description = "Tool / JSON-schema catalog for chat propose")),
+    responses(
+        (status = 200, description = "Tool / JSON-schema catalog for chat propose"),
+        (status = 401, description = "Unauthorized")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_chat_tools(
@@ -49,7 +52,13 @@ pub async fn list_chat_tools(
     tag = "llm",
     request_body = ChatProposeRequest,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = ChatProposeResponse)),
+    responses(
+        (status = 200, body = ChatProposeResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn chat_propose(
@@ -92,7 +101,13 @@ pub async fn chat_propose(
     tag = "llm",
     request_body = ChatConfirmRequest,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = ChatConfirmResponse)),
+    responses(
+        (status = 200, body = ChatConfirmResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn chat_confirm(
