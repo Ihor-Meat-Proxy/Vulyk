@@ -3746,6 +3746,194 @@ async fn authenticated_resource_crud_credits_round_two() {
         "PUT /api/v1/projects/{project_id}/custom-fields/{field_id}/override",
         404,
     );
+
+    // Admin option-list route 4xx docs.
+    let list_key = format!("r2_ol_{suffix}");
+    let option_list = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/admin/lists",
+                &token,
+                Some(serde_json::json!({
+                    "key": list_key,
+                    "name": format!("R2 OL {suffix}"),
+                    "items": [{ "label": "One", "sort_order": 0 }]
+                })),
+            ))
+            .await
+            .expect("create option list for 4xx credits"),
+    )
+    .await;
+    let list_id = option_list["id"].as_str().expect("list id").to_string();
+    let item_id = option_list["items"][0]["id"]
+        .as_str()
+        .expect("item id")
+        .to_string();
+    let ghost_list = uuid::Uuid::new_v4();
+    let ghost_item = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            "/api/v1/admin/lists".to_string(),
+            "GET /api/v1/admin/lists",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/admin/lists/{list_id}"),
+            "GET /api/v1/admin/lists/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/lists".to_string(),
+            "POST /api/v1/admin/lists",
+            Some(serde_json::json!({
+                "key": "denied",
+                "name": "denied"
+            })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/admin/lists/{list_id}"),
+            "PUT /api/v1/admin/lists/{id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/lists/{list_id}"),
+            "DELETE /api/v1/admin/lists/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/admin/lists/{list_id}/items"),
+            "POST /api/v1/admin/lists/{id}/items",
+            Some(serde_json::json!({ "label": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/admin/lists/{list_id}/items/{item_id}"),
+            "PUT /api/v1/admin/lists/{id}/items/{item_id}",
+            Some(serde_json::json!({ "label": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/lists/{list_id}/items/{item_id}"),
+            "DELETE /api/v1/admin/lists/{id}/items/{item_id}",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/admin/lists/{list_id}/items/reorder"),
+            "PUT /api/v1/admin/lists/{id}/items/reorder",
+            Some(serde_json::json!({ "item_ids": [] })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("option-list op as non-admin");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_ol_409 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/admin/lists",
+            &token,
+            Some(serde_json::json!({
+                "key": list_key,
+                "name": "dup"
+            })),
+        ))
+        .await
+        .expect("create option list key conflict");
+    assert_eq!(create_ol_409.status(), StatusCode::CONFLICT);
+    credit("POST /api/v1/admin/lists", 409);
+
+    let put_ol_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/admin/lists/{ghost_list}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing option list");
+    assert_eq!(put_ol_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/admin/lists/{id}", 404);
+
+    let del_ol_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/lists/{ghost_list}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing option list");
+    assert_eq!(del_ol_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/admin/lists/{id}", 404);
+
+    let create_item_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/admin/lists/{ghost_list}/items"),
+            &token,
+            Some(serde_json::json!({ "label": "ghost" })),
+        ))
+        .await
+        .expect("create item missing list");
+    assert_eq!(create_item_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/admin/lists/{id}/items", 404);
+
+    let put_item_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/admin/lists/{list_id}/items/{ghost_item}"),
+            &token,
+            Some(serde_json::json!({ "label": "ghost" })),
+        ))
+        .await
+        .expect("put missing option list item");
+    assert_eq!(put_item_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/admin/lists/{id}/items/{item_id}", 404);
+
+    let del_item_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/lists/{list_id}/items/{ghost_item}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing option list item");
+    assert_eq!(del_item_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/admin/lists/{id}/items/{item_id}", 404);
+
+    let reorder_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/admin/lists/{ghost_list}/items/reorder"),
+            &token,
+            Some(serde_json::json!({ "item_ids": [] })),
+        ))
+        .await
+        .expect("reorder missing option list");
+    assert_eq!(reorder_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/admin/lists/{id}/items/reorder", 404);
 }
 
 #[tokio::test]
