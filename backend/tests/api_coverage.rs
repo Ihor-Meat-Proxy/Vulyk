@@ -6462,6 +6462,175 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("bulk results missing run");
     assert_eq!(bulk_404.status(), StatusCode::NOT_FOUND);
     credit("POST /api/v1/runs/{id}/results:bulk", 404);
+
+    // Preferences / tokens / shared-steps GET / admin config 4xx docs.
+    let shared = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/shared-steps"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 Shared {suffix}"),
+                    "lines": [{ "action": "do", "expected_result": "ok", "data": "" }]
+                })),
+            ))
+            .await
+            .expect("create shared step for 4xx"),
+    )
+    .await;
+    let shared_id = shared["id"].as_str().expect("shared step id").to_string();
+    let ghost_tok = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/preferences/case-list-columns"),
+            "GET /api/v1/projects/{project_id}/preferences/case-list-columns",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/preferences/case-list-columns"),
+            "PUT /api/v1/projects/{project_id}/preferences/case-list-columns",
+            Some(serde_json::json!({ "columns": [] })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/preferences/case-list-columns"),
+            "DELETE /api/v1/projects/{project_id}/preferences/case-list-columns",
+            None,
+        ),
+        (
+            Method::GET,
+            "/api/v1/tokens".to_string(),
+            "GET /api/v1/tokens",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/tokens".to_string(),
+            "POST /api/v1/tokens",
+            Some(serde_json::json!({
+                "name": "denied",
+                "project_id": project_id,
+                "permissions": ["view_project"]
+            })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/tokens/{ghost_tok}"),
+            "DELETE /api/v1/tokens/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/shared-steps"),
+            "GET /api/v1/projects/{project_id}/shared-steps",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/shared-steps/{shared_id}"),
+            "GET /api/v1/projects/{project_id}/shared-steps/{shared_step_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/config/export".to_string(),
+            "POST /api/v1/admin/config/export",
+            Some(serde_json::json!({ "format": "json" })),
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/config/import/preview".to_string(),
+            "POST /api/v1/admin/config/import/preview",
+            Some(serde_json::json!({
+                "format": "json",
+                "content": "{}"
+            })),
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/config/import".to_string(),
+            "POST /api/v1/admin/config/import",
+            Some(serde_json::json!({
+                "format": "json",
+                "content": "{}",
+                "dry_run": true
+            })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("prefs/tokens/shared/config op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let put_pref_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{missing_project}/preferences/case-list-columns"),
+            &token,
+            Some(serde_json::json!({ "columns": [] })),
+        ))
+        .await
+        .expect("put preferences missing project");
+    assert_eq!(put_pref_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/preferences/case-list-columns",
+        404,
+    );
+
+    let del_pref_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{missing_project}/preferences/case-list-columns"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete preferences missing project");
+    assert_eq!(del_pref_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/preferences/case-list-columns",
+        404,
+    );
+
+    let create_tok_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/tokens",
+            &token,
+            Some(serde_json::json!({
+                "name": "ghost",
+                "project_id": missing_project,
+                "permissions": ["view_project"]
+            })),
+        ))
+        .await
+        .expect("create token missing project");
+    assert_eq!(create_tok_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/tokens", 404);
+
+    let revoke_tok_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/tokens/{ghost_tok}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("revoke missing token");
+    assert_eq!(revoke_tok_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/tokens/{id}", 404);
 }
 
 #[tokio::test]

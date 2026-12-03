@@ -31,7 +31,10 @@ pub fn router() -> Router<AppState> {
     tag = "preferences",
     params(("project_id" = Uuid, Path, description = "Project id")),
     responses(
-        (status = 200, description = "Case list column preferences (defaults when unset)", body = CaseListColumnsConfig)
+        (status = 200, description = "Case list column preferences (defaults when unset)", body = CaseListColumnsConfig),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
     ),
     security(("bearer_auth" = []))
 )]
@@ -64,7 +67,11 @@ pub async fn get_case_list_columns(
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = CaseListColumnsConfig,
     responses(
-        (status = 200, description = "Saved preferences", body = CaseListColumnsConfig)
+        (status = 200, description = "Saved preferences", body = CaseListColumnsConfig),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
     ),
     security(("bearer_auth" = []))
 )]
@@ -93,7 +100,10 @@ pub async fn put_case_list_columns(
     tag = "preferences",
     params(("project_id" = Uuid, Path, description = "Project id")),
     responses(
-        (status = 200, description = "Reset to default", body = CaseListColumnsConfig)
+        (status = 200, description = "Reset to default", body = CaseListColumnsConfig),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
     ),
     security(("bearer_auth" = []))
 )]
