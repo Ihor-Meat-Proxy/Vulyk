@@ -870,6 +870,7 @@ export const TestIds = {
   settingsPasskeyRegisterButton: 'settings-passkey-register-button',
   settingsPasskeyRenameButton: 'settings-passkey-rename-button',
   settingsPasskeyDeleteButton: 'settings-passkey-delete-button',
+  settingsPasskeyNameInput: 'settings-passkey-name-input',
   settingsPasskeysError: 'settings-passkeys-error',
   settingsTokenNameInput: 'settings-token-name-input',
   settingsTokenProjectSelect: 'settings-token-project-select',

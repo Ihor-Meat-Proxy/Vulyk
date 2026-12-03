@@ -19,6 +19,7 @@ import { PasswordRequirements } from '../components/PasswordRequirements'
 import { useToast } from '../components/ToastProvider'
 import { friendlyErrorMessage } from '../friendlyError'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
+import { usePromptDialog } from '../hooks/usePromptDialog'
 import { LOCALES, useI18n, type Locale } from '../i18n'
 import { writeClipboard } from '../lib/clipboard'
 import { DEFAULT_PASSWORD_POLICY, passwordMeetsPolicy } from '../passwordPolicy'
@@ -171,6 +172,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
   const { t, locale, setLocale } = useI18n()
   const { toast } = useToast()
   const { confirmAsync, confirmDialog } = useConfirmDialog()
+  const { promptAsync, promptDialog } = usePromptDialog()
   const policy = status?.password_policy ?? DEFAULT_PASSWORD_POLICY
   const [displayName, setDisplayName] = useState(user?.display_name ?? '')
   const [timezone, setTimezone] = useState(
@@ -580,12 +582,13 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
       setPasskeyError(t('settings.passkeyUnsupported'))
       return
     }
-    const name =
-      window.prompt(
-        t('settings.passkeyNamePrompt'),
-        t('settings.passkeyDefaultName'),
-      )?.trim() ?? ''
-    if (!name) return
+    const name = await promptAsync({
+      title: t('settings.passkeyRegister'),
+      label: t('settings.passkeyNamePrompt'),
+      initialValue: t('settings.passkeyDefaultName'),
+      inputTestId: TestIds.settingsPasskeyNameInput,
+    })
+    if (!name?.trim()) return
     setPasskeyBusy(true)
     setPasskeyError(null)
     setMessage(null)
@@ -601,7 +604,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
       await api.passkeyRegisterFinish({
         challenge_id: begin.challenge_id,
         credential: credentialToJson(credential),
-        name,
+        name: name.trim(),
       })
       await refreshPasskeys()
       setMessage(t('settings.passkeyCreated'))
@@ -615,13 +618,17 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
   }
 
   const onRenamePasskey = async (pk: PasskeyPublic) => {
-    const name =
-      window.prompt(t('settings.passkeyNamePrompt'), pk.name)?.trim() ?? ''
-    if (!name || name === pk.name) return
+    const name = await promptAsync({
+      title: t('settings.passkeyRename'),
+      label: t('settings.passkeyNamePrompt'),
+      initialValue: pk.name,
+      inputTestId: TestIds.settingsPasskeyNameInput,
+    })
+    if (!name?.trim() || name.trim() === pk.name) return
     setPasskeyBusy(true)
     setPasskeyError(null)
     try {
-      await api.renamePasskey(pk.id, { name })
+      await api.renamePasskey(pk.id, { name: name.trim() })
       await refreshPasskeys()
       setMessage(t('settings.saved'))
     } catch (err) {
@@ -2294,6 +2301,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
         </section>
       ) : null}
       {confirmDialog}
+      {promptDialog}
     </div>
   )
 }
