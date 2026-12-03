@@ -2485,6 +2485,12 @@
         "responses": {
           "204": {
             "description": "Password changed"
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
           }
         },
         "security": [
@@ -2606,6 +2612,12 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
           }
         },
         "security": [
@@ -2632,6 +2644,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
           }
         },
         "security": [
@@ -2668,6 +2683,15 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
           }
         },
         "security": [
@@ -2697,6 +2721,12 @@
         "responses": {
           "204": {
             "description": "TOTP disabled"
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
           }
         },
         "security": [
@@ -2723,6 +2753,15 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
           }
         },
         "security": [
