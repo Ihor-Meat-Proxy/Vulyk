@@ -34,6 +34,9 @@ ALTER TABLE test_results
     ADD COLUMN IF NOT EXISTS flaky_marker BOOLEAN NOT NULL DEFAULT false;
 
 -- Identity key: case key → automation_id → external_key → title → result id.
+-- test_results is append-only (test_results_no_update); disable for backfill only.
+ALTER TABLE test_results DISABLE TRIGGER test_results_no_update;
+
 UPDATE test_results tr
 SET identity_key = COALESCE(
     NULLIF(btrim(tc.key), ''),
@@ -53,6 +56,8 @@ WHERE identity_key IS NULL OR btrim(identity_key) = '';
 ALTER TABLE test_results
     ALTER COLUMN identity_key SET DEFAULT '',
     ALTER COLUMN identity_key SET NOT NULL;
+
+ALTER TABLE test_results ENABLE TRIGGER test_results_no_update;
 
 -- Fill identity_key on insert when callers omit it (legacy ingest paths).
 CREATE OR REPLACE FUNCTION test_results_identity_key_default() RETURNS trigger AS $$
