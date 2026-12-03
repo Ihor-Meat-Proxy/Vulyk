@@ -58,7 +58,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/ci-configs",
     tag = "ci",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, description = "CI configs", body = [CiConfigPublic])),
+    responses(
+        (status = 200, description = "CI configs", body = [CiConfigPublic]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_ci_configs(
@@ -92,7 +97,13 @@ pub async fn list_ci_configs(
     tag = "ci",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = CreateCiConfig,
-    responses((status = 200, description = "Created", body = CiConfigPublic)),
+    responses(
+        (status = 200, description = "Created", body = CiConfigPublic),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_ci_config(
@@ -156,7 +167,12 @@ pub async fn create_ci_config(
     path = "/api/v1/ci-configs/{id}",
     tag = "ci",
     params(("id" = Uuid, Path, description = "CI config id")),
-    responses((status = 200, description = "CI config", body = CiConfigPublic)),
+    responses(
+        (status = 200, description = "CI config", body = CiConfigPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "CI config not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_ci_config(
@@ -182,7 +198,13 @@ pub async fn get_ci_config(
     tag = "ci",
     params(("id" = Uuid, Path, description = "CI config id")),
     request_body = UpdateCiConfig,
-    responses((status = 200, description = "Updated", body = CiConfigPublic)),
+    responses(
+        (status = 200, description = "Updated", body = CiConfigPublic),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "CI config not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_ci_config(
@@ -237,7 +259,12 @@ pub async fn update_ci_config(
     path = "/api/v1/ci-configs/{id}",
     tag = "ci",
     params(("id" = Uuid, Path, description = "CI config id")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "CI config not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_ci_config(
@@ -269,7 +296,13 @@ pub async fn delete_ci_config(
     path = "/api/v1/ci-configs/{id}/test",
     tag = "ci",
     params(("id" = Uuid, Path, description = "CI config id")),
-    responses((status = 200, description = "Connection probe", body = CiConfigTestResult)),
+    responses(
+        (status = 200, description = "Connection probe", body = CiConfigTestResult),
+        (status = 400, description = "Disabled or unsupported provider"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "CI config not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn test_ci_config(
@@ -333,7 +366,13 @@ pub async fn test_ci_config(
     tag = "ci",
     params(("id" = Uuid, Path, description = "CI config id")),
     request_body = DispatchCiRequest,
-    responses((status = 200, description = "Dispatch record", body = CiDispatch)),
+    responses(
+        (status = 200, description = "Dispatch record", body = CiDispatch),
+        (status = 400, description = "Invalid request or disabled config"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "CI config or run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn dispatch_ci(
@@ -555,7 +594,12 @@ pub async fn dispatch_ci(
     path = "/api/v1/projects/{project_id}/ci-dispatches",
     tag = "ci",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, description = "Dispatches", body = [CiDispatch])),
+    responses(
+        (status = 200, description = "Dispatches", body = [CiDispatch]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_dispatches(
@@ -591,7 +635,12 @@ pub async fn list_dispatches(
     path = "/api/v1/ci-dispatches/{id}",
     tag = "ci",
     params(("id" = Uuid, Path, description = "Dispatch id")),
-    responses((status = 200, description = "Dispatch", body = CiDispatch)),
+    responses(
+        (status = 200, description = "Dispatch", body = CiDispatch),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Dispatch not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_dispatch(
@@ -625,7 +674,13 @@ pub async fn get_dispatch(
     tag = "ci",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = RunInCiRequest,
-    responses((status = 200, body = RunInCiResponse)),
+    responses(
+        (status = 200, body = RunInCiResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or repo not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn run_in_ci(

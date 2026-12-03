@@ -5712,6 +5712,243 @@ async fn authenticated_resource_crud_credits_round_two() {
         assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
         credit(op, 403);
     }
+
+    // CI configs / dispatches / run-in-ci 4xx docs.
+    let ci_cfg = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/ci-configs"),
+                &token,
+                Some(serde_json::json!({
+                    "provider": "github",
+                    "name": format!("r2-ci-{suffix}"),
+                    "webhook_secret": "r2-secret",
+                    "config": {
+                        "token": "tok",
+                        "owner": "acme",
+                        "repo": "demo",
+                        "workflow_id": "ci.yml"
+                    }
+                })),
+            ))
+            .await
+            .expect("create ci config for 4xx"),
+    )
+    .await;
+    let ci_cfg_id = ci_cfg["id"].as_str().expect("ci config id").to_string();
+    let ci_other = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/ci-configs"),
+                &token,
+                Some(serde_json::json!({
+                    "provider": "other",
+                    "name": format!("r2-other-{suffix}"),
+                    "config": {}
+                })),
+            ))
+            .await
+            .expect("create other-provider ci config"),
+    )
+    .await;
+    let ci_other_id = ci_other["id"].as_str().expect("other ci id").to_string();
+    let ghost_ci = uuid::Uuid::new_v4();
+
+    let dispatch = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/ci-configs/{ci_cfg_id}/dispatch"),
+                &token,
+                Some(serde_json::json!({ "inputs": {} })),
+            ))
+            .await
+            .expect("dispatch ci for 4xx (may fail upstream)"),
+    )
+    .await;
+    let dispatch_id = dispatch["id"].as_str().expect("dispatch id").to_string();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/ci-configs"),
+            "GET /api/v1/projects/{project_id}/ci-configs",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci-configs"),
+            "POST /api/v1/projects/{project_id}/ci-configs",
+            Some(serde_json::json!({
+                "provider": "github",
+                "name": "denied",
+                "config": {
+                    "token": "tok",
+                    "owner": "acme",
+                    "repo": "demo",
+                    "workflow_id": "ci.yml"
+                }
+            })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/ci-configs/{ci_cfg_id}"),
+            "GET /api/v1/ci-configs/{id}",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/ci-configs/{ci_cfg_id}"),
+            "PUT /api/v1/ci-configs/{id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/ci-configs/{ci_cfg_id}"),
+            "DELETE /api/v1/ci-configs/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/ci-configs/{ci_cfg_id}/test"),
+            "POST /api/v1/ci-configs/{id}/test",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/ci-configs/{ci_cfg_id}/dispatch"),
+            "POST /api/v1/ci-configs/{id}/dispatch",
+            Some(serde_json::json!({ "inputs": {} })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/ci-dispatches"),
+            "GET /api/v1/projects/{project_id}/ci-dispatches",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/ci-dispatches/{dispatch_id}"),
+            "GET /api/v1/ci-dispatches/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/run-in-ci"),
+            "POST /api/v1/projects/{project_id}/run-in-ci",
+            Some(serde_json::json!({ "repo_id": ghost_ci })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("ci op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_ci_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/ci-configs"),
+            &token,
+            Some(serde_json::json!({
+                "provider": "github",
+                "name": "ghost",
+                "config": {
+                    "token": "tok",
+                    "owner": "acme",
+                    "repo": "demo",
+                    "workflow_id": "ci.yml"
+                }
+            })),
+        ))
+        .await
+        .expect("create ci config missing project");
+    assert_eq!(create_ci_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/ci-configs", 404);
+
+    let put_ci_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/ci-configs/{ghost_ci}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("update missing ci config");
+    assert_eq!(put_ci_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/ci-configs/{id}", 404);
+
+    let del_ci_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/ci-configs/{ghost_ci}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing ci config");
+    assert_eq!(del_ci_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/ci-configs/{id}", 404);
+
+    let test_ci_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/ci-configs/{ghost_ci}/test"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("test missing ci config");
+    assert_eq!(test_ci_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/ci-configs/{id}/test", 404);
+
+    let test_ci_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/ci-configs/{ci_other_id}/test"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("test unsupported provider");
+    assert_eq!(test_ci_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/ci-configs/{id}/test", 400);
+
+    let dispatch_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/ci-configs/{ghost_ci}/dispatch"),
+            &token,
+            Some(serde_json::json!({ "inputs": {} })),
+        ))
+        .await
+        .expect("dispatch missing ci config");
+    assert_eq!(dispatch_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/ci-configs/{id}/dispatch", 404);
+
+    let run_in_ci_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/run-in-ci"),
+            &token,
+            Some(serde_json::json!({ "repo_id": ghost_ci })),
+        ))
+        .await
+        .expect("run-in-ci missing project");
+    assert_eq!(run_in_ci_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/run-in-ci", 404);
 }
 
 #[tokio::test]
