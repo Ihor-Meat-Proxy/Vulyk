@@ -5949,6 +5949,243 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("run-in-ci missing project");
     assert_eq!(run_in_ci_404.status(), StatusCode::NOT_FOUND);
     credit("POST /api/v1/projects/{project_id}/run-in-ci", 404);
+
+    // CI-report tokens + CI run lifecycle 4xx docs.
+    let ci_token = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/ci-tokens"),
+                &token,
+                Some(serde_json::json!({ "name": format!("r2-ci-tok-{suffix}") })),
+            ))
+            .await
+            .expect("create ci token for 4xx"),
+    )
+    .await;
+    let ci_token_id = ci_token["token"]["id"]
+        .as_str()
+        .or_else(|| ci_token["id"].as_str())
+        .expect("ci token id")
+        .to_string();
+    let ghost_ci_token = uuid::Uuid::new_v4();
+    let ghost_ci_run = uuid::Uuid::new_v4();
+
+    let ci_run = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/ci/runs"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 CI Run {suffix}"),
+                    "external_ref": format!("r2-ci-{suffix}")
+                })),
+            ))
+            .await
+            .expect("open ci run for 4xx"),
+    )
+    .await;
+    let ci_run_id = ci_run["run"]["id"]
+        .as_str()
+        .or_else(|| ci_run["id"].as_str())
+        .expect("ci run id")
+        .to_string();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/ci-tokens"),
+            "GET /api/v1/projects/{project_id}/ci-tokens",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci-tokens"),
+            "POST /api/v1/projects/{project_id}/ci-tokens",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/ci-tokens/{ci_token_id}"),
+            "DELETE /api/v1/projects/{project_id}/ci-tokens/{token_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs"),
+            "POST /api/v1/projects/{project_id}/ci/runs",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}"),
+            "GET /api/v1/projects/{project_id}/ci/runs/{run_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}/start"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/start",
+            Some(serde_json::json!({})),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}/results"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/results",
+            Some(serde_json::json!({
+                "results": [{ "status": "passed", "case_key": "NOPE" }]
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}/ingest"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/ingest",
+            Some(serde_json::json!({
+                "format": "junit",
+                "content": "<?xml version=\"1.0\"?><testsuite name=\"x\" tests=\"0\"/>"
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}/close"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/close",
+            Some(serde_json::json!({})),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("ci-report op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_tok_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/ci-tokens"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create ci token missing project");
+    assert_eq!(create_tok_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/ci-tokens", 404);
+
+    let revoke_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/ci-tokens/{ghost_ci_token}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("revoke missing ci token");
+    assert_eq!(revoke_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/ci-tokens/{token_id}",
+        404,
+    );
+
+    let open_run_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/ci/runs"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("open ci run missing project");
+    assert_eq!(open_run_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/ci/runs", 404);
+
+    for (method, path, op, body) in [
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ghost_ci_run}/start"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/start",
+            Some(serde_json::json!({})),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ghost_ci_run}/results"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/results",
+            Some(serde_json::json!({
+                "results": [{ "status": "passed" }]
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ghost_ci_run}/ingest"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/ingest",
+            Some(serde_json::json!({
+                "format": "junit",
+                "content": "<testsuite/>"
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ghost_ci_run}/close"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/close",
+            Some(serde_json::json!({})),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &token, body))
+            .await
+            .expect("ci-report missing run");
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND, "{op}");
+        credit(op, 404);
+    }
+
+    let close_ok = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}/close"),
+            &token,
+            Some(serde_json::json!({})),
+        ))
+        .await
+        .expect("close ci run for 409 credits");
+    assert_eq!(close_ok.status(), StatusCode::OK);
+
+    for (path, op, body) in [
+        (
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}/start"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/start",
+            Some(serde_json::json!({})),
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}/results"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/results",
+            Some(serde_json::json!({
+                "results": [{ "status": "passed" }]
+            })),
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/ci/runs/{ci_run_id}/ingest"),
+            "POST /api/v1/projects/{project_id}/ci/runs/{run_id}/ingest",
+            Some(serde_json::json!({
+                "format": "junit",
+                "content": "<testsuite/>"
+            })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(Method::POST, path, &token, body))
+            .await
+            .expect("ci-report closed run");
+        assert_eq!(resp.status(), StatusCode::CONFLICT, "{op}");
+        credit(op, 409);
+    }
 }
 
 #[tokio::test]
