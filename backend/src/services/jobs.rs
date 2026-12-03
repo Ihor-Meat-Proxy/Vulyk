@@ -11,6 +11,22 @@ use crate::models::Job;
 /// (worker crash / deploy) and returned to `pending` for another claim.
 pub const STALE_RUNNING_SECS: i64 = 15 * 60;
 
+/// Override with `VULYK_JOB_STALE_SECS` (positive seconds) for tests / ops.
+pub fn stale_running_secs() -> i64 {
+    std::env::var("VULYK_JOB_STALE_SECS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .filter(|v: &i64| *v > 0)
+        .unwrap_or(STALE_RUNNING_SECS)
+}
+
+/// How often a running worker should refresh `locked_at` (must be ≪ stale TTL).
+pub fn heartbeat_interval_secs() -> u64 {
+    let stale = stale_running_secs();
+    // Refresh at ~1/4 of the lease, floor 1s / ceil 60s for production defaults.
+    ((stale / 4).clamp(1, 60)) as u64
+}
+
 pub async fn enqueue(
     pool: &PgPool,
     kind: &str,
@@ -83,7 +99,7 @@ pub async fn reclaim_stale(pool: &PgPool, stale_after_secs: i64) -> AppResult<u6
 
 pub async fn claim_next(pool: &PgPool, worker_id: &str) -> AppResult<Option<Job>> {
     // Best-effort: free abandoned locks before selecting the next pending job.
-    let _ = reclaim_stale(pool, STALE_RUNNING_SECS).await?;
+    let _ = reclaim_stale(pool, stale_running_secs()).await?;
 
     let job = sqlx::query_as::<_, Job>(
         r#"
@@ -108,6 +124,25 @@ pub async fn claim_next(pool: &PgPool, worker_id: &str) -> AppResult<Option<Job>
     .fetch_optional(pool)
     .await?;
     Ok(job)
+}
+
+/// Refresh the lock lease for a still-running job owned by `worker_id`.
+///
+/// Returns `true` when the row was updated. A `false` result means the job was
+/// reclaimed, completed, or is owned by another worker — the caller should stop.
+pub async fn heartbeat(pool: &PgPool, id: Uuid, worker_id: &str) -> AppResult<bool> {
+    let result = sqlx::query(
+        r#"UPDATE jobs
+           SET locked_at = NOW(), updated_at = NOW()
+           WHERE id = $1
+             AND status = 'running'
+             AND locked_by = $2"#,
+    )
+    .bind(id)
+    .bind(worker_id)
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected() > 0)
 }
 
 pub async fn complete(pool: &PgPool, id: Uuid, result: Value) -> AppResult<()> {
