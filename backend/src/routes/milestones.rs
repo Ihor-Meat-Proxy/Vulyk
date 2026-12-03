@@ -35,7 +35,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/milestones",
     tag = "milestones",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, description = "Milestones", body = [Milestone])),
+    responses(
+        (status = 200, description = "Milestones", body = [Milestone]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_milestones(
@@ -63,7 +68,14 @@ pub async fn list_milestones(
     tag = "milestones",
     params(("project_id" = Uuid, Path)),
     request_body = CreateMilestone,
-    responses((status = 200, description = "Created", body = Milestone)),
+    responses(
+        (status = 200, description = "Created", body = Milestone),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found"),
+        (status = 409, description = "Name conflict")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_milestone(
@@ -91,7 +103,12 @@ pub async fn create_milestone(
     path = "/api/v1/projects/{project_id}/milestones/{milestone_id}",
     tag = "milestones",
     params(("project_id" = Uuid, Path), ("milestone_id" = Uuid, Path)),
-    responses((status = 200, description = "Milestone", body = Milestone)),
+    responses(
+        (status = 200, description = "Milestone", body = Milestone),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_milestone(
@@ -118,7 +135,14 @@ pub async fn get_milestone(
     tag = "milestones",
     params(("project_id" = Uuid, Path), ("milestone_id" = Uuid, Path)),
     request_body = UpdateMilestone,
-    responses((status = 200, description = "Updated", body = Milestone)),
+    responses(
+        (status = 200, description = "Updated", body = Milestone),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
+        (status = 409, description = "Name conflict")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_milestone(
@@ -145,7 +169,12 @@ pub async fn update_milestone(
     path = "/api/v1/projects/{project_id}/milestones/{milestone_id}",
     tag = "milestones",
     params(("project_id" = Uuid, Path), ("milestone_id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_milestone(
@@ -170,7 +199,12 @@ pub async fn delete_milestone(
     path = "/api/v1/projects/{project_id}/milestones/{milestone_id}/report",
     tag = "milestones",
     params(("project_id" = Uuid, Path), ("milestone_id" = Uuid, Path)),
-    responses((status = 200, description = "Milestone report", body = MilestoneReport)),
+    responses(
+        (status = 200, description = "Milestone report", body = MilestoneReport),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_milestone_report(
