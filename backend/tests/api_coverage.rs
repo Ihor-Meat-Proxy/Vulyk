@@ -5658,6 +5658,60 @@ async fn authenticated_resource_crud_credits_round_two() {
         "DELETE /api/v1/projects/{project_id}/memberships/{membership_id}",
         404,
     );
+
+    // Reports 4xx docs (ViewReports gated).
+    for (path, op) in [
+        (
+            format!("/api/v1/projects/{project_id}/reports/dashboard"),
+            "GET /api/v1/projects/{project_id}/reports/dashboard",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/coverage"),
+            "GET /api/v1/projects/{project_id}/reports/coverage",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/coverage/detail"),
+            "GET /api/v1/projects/{project_id}/reports/coverage/detail",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/trends"),
+            "GET /api/v1/projects/{project_id}/reports/trends",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/flaky"),
+            "GET /api/v1/projects/{project_id}/reports/flaky",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/runs/{run_items_id}"),
+            "GET /api/v1/projects/{project_id}/reports/runs/{run_id}",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/runs/{run_items_id}/summary"),
+            "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/summary",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/runs/{run_items_id}/results"),
+            "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/results",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/runs/{run_items_id}/groups"),
+            "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/groups",
+        ),
+        (
+            format!(
+                "/api/v1/projects/{project_id}/reports/runs/{run_items_id}/cases/{case_sub_id}"
+            ),
+            "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/cases/{case_id}",
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(Method::GET, path, &member_token, None))
+            .await
+            .expect("report op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
 }
 
 #[tokio::test]
