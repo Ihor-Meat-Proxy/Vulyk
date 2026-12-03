@@ -59,8 +59,10 @@ function isCredentialChallengePath(path: string): boolean {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getStoredToken()
+  const isFormData =
+    typeof FormData !== 'undefined' && init?.body instanceof FormData
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(init?.headers as Record<string, string> | undefined),
   }
   if (token) {
@@ -3540,6 +3542,52 @@ export const api = {
         }),
       },
     ),
+  previewImportUpload: (
+    projectId: string,
+    body: {
+      importer_id: string
+      format?: string
+      file: File
+      field_mapping?: FieldMapping
+    },
+  ) => {
+    const form = new FormData()
+    form.set('importer_id', body.importer_id)
+    if (body.format) form.set('format', body.format)
+    form.set('file', body.file, body.file.name)
+    form.set(
+      'field_mapping',
+      JSON.stringify(body.field_mapping ?? defaultMapping()),
+    )
+    return request<ImportPreview>(
+      `/api/v1/projects/${projectId}/imports:preview`,
+      { method: 'POST', body: form },
+    )
+  },
+  runImportUpload: (
+    projectId: string,
+    body: {
+      importer_id: string
+      format?: string
+      file: File
+      field_mapping?: FieldMapping
+      dry_run?: boolean
+    },
+  ) => {
+    const form = new FormData()
+    form.set('importer_id', body.importer_id)
+    if (body.format) form.set('format', body.format)
+    form.set('file', body.file, body.file.name)
+    form.set(
+      'field_mapping',
+      JSON.stringify(body.field_mapping ?? defaultMapping()),
+    )
+    form.set('dry_run', body.dry_run ? 'true' : 'false')
+    return request<ImportPreview | ImportReport>(
+      `/api/v1/projects/${projectId}/imports`,
+      { method: 'POST', body: form },
+    )
+  },
   listIntegrations: (projectId: string) =>
     request<IntegrationPublic[]>(`/api/v1/projects/${projectId}/integrations`),
   listDefects: (projectId: string, params: ListDefectsParams = {}) => {

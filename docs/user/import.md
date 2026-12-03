@@ -24,7 +24,7 @@ Squash TM imports use the real multi-sheet XLS/XLSX export (HTML cells → Markd
 ## How import works
 
 1. Choose the **importer** and **format** (format can be omitted on multipart upload when the filename or file bytes identify it).
-2. Provide the file via **multipart upload** (`file` field) or paste UTF-8 **JSON** body content (scripts / CLI). Binary workbooks must use multipart — they are not UTF-8 text.
+2. On the Import page, **drop or choose a file**, or paste UTF-8 text for CSV/XML/JSON. Binary workbooks (XLS/XLSX) must use the file picker — they are not UTF-8 text. Scripts / CLI can still POST multipart (`file`) or JSON `content`.
 3. Review the **field mapping** (`title`, `key`, `description`, `precondition`, `priority`, `status`, `suite`, `steps`). Defaults come from the importer; edit them to match your export columns or keys.
 4. Call **Preview** (`POST …/imports:preview`). The API parses and maps without writing. Review the preview list (first rows), total count, and any warnings.
 5. When the mapping looks correct, run the real import (`POST …/imports`). Vulyk creates folders/suites, cases, and steps as needed.

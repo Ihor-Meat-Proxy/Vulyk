@@ -7,6 +7,7 @@ import {
   type ImporterInfo,
 } from '../api'
 import { DocsLink } from '../components/DocsLink'
+import { FileDropZone } from '../components/FileDropZone'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
 import { TestIds, listItemProps, testIdProps } from '../testing'
@@ -26,6 +27,13 @@ const EMPTY_MAPPING: FieldMapping = {
   steps: 'steps',
 }
 
+const BINARY_FORMATS = new Set(['xls', 'xlsx', 'xlsm'])
+
+function extensionOf(name: string): string {
+  const i = name.lastIndexOf('.')
+  return i >= 0 ? name.slice(i + 1).toLowerCase() : ''
+}
+
 export function ImportPage({ projectId }: Props) {
   const { t } = useI18n()
   const { can } = useProjectPermissions(projectId)
@@ -34,6 +42,7 @@ export function ImportPage({ projectId }: Props) {
   const [importerId, setImporterId] = useState('csv')
   const [format, setFormat] = useState('csv')
   const [content, setContent] = useState('')
+  const [file, setFile] = useState<File | null>(null)
   const [mapping, setMapping] = useState<FieldMapping>(EMPTY_MAPPING)
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [report, setReport] = useState<ImportReport | null>(null)
@@ -65,8 +74,42 @@ export function ImportPage({ projectId }: Props) {
     }
   }, [selected, format])
 
+  const accept = useMemo(() => {
+    const exts = selected?.accepted_extensions?.length
+      ? selected.accepted_extensions
+      : (selected?.supported_formats ?? [])
+    return exts.map((e) => (e.startsWith('.') ? e : `.${e}`)).join(',')
+  }, [selected])
+
+  const hasSource = Boolean(file) || Boolean(content.trim())
+  const pasteDisabled = BINARY_FORMATS.has(format)
+
   if (!projectId) {
     return <p className="muted">{t('cases.selectProject')}</p>
+  }
+
+  const onPickFile = (picked: File | null) => {
+    if (!picked) return
+    setFile(picked)
+    setContent('')
+    setPreview(null)
+    setReport(null)
+    setError(null)
+    const ext = extensionOf(picked.name)
+    if (ext && selected?.supported_formats.includes(ext)) {
+      setFormat(ext)
+    } else if (ext && selected?.accepted_extensions?.includes(ext)) {
+      // xlsm accepted as xlsx-family for Squash
+      const formats = selected.supported_formats
+      if (formats.includes('xlsx')) setFormat('xlsx')
+      else if (formats[0]) setFormat(formats[0])
+    }
+  }
+
+  const clearFile = () => {
+    setFile(null)
+    setPreview(null)
+    setReport(null)
   }
 
   const runPreview = async () => {
@@ -74,12 +117,19 @@ export function ImportPage({ projectId }: Props) {
     setError(null)
     setReport(null)
     try {
-      const data = await api.previewImport(projectId, {
-        importer_id: importerId,
-        format,
-        content,
-        field_mapping: mapping,
-      })
+      const data = file
+        ? await api.previewImportUpload(projectId, {
+            importer_id: importerId,
+            format,
+            file,
+            field_mapping: mapping,
+          })
+        : await api.previewImport(projectId, {
+            importer_id: importerId,
+            format,
+            content,
+            field_mapping: mapping,
+          })
       setPreview(data)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -92,13 +142,23 @@ export function ImportPage({ projectId }: Props) {
     setBusy(true)
     setError(null)
     try {
-      const data = (await api.runImport(projectId, {
-        importer_id: importerId,
-        format,
-        content,
-        field_mapping: mapping,
-        dry_run: false,
-      })) as ImportReport
+      const data = (
+        file
+          ? await api.runImportUpload(projectId, {
+              importer_id: importerId,
+              format,
+              file,
+              field_mapping: mapping,
+              dry_run: false,
+            })
+          : await api.runImport(projectId, {
+              importer_id: importerId,
+              format,
+              content,
+              field_mapping: mapping,
+              dry_run: false,
+            })
+      ) as ImportReport
       setReport(data)
       setPreview(null)
     } catch (err) {
@@ -133,7 +193,12 @@ export function ImportPage({ projectId }: Props) {
           {t('import.importer')}
           <select
             value={importerId}
-            onChange={(e) => setImporterId(e.target.value)}
+            onChange={(e) => {
+              setImporterId(e.target.value)
+              setFile(null)
+              setPreview(null)
+              setReport(null)
+            }}
             {...testIdProps(TestIds.importImporterSelect)}
           >
             {importers.map((i) => (
@@ -159,14 +224,71 @@ export function ImportPage({ projectId }: Props) {
         </label>
       </div>
 
+      <div className="field" style={{ marginBottom: '0.75rem' }}>
+        <span>{t('import.file')}</span>
+        <FileDropZone
+          accept={accept || undefined}
+          disabled={busy}
+          aria-label={t('a11y.importDropZone')}
+          dropZoneTestId={TestIds.importDropZone}
+          inputTestId={TestIds.importUploadInput}
+          onFiles={(files) => onPickFile(files[0] ?? null)}
+        >
+          <button
+            type="button"
+            className="btn secondary"
+            disabled={busy}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              const input = e.currentTarget
+                .closest('.file-drop-zone')
+                ?.querySelector<HTMLInputElement>('input[type="file"]')
+              input?.click()
+            }}
+            {...testIdProps(TestIds.importChooseButton)}
+          >
+            {t('import.chooseFile')}
+          </button>
+          {file ? (
+            <span className="muted" {...testIdProps(TestIds.importFileName)}>
+              {file.name}
+            </span>
+          ) : (
+            <span className="muted">{t('import.dropHint')}</span>
+          )}
+        </FileDropZone>
+        {file ? (
+          <button
+            type="button"
+            className="btn secondary"
+            disabled={busy}
+            onClick={clearFile}
+            {...testIdProps(TestIds.importClearFileButton)}
+          >
+            {t('import.clearFile')}
+          </button>
+        ) : null}
+      </div>
+
       <label className="stack-label">
         {t('import.source')}
         <textarea
           className="import-source"
           rows={10}
           value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder={t('import.sourcePlaceholder')}
+          disabled={busy || pasteDisabled || Boolean(file)}
+          onChange={(e) => {
+            setContent(e.target.value)
+            if (file) setFile(null)
+            setPreview(null)
+            setReport(null)
+          }}
+          placeholder={
+            pasteDisabled
+              ? t('import.sourceBinaryHint')
+              : t('import.sourcePlaceholder')
+          }
           spellCheck={false}
           {...testIdProps(TestIds.importFileInput)}
         />
@@ -196,7 +318,7 @@ export function ImportPage({ projectId }: Props) {
         <button
           type="button"
           className="btn secondary"
-          disabled={busy || !content.trim()}
+          disabled={busy || !hasSource}
           onClick={() => void runPreview()}
           {...testIdProps(TestIds.importPreviewButton)}
         >
@@ -205,7 +327,7 @@ export function ImportPage({ projectId }: Props) {
         <button
           type="button"
           className="btn"
-          disabled={busy || !content.trim()}
+          disabled={busy || !hasSource}
           onClick={() => void runImport()}
           {...testIdProps(TestIds.importSubmitButton)}
         >
