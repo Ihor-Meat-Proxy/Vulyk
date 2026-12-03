@@ -1,5 +1,3 @@
-# Vulyk
-
 <p align="left">
   <img src="docs/assets/vulyk-logo.svg" alt="Vulyk" height="48" />
 </p>
