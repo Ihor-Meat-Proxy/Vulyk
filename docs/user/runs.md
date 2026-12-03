@@ -6,6 +6,8 @@ Vulyk separates **manual/planned runs** from the **Executions** workspace used f
 
 Open **Runs** (`/runs`). You need **manage plans** to create plans; **execute runs** / **upload results** to execute or ingest.
 
+Under **Runs**, a tab opens the **Configurations** library (same page as `/configurations`). That route stays valid; the sidebar highlights **Runs** while you are on it, and breadcrumbs read **Runs › Configurations**.
+
 ### Plans
 
 1. Create a **plan** with a name (optional organisation of case sets).

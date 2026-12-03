@@ -4,7 +4,7 @@ import type { Project } from '../api'
 import { useAuth } from '../auth'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
-import { isCasesSectionPath } from '../lib/sectionNav'
+import { isCasesSectionPath, isRunsSectionPath } from '../lib/sectionNav'
 import { TestIds, testIdProps } from '../testing'
 import { AppVersion } from './AppVersion'
 import { BottomNav } from './BottomNav'
@@ -121,15 +121,6 @@ export function Layout({ projects, project, onSelectProject }: Props) {
           ) : null}
           {can('create_edit_cases') || can('view_project') ? (
             <NavLink
-              to="/configurations"
-              onClick={() => setDrawerOpen(false)}
-              {...testIdProps(TestIds.navLinkConfigurations)}
-            >
-              {t('nav.configurations')}
-            </NavLink>
-          ) : null}
-          {can('create_edit_cases') || can('view_project') ? (
-            <NavLink
               to="/milestones"
               onClick={() => setDrawerOpen(false)}
               {...testIdProps(TestIds.navLinkMilestones)}
@@ -194,6 +185,9 @@ export function Layout({ projects, project, onSelectProject }: Props) {
           <NavLink
             to="/runs"
             onClick={() => setDrawerOpen(false)}
+            className={() =>
+              isRunsSectionPath(location.pathname) ? 'active' : undefined
+            }
             {...testIdProps(TestIds.navLinkRuns)}
           >
             {t('nav.runs')}

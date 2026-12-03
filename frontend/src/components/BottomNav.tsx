@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { useI18n } from '../i18n'
-import { isCasesSectionPath } from '../lib/sectionNav'
+import { isCasesSectionPath, isRunsSectionPath } from '../lib/sectionNav'
 import { TestIds, testIdProps } from '../testing'
 
 type Props = {
@@ -61,7 +61,10 @@ export function BottomNav({ showReports = true }: Props) {
             item.to === '/'
               ? () =>
                   isCasesSectionPath(location.pathname) ? 'active' : undefined
-              : undefined
+              : item.to === '/runs'
+                ? () =>
+                    isRunsSectionPath(location.pathname) ? 'active' : undefined
+                : undefined
           }
           {...testIdProps(item.testId)}
         >
