@@ -3934,6 +3934,107 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("reorder missing option list");
     assert_eq!(reorder_404.status(), StatusCode::NOT_FOUND);
     credit("PUT /api/v1/admin/lists/{id}/items/reorder", 404);
+
+    // Admin custom-field definition route 4xx docs.
+    let admin_cf = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/admin/custom-fields",
+                &token,
+                Some(serde_json::json!({
+                    "key": format!("r2_acf_{suffix}"),
+                    "name": format!("R2 Admin CF {suffix}"),
+                    "field_type": "text",
+                    "entity": "test_case",
+                    "scope": "all",
+                    "project_ids": []
+                })),
+            ))
+            .await
+            .expect("create admin custom field for 4xx credits"),
+    )
+    .await;
+    let admin_cf_id = admin_cf["id"]
+        .as_str()
+        .or_else(|| admin_cf["field"]["id"].as_str())
+        .expect("admin custom field id")
+        .to_string();
+    let ghost_acf = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            "/api/v1/admin/custom-fields".to_string(),
+            "GET /api/v1/admin/custom-fields",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/admin/custom-fields/{admin_cf_id}"),
+            "GET /api/v1/admin/custom-fields/{field_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/admin/custom-fields".to_string(),
+            "POST /api/v1/admin/custom-fields",
+            Some(serde_json::json!({
+                "key": "denied",
+                "name": "denied",
+                "field_type": "text",
+                "entity": "test_case",
+                "scope": "all",
+                "project_ids": []
+            })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/admin/custom-fields/{admin_cf_id}"),
+            "PUT /api/v1/admin/custom-fields/{field_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/admin/custom-fields/{admin_cf_id}"),
+            "DELETE /api/v1/admin/custom-fields/{field_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("admin custom-field op as non-admin");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let put_acf_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/admin/custom-fields/{ghost_acf}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing admin custom field");
+    assert_eq!(put_acf_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/admin/custom-fields/{field_id}", 404);
+
+    let del_acf_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/admin/custom-fields/{ghost_acf}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing admin custom field");
+    assert_eq!(del_acf_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/admin/custom-fields/{field_id}", 404);
 }
 
 #[tokio::test]
