@@ -3,10 +3,12 @@
 use std::time::{Duration, SystemTime};
 
 use saml::{
-    binding::post::decode as post_decode, Binding, ConsumeResponse, DigestAlgorithm, Dispatch,
-    IdpDescriptor, LoginTracker, NameIdFormat, PeerCryptoPolicy, ServiceProvider,
-    ServiceProviderConfig, SignatureAlgorithm, SpWantSigned, SsoResponseBinding,
-    SsoResponseEndpoint, StartLogin,
+    binding::post::decode as post_decode, Attribute, AuthnContextClassRef, Binding, C14nAlgorithm,
+    ConsumeAuthnRequestWire, ConsumeResponse, DigestAlgorithm, Dispatch, Endpoint,
+    IdentityProvider, IdentityProviderConfig, IdpAssertionSigning, IdpDescriptor, IssueResponse,
+    KeyPair, LoginTracker, NameId, NameIdFormat, PeerCryptoPolicy, ServiceProvider,
+    ServiceProviderConfig, SignatureAlgorithm, SpDescriptor, SpWantSigned, SsoResponseBinding,
+    SsoResponseDispatch, SsoResponseEndpoint, StartLogin, X509Certificate,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -20,6 +22,58 @@ use crate::sso::{self, AuthStart, SsoIdentity, SsoProvider};
 const TRACKER_LABEL: &str = "vulyk-saml-login-tracker-v1";
 const TRACKER_MAX_AGE: Duration = Duration::from_secs(15 * 60);
 const CLOCK_SKEW: Duration = Duration::from_secs(120);
+
+/// Self-signed RSA-2048 IdP cert (CN=saml-test) matching [`FIXTURE_IDP_KEY_PEM`].
+/// Same vector as the `saml` crate's unit-test fixtures (MIT OR Apache-2.0).
+pub const FIXTURE_IDP_CERT_PEM: &str = "-----BEGIN CERTIFICATE-----
+MIIDCzCCAfOgAwIBAgIUMOn0qquTgAJJwHbKm2N1V464CDIwDQYJKoZIhvcNAQEL
+BQAwFDESMBAGA1UEAwwJc2FtbC10ZXN0MCAXDTI2MDUyNjIxMzcwMVoYDzIxMjYw
+NTAyMjEzNzAxWjAUMRIwEAYDVQQDDAlzYW1sLXRlc3QwggEiMA0GCSqGSIb3DQEB
+AQUAA4IBDwAwggEKAoIBAQDaqL2wBXPWOtBqKErO58ddEa8L9r7OlI1Gh+SseXo1
+ZYYH/cISplLMqch8SWk0rH4Aeg1/dcGYATVHYisToko785FphNiAVN3Mz4sL99lU
+G7kogP88Beoe0N0s5o8Q53OXD2mHiLwkds0SoH5p8ghlM+Spw1gSq70+MJGKnaBS
+O1XocupxARVb1MYhGnDDbJYAip2P2/eg0M7TPi4Kwe6yRndRbcTzKltTOECKaUBU
+RbdE6fkwegMNOZ7vivQYsNUkrrgDYjEIKh8bmSsI61vNNhYJpdgja0UHnfguKinX
+vF0GlFdtAWn9N8i+d7BfHyaj4TWjqRL8xM5ThM7Cts7BAgMBAAGjUzBRMB0GA1Ud
+DgQWBBSyw8b031HFXwOSpE0SzavfT1RHxjAfBgNVHSMEGDAWgBSyw8b031HFXwOS
+pE0SzavfT1RHxjAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQDG
+Tn/w5sMK7ceNJa1jAwJKdhumlwknBP3ifozKX3ikmdU+yAs4W1iiGXtaZaL9tv6/
+Pg9YXJBJaEO5tyH/xwEjH7+QDqrCIZ77ljZk0Qf0Rl3jdUnnR6TGF4+ToKtN+uG0
+gZwXRBtjo+B/hL5mxP72/AHqvowVGblTzuefruuEUs/2bOD11XjW7wKl7kzYLZ65
+kj8IXjzTetBlAqqhmQrEmIwVAtcURS+lfLvl7QZVvRwuKadvIa63kJSybV51oahN
+08amDJRd0NXHBYHpPlCCUwujcTw2aBGzRgR+Pkx/kJSTOcx4+QZiYBB3BCvYhzg5
+UkTEs4+5J1kgDIklDumS
+-----END CERTIFICATE-----";
+
+/// PKCS#8 PEM matching [`FIXTURE_IDP_CERT_PEM`].
+pub const FIXTURE_IDP_KEY_PEM: &str = "-----BEGIN PRIVATE KEY-----
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDaqL2wBXPWOtBq
+KErO58ddEa8L9r7OlI1Gh+SseXo1ZYYH/cISplLMqch8SWk0rH4Aeg1/dcGYATVH
+YisToko785FphNiAVN3Mz4sL99lUG7kogP88Beoe0N0s5o8Q53OXD2mHiLwkds0S
+oH5p8ghlM+Spw1gSq70+MJGKnaBSO1XocupxARVb1MYhGnDDbJYAip2P2/eg0M7T
+Pi4Kwe6yRndRbcTzKltTOECKaUBURbdE6fkwegMNOZ7vivQYsNUkrrgDYjEIKh8b
+mSsI61vNNhYJpdgja0UHnfguKinXvF0GlFdtAWn9N8i+d7BfHyaj4TWjqRL8xM5T
+hM7Cts7BAgMBAAECggEABncvn7czjwm/bKorFx3lqF/73PbTesyL9mJRjdOMPGy3
+d0BGxzIll+Fr2Rf7HUh989HoGQUgf7gGbSlPFIYrm4T232fDFp1bzyDyb7zJD3p/
+4b2Zvnq+yuE6bwfUwmdTpMt6/3vYs1vTccnu3v9eBe8QQ4BQGAI9xutc/Fwvl8rV
+FZ+/Ze07Mbbxk9f+PROFI/xCopwup1/rMBuN5CEgaL1uZmZPl9snVADjMkn2TluV
+XeS01xq7ahpJxjr/tIl5XgFC/214DpLLUxgxGPvKnvPOaUsSwnWZ0S2Se8VJsa7p
+i/jM4R/VXa5j52kIDOf8gojg+7BxoRxCqxTzSJl9CQKBgQD/cO2rbHA/bj81xebh
+Th5DzJHFdDQJEjPqg8E2jBKrUKli0LsH0WmtNozVjv2RrB4VU5dJmGINJu26i5p/
+rbkhtoCfZqoCyWnz1pbHPHoe2OSQhIUv2Srd/VhbvqNTjAMdebnFH+s/ewrxlh9S
+kpY8leANhIRJfYzkHylkHocNSQKBgQDbIzYMFd7oywEj3IE+LCLQXHEbwxrPfR23
+rC0gfR0RseupxNosMTnHNRjF7bXg+qKO6AQ8MZaYgfyUjELDgpLrKhBOc84HgAvD
+HuUz3xVlWIdOQS3LcReHjN7tyFjR+SUYywuRiPNskyZOfWlt8LnvjPy2Xx/bcHht
+Vooqe2WNuQKBgBUmEmdo+PondJBNLEpnH1ZZr4/7iPtfSHEYK30Kp9kLOpr10SZa
+jjdLFunvhsryxyLY4uOy/Bs+p9wUBtyfU36ZD5ki9Nx6NI19rMoeFbZMGtBkSGqn
+vkbW3OPrqrYWF4PvOhQ6Ck4dL9DErx81B79IYV59JD65aFrSwaiKZoARAoGBANmE
+DfXZD7ZLKwqJqdAoxzXDTJKeC1LBgmn6gaCqD9ysmpudRmJvSkauMbTly49RuWHY
+c7u8DRu8ixZ4Uxz10xeSXTVCRdO0CfjYBfKDER3TzhqjH+28h/qIng+wullR0LzX
+btg69EVlmrR2T9xNAoMBkycDLQAIl8EQEX0xlxAhAoGAWNKS/mkM7OTHp1sOzcZ+
+3qNoH4s30zdYQAmSwdgZDe+LcCnvZn8IsxsR5aaJYbYFeziAeB+PVMfTdcW89/Qn
+72b0KDgBZ9FpLMzYg86nuAZ0moDgg2hY49e+XD6VYVwiPWO5VL4CE+HGyfOsqgDx
+K0dYsJzrrDnL23ajO1yzAak=
+-----END PRIVATE KEY-----";
 
 /// ACS URL for this instance (`{base}/api/v1/auth/sso/saml/acs`).
 pub fn acs_url(base_url: &str) -> String {
@@ -208,6 +262,111 @@ pub async fn start_authorization(
         authorize_url,
         state: relay_state,
     })
+}
+
+/// Mint a signed HTTP-POST `SAMLResponse` for an AuthnRequest redirect URL from
+/// [`start_authorization`]. Used by API coverage to exercise ACS success (307).
+pub fn fixture_signed_acs_post(
+    provider: &SsoProvider,
+    base_url: &str,
+    authorize_url: &str,
+    subject_email: &str,
+) -> AppResult<(String, Option<String>)> {
+    let idp_entity = provider
+        .issuer_url
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| AppError::BadRequest("fixture needs issuer_url".into()))?;
+    let sso_url = provider
+        .authorization_endpoint
+        .as_deref()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| AppError::BadRequest("fixture needs authorization_endpoint".into()))?;
+
+    let signing_key = KeyPair::from_pkcs8_pem(FIXTURE_IDP_KEY_PEM.as_bytes())
+        .map_err(|e| AppError::Internal(format!("fixture IdP key: {e}")))?
+        .with_certificate(
+            X509Certificate::from_pem(FIXTURE_IDP_CERT_PEM.as_bytes())
+                .map_err(|e| AppError::Internal(format!("fixture IdP cert: {e}")))?,
+        )
+        .map_err(|e| AppError::Internal(format!("fixture IdP key/cert: {e}")))?;
+
+    let idp = IdentityProvider::new(IdentityProviderConfig {
+        entity_id: idp_entity.into(),
+        sso: vec![
+            Endpoint::redirect(sso_url, 0, true),
+            Endpoint::post(sso_url, 1, false),
+        ],
+        slo: vec![],
+        artifact_resolution: vec![],
+        supported_name_id_formats: vec![NameIdFormat::EmailAddress, NameIdFormat::Persistent],
+        default_name_id_format: NameIdFormat::EmailAddress,
+        signing_key,
+        decryption_key: None,
+        want_authn_requests_signed: false,
+        assertion_signing: IdpAssertionSigning {
+            sign_responses: false,
+            sign_assertions: true,
+        },
+        encrypt_assertions_when_possible: false,
+        default_session_duration: Duration::from_secs(3600),
+        max_authn_request_age: IdentityProviderConfig::DEFAULT_MAX_AUTHN_REQUEST_AGE,
+        default_peer_crypto_policy: PeerCryptoPolicy::strong_defaults(),
+        verifier: None,
+        outbound_signature_algorithm: SignatureAlgorithm::RsaSha256,
+        outbound_digest_algorithm: DigestAlgorithm::Sha256,
+        outbound_c14n: C14nAlgorithm::ExclusiveCanonical,
+    })
+    .map_err(|e| AppError::Internal(format!("fixture IdP: {e}")))?;
+
+    let sp_xml = metadata_xml(provider, base_url)?;
+    let sp = SpDescriptor::from_metadata_xml(sp_xml.as_bytes())
+        .map_err(|e| AppError::Internal(format!("fixture SP metadata: {e}")))?;
+
+    let authn_url = url::Url::parse(authorize_url)
+        .map_err(|e| AppError::BadRequest(format!("fixture authorize URL: {e}")))?;
+    let query = authn_url
+        .query()
+        .ok_or_else(|| AppError::BadRequest("fixture authorize URL missing query".into()))?;
+    let now = SystemTime::now();
+    let parsed = idp
+        .consume_authn_request_wire(ConsumeAuthnRequestWire {
+            sp: &sp,
+            peer_crypto_policy: None,
+            max_authn_request_age: None,
+            wire_body: query.as_bytes(),
+            binding: Binding::HttpRedirect,
+            relay_state: None,
+            expected_destination: sso_url,
+            now,
+            clock_skew: CLOCK_SKEW,
+        })
+        .map_err(|e| AppError::BadRequest(format!("fixture AuthnRequest: {e}")))?;
+
+    let dispatch = idp
+        .issue_response(IssueResponse {
+            sp: &sp,
+            in_response_to: &parsed,
+            name_id: NameId::email(subject_email),
+            attributes: vec![Attribute::email(subject_email)],
+            authn_instant: now,
+            session_index: format!("sess-{}", sso::random_urlsafe(8)),
+            session_not_on_or_after: Some(now + Duration::from_secs(3600)),
+            authn_context_class_ref: AuthnContextClassRef::PasswordProtectedTransport,
+            force_encrypt_assertion: Some(false),
+            now,
+            assertion_lifetime: Duration::from_secs(300),
+            subject_confirmation_lifetime: Duration::from_secs(300),
+            holder_of_key_cert: None,
+        })
+        .map_err(|e| AppError::Internal(format!("fixture IssueResponse: {e}")))?;
+
+    let SsoResponseDispatch::Post(form) = dispatch else {
+        return Err(AppError::Internal(
+            "fixture expected HTTP-POST SAMLResponse".into(),
+        ));
+    };
+    Ok((form.saml_response, form.relay_state))
 }
 
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
@@ -418,25 +577,6 @@ mod tests {
     use super::*;
     use serde_json::Value;
 
-    const TEST_IDP_CERT_PEM: &str = "-----BEGIN CERTIFICATE-----
-MIIDCzCCAfOgAwIBAgIUMOn0qquTgAJJwHbKm2N1V464CDIwDQYJKoZIhvcNAQEL
-BQAwFDESMBAGA1UEAwwJc2FtbC10ZXN0MCAXDTI2MDUyNjIxMzcwMVoYDzIxMjYw
-NTAyMjEzNzAxWjAUMRIwEAYDVQQDDAlzYW1sLXRlc3QwggEiMA0GCSqGSIb3DQEB
-AQUAA4IBDwAwggEKAoIBAQDaqL2wBXPWOtBqKErO58ddEa8L9r7OlI1Gh+SseXo1
-ZYYH/cISplLMqch8SWk0rH4Aeg1/dcGYATVHYisToko785FphNiAVN3Mz4sL99lU
-G7kogP88Beoe0N0s5o8Q53OXD2mHiLwkds0SoH5p8ghlM+Spw1gSq70+MJGKnaBS
-O1XocupxARVb1MYhGnDDbJYAip2P2/eg0M7TPi4Kwe6yRndRbcTzKltTOECKaUBU
-RbdE6fkwegMNOZ7vivQYsNUkrrgDYjEIKh8bmSsI61vNNhYJpdgja0UHnfguKinX
-vF0GlFdtAWn9N8i+d7BfHyaj4TWjqRL8xM5ThM7Cts7BAgMBAAGjUzBRMB0GA1Ud
-DgQWBBSyw8b031HFXwOSpE0SzavfT1RHxjAfBgNVHSMEGDAWgBSyw8b031HFXwOS
-pE0SzavfT1RHxjAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQDG
-Tn/w5sMK7ceNJa1jAwJKdhumlwknBP3ifozKX3ikmdU+yAs4W1iiGXtaZaL9tv6/
-Pg9YXJBJaEO5tyH/xwEjH7+QDqrCIZ77ljZk0Qf0Rl3jdUnnR6TGF4+ToKtN+uG0
-gZwXRBtjo+B/hL5mxP72/AHqvowVGblTzuefruuEUs/2bOD11XjW7wKl7kzYLZ65
-kj8IXjzTetBlAqqhmQrEmIwVAtcURS+lfLvl7QZVvRwuKadvIa63kJSybV51oahN
-08amDJRd0NXHBYHpPlCCUwujcTw2aBGzRgR+Pkx/kJSTOcx4+QZiYBB3BCvYhzg5
-UkTEs4+5J1kgDIklDumS
------END CERTIFICATE-----";
     use std::time::{Duration, UNIX_EPOCH};
 
     fn fixed_now() -> SystemTime {
@@ -470,7 +610,7 @@ UkTEs4+5J1kgDIklDumS
     #[test]
     fn redirect_start_includes_saml_request() {
         let base = "https://vulyk.example.com";
-        let provider = fixture_provider(TEST_IDP_CERT_PEM);
+        let provider = fixture_provider(FIXTURE_IDP_CERT_PEM);
         let sp = build_service_provider(&provider, base).expect("sp");
         let idp_desc = idp_descriptor(&provider).expect("idp desc");
         let start = sp
@@ -502,7 +642,7 @@ UkTEs4+5J1kgDIklDumS
     #[test]
     fn rejects_unsigned_garbage_response() {
         let base = "https://vulyk.example.com";
-        let provider = fixture_provider(TEST_IDP_CERT_PEM);
+        let provider = fixture_provider(FIXTURE_IDP_CERT_PEM);
         let sp = build_service_provider(&provider, base).expect("sp");
         let idp_desc = idp_descriptor(&provider).expect("idp");
         let garbage = b"<samlp:Response xmlns:samlp=\"urn:oasis:names:tc:SAML:2.0:protocol\"></samlp:Response>";

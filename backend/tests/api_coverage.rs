@@ -10453,12 +10453,25 @@ async fn saml_metadata_and_acs_validation() {
     );
 
     sqlx::query(
-        r#"UPDATE sso_providers SET enabled = TRUE, updated_at = NOW()
+        r#"UPDATE sso_providers
+           SET enabled = TRUE,
+               client_id = 'urn:vulyk:sp:coverage',
+               issuer_url = 'https://idp.example.com/saml',
+               authorization_endpoint = 'https://idp.example.com/sso',
+               extra_config = $1::jsonb,
+               updated_at = NOW()
            WHERE provider_key = 'saml'"#,
+    )
+    .bind(
+        serde_json::json!({
+            "idp_x509_certificate": vulyk_api::saml::FIXTURE_IDP_CERT_PEM,
+            "trust_email_attributes": true
+        })
+        .to_string(),
     )
     .execute(&pool)
     .await
-    .expect("re-enable saml");
+    .expect("configure saml IdP");
 
     let acs = app
         .clone()
@@ -10484,6 +10497,82 @@ async fn saml_metadata_and_acs_validation() {
         "POST /api/v1/auth/sso/saml/acs",
         401,
         "api_coverage::saml_acs_no_state",
+    );
+
+    let suffix = uuid::Uuid::new_v4().simple();
+    let sso_email = format!("saml-cov-{suffix}@example.com");
+    let password = format!("saml-{}", uuid::Uuid::new_v4());
+    sqlx::query(
+        r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
+           VALUES ($1, 'SAML Coverage', $2, FALSE)"#,
+    )
+    .bind(&sso_email)
+    .bind(vulyk_api::auth::hash_password(&password).expect("hash"))
+    .execute(&pool)
+    .await
+    .expect("insert SAML link user");
+
+    let start = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::GET)
+                .uri("/api/v1/auth/sso/saml/start?redirect_to=%2Fprojects")
+                .body(Body::empty())
+                .expect("saml start request"),
+        )
+        .await
+        .expect("saml start");
+    let start_status = start.status();
+    let authorize_url = start
+        .headers()
+        .get(header::LOCATION)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    if start_status != StatusCode::TEMPORARY_REDIRECT || authorize_url.is_none() {
+        panic!(
+            "SAML start: status={start_status} body={}",
+            response_text(start).await
+        );
+    }
+    let authorize_url = authorize_url.expect("SAML start Location");
+
+    let provider = vulyk_api::sso::load_provider_by_key(&pool, "saml")
+        .await
+        .expect("load saml")
+        .expect("saml provider row");
+    let base = "http://localhost:8080";
+    let (saml_response, relay_state) =
+        vulyk_api::saml::fixture_signed_acs_post(&provider, base, &authorize_url, &sso_email)
+            .expect("signed ACS fixture");
+    let relay = relay_state.expect("relay state from start");
+    let body = format!(
+        "SAMLResponse={}&RelayState={}",
+        urlencoding::encode(&saml_response),
+        urlencoding::encode(&relay)
+    );
+    let acs_ok = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/auth/sso/saml/acs")
+                .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+                .body(Body::from(body))
+                .expect("acs success request"),
+        )
+        .await
+        .expect("acs success");
+    assert_eq!(
+        acs_ok.status(),
+        StatusCode::TEMPORARY_REDIRECT,
+        "ACS success: {}",
+        response_text(acs_ok).await
+    );
+    credit_status(
+        "POST /api/v1/auth/sso/saml/acs",
+        307,
+        "api_coverage::saml_acs_success",
     );
 }
 

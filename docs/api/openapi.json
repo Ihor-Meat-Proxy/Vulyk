@@ -3479,6 +3479,9 @@
           "required": true
         },
         "responses": {
+          "307": {
+            "description": "Temporary redirect after SAML login (form fields SAMLResponse, RelayState)"
+          },
           "400": {
             "$ref": "#/components/responses/ProblemBadRequest"
           },

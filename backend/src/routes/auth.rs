@@ -655,9 +655,8 @@ pub async fn saml_metadata(State(state): State<AppState>) -> AppResult<Response>
     post,
     path = "/api/v1/auth/sso/saml/acs",
     tag = "auth",
-    // shortcut: success is HTTP 307 redirect after a signed assertion; omit from
-    // OpenAPI until a signed IdP fixture credits that cell (keep baseline empty).
     responses(
+        (status = 307, description = "Temporary redirect after SAML login (form fields SAMLResponse, RelayState)"),
         (status = 400, description = "Missing SAMLResponse or RelayState"),
         (status = 401, description = "Invalid SAML assertion or relay state"),
         (status = 403, description = "Provider disabled or user forbidden")
