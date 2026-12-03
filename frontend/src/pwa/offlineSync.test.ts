@@ -1,17 +1,17 @@
 /** @vitest-environment jsdom */
-import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api'
+import {
+  installFakeIndexedDb,
+  resetFakeIndexedDb,
+} from '../testing/fakeIndexedDb'
 import {
   enqueueStepResult,
   listQueuedStepResults,
   removeQueuedStepResult,
   updateQueuedStepResult,
 } from './offlineDb'
-import {
-  isRetryableOfflineError,
-  syncOfflineQueue,
-} from './offlineSync'
+import { isRetryableOfflineError, syncOfflineQueue } from './offlineSync'
 
 vi.mock('../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api')>()
@@ -26,10 +26,18 @@ vi.mock('../api', async (importOriginal) => {
 
 import { api } from '../api'
 
-afterEach(async () => {
+beforeEach(() => {
+  installFakeIndexedDb()
+  resetFakeIndexedDb()
+  Object.defineProperty(navigator, 'onLine', {
+    configurable: true,
+    get: () => true,
+  })
+})
+
+afterEach(() => {
   vi.clearAllMocks()
-  const items = await listQueuedStepResults()
-  await Promise.all(items.map((i) => removeQueuedStepResult(i.id)))
+  resetFakeIndexedDb()
 })
 
 describe('isRetryableOfflineError', () => {
@@ -50,13 +58,6 @@ describe('isRetryableOfflineError', () => {
 })
 
 describe('syncOfflineQueue (IndexedDB)', () => {
-  beforeEach(() => {
-    Object.defineProperty(navigator, 'onLine', {
-      configurable: true,
-      get: () => true,
-    })
-  })
-
   it('drops a permanent 4xx item and continues syncing later items (regression #422)', async () => {
     // Arrange: bad item first, good item second — pre-fix would break and leave both.
     const bad = await enqueueStepResult({

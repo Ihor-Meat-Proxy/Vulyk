@@ -1,6 +1,9 @@
 /** @vitest-environment jsdom */
-import 'fake-indexeddb/auto'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  installFakeIndexedDb,
+  resetFakeIndexedDb,
+} from '../testing/fakeIndexedDb'
 import {
   enqueueStepResult,
   listQueuedStepResults,
@@ -8,9 +11,13 @@ import {
   updateQueuedStepResult,
 } from './offlineDb'
 
-afterEach(async () => {
-  const items = await listQueuedStepResults()
-  await Promise.all(items.map((i) => removeQueuedStepResult(i.id)))
+beforeEach(() => {
+  installFakeIndexedDb()
+  resetFakeIndexedDb()
+})
+
+afterEach(() => {
+  resetFakeIndexedDb()
 })
 
 describe('offlineDb (IndexedDB)', () => {
@@ -57,7 +64,6 @@ describe('offlineDb (IndexedDB)', () => {
       runId: 'r',
       body: { item_id: 'i2', status: 'failed' },
     })
-    // Force timestamps so order is deterministic even if Date.now() ties.
     await updateQueuedStepResult({ ...a, createdAt: 1000 })
     await updateQueuedStepResult({ ...b, createdAt: 2000 })
 
