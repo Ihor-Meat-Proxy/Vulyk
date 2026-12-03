@@ -1,0 +1,70 @@
+import { expect, test, type Page } from '@playwright/test'
+import {
+  ensureAdminSession,
+  loginAsAdmin,
+  logout,
+} from '../fixtures/auth'
+import { SettingsPage } from '../pages/SettingsPage'
+import { TestIds } from '../../frontend/src/testing/testIds'
+
+const PASSKEY_NAME = 'E2E Passkey'
+
+/** Chromium virtual authenticator (CDP WebAuthn) for register + assert. */
+async function enableVirtualAuthenticator(page: Page): Promise<void> {
+  const client = await page.context().newCDPSession(page)
+  await client.send('WebAuthn.enable')
+  await client.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+    },
+  })
+}
+
+test.describe.configure({ mode: 'serial' })
+
+test.beforeAll(async ({ request }) => {
+  await ensureAdminSession(request)
+})
+
+test('register passkey then sign in with virtual authenticator', {
+  tag: ['@VQA-390', '@VUE-256'],
+  annotation: [
+    { type: 'vulyk', description: 'VQA-390' },
+    { type: 'vulyk', description: 'VUE-256' },
+  ],
+}, async ({ page }) => {
+  await enableVirtualAuthenticator(page)
+
+  page.on('dialog', async (dialog) => {
+    await dialog.accept(PASSKEY_NAME)
+  })
+
+  await loginAsAdmin(page)
+
+  const settings = new SettingsPage(page)
+  await settings.open()
+  await expect(
+    page.getByTestId(TestIds.settingsPasskeysSection),
+  ).toBeVisible({ timeout: 15_000 })
+
+  await page.getByTestId(TestIds.settingsPasskeyRegisterButton).click()
+  await expect(page.getByTestId(TestIds.settingsPasskeyRow)).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(page.getByTestId(TestIds.settingsPasskeyName)).toHaveText(
+    PASSKEY_NAME,
+  )
+
+  await logout(page)
+  await expect(page.getByTestId(TestIds.loginPasskeyButton)).toBeVisible({
+    timeout: 15_000,
+  })
+  await page.getByTestId(TestIds.loginPasskeyButton).click()
+  await expect(page.getByTestId(TestIds.appShell)).toBeVisible({
+    timeout: 60_000,
+  })
+})

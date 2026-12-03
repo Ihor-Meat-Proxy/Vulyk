@@ -8418,6 +8418,66 @@
             }
           ],
           "key": "VQA-389"
+        },
+        {
+          "title": {
+            "en": "register passkey then sign in with virtual authenticator",
+            "uk": "register passkey then sign in with virtual authenticator",
+            "fr": "register passkey then sign in with virtual authenticator",
+            "es": "register passkey then sign in with virtual authenticator",
+            "de": "register passkey then sign in with virtual authenticator"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: passkeys.spec.ts — register passkey then sign in with virtual authenticator",
+            "uk": "Покриття Playwright e2e: passkeys.spec.ts — register passkey then sign in with virtual authenticator",
+            "fr": "Playwright e2e coverage: passkeys.spec.ts — register passkey then sign in with virtual authenticator",
+            "es": "Playwright e2e coverage: passkeys.spec.ts — register passkey then sign in with virtual authenticator",
+            "de": "Playwright e2e coverage: passkeys.spec.ts — register passkey then sign in with virtual authenticator"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1; Chromium with CDP WebAuthn virtual authenticator.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1; Chromium with CDP WebAuthn virtual authenticator.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1; Chromium with CDP WebAuthn virtual authenticator.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1; Chromium with CDP WebAuthn virtual authenticator.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1; Chromium with CDP WebAuthn virtual authenticator."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "auth",
+            "passkeys"
+          ],
+          "external_key": "e2e:passkeys.spec.ts register passkey then sign in with virtual authenticator",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test passkeys.spec.ts -g \"register passkey then sign in with virtual authenticator\"",
+                "uk": "Run Playwright: npx playwright test passkeys.spec.ts -g \"register passkey then sign in with virtual authenticator\"",
+                "fr": "Run Playwright: npx playwright test passkeys.spec.ts -g \"register passkey then sign in with virtual authenticator\"",
+                "es": "Run Playwright: npx playwright test passkeys.spec.ts -g \"register passkey then sign in with virtual authenticator\"",
+                "de": "Run Playwright: npx playwright test passkeys.spec.ts -g \"register passkey then sign in with virtual authenticator\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-390"
         }
       ]
     }
