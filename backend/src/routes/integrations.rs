@@ -49,7 +49,12 @@ pub struct SearchQuery {
     path = "/api/v1/projects/{project_id}/integrations",
     tag = "integrations",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = [IntegrationPublic])),
+    responses(
+        (status = 200, body = [IntegrationPublic]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_integrations(
@@ -84,7 +89,13 @@ pub async fn list_integrations(
     tag = "integrations",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = CreateIntegration,
-    responses((status = 200, body = IntegrationPublic)),
+    responses(
+        (status = 200, body = IntegrationPublic),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_integration(
@@ -136,7 +147,12 @@ pub async fn create_integration(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("id" = Uuid, Path, description = "Integration id")
     ),
-    responses((status = 200, body = IntegrationPublic)),
+    responses(
+        (status = 200, body = IntegrationPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_integration(
@@ -164,7 +180,12 @@ pub async fn get_integration(
         ("id" = Uuid, Path, description = "Integration id")
     ),
     request_body = UpdateIntegration,
-    responses((status = 200, body = IntegrationPublic)),
+    responses(
+        (status = 200, body = IntegrationPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_integration(
@@ -208,7 +229,12 @@ pub async fn update_integration(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("id" = Uuid, Path, description = "Integration id")
     ),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_integration(
@@ -244,7 +270,12 @@ pub async fn delete_integration(
         ("id" = Uuid, Path, description = "Integration id"),
         ("q" = Option<String>, Query, description = "Search query")
     ),
-    responses((status = 200, description = "Remote requirements")),
+    responses(
+        (status = 200, description = "Remote requirements"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn search_remote_requirements(
@@ -276,7 +307,12 @@ pub async fn search_remote_requirements(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("id" = Uuid, Path, description = "Integration id")
     ),
-    responses((status = 200, body = [Requirement])),
+    responses(
+        (status = 200, body = [Requirement]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn import_remote_requirements(
