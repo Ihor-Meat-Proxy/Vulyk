@@ -5,6 +5,8 @@ export class DatasetsPage {
   constructor(readonly page: Page) {}
 
   async open() {
+    await this.page.getByTestId(TestIds.navLinkCases).click();
+    await expect(this.page.getByTestId(TestIds.casesSectionSubnav)).toBeVisible();
     await this.page.getByTestId(TestIds.navLinkDatasets).click();
     await expect(this.page.getByTestId(TestIds.datasetsPage)).toBeVisible();
   }

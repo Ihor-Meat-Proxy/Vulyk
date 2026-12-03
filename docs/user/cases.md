@@ -2,6 +2,8 @@
 
 Work with test cases from the **Cases** page (home route `/`) and case detail (`/cases/{KEY}`).
 
+Under **Cases**, tab links open the **Shared steps** and **Datasets** libraries (same pages as `/shared-steps` and `/datasets`). Those routes stay valid; the sidebar highlights **Cases** while you are on them, and breadcrumbs read **Cases › Shared steps** / **Cases › Datasets**.
+
 ## Choose a project and folder
 
 1. Select a project in the top-bar switcher.
@@ -27,7 +29,7 @@ Each step has an **Action** and an **Expected** result. Steps are ordered and ap
 
 ### Shared steps
 
-Reuse common step sequences from the project **Shared steps** library (`/shared-steps`). On case detail in edit mode, choose **Insert shared step** to expand a library block into the case. Linked lines stay read-only (edit them in the library, or **Unlink** to turn them into ordinary editable steps). **Remove block** deletes the whole linked sequence. A shared step that is still referenced by any case cannot be deleted from the library (HTTP 409).
+Reuse common step sequences from the project **Shared steps** library (Cases › Shared steps, or `/shared-steps`). On case detail in edit mode, choose **Insert shared step** to expand a library block into the case. Linked lines stay read-only (edit them in the library, or **Unlink** to turn them into ordinary editable steps). **Remove block** deletes the whole linked sequence. A shared step that is still referenced by any case cannot be deleted from the library (HTTP 409).
 
 ### Call to test
 

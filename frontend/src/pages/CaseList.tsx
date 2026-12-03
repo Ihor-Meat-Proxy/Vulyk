@@ -31,6 +31,7 @@ import {
 } from '../caseListColumns'
 import { CaseFolderTree } from '../components/CaseFolderTree'
 import { CaseListColumnSettings } from '../components/CaseListColumnSettings'
+import { CasesSectionNav } from '../components/CasesSectionNav'
 import { CaseStatusIcon } from '../components/CaseStatusIcon'
 import {
   FolderDeleteDialog,
@@ -859,6 +860,9 @@ export function CaseList({
       </aside>
 
       <div className="case-list-panel" {...testIdProps(TestIds.caseListPanel)}>
+        <CasesSectionNav
+          showLibraries={can('create_edit_cases') || can('view_project')}
+        />
         <div className="toolbar folders-drawer-bar">
           <button
             type="button"

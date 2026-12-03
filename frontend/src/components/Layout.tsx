@@ -4,6 +4,7 @@ import type { Project } from '../api'
 import { useAuth } from '../auth'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
+import { isCasesSectionPath } from '../lib/sectionNav'
 import { TestIds, testIdProps } from '../testing'
 import { AppVersion } from './AppVersion'
 import { BottomNav } from './BottomNav'
@@ -102,6 +103,9 @@ export function Layout({ projects, project, onSelectProject }: Props) {
             to="/"
             end
             onClick={() => setDrawerOpen(false)}
+            className={() =>
+              isCasesSectionPath(location.pathname) ? 'active' : undefined
+            }
             {...testIdProps(TestIds.navLinkCases)}
           >
             {t('nav.cases')}
@@ -113,24 +117,6 @@ export function Layout({ projects, project, onSelectProject }: Props) {
               {...testIdProps(TestIds.navLinkRequirements)}
             >
               {t('nav.requirements')}
-            </NavLink>
-          ) : null}
-          {can('create_edit_cases') || can('view_project') ? (
-            <NavLink
-              to="/shared-steps"
-              onClick={() => setDrawerOpen(false)}
-              {...testIdProps(TestIds.navLinkSharedSteps)}
-            >
-              {t('nav.sharedSteps')}
-            </NavLink>
-          ) : null}
-          {can('create_edit_cases') || can('view_project') ? (
-            <NavLink
-              to="/datasets"
-              onClick={() => setDrawerOpen(false)}
-              {...testIdProps(TestIds.navLinkDatasets)}
-            >
-              {t('nav.datasets')}
             </NavLink>
           ) : null}
           {can('create_edit_cases') || can('view_project') ? (

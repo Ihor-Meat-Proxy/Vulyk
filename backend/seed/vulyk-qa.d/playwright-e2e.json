@@ -8178,6 +8178,66 @@
             }
           ],
           "key": "VQA-385"
+        },
+        {
+          "title": {
+            "en": "Cases section hosts Datasets and Shared steps; old URLs work",
+            "uk": "Cases section hosts Datasets and Shared steps; old URLs work",
+            "fr": "Cases section hosts Datasets and Shared steps; old URLs work",
+            "es": "Cases section hosts Datasets and Shared steps; old URLs work",
+            "de": "Cases section hosts Datasets and Shared steps; old URLs work"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: cases-library-nav.spec.ts — Cases section hosts Datasets and Shared steps; old URLs work",
+            "uk": "Покриття Playwright e2e: cases-library-nav.spec.ts — Cases section hosts Datasets and Shared steps; old URLs work",
+            "fr": "Playwright e2e coverage: cases-library-nav.spec.ts — Cases section hosts Datasets and Shared steps; old URLs work",
+            "es": "Playwright e2e coverage: cases-library-nav.spec.ts — Cases section hosts Datasets and Shared steps; old URLs work",
+            "de": "Playwright e2e coverage: cases-library-nav.spec.ts — Cases section hosts Datasets and Shared steps; old URLs work"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "navigation",
+            "cases"
+          ],
+          "external_key": "e2e:cases-library-nav.spec.ts Cases section hosts Datasets and Shared steps; old URLs work",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test cases-library-nav.spec.ts -g \"Cases section hosts Datasets and Shared steps; old URLs work\"",
+                "uk": "Run Playwright: npx playwright test cases-library-nav.spec.ts -g \"Cases section hosts Datasets and Shared steps; old URLs work\"",
+                "fr": "Run Playwright: npx playwright test cases-library-nav.spec.ts -g \"Cases section hosts Datasets and Shared steps; old URLs work\"",
+                "es": "Run Playwright: npx playwright test cases-library-nav.spec.ts -g \"Cases section hosts Datasets and Shared steps; old URLs work\"",
+                "de": "Run Playwright: npx playwright test cases-library-nav.spec.ts -g \"Cases section hosts Datasets and Shared steps; old URLs work\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-386"
         }
       ]
     }

@@ -7,7 +7,9 @@ import {
   type DatasetDetail,
   type DatasetSummary,
 } from '../api'
+import { CasesSectionNav } from '../components/CasesSectionNav'
 import { Dialog } from '../components/Dialog'
+import { SectionBreadcrumbs } from '../components/SectionBreadcrumbs'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
@@ -283,8 +285,20 @@ export function DatasetsPage({ projectId }: Props) {
     return <p className="muted">{t('cases.selectProject')}</p>
   }
 
+  const showLibraries = can('create_edit_cases') || can('view_project')
+
   return (
     <div className="panel" {...testIdProps(TestIds.datasetsPage)}>
+      <SectionBreadcrumbs
+        ariaLabel={t('cases.sectionBreadcrumbNav')}
+        parentTo="/"
+        parentLabel={t('nav.cases')}
+        currentLabel={t('nav.datasets')}
+        navTestId={TestIds.casesSectionBreadcrumbs}
+        parentTestId={TestIds.casesSectionBreadcrumbParent}
+        currentTestId={TestIds.casesSectionBreadcrumbCurrent}
+      />
+      <CasesSectionNav showLibraries={showLibraries} />
       <div className="detail-header">
         <h2>{t('nav.datasets')}</h2>
         {canManage && (
