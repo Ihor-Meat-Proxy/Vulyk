@@ -523,7 +523,7 @@ pub async fn resolve_endpoints(provider: &SsoProvider) -> AppResult<ResolvedEndp
 async fn discover_oidc(issuer: &str) -> AppResult<ResolvedEndpoints> {
     let issuer = issuer.trim_end_matches('/');
     let url = format!("{issuer}/.well-known/openid-configuration");
-    let client = reqwest::Client::new();
+    let client = egress::public_https_client(&url, std::time::Duration::from_secs(15))?;
     let doc: Value = client
         .get(&url)
         .send()
@@ -710,7 +710,7 @@ async fn exchange_code(
     client_secret: Option<&str>,
     code_verifier: Option<&str>,
 ) -> AppResult<Value> {
-    let client = reqwest::Client::new();
+    let client = egress::public_https_client(&endpoints.token, std::time::Duration::from_secs(15))?;
     let mut form = vec![
         ("grant_type", "authorization_code".to_string()),
         ("code", code.to_string()),
@@ -816,7 +816,7 @@ async fn fetch_identity(
                 .userinfo
                 .as_ref()
                 .ok_or_else(|| AppError::BadRequest("no userinfo endpoint".into()))?;
-            let client = reqwest::Client::new();
+            let client = egress::public_https_client(userinfo, std::time::Duration::from_secs(15))?;
             let mut req = client
                 .get(userinfo)
                 .bearer_auth(access_token)
@@ -1040,8 +1040,7 @@ pub async fn verify_id_token(
 }
 
 async fn fetch_jwks(jwks_uri: &str) -> AppResult<JwkSet> {
-    egress::validate_public_https_url(jwks_uri)?;
-    let client = reqwest::Client::new();
+    let client = egress::public_https_client(jwks_uri, std::time::Duration::from_secs(15))?;
     let resp = client
         .get(jwks_uri)
         .header("Accept", "application/json")
