@@ -7,7 +7,13 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { api, type AuthStatus, type UserPublic } from './api'
+import {
+  api,
+  isMfaChallenge,
+  type AuthStatus,
+  type MfaChallengeResponse,
+  type UserPublic,
+} from './api'
 import {
   handleUnauthorizedRedirect,
   shouldTreatAuthStatusAsExpired,
@@ -20,7 +26,12 @@ type AuthContextValue = {
   token: string | null
   loading: boolean
   refreshStatus: () => Promise<void>
-  login: (email: string, password: string) => Promise<void>
+  /** Completes login, or returns an MFA challenge (caller shows TOTP step). */
+  login: (
+    email: string,
+    password: string,
+  ) => Promise<'ok' | MfaChallengeResponse>
+  verifyMfa: (mfaToken: string, code: string) => Promise<void>
   register: (
     email: string,
     password: string,
@@ -105,6 +116,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const res = await api.login({ email, password })
+      if (isMfaChallenge(res)) {
+        return res
+      }
+      setToken(res.token)
+      await refreshStatus()
+      return 'ok' as const
+    },
+    [refreshStatus, setToken],
+  )
+
+  const verifyMfa = useCallback(
+    async (mfaToken: string, code: string) => {
+      const res = await api.mfaVerify({ mfa_token: mfaToken, code })
       setToken(res.token)
       await refreshStatus()
     },
@@ -171,6 +195,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       refreshStatus,
       login,
+      verifyMfa,
       register,
       bootstrap,
       changePassword,
@@ -183,6 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       refreshStatus,
       login,
+      verifyMfa,
       register,
       bootstrap,
       changePassword,

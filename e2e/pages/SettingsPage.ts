@@ -99,4 +99,12 @@ export class SettingsPage {
       .selectOption(opts.format);
     await this.page.getByTestId(TestIds.settingsOutboundWhCreateButton).click();
   }
+
+  mfaSection() {
+    return this.page.getByTestId(TestIds.settingsMfaSection);
+  }
+
+  mfaEnableButton() {
+    return this.page.getByTestId(TestIds.settingsMfaEnableButton);
+  }
 }

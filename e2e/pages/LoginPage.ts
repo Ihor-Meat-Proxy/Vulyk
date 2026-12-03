@@ -7,6 +7,8 @@ export class LoginPage {
   readonly email: Locator
   readonly password: Locator
   readonly submit: Locator
+  readonly mfaCode: Locator
+  readonly mfaSubmit: Locator
   readonly error: Locator
 
   constructor(page: Page) {
@@ -15,6 +17,8 @@ export class LoginPage {
     this.email = page.getByTestId(TestIds.loginEmailInput)
     this.password = page.getByTestId(TestIds.loginPasswordInput)
     this.submit = page.getByTestId(TestIds.loginSubmitButton)
+    this.mfaCode = page.getByTestId(TestIds.loginMfaCodeInput)
+    this.mfaSubmit = page.getByTestId(TestIds.loginMfaSubmitButton)
     this.error = page.getByTestId(TestIds.loginError)
   }
 

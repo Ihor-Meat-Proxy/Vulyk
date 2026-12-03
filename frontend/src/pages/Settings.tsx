@@ -191,6 +191,17 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
   const [passkeys, setPasskeys] = useState<PasskeyPublic[]>([])
   const [passkeyBusy, setPasskeyBusy] = useState(false)
   const [passkeyError, setPasskeyError] = useState<string | null>(null)
+  const [mfaEnabled, setMfaEnabled] = useState(false)
+  const [mfaSetupSecret, setMfaSetupSecret] = useState<string | null>(null)
+  const [mfaSetupOtpauth, setMfaSetupOtpauth] = useState<string | null>(null)
+  const [mfaConfirmCode, setMfaConfirmCode] = useState('')
+  const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState<string[] | null>(
+    null,
+  )
+  const [mfaDisablePassword, setMfaDisablePassword] = useState('')
+  const [mfaDisableCode, setMfaDisableCode] = useState('')
+  const [mfaBusy, setMfaBusy] = useState(false)
+  const [mfaError, setMfaError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -258,6 +269,16 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
     }
   }
 
+  const refreshMfa = async () => {
+    try {
+      const statusMfa = await api.mfaStatus()
+      setMfaEnabled(statusMfa.mfa_totp_enabled)
+      setMfaError(null)
+    } catch (err) {
+      setMfaError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
   const refreshRepos = async () => {
     try {
       setRepos(await api.listAutomationRepos())
@@ -282,6 +303,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
     if (!user) return
     void refreshTokens()
     void refreshPasskeys()
+    void refreshMfa()
     let cancelled = false
     void (async () => {
       try {
@@ -667,6 +689,62 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
       setBusy(false)
+    }
+  }
+
+  const onMfaSetup = async () => {
+    setMfaBusy(true)
+    setMfaError(null)
+    setMfaRecoveryCodes(null)
+    try {
+      const setup = await api.mfaTotpSetup()
+      setMfaSetupSecret(setup.secret)
+      setMfaSetupOtpauth(setup.otpauth_url)
+      setMfaConfirmCode('')
+    } catch (err) {
+      setMfaError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setMfaBusy(false)
+    }
+  }
+
+  const onMfaConfirm = async (e: FormEvent) => {
+    e.preventDefault()
+    setMfaBusy(true)
+    setMfaError(null)
+    try {
+      const res = await api.mfaTotpConfirm({ code: mfaConfirmCode.trim() })
+      setMfaRecoveryCodes(res.recovery_codes)
+      setMfaSetupSecret(null)
+      setMfaSetupOtpauth(null)
+      setMfaConfirmCode('')
+      setMfaEnabled(true)
+      setMessage(t('settings.mfaEnabledToast'))
+    } catch (err) {
+      setMfaError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setMfaBusy(false)
+    }
+  }
+
+  const onMfaDisable = async (e: FormEvent) => {
+    e.preventDefault()
+    setMfaBusy(true)
+    setMfaError(null)
+    try {
+      await api.mfaTotpDisable({
+        password: mfaDisablePassword,
+        code: mfaDisableCode.trim(),
+      })
+      setMfaEnabled(false)
+      setMfaDisablePassword('')
+      setMfaDisableCode('')
+      setMfaRecoveryCodes(null)
+      setMessage(t('settings.mfaDisabledToast'))
+    } catch (err) {
+      setMfaError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setMfaBusy(false)
     }
   }
 
@@ -1251,6 +1329,130 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
         >
           {passkeyBusy ? t('login.working') : t('settings.passkeyRegister')}
         </button>
+      </section>
+
+      <section
+        className="panel stack-form"
+        {...testIdProps(TestIds.settingsMfaSection)}
+      >
+        <h3>{t('settings.mfa')}</h3>
+        <p className="muted">{t('settings.mfaHint')}</p>
+        <p className="muted" {...testIdProps(TestIds.settingsMfaStatus)}>
+          {mfaEnabled ? t('settings.mfaEnabled') : t('settings.mfaDisabled')}
+        </p>
+        {mfaError ? (
+          <p className="error" {...testIdProps(TestIds.settingsMfaError)}>
+            {mfaError}
+          </p>
+        ) : null}
+        {mfaRecoveryCodes ? (
+          <div {...testIdProps(TestIds.settingsMfaRecoveryCodes)}>
+            <p>
+              <strong>{t('settings.mfaRecoveryTitle')}</strong>
+            </p>
+            <ul className="plain-list">
+              {mfaRecoveryCodes.map((code) => (
+                <li key={code}>
+                  <code>{code}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {!mfaEnabled && !mfaSetupSecret ? (
+          <button
+            type="button"
+            className="btn"
+            disabled={mfaBusy}
+            onClick={() => void onMfaSetup()}
+            {...testIdProps(TestIds.settingsMfaEnableButton)}
+          >
+            {t('settings.mfaEnable')}
+          </button>
+        ) : null}
+        {mfaSetupSecret ? (
+          <form
+            className="stack-form"
+            onSubmit={(e) => void onMfaConfirm(e)}
+          >
+            <label className="field">
+              <span>{t('settings.mfaSecretLabel')}</span>
+              <code {...testIdProps(TestIds.settingsMfaSecret)}>
+                {mfaSetupSecret}
+              </code>
+            </label>
+            <label className="field">
+              <span>{t('settings.mfaOtpauthLabel')}</span>
+              <code
+                style={{ wordBreak: 'break-all', fontSize: '0.85em' }}
+                {...testIdProps(TestIds.settingsMfaOtpauth)}
+              >
+                {mfaSetupOtpauth}
+              </code>
+            </label>
+            <label className="field">
+              <span>{t('settings.mfaConfirmCode')}</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={mfaConfirmCode}
+                onChange={(e) => setMfaConfirmCode(e.target.value)}
+                required
+                spellCheck={false}
+                {...testIdProps(TestIds.settingsMfaConfirmCodeInput)}
+              />
+            </label>
+            <button
+              type="submit"
+              className="btn"
+              disabled={mfaBusy || !mfaConfirmCode.trim()}
+              {...testIdProps(TestIds.settingsMfaConfirmButton)}
+            >
+              {t('settings.mfaConfirm')}
+            </button>
+          </form>
+        ) : null}
+        {mfaEnabled ? (
+          <form
+            className="stack-form"
+            onSubmit={(e) => void onMfaDisable(e)}
+          >
+            <label className="field">
+              <span>{t('settings.mfaDisablePassword')}</span>
+              <input
+                type="password"
+                value={mfaDisablePassword}
+                onChange={(e) => setMfaDisablePassword(e.target.value)}
+                required
+                autoComplete="current-password"
+                {...testIdProps(TestIds.settingsMfaDisablePasswordInput)}
+              />
+            </label>
+            <label className="field">
+              <span>{t('settings.mfaDisableCode')}</span>
+              <input
+                type="text"
+                value={mfaDisableCode}
+                onChange={(e) => setMfaDisableCode(e.target.value)}
+                required
+                autoComplete="one-time-code"
+                spellCheck={false}
+                {...testIdProps(TestIds.settingsMfaDisableCodeInput)}
+              />
+            </label>
+            <button
+              type="submit"
+              className="btn secondary"
+              disabled={
+                mfaBusy || !mfaDisablePassword || !mfaDisableCode.trim()
+              }
+              {...testIdProps(TestIds.settingsMfaDisableButton)}
+            >
+              {t('settings.mfaDisable')}
+            </button>
+          </form>
+        ) : null}
       </section>
 
       <section className="panel">
