@@ -52,7 +52,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/configuration-groups",
     tag = "configurations",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, description = "Configuration groups", body = [ConfigurationGroupSummary])),
+    responses(
+        (status = 200, description = "Configuration groups", body = [ConfigurationGroupSummary]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_configuration_groups(
@@ -82,7 +87,11 @@ pub async fn list_configuration_groups(
     request_body = CreateConfigurationGroup,
     responses(
         (status = 200, description = "Created", body = ConfigurationGroupDetail),
-        (status = 409, description = "Name already used in this project"),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found"),
+        (status = 409, description = "Name already used in this project")
     ),
     security(("bearer_auth" = []))
 )]
@@ -111,7 +120,12 @@ pub async fn create_configuration_group(
     path = "/api/v1/projects/{project_id}/configuration-groups/{group_id}",
     tag = "configurations",
     params(("project_id" = Uuid, Path), ("group_id" = Uuid, Path)),
-    responses((status = 200, description = "Group with configurations", body = ConfigurationGroupDetail)),
+    responses(
+        (status = 200, description = "Group with configurations", body = ConfigurationGroupDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_configuration_group(
@@ -140,7 +154,11 @@ pub async fn get_configuration_group(
     request_body = UpdateConfigurationGroup,
     responses(
         (status = 200, description = "Updated", body = ConfigurationGroupDetail),
-        (status = 409, description = "Name already used in this project"),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
+        (status = 409, description = "Name already used in this project")
     ),
     security(("bearer_auth" = []))
 )]
@@ -170,7 +188,10 @@ pub async fn update_configuration_group(
     params(("project_id" = Uuid, Path), ("group_id" = Uuid, Path)),
     responses(
         (status = 204, description = "Deleted"),
-        (status = 409, description = "Group configurations referenced by run matrix cells"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
+        (status = 409, description = "Group configurations referenced by run matrix cells")
     ),
     security(("bearer_auth" = []))
 )]
@@ -196,7 +217,12 @@ pub async fn delete_configuration_group(
     path = "/api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations",
     tag = "configurations",
     params(("project_id" = Uuid, Path), ("group_id" = Uuid, Path)),
-    responses((status = 200, description = "Configurations in group", body = [ConfigurationDetail])),
+    responses(
+        (status = 200, description = "Configurations in group", body = [ConfigurationDetail]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Group not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_configurations(
@@ -225,7 +251,11 @@ pub async fn list_configurations(
     request_body = CreateConfiguration,
     responses(
         (status = 200, description = "Created", body = ConfigurationDetail),
-        (status = 409, description = "Name already used in this group"),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Group not found"),
+        (status = 409, description = "Name already used in this group")
     ),
     security(("bearer_auth" = []))
 )]
@@ -257,7 +287,12 @@ pub async fn create_configuration(
         ("group_id" = Uuid, Path),
         ("configuration_id" = Uuid, Path)
     ),
-    responses((status = 200, description = "Configuration with variables", body = ConfigurationDetail)),
+    responses(
+        (status = 200, description = "Configuration with variables", body = ConfigurationDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_configuration(
@@ -291,7 +326,11 @@ pub async fn get_configuration(
     request_body = UpdateConfiguration,
     responses(
         (status = 200, description = "Updated", body = ConfigurationDetail),
-        (status = 409, description = "Name already used in this group"),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
+        (status = 409, description = "Name already used in this group")
     ),
     security(("bearer_auth" = []))
 )]
@@ -332,7 +371,10 @@ pub async fn update_configuration(
     ),
     responses(
         (status = 204, description = "Deleted"),
-        (status = 409, description = "Configuration referenced by run matrix cells"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
+        (status = 409, description = "Configuration referenced by run matrix cells")
     ),
     security(("bearer_auth" = []))
 )]
@@ -362,7 +404,12 @@ pub async fn delete_configuration(
         ("project_id" = Uuid, Path),
         ("run_id" = String, Path, description = "Run UUID, display_id, or slug")
     ),
-    responses((status = 200, description = "Run matrix cells for report filters", body = [RunConfigurationView])),
+    responses(
+        (status = 200, description = "Run matrix cells for report filters", body = [RunConfigurationView]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_run_configurations(

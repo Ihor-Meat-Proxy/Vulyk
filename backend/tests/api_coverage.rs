@@ -4713,6 +4713,231 @@ async fn authenticated_resource_crud_credits_round_two() {
         "DELETE /api/v1/projects/{project_id}/cases/{case_id}/dataset",
         400,
     );
+
+    // Configuration route 4xx docs.
+    let cfg_group = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/configuration-groups"),
+                &token,
+                Some(serde_json::json!({ "name": format!("R2 CG {suffix}") })),
+            ))
+            .await
+            .expect("create configuration group for 4xx credits"),
+    )
+    .await;
+    let cfg_group_id = cfg_group["id"].as_str().expect("group id").to_string();
+    let cfg = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!(
+                    "/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}/configurations"
+                ),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 Cfg {suffix}"),
+                    "variables": { "k": "v" }
+                })),
+            ))
+            .await
+            .expect("create configuration for 4xx credits"),
+    )
+    .await;
+    let cfg_id = cfg["id"].as_str().expect("configuration id").to_string();
+    let ghost_group = uuid::Uuid::new_v4();
+    let ghost_cfg = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/configuration-groups"),
+            "GET /api/v1/projects/{project_id}/configuration-groups",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}"),
+            "GET /api/v1/projects/{project_id}/configuration-groups/{group_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!(
+                "/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}/configurations"
+            ),
+            "GET /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations",
+            None,
+        ),
+        (
+            Method::GET,
+            format!(
+                "/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}/configurations/{cfg_id}"
+            ),
+            "GET /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/runs/{run4_id}/configurations"),
+            "GET /api/v1/projects/{project_id}/runs/{run_id}/configurations",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/configuration-groups"),
+            "POST /api/v1/projects/{project_id}/configuration-groups",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}"),
+            "PUT /api/v1/projects/{project_id}/configuration-groups/{group_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}"),
+            "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!(
+                "/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}/configurations"
+            ),
+            "POST /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!(
+                "/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}/configurations/{cfg_id}"
+            ),
+            "PUT /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!(
+                "/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}/configurations/{cfg_id}"
+            ),
+            "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("configuration op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_project = uuid::Uuid::new_v4();
+    let create_group_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/configuration-groups"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create configuration group missing project");
+    assert_eq!(create_group_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/configuration-groups",
+        404,
+    );
+
+    let put_group_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/configuration-groups/{ghost_group}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing configuration group");
+    assert_eq!(put_group_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/configuration-groups/{group_id}",
+        404,
+    );
+
+    let del_group_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/configuration-groups/{ghost_group}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing configuration group");
+    assert_eq!(del_group_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}",
+        404,
+    );
+
+    let create_cfg_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!(
+                "/api/v1/projects/{project_id}/configuration-groups/{ghost_group}/configurations"
+            ),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create configuration missing group");
+    assert_eq!(create_cfg_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations",
+        404,
+    );
+
+    let put_cfg_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!(
+                "/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}/configurations/{ghost_cfg}"
+            ),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing configuration");
+    assert_eq!(put_cfg_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
+        404,
+    );
+
+    let del_cfg_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!(
+                "/api/v1/projects/{project_id}/configuration-groups/{cfg_group_id}/configurations/{ghost_cfg}"
+            ),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing configuration");
+    assert_eq!(del_cfg_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/configuration-groups/{group_id}/configurations/{configuration_id}",
+        404,
+    );
 }
 
 #[tokio::test]
