@@ -70,7 +70,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/reports/dashboard",
     tag = "reports",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, description = "Per-project dashboard", body = ProjectDashboard)),
+    responses(
+        (status = 200, description = "Per-project dashboard", body = ProjectDashboard),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn project_dashboard(
@@ -100,7 +105,12 @@ pub async fn project_dashboard(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("run_id" = Uuid, Path, description = "Run id"),
     ),
-    responses((status = 200, description = "Run summary", body = RunSummaryReport)),
+    responses(
+        (status = 200, description = "Run summary", body = RunSummaryReport),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn run_summary(
@@ -131,7 +141,12 @@ pub async fn run_summary(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("run_id" = Uuid, Path, description = "Run id"),
     ),
-    responses((status = 200, description = "Run report detail", body = RunReportDetail)),
+    responses(
+        (status = 200, description = "Run report detail", body = RunReportDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn run_report_detail(
@@ -163,7 +178,12 @@ pub async fn run_report_detail(
         ("run_id" = Uuid, Path, description = "Run id"),
         RunResultsQuery,
     ),
-    responses((status = 200, description = "Paginated run case results", body = RunCaseResultsPage)),
+    responses(
+        (status = 200, description = "Paginated run case results", body = RunCaseResultsPage),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn run_case_results(
@@ -196,7 +216,12 @@ pub async fn run_case_results(
         ("run_id" = Uuid, Path, description = "Run id"),
         ("case_id" = Uuid, Path, description = "Case id"),
     ),
-    responses((status = 200, description = "Expanded steps and comment history", body = RunCaseResultExpand)),
+    responses(
+        (status = 200, description = "Expanded steps and comment history", body = RunCaseResultExpand),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project, run, or case not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn run_case_expand(
@@ -228,7 +253,12 @@ pub async fn run_case_expand(
         ("run_id" = Uuid, Path, description = "Run id"),
         RunGroupsQuery,
     ),
-    responses((status = 200, description = "Grouped run results", body = RunResultGroups)),
+    responses(
+        (status = 200, description = "Grouped run results", body = RunResultGroups),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn run_groups(
@@ -261,7 +291,12 @@ pub async fn run_groups(
         ("granularity" = Option<String>, Query, description = "run or day"),
         ("limit" = Option<i64>, Query, description = "Max points"),
     ),
-    responses((status = 200, description = "Pass/fail trends", body = PassFailTrends)),
+    responses(
+        (status = 200, description = "Pass/fail trends", body = PassFailTrends),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn trends(
@@ -291,7 +326,12 @@ pub async fn trends(
     path = "/api/v1/projects/{project_id}/reports/coverage",
     tag = "reports",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, description = "Requirement coverage", body = RequirementCoverageReport)),
+    responses(
+        (status = 200, description = "Requirement coverage", body = RequirementCoverageReport),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn coverage(
@@ -318,7 +358,12 @@ pub async fn coverage(
     path = "/api/v1/projects/{project_id}/reports/coverage/detail",
     tag = "reports",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, description = "Coverage drill-down with linked cases", body = RequirementCoverageDetail)),
+    responses(
+        (status = 200, description = "Coverage drill-down with linked cases", body = RequirementCoverageDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn coverage_detail(
@@ -349,7 +394,12 @@ pub async fn coverage_detail(
         ("lookback_runs" = Option<i64>, Query, description = "Recent runs to inspect"),
         ("limit" = Option<i64>, Query, description = "Max flaky cases"),
     ),
-    responses((status = 200, description = "Flaky cases", body = FlakyReport)),
+    responses(
+        (status = 200, description = "Flaky cases", body = FlakyReport),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn flaky(
