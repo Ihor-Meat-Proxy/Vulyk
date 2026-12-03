@@ -137,14 +137,30 @@ pub struct ImporterInfo {
     pub id: String,
     pub name: String,
     pub supported_formats: Vec<String>,
+    /// Filename extensions the file picker should accept (no leading dot).
+    #[serde(default)]
+    pub accepted_extensions: Vec<String>,
+    /// Max upload size in bytes (shared soft ceiling with large ingest bodies).
+    pub max_bytes: u64,
+    /// True when the importer accepts multiple files or a zip of files.
+    #[serde(default)]
+    pub multi_file: bool,
+    /// Optional sample / template URL for operators.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_url: Option<String>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct ImportPreviewRequest {
     pub importer_id: String,
-    pub format: String,
-    /// Raw file contents (UTF-8 text or base64 for binary — Phase 1 expects UTF-8).
+    /// Format id (csv, xml, json, …). Optional when `filename` allows detection.
+    #[serde(default)]
+    pub format: Option<String>,
+    /// Raw file contents as UTF-8 text (JSON/CLI paste path). Binary uploads use multipart.
     pub content: String,
+    /// Optional original filename (helps format detection / extension checks).
+    #[serde(default)]
+    pub filename: Option<String>,
     #[serde(default)]
     pub field_mapping: FieldMapping,
     #[serde(default)]
@@ -154,8 +170,11 @@ pub struct ImportPreviewRequest {
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct ImportRunRequest {
     pub importer_id: String,
-    pub format: String,
+    #[serde(default)]
+    pub format: Option<String>,
     pub content: String,
+    #[serde(default)]
+    pub filename: Option<String>,
     #[serde(default)]
     pub field_mapping: FieldMapping,
     #[serde(default)]
@@ -163,4 +182,21 @@ pub struct ImportRunRequest {
     /// When true, only return preview without persisting.
     #[serde(default)]
     pub dry_run: bool,
+}
+
+/// Multipart field shape documented in OpenAPI (actual parsing uses `multipart/form-data`).
+#[derive(Debug, ToSchema)]
+pub struct ImportMultipartRequest {
+    pub importer_id: String,
+    /// Optional when the filename / magic bytes identify the format.
+    pub format: Option<String>,
+    /// Upload body.
+    #[schema(value_type = String, format = Binary)]
+    pub file: Vec<u8>,
+    /// JSON object as a form field (optional).
+    pub field_mapping: Option<String>,
+    /// JSON object as a form field (optional).
+    pub options: Option<String>,
+    /// Import only; ignored on preview.
+    pub dry_run: Option<bool>,
 }

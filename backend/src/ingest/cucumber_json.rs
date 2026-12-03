@@ -4,12 +4,13 @@ use chrono::Utc;
 use serde::Deserialize;
 use serde_json::json;
 
+use crate::limits::MAX_UPLOAD_BYTES;
 use crate::models::BulkResultItem;
 
 use super::case_key::extract_case_key;
 
-/// Soft ceiling for Cucumber report bodies (DoS / CodeQL rust/unsafe-deserialization).
-const MAX_CUCUMBER_JSON_BYTES: usize = 32 * 1024 * 1024;
+/// Soft ceiling for Cucumber report bodies (shared with import uploads).
+const MAX_CUCUMBER_JSON_BYTES: usize = MAX_UPLOAD_BYTES;
 const MAX_FEATURES: usize = 10_000;
 const MAX_ELEMENTS_PER_FEATURE: usize = 50_000;
 const MAX_STEPS_PER_ELEMENT: usize = 10_000;

@@ -1963,6 +1963,10 @@ export type ImporterInfo = {
   id: string
   name: string
   supported_formats: string[]
+  accepted_extensions?: string[]
+  max_bytes?: number
+  multi_file?: boolean
+  sample_url?: string | null
 }
 
 export type FieldMapping = {

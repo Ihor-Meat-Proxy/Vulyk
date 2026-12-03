@@ -574,10 +574,12 @@
       "backend/tests/llm_context.rs"
     ],
     "POST /api/v1/projects/{project_id}/imports:preview|status:200": [
-      "backend/tests/w6_w7_api.rs"
+      "backend/tests/w6_w7_api.rs",
+      "backend/tests/imports_upload.rs"
     ],
     "POST /api/v1/projects/{project_id}/imports|status:200": [
-      "backend/tests/w6_w7_api.rs"
+      "backend/tests/w6_w7_api.rs",
+      "backend/tests/imports_upload.rs"
     ],
     "POST /api/v1/projects/{project_id}/ingest|status:200": [
       "backend/tests/executions_api.rs"
@@ -1019,6 +1021,30 @@
     ],
     "mcp:update_run|success": [
       "mcp/src/server.rs::tool_success_tests::every_mcp_tool_succeeds_against_ok_mock"
+    ],
+    "POST /api/v1/projects/{project_id}/imports:preview|status:400": [
+      "backend/tests/imports_upload.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports|status:400": [
+      "backend/tests/imports_upload.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports:preview|status:413": [
+      "backend/tests/imports_upload.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports|status:413": [
+      "backend/tests/imports_upload.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports:preview|status:415": [
+      "backend/tests/imports_upload.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports|status:415": [
+      "backend/tests/imports_upload.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports:preview|status:422": [
+      "backend/tests/imports_upload.rs"
+    ],
+    "POST /api/v1/projects/{project_id}/imports|status:422": [
+      "backend/tests/imports_upload.rs"
     ]
   }
 }

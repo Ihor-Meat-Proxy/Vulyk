@@ -27,8 +27,16 @@ impl Importer for GherkinImporter {
         &["feature", "gherkin"]
     }
 
+    fn accepted_extensions(&self) -> &[&str] {
+        &["feature", "zip"]
+    }
+
+    fn multi_file(&self) -> bool {
+        true
+    }
+
     async fn preview(&self, input: ImportInput) -> AppResult<ImportPreview> {
-        let (cases, warnings) = parse_feature(&input.content)?;
+        let (cases, warnings) = parse_feature(input.text()?)?;
         Ok(ImportPreview {
             importer_id: self.id().into(),
             format: "feature".into(),
@@ -231,7 +239,8 @@ Feature: Login
         let preview = GherkinImporter
             .preview(ImportInput {
                 format: "feature".into(),
-                content: content.into(),
+                bytes: content.as_bytes().to_vec(),
+                filename: None,
                 field_mapping: FieldMapping::default(),
                 options: json!({}),
             })

@@ -21,6 +21,7 @@ use std::sync::OnceLock;
 pub use types::*;
 
 use crate::error::{AppError, AppResult};
+use crate::limits::MAX_UPLOAD_BYTES;
 use crate::models::{FieldMapping, ImportPreview, ImportReport};
 
 #[async_trait]
@@ -28,6 +29,19 @@ pub trait Importer: Send + Sync {
     fn id(&self) -> &'static str;
     fn name(&self) -> &str;
     fn supported_formats(&self) -> &[&str];
+    /// Filename extensions (no dot). Defaults to [`supported_formats`].
+    fn accepted_extensions(&self) -> &[&str] {
+        self.supported_formats()
+    }
+    fn multi_file(&self) -> bool {
+        false
+    }
+    fn sample_url(&self) -> Option<&'static str> {
+        None
+    }
+    fn max_bytes(&self) -> usize {
+        MAX_UPLOAD_BYTES
+    }
     async fn preview(&self, input: ImportInput) -> AppResult<ImportPreview>;
     async fn run(&self, ctx: ImportContext, input: ImportInput) -> AppResult<ImportReport>;
 }
@@ -73,6 +87,14 @@ pub fn list() -> Vec<ImporterDescriptor> {
                 .iter()
                 .map(|s| (*s).to_string())
                 .collect(),
+            accepted_extensions: i
+                .accepted_extensions()
+                .iter()
+                .map(|s| (*s).to_string())
+                .collect(),
+            max_bytes: i.max_bytes() as u64,
+            multi_file: i.multi_file(),
+            sample_url: i.sample_url().map(str::to_string),
         })
         .collect();
     items.sort_by(|a, b| a.id.cmp(&b.id));

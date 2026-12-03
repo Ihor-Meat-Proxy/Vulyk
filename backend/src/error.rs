@@ -58,6 +58,12 @@ pub enum AppError {
     Gone(String),
     #[error("bad request: {0}")]
     BadRequest(String),
+    #[error("payload too large: {0}")]
+    PayloadTooLarge(String),
+    #[error("unsupported media type: {0}")]
+    UnsupportedMediaType(String),
+    #[error("unprocessable entity: {0}")]
+    UnprocessableEntity(String),
     #[error("conflict: {0}")]
     Conflict(String),
     #[error("unauthorized: {0}")]
@@ -85,6 +91,21 @@ impl AppError {
             AppError::NotFound(_) => (StatusCode::NOT_FOUND, "not_found", "Not Found"),
             AppError::Gone(_) => (StatusCode::GONE, "case_deleted", "Gone"),
             AppError::BadRequest(_) => (StatusCode::BAD_REQUEST, "bad_request", "Bad Request"),
+            AppError::PayloadTooLarge(_) => (
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "payload_too_large",
+                "Payload Too Large",
+            ),
+            AppError::UnsupportedMediaType(_) => (
+                StatusCode::UNSUPPORTED_MEDIA_TYPE,
+                "unsupported_media_type",
+                "Unsupported Media Type",
+            ),
+            AppError::UnprocessableEntity(_) => (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "unprocessable_entity",
+                "Unprocessable Entity",
+            ),
             AppError::Conflict(_) => (StatusCode::CONFLICT, "conflict", "Conflict"),
             AppError::Unauthorized(_) => (StatusCode::UNAUTHORIZED, "unauthorized", "Unauthorized"),
             AppError::Forbidden(_) => (StatusCode::FORBIDDEN, "forbidden", "Forbidden"),

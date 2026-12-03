@@ -10,6 +10,7 @@ pub mod importers;
 pub mod ingest;
 pub mod integrations;
 pub mod jobs;
+pub mod limits;
 pub mod llm;
 pub mod models;
 pub mod openapi;
