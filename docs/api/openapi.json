@@ -3461,6 +3461,59 @@
         }
       }
     },
+    "/api/v1/auth/sso/saml/acs": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Saml acs",
+        "operationId": "saml_acs",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AcsForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sso/saml/metadata": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Saml metadata",
+        "operationId": "saml_metadata",
+        "responses": {
+          "200": {
+            "description": "SAML SP metadata XML",
+            "content": {
+              "application/samlmetadata+xml": {}
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        }
+      }
+    },
     "/api/v1/auth/sso/{key}/start": {
       "get": {
         "tags": [
@@ -18776,6 +18829,23 @@
               "null"
             ],
             "description": "Optional reason stored in `meta.cancel_message`."
+          }
+        }
+      },
+      "AcsForm": {
+        "type": "object",
+        "required": [
+          "SAMLResponse"
+        ],
+        "properties": {
+          "RelayState": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "SAMLResponse": {
+            "type": "string"
           }
         }
       },

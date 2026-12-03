@@ -10295,6 +10295,41 @@ async fn saml_metadata_and_acs_validation() {
         .expect("migrate API coverage database");
     let app = app_router(test_state(pool.clone(), true));
 
+    // Seeded saml row with empty client_id → 400.
+    let meta_bad = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::GET)
+                .uri("/api/v1/auth/sso/saml/metadata")
+                .body(Body::empty())
+                .expect("metadata request"),
+        )
+        .await
+        .expect("metadata response");
+    assert_eq!(
+        meta_bad.status(),
+        StatusCode::BAD_REQUEST,
+        "SAML metadata unconfigured: {}",
+        response_text(meta_bad).await
+    );
+    credit_status(
+        "GET /api/v1/auth/sso/saml/metadata",
+        400,
+        "api_coverage::saml_metadata_unconfigured",
+    );
+
+    sqlx::query(
+        r#"UPDATE sso_providers
+           SET client_id = 'urn:vulyk:sp:coverage',
+               enabled = TRUE,
+               updated_at = NOW()
+           WHERE provider_key = 'saml'"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("configure saml client_id");
+
     let metadata = app
         .clone()
         .oneshot(
@@ -10317,6 +10352,113 @@ async fn saml_metadata_and_acs_validation() {
         200,
         "api_coverage::saml_metadata",
     );
+
+    // Temporarily remove the seeded row to credit 404, then restore.
+    sqlx::query("DELETE FROM sso_providers WHERE provider_key = 'saml'")
+        .execute(&pool)
+        .await
+        .expect("delete saml provider");
+    let meta_missing = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::GET)
+                .uri("/api/v1/auth/sso/saml/metadata")
+                .body(Body::empty())
+                .expect("metadata 404 request"),
+        )
+        .await
+        .expect("metadata 404 response");
+    assert_eq!(
+        meta_missing.status(),
+        StatusCode::NOT_FOUND,
+        "SAML metadata missing provider: {}",
+        response_text(meta_missing).await
+    );
+    credit_status(
+        "GET /api/v1/auth/sso/saml/metadata",
+        404,
+        "api_coverage::saml_metadata_missing",
+    );
+    sqlx::query(
+        r#"INSERT INTO sso_providers (
+               provider_key, display_name, issuer_url, authorization_endpoint,
+               scopes, extra_config, client_id, enabled
+           ) VALUES (
+               'saml', 'SAML 2.0', NULL, NULL, 'saml', '{}'::jsonb,
+               'urn:vulyk:sp:coverage', TRUE
+           )
+           ON CONFLICT (provider_key) DO NOTHING"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("restore saml provider");
+
+    let acs_missing = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/auth/sso/saml/acs")
+                .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+                .body(Body::from("SAMLResponse=&RelayState=only-relay"))
+                .expect("acs missing response"),
+        )
+        .await
+        .expect("acs missing");
+    assert_eq!(
+        acs_missing.status(),
+        StatusCode::BAD_REQUEST,
+        "ACS empty SAMLResponse: {}",
+        response_text(acs_missing).await
+    );
+    credit_status(
+        "POST /api/v1/auth/sso/saml/acs",
+        400,
+        "api_coverage::saml_acs_missing_response",
+    );
+
+    sqlx::query(
+        r#"UPDATE sso_providers SET enabled = FALSE, updated_at = NOW()
+           WHERE provider_key = 'saml'"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("disable saml");
+
+    let acs_disabled = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/auth/sso/saml/acs")
+                .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+                .body(Body::from(
+                    "SAMLResponse=abc&RelayState=missing-oauth-state",
+                ))
+                .expect("acs disabled request"),
+        )
+        .await
+        .expect("acs disabled");
+    assert_eq!(
+        acs_disabled.status(),
+        StatusCode::FORBIDDEN,
+        "ACS disabled provider: {}",
+        response_text(acs_disabled).await
+    );
+    credit_status(
+        "POST /api/v1/auth/sso/saml/acs",
+        403,
+        "api_coverage::saml_acs_disabled",
+    );
+
+    sqlx::query(
+        r#"UPDATE sso_providers SET enabled = TRUE, updated_at = NOW()
+           WHERE provider_key = 'saml'"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("re-enable saml");
 
     let acs = app
         .clone()
