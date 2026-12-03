@@ -897,7 +897,12 @@ pub struct SimilarCasesQuery {
         ("case_id" = Uuid, Path, description = "Case id"),
         ("limit" = Option<i64>, Query, description = "Max neighbors (default 10, max 50)")
     ),
-    responses((status = 200, description = "Similar cases with field diffs", body = SimilarCasesResponse)),
+    responses(
+        (status = 200, description = "Similar cases with field diffs", body = SimilarCasesResponse),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or case not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_similar_cases(
@@ -1185,7 +1190,13 @@ pub async fn delete_case(
     tag = "cases",
     params(("project_id" = Uuid, Path)),
     request_body = BulkCasesRequest,
-    responses((status = 200, description = "Bulk result", body = BulkCasesResponse)),
+    responses(
+        (status = 200, description = "Bulk result", body = BulkCasesResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn bulk_cases(
@@ -1356,7 +1367,12 @@ pub async fn bulk_cases(
         ("project_id" = Uuid, Path),
         ("case_id" = Uuid, Path)
     ),
-    responses((status = 200, description = "Version history", body = [CaseVersionSummary])),
+    responses(
+        (status = 200, description = "Version history", body = [CaseVersionSummary]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Case not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_versions(
@@ -1413,7 +1429,12 @@ pub async fn list_versions(
         ("case_id" = Uuid, Path),
         ("version" = i32, Path)
     ),
-    responses((status = 200, description = "Version snapshot", body = CaseVersion)),
+    responses(
+        (status = 200, description = "Version snapshot", body = CaseVersion),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Case or version not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_version(
@@ -1462,7 +1483,13 @@ pub async fn get_version(
         ("case_id" = Uuid, Path)
     ),
     request_body = Vec<SetCustomFieldValue>,
-    responses((status = 200, description = "Updated case", body = TestCaseDetail)),
+    responses(
+        (status = 200, description = "Updated case", body = TestCaseDetail),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Case not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn set_custom_fields(
@@ -1528,7 +1555,12 @@ pub async fn set_custom_fields(
         ("offset" = Option<i64>, Query),
         ("include_steps" = Option<bool>, Query)
     ),
-    responses((status = 200, description = "Case result history across runs", body = CaseResultsPage)),
+    responses(
+        (status = 200, description = "Case result history across runs", body = CaseResultsPage),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Case not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_case_results_project(
@@ -1573,7 +1605,12 @@ pub async fn list_case_results_project(
         ("offset" = Option<i64>, Query),
         ("include_steps" = Option<bool>, Query)
     ),
-    responses((status = 200, description = "Case result history across runs", body = CaseResultsPage)),
+    responses(
+        (status = 200, description = "Case result history across runs", body = CaseResultsPage),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Case not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_case_results_by_id(
