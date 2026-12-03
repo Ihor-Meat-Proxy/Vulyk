@@ -273,6 +273,114 @@ async fn policy_fail_unmatched_returns_400() {
     );
 }
 
+/// Mixed matched + unmatched under `fail_unmatched` must not leave a partial
+/// insert; a retry must not duplicate the matched result (#418).
+#[tokio::test]
+async fn fail_unmatched_mixed_batch_does_not_partial_insert_or_duplicate_on_retry() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skipping: DATABASE_URL not set");
+        return;
+    }
+    let base = spawn_app().await;
+    let client = reqwest::Client::new();
+    let (project_id, _) = create_project(&client, &base, "fail_unmatched").await;
+    let run_id = create_run(&client, &base, &project_id).await;
+
+    // Seed one matched case (no stable external_id on the ingest rows below).
+    let case: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/cases"))
+        .json(&json!({
+            "title": "known matched",
+            "automation_id": "tests.known::matched"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(case["id"]
+        .as_str()
+        .or_else(|| case["case"]["id"].as_str())
+        .is_some());
+
+    let payload = json!({
+        "results": [
+            {
+                "automation_id": "tests.known::matched",
+                "title": "known matched",
+                "status": "passed"
+            },
+            {
+                "automation_id": "tests.missing::ghost",
+                "title": "ghost unmatched",
+                "status": "failed"
+            }
+        ]
+    });
+
+    let resp = client
+        .post(format!("{base}/api/v1/runs/{run_id}/results:bulk"))
+        .json(&payload)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), 400, "mixed fail_unmatched must reject");
+
+    let results: Value = client
+        .get(format!("{base}/api/v1/runs/{run_id}/results"))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let items = results
+        .as_array()
+        .or_else(|| results["items"].as_array())
+        .or_else(|| results["results"].as_array())
+        .expect("results list");
+    assert_eq!(
+        items.len(),
+        0,
+        "fail_unmatched must not persist matched rows when the batch also has unmatched: {results}"
+    );
+
+    // Retry the same mixed batch (still no external_id) — must stay at zero.
+    let resp2 = client
+        .post(format!("{base}/api/v1/runs/{run_id}/results:bulk"))
+        .json(&payload)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(resp2.status(), 400);
+
+    let results2: Value = client
+        .get(format!("{base}/api/v1/runs/{run_id}/results"))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let items2 = results2
+        .as_array()
+        .or_else(|| results2["items"].as_array())
+        .or_else(|| results2["results"].as_array())
+        .expect("results list after retry");
+    assert_eq!(
+        items2.len(),
+        0,
+        "retry must not duplicate matched results after fail_unmatched 400: {results2}"
+    );
+}
+
 #[tokio::test]
 async fn dry_run_reports_without_persisting_creates() {
     if std::env::var("DATABASE_URL").is_err() {
