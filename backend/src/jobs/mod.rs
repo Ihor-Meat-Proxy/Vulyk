@@ -72,6 +72,36 @@ async fn tick(pool: &PgPool, secrets: &SecretsKey, worker_id: &str) -> Result<bo
     };
 
     tracing::info!(job_id = %job.id, kind = %job.kind, "claimed job");
+
+    // Keep the lease alive for long ingest / deliver work so reclaim_stale
+    // cannot hand the same job to a second worker (#419).
+    let hb_pool = pool.clone();
+    let hb_job_id = job.id;
+    let hb_worker = worker_id.to_string();
+    let hb_secs = jobs_svc::heartbeat_interval_secs();
+    let heartbeat = tokio::spawn(async move {
+        let mut ticker = tokio::time::interval(Duration::from_secs(hb_secs));
+        ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        // Skip the immediate first tick — claim_next already set locked_at.
+        ticker.tick().await;
+        loop {
+            ticker.tick().await;
+            match jobs_svc::heartbeat(&hb_pool, hb_job_id, &hb_worker).await {
+                Ok(true) => {}
+                Ok(false) => {
+                    tracing::warn!(
+                        job_id = %hb_job_id,
+                        "job heartbeat lost ownership; stopping refreshes"
+                    );
+                    break;
+                }
+                Err(err) => {
+                    tracing::warn!(job_id = %hb_job_id, error = %err, "job heartbeat failed");
+                }
+            }
+        }
+    });
+
     let result = match job.kind.as_str() {
         "ingest_junit" | "ingest_json" | "ingest" => handle_ingest(pool, &job.payload).await,
         "ci_dispatch_follow" => ci_dispatch_follow::handle(pool, &job.payload).await,
@@ -88,6 +118,8 @@ async fn tick(pool: &PgPool, secrets: &SecretsKey, worker_id: &str) -> Result<bo
         }
         other => Err(format!("unknown job kind '{other}'")),
     };
+
+    heartbeat.abort();
 
     match result {
         Ok(value) => {
