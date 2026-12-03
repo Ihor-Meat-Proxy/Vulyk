@@ -26,6 +26,9 @@ pub fn router() -> Router<AppState> {
     request_body = ConfigExportRequest,
     responses(
         (status = 200, description = "Config bundle JSON", body = ConfigBundle),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
     ),
     security(("bearer_auth" = []))
 )]
@@ -61,7 +64,12 @@ pub async fn export_config(
     path = "/api/v1/admin/config/import/preview",
     tag = "config",
     request_body = ConfigImportRequest,
-    responses((status = 200, body = ConfigImportPreview)),
+    responses(
+        (status = 200, body = ConfigImportPreview),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn import_preview(
@@ -78,7 +86,12 @@ pub async fn import_preview(
     path = "/api/v1/admin/config/import",
     tag = "config",
     request_body = ConfigImportRequest,
-    responses((status = 200, body = ConfigImportPreview)),
+    responses(
+        (status = 200, body = ConfigImportPreview),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn import_config(

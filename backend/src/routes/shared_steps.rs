@@ -31,7 +31,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/shared-steps",
     tag = "shared_steps",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, description = "Shared steps with usage counts", body = [SharedStepSummary])),
+    responses(
+        (status = 200, description = "Shared steps with usage counts", body = [SharedStepSummary]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_shared_steps(
@@ -88,7 +93,12 @@ pub async fn create_shared_step(
     path = "/api/v1/projects/{project_id}/shared-steps/{shared_step_id}",
     tag = "shared_steps",
     params(("project_id" = Uuid, Path), ("shared_step_id" = Uuid, Path)),
-    responses((status = 200, description = "Shared step with lines", body = SharedStepDetail)),
+    responses(
+        (status = 200, description = "Shared step with lines", body = SharedStepDetail),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Shared step not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_shared_step(

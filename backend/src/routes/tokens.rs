@@ -91,7 +91,11 @@ fn parse_token_permissions(raw: &[String]) -> AppResult<Vec<Permission>> {
     get,
     path = "/api/v1/tokens",
     tag = "tokens",
-    responses((status = 200, description = "List API tokens", body = [ApiTokenPublic])),
+    responses(
+        (status = 200, description = "List API tokens", body = [ApiTokenPublic]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_tokens(
@@ -139,7 +143,13 @@ pub async fn list_tokens(
     path = "/api/v1/tokens",
     tag = "tokens",
     request_body = CreateApiToken,
-    responses((status = 200, description = "Created token (secret shown once)", body = CreateApiTokenResponse)),
+    responses(
+        (status = 200, description = "Created token (secret shown once)", body = CreateApiTokenResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_token(
@@ -224,7 +234,12 @@ pub async fn create_token(
     path = "/api/v1/tokens/{id}",
     tag = "tokens",
     params(("id" = Uuid, Path, description = "Token id")),
-    responses((status = 204, description = "Revoked")),
+    responses(
+        (status = 204, description = "Revoked"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Token not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn revoke_token(
