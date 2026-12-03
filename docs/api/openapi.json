@@ -25115,6 +25115,13 @@
               "null"
             ]
           },
+          "suite_path": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Nested folder segments (preferred over flat `suite_name` when non-empty)."
+          },
           "title": {
             "type": "string"
           }

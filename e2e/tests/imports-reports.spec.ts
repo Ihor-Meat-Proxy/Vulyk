@@ -79,7 +79,7 @@ test('JUnit upload via API token', {
 
 test('import TestLink, Xray, Squash TM samples', {
   tag: ['@VQA-272', '@VUE-47'], annotation: [{ type: 'vulyk', description: 'VQA-272' }, { type: 'vulyk', description: 'VUE-47' }],
-}, async ({ page }) => {
+}, async ({ page, request }) => {
   await loginAsAdmin(page)
   const select = page.locator('.project-select')
   await expect.poll(async () => select.locator('option').count()).toBeGreaterThan(0)
@@ -117,11 +117,29 @@ test('import TestLink, Xray, Squash TM samples', {
     'json',
     fs.readFileSync(path.join(fixtures, 'xray-sample.json'), 'utf8'),
   )
-  await importWith(
-    'Squash TM',
-    'xml',
-    fs.readFileSync(path.join(fixtures, 'squash-sample.xml'), 'utf8'),
+
+  // Squash is binary XLSX — multipart API until the Import page file picker lands.
+  const squashBytes = fs.readFileSync(path.join(fixtures, 'squash-sample.xlsx'))
+  const multipart = await request.post(
+    `${API_URL}/api/v1/projects/${projectId}/imports`,
+    {
+      headers: { Authorization: `Bearer ${adminToken}` },
+      multipart: {
+        importer_id: 'squash',
+        format: 'xlsx',
+        file: {
+          name: 'squash-sample.xlsx',
+          mimeType:
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          buffer: squashBytes,
+        },
+        dry_run: 'false',
+      },
+    },
   )
+  expect(multipart.ok(), await multipart.text()).toBeTruthy()
+  const report = await multipart.json()
+  expect(report.created_cases).toBeGreaterThan(0)
 })
 
 test('requirements can be created', {

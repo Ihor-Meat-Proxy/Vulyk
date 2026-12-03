@@ -71,6 +71,7 @@ fn parse_xml(content: &str) -> AppResult<Vec<ImportCaseDraft>> {
             priority: "medium".into(),
             status: "draft".into(),
             suite_name: None,
+            suite_path: Vec::new(),
             steps,
             external_id,
             automation_id: None,

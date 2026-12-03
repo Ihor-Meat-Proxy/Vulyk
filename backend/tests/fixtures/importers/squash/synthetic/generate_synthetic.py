@@ -150,9 +150,9 @@ def _case_row(
         0,
         "STANDARD",
         "",
-        "",
-        "",
-        "",
+        "Manual",  # TC_CUF_EXEC_TYPE
+        f"TL-{tc_id}",  # TC_CUF_testlink_id
+        "No",  # TC_CUF_needs_auto
         action,
     ]
 

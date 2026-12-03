@@ -61,6 +61,7 @@ pub fn draft_from_row(
         priority,
         status,
         suite_name,
+        suite_path: Vec::new(),
         steps,
         external_id: defaults.external_id,
         automation_id,

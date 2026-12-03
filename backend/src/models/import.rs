@@ -89,6 +89,9 @@ pub struct ImportCaseDraft {
     #[serde(default)]
     pub status: String,
     pub suite_name: Option<String>,
+    /// Nested folder segments (preferred over flat `suite_name` when non-empty).
+    #[serde(default)]
+    pub suite_path: Vec<String>,
     #[serde(default)]
     pub steps: Vec<ImportStepDraft>,
     #[serde(default)]

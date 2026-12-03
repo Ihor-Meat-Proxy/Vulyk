@@ -26,32 +26,8 @@ pub async fn persist_cases(
             continue;
         }
 
-        let suite_id = if let Some(name) =
-            draft.suite_name.as_ref().filter(|s| !s.trim().is_empty())
-        {
-            let existing: Option<(Uuid,)> =
-                sqlx::query_as("SELECT id FROM suites WHERE project_id = $1 AND name = $2 LIMIT 1")
-                    .bind(project_id)
-                    .bind(name.trim())
-                    .fetch_optional(pool)
-                    .await?;
-            if let Some((id,)) = existing {
-                Some(id)
-            } else {
-                let (id,): (Uuid,) = sqlx::query_as(
-                    r#"INSERT INTO suites (project_id, name, sort_order)
-                       VALUES ($1, $2, 0) RETURNING id"#,
-                )
-                .bind(project_id)
-                .bind(name.trim())
-                .fetch_one(pool)
-                .await?;
-                created_suites += 1;
-                Some(id)
-            }
-        } else {
-            None
-        };
+        let (suite_id, suites_added) = resolve_suite(pool, project_id, draft).await?;
+        created_suites += suites_added;
 
         let external_key = draft
             .external_id
@@ -164,4 +140,69 @@ pub async fn persist_cases(
         warnings,
         case_ids,
     })
+}
+
+async fn resolve_suite(
+    pool: &PgPool,
+    project_id: Uuid,
+    draft: &ImportCaseDraft,
+) -> AppResult<(Option<Uuid>, usize)> {
+    let path: Vec<String> = if !draft.suite_path.is_empty() {
+        draft
+            .suite_path
+            .iter()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect()
+    } else if let Some(name) = draft
+        .suite_name
+        .as_ref()
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+    {
+        vec![name.to_string()]
+    } else {
+        return Ok((None, 0));
+    };
+
+    let mut parent: Option<Uuid> = None;
+    let mut created = 0usize;
+    for segment in path {
+        let existing: Option<(Uuid,)> = if let Some(pid) = parent {
+            sqlx::query_as(
+                "SELECT id FROM suites WHERE project_id = $1 AND parent_id = $2 AND name = $3 LIMIT 1",
+            )
+            .bind(project_id)
+            .bind(pid)
+            .bind(&segment)
+            .fetch_optional(pool)
+            .await?
+        } else {
+            sqlx::query_as(
+                "SELECT id FROM suites WHERE project_id = $1 AND parent_id IS NULL AND name = $2 LIMIT 1",
+            )
+            .bind(project_id)
+            .bind(&segment)
+            .fetch_optional(pool)
+            .await?
+        };
+
+        if let Some((id,)) = existing {
+            parent = Some(id);
+            continue;
+        }
+
+        let (id,): (Uuid,) = sqlx::query_as(
+            r#"INSERT INTO suites (project_id, parent_id, name, sort_order)
+               VALUES ($1, $2, $3, 0) RETURNING id"#,
+        )
+        .bind(project_id)
+        .bind(parent)
+        .bind(&segment)
+        .fetch_one(pool)
+        .await?;
+        created += 1;
+        parent = Some(id);
+    }
+    Ok((parent, created))
 }
