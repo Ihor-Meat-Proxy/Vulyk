@@ -587,7 +587,11 @@ async fn set_string_setting(pool: &sqlx::PgPool, key: &str, value: &str) -> AppR
     get,
     path = "/api/v1/admin/updates",
     tag = "admin",
-    responses((status = 200, body = UpdatesStatus)),
+    responses(
+        (status = 200, body = UpdatesStatus),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_updates(
@@ -658,7 +662,11 @@ pub struct CheckUpdatesQuery {
     params(
         ("force" = Option<bool>, Query, description = "Bypass auto-check backoff")
     ),
-    responses((status = 200, body = UpdatesStatus)),
+    responses(
+        (status = 200, body = UpdatesStatus),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn check_updates(
@@ -884,7 +892,13 @@ mod check_error_tests {
     path = "/api/v1/admin/updates/apply",
     tag = "admin",
     request_body = ApplyUpdateRequest,
-    responses((status = 202, body = ApplyUpdateResponse)),
+    responses(
+        (status = 202, body = ApplyUpdateResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 409, description = "Conflict")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn apply_update(
@@ -1037,7 +1051,11 @@ async fn poll_sidecar_job(
     get,
     path = "/api/v1/admin/updates/jobs",
     tag = "admin",
-    responses((status = 200, body = UpdateJobList)),
+    responses(
+        (status = 200, body = UpdateJobList),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_jobs(
@@ -1061,7 +1079,12 @@ pub async fn list_jobs(
     path = "/api/v1/admin/updates/jobs/{job_id}",
     tag = "admin",
     params(("job_id" = Uuid, Path)),
-    responses((status = 200, body = UpdateJobPublic)),
+    responses(
+        (status = 200, body = UpdateJobPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_job(
@@ -1076,7 +1099,11 @@ pub async fn get_job(
     get,
     path = "/api/v1/admin/updates/preferences",
     tag = "admin",
-    responses((status = 200, body = UpdatesPreferences)),
+    responses(
+        (status = 200, body = UpdatesPreferences),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_prefs(
@@ -1093,7 +1120,11 @@ pub async fn get_prefs(
     path = "/api/v1/admin/updates/preferences",
     tag = "admin",
     request_body = UpdatePreferencesRequest,
-    responses((status = 200, body = UpdatesPreferences)),
+    responses(
+        (status = 200, body = UpdatesPreferences),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn put_prefs(
@@ -1119,7 +1150,11 @@ pub async fn put_prefs(
     get,
     path = "/api/v1/admin/updates/version-backups",
     tag = "admin",
-    responses((status = 200, body = VersionBackupList)),
+    responses(
+        (status = 200, body = VersionBackupList),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_version_backups(
@@ -1142,7 +1177,13 @@ pub async fn list_version_backups(
     path = "/api/v1/admin/updates/version-backups/{backup_id}/download",
     tag = "admin",
     params(("backup_id" = String, Path)),
-    responses((status = 200, description = "gzip tarball of the version backup bundle")),
+    responses(
+        (status = 200, description = "gzip tarball of the version backup bundle"),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn download_version_backup(
@@ -1208,7 +1249,13 @@ pub async fn download_version_backup(
     path = "/api/v1/admin/updates/rollback",
     tag = "admin",
     request_body = ApplyRollbackRequest,
-    responses((status = 202, body = ApplyUpdateResponse)),
+    responses(
+        (status = 202, body = ApplyUpdateResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 409, description = "Conflict")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn apply_rollback(

@@ -2363,6 +2363,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           }
         },
         "security": [
@@ -2399,6 +2405,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
           }
         },
         "security": [
@@ -2436,6 +2454,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           }
         },
         "security": [
@@ -2462,6 +2486,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           }
         },
         "security": [
@@ -2499,6 +2529,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
           }
         },
         "security": [
@@ -2525,6 +2564,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           }
         },
         "security": [
@@ -2559,6 +2604,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           }
         },
         "security": [
@@ -2595,6 +2646,18 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
           }
         },
         "security": [
@@ -2621,6 +2684,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
           }
         },
         "security": [
@@ -2650,6 +2719,18 @@
         "responses": {
           "200": {
             "description": "gzip tarball of the version backup bundle"
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
           }
         },
         "security": [
