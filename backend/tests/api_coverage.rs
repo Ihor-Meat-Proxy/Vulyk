@@ -3040,6 +3040,109 @@ async fn authenticated_resource_crud_credits_round_two() {
         "DELETE /api/v1/projects/{project_id}/milestones/{milestone_id}",
         404,
     );
+
+    // Campaign route 4xx docs.
+    let campaign = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/campaigns"),
+                &token,
+                Some(serde_json::json!({ "name": format!("R2 Camp {suffix}") })),
+            ))
+            .await
+            .expect("create campaign for 4xx credits"),
+    )
+    .await;
+    let campaign_id = campaign["id"].as_str().expect("campaign id").to_string();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/campaigns"),
+            "GET /api/v1/projects/{project_id}/campaigns",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/campaigns/{campaign_id}"),
+            "GET /api/v1/projects/{project_id}/campaigns/{campaign_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/campaigns"),
+            "POST /api/v1/projects/{project_id}/campaigns",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/campaigns/{campaign_id}"),
+            "PUT /api/v1/projects/{project_id}/campaigns/{campaign_id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/campaigns/{campaign_id}"),
+            "DELETE /api/v1/projects/{project_id}/campaigns/{campaign_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("campaign op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_campaign = uuid::Uuid::new_v4();
+    let missing_project = uuid::Uuid::new_v4();
+    let create_camp_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/campaigns"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("create campaign missing project");
+    assert_eq!(create_camp_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/campaigns", 404);
+
+    let put_camp_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/campaigns/{missing_campaign}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing campaign");
+    assert_eq!(put_camp_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/campaigns/{campaign_id}",
+        404,
+    );
+
+    let del_camp_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/campaigns/{missing_campaign}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing campaign");
+    assert_eq!(del_camp_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/campaigns/{campaign_id}",
+        404,
+    );
 }
 
 #[tokio::test]

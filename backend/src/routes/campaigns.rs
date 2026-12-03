@@ -114,7 +114,12 @@ pub async fn executions_tree(
     path = "/api/v1/projects/{project_id}/campaigns",
     tag = "executions",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = [Campaign])),
+    responses(
+        (status = 200, body = [Campaign]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_campaigns(
@@ -140,7 +145,13 @@ pub async fn list_campaigns(
     tag = "executions",
     params(("project_id" = Uuid, Path)),
     request_body = CreateCampaign,
-    responses((status = 200, body = Campaign)),
+    responses(
+        (status = 200, body = Campaign),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_campaign(
@@ -168,7 +179,12 @@ pub async fn create_campaign(
     path = "/api/v1/projects/{project_id}/campaigns/{campaign_id}",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("campaign_id" = String, Path, description = "Campaign UUID or display_id")),
-    responses((status = 200, body = Campaign)),
+    responses(
+        (status = 200, body = Campaign),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_campaign(
@@ -198,7 +214,13 @@ pub async fn get_campaign(
     tag = "executions",
     params(("project_id" = Uuid, Path), ("campaign_id" = String, Path, description = "Campaign UUID or display_id")),
     request_body = UpdateCampaign,
-    responses((status = 200, body = Campaign)),
+    responses(
+        (status = 200, body = Campaign),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_campaign(
@@ -228,7 +250,12 @@ pub async fn update_campaign(
     path = "/api/v1/projects/{project_id}/campaigns/{campaign_id}",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("campaign_id" = String, Path, description = "Campaign UUID or display_id")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_campaign(
