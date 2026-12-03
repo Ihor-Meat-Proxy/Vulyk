@@ -71,7 +71,12 @@ pub struct ListQuery {
         ("project_id" = Uuid, Path, description = "Project id"),
         ("q" = Option<String>, Query, description = "Title search")
     ),
-    responses((status = 200, description = "List requirements", body = [Requirement])),
+    responses(
+        (status = 200, description = "List requirements", body = [Requirement]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_requirements(
@@ -118,7 +123,13 @@ pub async fn list_requirements(
     tag = "requirements",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = CreateRequirement,
-    responses((status = 200, description = "Created", body = Requirement)),
+    responses(
+        (status = 200, description = "Created", body = Requirement),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_requirement(
@@ -177,7 +188,12 @@ pub async fn create_requirement(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("id" = Uuid, Path, description = "Requirement id")
     ),
-    responses((status = 200, body = Requirement), (status = 404, description = "Not found")),
+    responses(
+        (status = 200, body = Requirement),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_requirement(
@@ -267,7 +283,13 @@ pub async fn set_requirement_custom_fields(
         ("id" = Uuid, Path, description = "Requirement id")
     ),
     request_body = UpdateRequirement,
-    responses((status = 200, body = Requirement)),
+    responses(
+        (status = 200, body = Requirement),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_requirement(
@@ -342,7 +364,12 @@ pub async fn update_requirement(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("id" = Uuid, Path, description = "Requirement id")
     ),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_requirement(
@@ -375,7 +402,12 @@ pub async fn delete_requirement(
     tag = "requirements",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = LinkCaseRequirement,
-    responses((status = 200, body = CaseRequirementLink)),
+    responses(
+        (status = 200, body = CaseRequirementLink),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn link_case(
@@ -431,7 +463,12 @@ pub async fn link_case(
     tag = "requirements",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = LinkCaseRequirement,
-    responses((status = 204, description = "Unlinked")),
+    responses(
+        (status = 204, description = "Unlinked"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn unlink_case(
