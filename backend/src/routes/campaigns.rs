@@ -902,7 +902,13 @@ pub async fn case_executions(
     tag = "ingest",
     params(("project_id" = Uuid, Path)),
     request_body = PipelineIngestRequest,
-    responses((status = 200, description = "Pipeline ingest", body = PipelineIngestResponse)),
+    responses(
+        (status = 200, description = "Pipeline ingest", body = PipelineIngestResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn pipeline_ingest(

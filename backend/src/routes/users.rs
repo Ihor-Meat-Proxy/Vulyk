@@ -28,7 +28,11 @@ pub fn router() -> Router<AppState> {
     get,
     path = "/api/v1/users",
     tag = "users",
-    responses((status = 200, description = "List users", body = [UserPublic])),
+    responses(
+        (status = 200, description = "List users", body = [UserPublic]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_users(
@@ -103,7 +107,12 @@ pub async fn create_user(
     path = "/api/v1/users/{id}",
     tag = "users",
     params(("id" = Uuid, Path, description = "User id")),
-    responses((status = 200, description = "User", body = UserPublic)),
+    responses(
+        (status = 200, description = "User", body = UserPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "User not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_user(
@@ -121,7 +130,13 @@ pub async fn get_user(
     tag = "users",
     params(("id" = Uuid, Path, description = "User id")),
     request_body = UpdateUserRequest,
-    responses((status = 200, description = "Updated user", body = UserPublic)),
+    responses(
+        (status = 200, description = "Updated user", body = UserPublic),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "User not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_user(
@@ -219,7 +234,13 @@ pub async fn update_user(
     path = "/api/v1/users/{id}",
     tag = "users",
     params(("id" = Uuid, Path, description = "User id")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 400, description = "Cannot delete own account"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "User not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_user(

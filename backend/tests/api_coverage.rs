@@ -6186,6 +6186,282 @@ async fn authenticated_resource_crud_credits_round_two() {
         assert_eq!(resp.status(), StatusCode::CONFLICT, "{op}");
         credit(op, 409);
     }
+
+    // Users + imports + ingest 4xx docs.
+    let other_user = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/users",
+                &token,
+                Some(serde_json::json!({
+                    "email": format!("r2-user-{suffix}@example.com"),
+                    "display_name": "R2 User",
+                    "password": format!("R2-User-{suffix}-Aa1!"),
+                    "is_system_admin": false
+                })),
+            ))
+            .await
+            .expect("create user for 4xx"),
+    )
+    .await;
+    let other_user_id = other_user["id"].as_str().expect("user id").to_string();
+    let ghost_user_id = uuid::Uuid::new_v4();
+
+    let self_admin = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/users",
+                &token,
+                Some(serde_json::json!({
+                    "email": format!("r2-selfadmin-{suffix}@example.com"),
+                    "display_name": "R2 SelfAdmin",
+                    "password": format!("R2-Self-{suffix}-Aa1!"),
+                    "is_system_admin": true
+                })),
+            ))
+            .await
+            .expect("create self-admin for delete 400"),
+    )
+    .await;
+    let self_admin_id = self_admin["id"]
+        .as_str()
+        .expect("self admin id")
+        .to_string();
+    let self_admin_email = self_admin["email"]
+        .as_str()
+        .expect("self admin email")
+        .to_string();
+    let self_admin_token = vulyk_api::auth::issue_jwt(
+        uuid::Uuid::parse_str(&self_admin_id).expect("uuid"),
+        &self_admin_email,
+        true,
+        "api-coverage-test-jwt-secret",
+        1,
+    )
+    .expect("issue self-admin JWT");
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            "/api/v1/users".to_string(),
+            "GET /api/v1/users",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/users/{other_user_id}"),
+            "GET /api/v1/users/{id}",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/users/{other_user_id}"),
+            "PUT /api/v1/users/{id}",
+            Some(serde_json::json!({ "display_name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/users/{other_user_id}"),
+            "DELETE /api/v1/users/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/imports:preview"),
+            "POST /api/v1/projects/{project_id}/imports:preview",
+            Some(serde_json::json!({
+                "importer_id": "csv",
+                "format": "csv",
+                "content": "key,title\nA,B\n",
+                "field_mapping": {}
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/imports"),
+            "POST /api/v1/projects/{project_id}/imports",
+            Some(serde_json::json!({
+                "importer_id": "csv",
+                "format": "csv",
+                "content": "key,title\nA,B\n",
+                "field_mapping": {},
+                "dry_run": true
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/ingest"),
+            "POST /api/v1/projects/{project_id}/ingest",
+            Some(serde_json::json!({
+                "format": "junit",
+                "content": "<?xml version=\"1.0\"?><testsuite name=\"x\" tests=\"0\"/>"
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/runs/{run_items_id}/ingest"),
+            "POST /api/v1/runs/{id}/ingest",
+            Some(serde_json::json!({
+                "format": "junit",
+                "content": "<?xml version=\"1.0\"?><testsuite name=\"x\" tests=\"0\"/>"
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/runs/{run_items_id}/results:bulk"),
+            "POST /api/v1/runs/{id}/results:bulk",
+            Some(serde_json::json!({
+                "results": [{ "status": "passed" }]
+            })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("users/imports/ingest op as non-admin");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let get_user_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/users/{ghost_user_id}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get missing user");
+    assert_eq!(get_user_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/users/{id}", 404);
+
+    let put_user_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/users/{ghost_user_id}"),
+            &token,
+            Some(serde_json::json!({ "display_name": "ghost" })),
+        ))
+        .await
+        .expect("update missing user");
+    assert_eq!(put_user_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/users/{id}", 404);
+
+    let del_user_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/users/{ghost_user_id}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing user");
+    assert_eq!(del_user_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/users/{id}", 404);
+
+    let del_self_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/users/{self_admin_id}"),
+            &self_admin_token,
+            None,
+        ))
+        .await
+        .expect("delete own user");
+    assert_eq!(del_self_400.status(), StatusCode::BAD_REQUEST);
+    credit("DELETE /api/v1/users/{id}", 400);
+
+    let import_preview_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/imports:preview"),
+            &token,
+            Some(serde_json::json!({
+                "importer_id": "csv",
+                "format": "csv",
+                "content": "key,title\nA,B\n",
+                "field_mapping": {}
+            })),
+        ))
+        .await
+        .expect("import preview missing project");
+    assert_eq!(import_preview_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/imports:preview", 404);
+
+    let import_run_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/imports"),
+            &token,
+            Some(serde_json::json!({
+                "importer_id": "csv",
+                "format": "csv",
+                "content": "key,title\nA,B\n",
+                "field_mapping": {},
+                "dry_run": true
+            })),
+        ))
+        .await
+        .expect("import run missing project");
+    assert_eq!(import_run_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/imports", 404);
+
+    let pipe_ingest_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/ingest"),
+            &token,
+            Some(serde_json::json!({
+                "format": "junit",
+                "content": "<testsuite/>"
+            })),
+        ))
+        .await
+        .expect("pipeline ingest missing project");
+    assert_eq!(pipe_ingest_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/ingest", 404);
+
+    let ghost_run_ingest = uuid::Uuid::new_v4();
+    let run_ingest_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/runs/{ghost_run_ingest}/ingest"),
+            &token,
+            Some(serde_json::json!({
+                "format": "junit",
+                "content": "<testsuite/>"
+            })),
+        ))
+        .await
+        .expect("run ingest missing run");
+    assert_eq!(run_ingest_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/runs/{id}/ingest", 404);
+
+    let bulk_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/runs/{ghost_run_ingest}/results:bulk"),
+            &token,
+            Some(serde_json::json!({
+                "results": [{ "status": "passed" }]
+            })),
+        ))
+        .await
+        .expect("bulk results missing run");
+    assert_eq!(bulk_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/runs/{id}/results:bulk", 404);
 }
 
 #[tokio::test]
