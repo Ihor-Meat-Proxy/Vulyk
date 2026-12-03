@@ -1371,10 +1371,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
           </button>
         ) : null}
         {mfaSetupSecret ? (
-          <form
-            className="stack-form"
-            onSubmit={(e) => void onMfaConfirm(e)}
-          >
+          <form className="stack-form" onSubmit={(e) => void onMfaConfirm(e)}>
             <label className="field">
               <span>{t('settings.mfaSecretLabel')}</span>
               <code {...testIdProps(TestIds.settingsMfaSecret)}>
@@ -1414,10 +1411,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
           </form>
         ) : null}
         {mfaEnabled ? (
-          <form
-            className="stack-form"
-            onSubmit={(e) => void onMfaDisable(e)}
-          >
+          <form className="stack-form" onSubmit={(e) => void onMfaDisable(e)}>
             <label className="field">
               <span>{t('settings.mfaDisablePassword')}</span>
               <input
