@@ -24,7 +24,7 @@ import { StatusActionButton, StatusBadge } from '../components/StatusBadge'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { cacheRun, enqueueStepResult, getCachedRun } from '../pwa/offlineDb'
-import { bumpPendingCount } from '../pwa/offlineSync'
+import { bumpPendingCount, isRetryableOfflineError } from '../pwa/offlineSync'
 import { useI18n } from '../i18n'
 import { isLiveRunStatus, LIVE_RUN_POLL_MS } from '../lib/liveRun'
 import { isEntityUuid, runPath, runRef } from '../lib/runUrls'
@@ -317,7 +317,11 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
       await advanceAfterSave(currentId)
       setError(null)
     } catch (err) {
-      // Network failure mid-flight → queue for later
+      // Network / 5xx mid-flight → queue for later. Permanent 4xx stays an error.
+      if (!isRetryableOfflineError(err)) {
+        setError(err instanceof Error ? err.message : String(err))
+        return
+      }
       try {
         await enqueueStepResult({ projectId, runId, body })
         await bumpPendingCount()

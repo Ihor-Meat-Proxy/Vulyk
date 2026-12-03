@@ -1,4 +1,4 @@
-import { api } from '../api'
+import { ApiError, api } from '../api'
 import {
   listQueuedStepResults,
   removeQueuedStepResult,
@@ -42,6 +42,21 @@ export function subscribeSync(listener: Listener): () => void {
   }
 }
 
+/**
+ * Offline queue should only keep network / 5xx failures.
+ * Permanent 4xx (validation, not found, conflict, auth) must not block the queue.
+ */
+export function isRetryableOfflineError(err: unknown): boolean {
+  if (err instanceof ApiError) {
+    if (err.status >= 500) return true
+    // 408 Request Timeout / 429 Too Many Requests are transient.
+    if (err.status === 408 || err.status === 429) return true
+    return false
+  }
+  // fetch failed (TypeError: Failed to fetch) or aborted mid-flight.
+  return true
+}
+
 async function refreshPendingCount() {
   try {
     const items = await listQueuedStepResults()
@@ -76,18 +91,25 @@ export async function syncOfflineQueue(): Promise<void> {
     return
   }
 
+  let lastError: string | null = null
   for (const item of items) {
     try {
       await api.createResult(item.projectId, item.runId, item.body)
       await removeQueuedStepResult(item.id)
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
+      if (!isRetryableOfflineError(err)) {
+        // Permanent client error — drop and continue so one bad item cannot stall the queue.
+        await removeQueuedStepResult(item.id)
+        lastError = message
+        continue
+      }
       await updateQueuedStepResult({
         ...item,
         attempts: item.attempts + 1,
         lastError: message,
       })
-      state = { ...state, lastError: message }
+      lastError = message
       break
     }
   }
@@ -96,6 +118,7 @@ export async function syncOfflineQueue(): Promise<void> {
   state = {
     ...state,
     syncing: false,
+    lastError,
     lastSyncedAt: Date.now(),
   }
   emit()
