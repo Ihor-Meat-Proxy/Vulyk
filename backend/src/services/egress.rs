@@ -1,8 +1,12 @@
 //! Egress URL policy: block SSRF to private/link-local/metadata addresses.
+//!
+//! Connect helpers pin DNS to the IPs that passed validation so a later
+//! rebinding answer cannot redirect the TCP connection (TOCTOU).
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, ToSocketAddrs};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, ToSocketAddrs};
 use std::str::FromStr;
 use std::sync::{Arc, RwLock};
+use std::time::Duration;
 
 use crate::error::{AppError, AppResult};
 
@@ -230,11 +234,15 @@ pub fn validate_ci_url(raw: &str, policy: &CiUrlPolicy) -> AppResult<()> {
 }
 
 fn extract_url_host(raw: &str) -> AppResult<String> {
+    Ok(extract_url_host_and_port(raw)?.0)
+}
+
+fn extract_url_host_and_port(raw: &str) -> AppResult<(String, u16)> {
     let lower = raw.to_ascii_lowercase();
-    let scheme_len = if lower.starts_with("https://") {
-        8
+    let (scheme_len, default_port) = if lower.starts_with("https://") {
+        (8, 443u16)
     } else if lower.starts_with("http://") {
-        7
+        (7, 80u16)
     } else {
         return Err(AppError::BadRequest(
             "only http(s):// URLs are allowed".into(),
@@ -246,18 +254,133 @@ fn extract_url_host(raw: &str) -> AppResult<String> {
         return Err(AppError::BadRequest("URL host is required".into()));
     }
     let hostport = authority.rsplit('@').next().unwrap_or(authority);
-    let host = if hostport.starts_with('[') {
+    let (host, port) = if hostport.starts_with('[') {
         let end = hostport
             .find(']')
             .ok_or_else(|| AppError::BadRequest("invalid IPv6 URL host".into()))?;
-        hostport[1..end].to_string()
+        let host = hostport[1..end].to_string();
+        let port = if hostport[end + 1..].starts_with(':') {
+            hostport[end + 2..]
+                .parse::<u16>()
+                .map_err(|_| AppError::BadRequest("invalid URL port".into()))?
+        } else {
+            default_port
+        };
+        (host, port)
+    } else if let Some((h, p)) = hostport.rsplit_once(':') {
+        if p.chars().all(|c| c.is_ascii_digit()) {
+            let port = p
+                .parse::<u16>()
+                .map_err(|_| AppError::BadRequest("invalid URL port".into()))?;
+            (h.to_string(), port)
+        } else {
+            (hostport.to_string(), default_port)
+        }
     } else {
-        hostport.split(':').next().unwrap_or(hostport).to_string()
+        (hostport.to_string(), default_port)
     };
     if host.is_empty() {
         return Err(AppError::BadRequest("URL host is required".into()));
     }
-    Ok(host)
+    Ok((host, port))
+}
+
+/// Resolve `host` once and return socket addresses (default `port`).
+///
+/// Used after URL policy checks so the HTTP client can pin DNS to these IPs.
+pub fn resolve_pin_addrs(host: &str, port: u16) -> AppResult<Vec<SocketAddr>> {
+    if let Ok(ip) = host.parse::<IpAddr>() {
+        return Ok(vec![SocketAddr::new(ip, port)]);
+    }
+    let ips = resolve_host_ips(host)?;
+    Ok(ips
+        .into_iter()
+        .map(|ip| SocketAddr::new(ip, port))
+        .collect())
+}
+
+fn build_pinned_client(
+    host: &str,
+    addrs: &[SocketAddr],
+    timeout: Duration,
+) -> AppResult<reqwest::Client> {
+    let mut builder = reqwest::Client::builder().timeout(timeout);
+    // Literal IP URLs need no override; hostname URLs must not re-resolve.
+    if host.parse::<IpAddr>().is_err() && !addrs.is_empty() {
+        builder = builder.resolve_to_addrs(host, addrs);
+    }
+    builder
+        .build()
+        .map_err(|e| AppError::Internal(format!("HTTP client build failed: {e}")))
+}
+
+/// Validate a public HTTPS URL, resolve DNS once, and build a client pinned to
+/// those IPs (SNI/Host still use the original hostname).
+pub fn public_https_client(url: &str, timeout: Duration) -> AppResult<reqwest::Client> {
+    let raw = url.trim();
+    if allow_private_egress() {
+        // Lab hatch: skip pin (local mock servers / fixtures).
+        validate_public_https_url(raw)?;
+        return reqwest::Client::builder()
+            .timeout(timeout)
+            .build()
+            .map_err(|e| AppError::Internal(format!("HTTP client build failed: {e}")));
+    }
+    if raw.is_empty() {
+        return Err(AppError::BadRequest("URL is required".into()));
+    }
+    if !raw.to_ascii_lowercase().starts_with("https://") {
+        return Err(AppError::BadRequest(
+            "only https:// URLs are allowed for remote egress".into(),
+        ));
+    }
+    let (host, port) = extract_url_host_and_port(raw)?;
+    // Single resolve → public check → pin (no second DNS at connect time).
+    let addrs = resolve_and_require_public_addrs(&host, port)?;
+    build_pinned_client(&host, &addrs, timeout)
+}
+
+/// Validate a CI / webhook URL under policy, resolve once, pin DNS.
+pub fn ci_url_client(
+    url: &str,
+    policy: &CiUrlPolicy,
+    timeout: Duration,
+) -> AppResult<reqwest::Client> {
+    let raw = url.trim();
+    validate_ci_url(raw, policy)?;
+    if allow_private_egress() {
+        return reqwest::Client::builder()
+            .timeout(timeout)
+            .build()
+            .map_err(|e| AppError::Internal(format!("HTTP client build failed: {e}")));
+    }
+    let (host, port) = extract_url_host_and_port(raw)?;
+    // Pin to the post-policy resolve. If DNS rebinds to a private IP here,
+    // require_public rejects before dial (strict public destinations) or we
+    // still pin the addresses from this single lookup (private opt-in).
+    let addrs = if policy.allow_private {
+        resolve_pin_addrs(&host, port)?
+    } else {
+        resolve_and_require_public_addrs(&host, port)?
+    };
+    build_pinned_client(&host, &addrs, timeout)
+}
+
+fn resolve_and_require_public_addrs(host: &str, port: u16) -> AppResult<Vec<SocketAddr>> {
+    if host.eq_ignore_ascii_case("localhost") {
+        return Err(AppError::BadRequest(
+            "URL host is not allowed (localhost)".into(),
+        ));
+    }
+    let addrs = resolve_pin_addrs(host, port)?;
+    for addr in &addrs {
+        if !is_public_ip(addr.ip()) {
+            return Err(AppError::BadRequest(
+                "URL host resolves to a private or reserved address".into(),
+            ));
+        }
+    }
+    Ok(addrs)
 }
 
 fn validate_host_public_only(host: &str) -> AppResult<()> {
@@ -639,5 +762,116 @@ mod tests {
             assert!(validate_ci_url("http://gitlab.example.com/", &strict).is_err());
             set_dns_resolver_for_tests(None);
         });
+    }
+
+    #[test]
+    fn pin_addrs_use_first_resolve_not_later_private_rebinding() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        with_cleared_lab_hatch(|| {
+            let calls = Arc::new(AtomicUsize::new(0));
+            let calls_h = calls.clone();
+            set_dns_resolver_for_tests(Some(Arc::new(move |_host: &str| {
+                let n = calls_h.fetch_add(1, Ordering::SeqCst);
+                if n == 0 {
+                    Some(Ok(vec![IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8))]))
+                } else {
+                    Some(Ok(vec![IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1))]))
+                }
+            })));
+
+            let pinned = resolve_and_require_public_addrs("rebinder.test", 443).unwrap();
+            assert_eq!(pinned[0].ip(), IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)));
+
+            // A later lookup rebinds to loopback — must not be used for dial.
+            let rebound = resolve_host_ips("rebinder.test").unwrap();
+            assert_eq!(rebound[0], IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)));
+
+            // Building a pinned client after a second public-only resolve that
+            // sees private must fail closed (no dial to private).
+            let err = resolve_and_require_public_addrs("rebinder.test", 443).unwrap_err();
+            assert!(err.to_string().contains("private") || err.to_string().contains("reserved"));
+
+            set_dns_resolver_for_tests(None);
+        });
+    }
+
+    #[tokio::test]
+    async fn dns_rebinding_pinned_client_does_not_connect_to_private() {
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        use tokio::net::TcpListener;
+
+        with_cleared_lab_hatch(|| ());
+        let prev = std::env::var("VULYK_EGRESS_ALLOW_PRIVATE").ok();
+        std::env::remove_var("VULYK_EGRESS_ALLOW_PRIVATE");
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let local = listener.local_addr().unwrap();
+        let hit = Arc::new(AtomicBool::new(false));
+        let hit_accept = hit.clone();
+        tokio::spawn(async move {
+            if listener.accept().await.is_ok() {
+                hit_accept.store(true, Ordering::SeqCst);
+            }
+        });
+
+        // Control: a client forced to the private listener must be accept()'d
+        // (TLS may fail; TCP connect is enough).
+        {
+            let control = reqwest::Client::builder()
+                .timeout(Duration::from_secs(2))
+                .danger_accept_invalid_certs(true)
+                .resolve("control.test", local)
+                .build()
+                .unwrap();
+            let _ = control
+                .get(format!("https://control.test:{}/", local.port()))
+                .send()
+                .await;
+            tokio::time::sleep(Duration::from_millis(80)).await;
+            assert!(
+                hit.load(Ordering::SeqCst),
+                "control client should reach private listener"
+            );
+        }
+
+        // Fresh listener for the pinned-client assertion.
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let local = listener.local_addr().unwrap();
+        let hit = Arc::new(AtomicBool::new(false));
+        let hit_accept = hit.clone();
+        tokio::spawn(async move {
+            if listener.accept().await.is_ok() {
+                hit_accept.store(true, Ordering::SeqCst);
+            }
+        });
+
+        let calls = Arc::new(AtomicUsize::new(0));
+        let calls_h = calls.clone();
+        set_dns_resolver_for_tests(Some(Arc::new(move |_host: &str| {
+            let n = calls_h.fetch_add(1, Ordering::SeqCst);
+            if n == 0 {
+                // Validation / pin sees a public IP.
+                Some(Ok(vec![IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8))]))
+            } else {
+                // Rebinding answer — private. Must not be dialed.
+                Some(Ok(vec![IpAddr::V4(Ipv4Addr::LOCALHOST)]))
+            }
+        })));
+
+        let url = format!("https://rebinder.test:{}/hook", local.port());
+        let client = public_https_client(&url, Duration::from_millis(400)).unwrap();
+        // Dial goes to pinned 8.8.8.8:port (fails); private listener must stay quiet.
+        let _ = client.get(&url).send().await;
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        assert!(
+            !hit.load(Ordering::SeqCst),
+            "pinned client must not connect to private IP after DNS rebinding"
+        );
+
+        set_dns_resolver_for_tests(None);
+        match prev {
+            Some(v) => std::env::set_var("VULYK_EGRESS_ALLOW_PRIVATE", v),
+            None => std::env::remove_var("VULYK_EGRESS_ALLOW_PRIVATE"),
+        }
     }
 }

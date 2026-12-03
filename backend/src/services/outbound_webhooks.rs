@@ -257,12 +257,15 @@ pub async fn deliver_one(
     let policy = crate::settings::load_ci_url_policy(pool)
         .await
         .map_err(|e| e.to_string())?;
-    if let Err(e) = egress::validate_ci_url(&row.url, &policy) {
-        mark_failed(pool, delivery_id, None, None, &e.to_string())
-            .await
-            .map_err(|e| e.to_string())?;
-        return Ok(());
-    }
+    let client = match egress::ci_url_client(&row.url, &policy, HTTP_TIMEOUT) {
+        Ok(c) => c,
+        Err(e) => {
+            mark_failed(pool, delivery_id, None, None, &e.to_string())
+                .await
+                .map_err(|e| e.to_string())?;
+            return Ok(());
+        }
+    };
 
     let envelope = WebhookEnvelope {
         id: delivery_id,
@@ -273,11 +276,6 @@ pub async fn deliver_one(
     };
     let body = render_body(&row.format, &envelope).map_err(|e| e.to_string())?;
     let sign = row.format == FORMAT_GENERIC;
-
-    let client = reqwest::Client::builder()
-        .timeout(HTTP_TIMEOUT)
-        .build()
-        .map_err(|e| e.to_string())?;
 
     let mut req = client
         .post(&row.url)
