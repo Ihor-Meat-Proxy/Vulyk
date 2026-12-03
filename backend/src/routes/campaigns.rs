@@ -288,7 +288,12 @@ pub struct ListIterationsQuery {
     path = "/api/v1/projects/{project_id}/iterations",
     tag = "executions",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = [Iteration])),
+    responses(
+        (status = 200, body = [Iteration]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_iterations(
@@ -324,7 +329,13 @@ pub struct CreateIterationBody {
     tag = "executions",
     params(("project_id" = Uuid, Path)),
     request_body = CreateIteration,
-    responses((status = 200, body = Iteration)),
+    responses(
+        (status = 200, body = Iteration),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_iteration_top(
@@ -352,7 +363,12 @@ pub async fn create_iteration_top(
     path = "/api/v1/projects/{project_id}/campaigns/{campaign_id}/iterations",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("campaign_id" = String, Path, description = "Campaign UUID or display_id")),
-    responses((status = 200, body = [Iteration])),
+    responses(
+        (status = 200, body = [Iteration]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_campaign_iterations(
@@ -382,7 +398,13 @@ pub async fn list_campaign_iterations(
     tag = "executions",
     params(("project_id" = Uuid, Path), ("campaign_id" = String, Path, description = "Campaign UUID or display_id")),
     request_body = CreateIteration,
-    responses((status = 200, body = Iteration)),
+    responses(
+        (status = 200, body = Iteration),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_iteration(
@@ -412,7 +434,12 @@ pub async fn create_iteration(
     path = "/api/v1/projects/{project_id}/iterations/{iteration_id}",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("iteration_id" = String, Path, description = "Iteration UUID or display_id")),
-    responses((status = 200, body = Iteration)),
+    responses(
+        (status = 200, body = Iteration),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_iteration(
@@ -442,7 +469,13 @@ pub async fn get_iteration(
     tag = "executions",
     params(("project_id" = Uuid, Path), ("iteration_id" = String, Path, description = "Iteration UUID or display_id")),
     request_body = UpdateIteration,
-    responses((status = 200, body = Iteration)),
+    responses(
+        (status = 200, body = Iteration),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_iteration(
@@ -472,7 +505,12 @@ pub async fn update_iteration(
     path = "/api/v1/projects/{project_id}/iterations/{iteration_id}",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("iteration_id" = String, Path, description = "Iteration UUID or display_id")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_iteration(
