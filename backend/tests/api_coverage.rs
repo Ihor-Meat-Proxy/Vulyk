@@ -6882,6 +6882,373 @@ async fn authenticated_resource_crud_credits_round_two() {
         "POST /api/v1/projects/{project_id}/requirements/{id}/custom-fields",
         400,
     );
+
+    // Global automation-repos 4xx docs.
+    let auto_repo = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/automation-repos",
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 Auto {suffix}"),
+                    "provider": "github",
+                    "remote_url": "https://github.com/acme/r2-demo.git",
+                    "branch": "main",
+                    "project_ids": [project_id]
+                })),
+            ))
+            .await
+            .expect("create automation repo for 4xx"),
+    )
+    .await;
+    let auto_repo_id = auto_repo["id"].as_str().expect("repo id").to_string();
+    let generic_repo = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                "/api/v1/automation-repos",
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 Generic {suffix}"),
+                    "provider": "generic",
+                    "remote_url": "https://git.example.com/acme/r2.git",
+                    "branch": "main",
+                    "project_ids": [project_id]
+                })),
+            ))
+            .await
+            .expect("create generic automation repo"),
+    )
+    .await;
+    let generic_repo_id = generic_repo["id"].as_str().expect("generic repo id").to_string();
+    let ghost_auto = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::POST,
+            "/api/v1/automation-repos".to_string(),
+            "POST /api/v1/automation-repos",
+            Some(serde_json::json!({
+                "name": "denied",
+                "provider": "github",
+                "remote_url": "https://github.com/acme/denied.git",
+                "branch": "main",
+                "project_ids": [project_id]
+            })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/automation-repos/{auto_repo_id}"),
+            "GET /api/v1/automation-repos/{id}",
+            None,
+        ),
+        (
+            Method::PATCH,
+            format!("/api/v1/automation-repos/{auto_repo_id}"),
+            "PATCH /api/v1/automation-repos/{id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/automation-repos/{auto_repo_id}"),
+            "DELETE /api/v1/automation-repos/{id}",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/automation-repos/{auto_repo_id}/projects"),
+            "PUT /api/v1/automation-repos/{id}/projects",
+            Some(serde_json::json!({ "project_ids": [project_id] })),
+        ),
+        (
+            Method::POST,
+            "/api/v1/automation-repos/test".to_string(),
+            "POST /api/v1/automation-repos/test",
+            Some(serde_json::json!({
+                "provider": "github",
+                "remote_url": "https://github.com/acme/x.git",
+                "branch": "main",
+                "project_ids": [project_id]
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/automation-repos/{auto_repo_id}/test"),
+            "POST /api/v1/automation-repos/{id}/test",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/automation-repos/{auto_repo_id}/reindex"),
+            "POST /api/v1/automation-repos/{id}/reindex",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/automation-repos/{auto_repo_id}/branches"),
+            "GET /api/v1/automation-repos/{id}/branches",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/automation-repos/{auto_repo_id}/pulls"),
+            "GET /api/v1/automation-repos/{id}/pulls",
+            None,
+        ),
+        (
+            Method::POST,
+            "/api/v1/automation-repos/branches".to_string(),
+            "POST /api/v1/automation-repos/branches",
+            Some(serde_json::json!({
+                "provider": "github",
+                "remote_url": "https://github.com/acme/x.git",
+                "project_ids": [project_id]
+            })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("automation-repo op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_auto_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/automation-repos",
+            &token,
+            Some(serde_json::json!({
+                "name": "ghost",
+                "provider": "github",
+                "remote_url": "https://github.com/acme/ghost.git",
+                "branch": "main",
+                "project_ids": [missing_project]
+            })),
+        ))
+        .await
+        .expect("create automation repo missing project");
+    assert_eq!(create_auto_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/automation-repos", 404);
+
+    let patch_auto_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PATCH,
+            format!("/api/v1/automation-repos/{ghost_auto}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("patch missing automation repo");
+    assert_eq!(patch_auto_404.status(), StatusCode::NOT_FOUND);
+    credit("PATCH /api/v1/automation-repos/{id}", 404);
+
+    let del_auto_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/automation-repos/{ghost_auto}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing automation repo");
+    assert_eq!(del_auto_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/automation-repos/{id}", 404);
+
+    let set_proj_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/automation-repos/{ghost_auto}/projects"),
+            &token,
+            Some(serde_json::json!({ "project_ids": [project_id] })),
+        ))
+        .await
+        .expect("set projects missing repo");
+    assert_eq!(set_proj_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/automation-repos/{id}/projects", 404);
+
+    let test_prev_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/automation-repos/test",
+            &token,
+            Some(serde_json::json!({
+                "provider": "github",
+                "remote_url": "https://github.com/acme/x.git",
+                "branch": "main",
+                "project_ids": [missing_project]
+            })),
+        ))
+        .await
+        .expect("test preview missing project");
+    assert_eq!(test_prev_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/automation-repos/test", 404);
+
+    let test_id_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/automation-repos/{ghost_auto}/test"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("test missing repo");
+    assert_eq!(test_id_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/automation-repos/{id}/test", 404);
+
+    let reindex_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/automation-repos/{ghost_auto}/reindex"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("reindex missing repo");
+    assert_eq!(reindex_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/automation-repos/{id}/reindex", 404);
+
+    let branches_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/automation-repos/{generic_repo_id}/branches"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("branches on generic provider");
+    assert_eq!(branches_400.status(), StatusCode::BAD_REQUEST);
+    credit("GET /api/v1/automation-repos/{id}/branches", 400);
+
+    let pulls_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/automation-repos/{generic_repo_id}/pulls"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("pulls on generic provider");
+    assert_eq!(pulls_400.status(), StatusCode::BAD_REQUEST);
+    credit("GET /api/v1/automation-repos/{id}/pulls", 400);
+
+    let get_auto_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/automation-repos/{ghost_auto}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("get missing automation repo");
+    assert_eq!(get_auto_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/automation-repos/{id}", 404);
+
+    let branches_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/automation-repos/{ghost_auto}/branches"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("branches missing repo");
+    assert_eq!(branches_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/automation-repos/{id}/branches", 404);
+
+    let pulls_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            format!("/api/v1/automation-repos/{ghost_auto}/pulls"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("pulls missing repo");
+    assert_eq!(pulls_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/automation-repos/{id}/pulls", 404);
+
+    let create_auto_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/automation-repos",
+            &token,
+            Some(serde_json::json!({
+                "name": "bad",
+                "provider": "jenkins",
+                "remote_url": "https://github.com/acme/x.git",
+                "branch": "main",
+                "project_ids": [project_id]
+            })),
+        ))
+        .await
+        .expect("create with bad provider");
+    assert_eq!(create_auto_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/automation-repos", 400);
+
+    let patch_auto_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PATCH,
+            format!("/api/v1/automation-repos/{auto_repo_id}"),
+            &token,
+            Some(serde_json::json!({ "provider": "jenkins" })),
+        ))
+        .await
+        .expect("patch with bad provider");
+    assert_eq!(patch_auto_400.status(), StatusCode::BAD_REQUEST);
+    credit("PATCH /api/v1/automation-repos/{id}", 400);
+
+    let test_prev_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/automation-repos/test",
+            &token,
+            Some(serde_json::json!({
+                "provider": "jenkins",
+                "remote_url": "https://github.com/acme/x.git",
+                "branch": "main",
+                "project_ids": [project_id]
+            })),
+        ))
+        .await
+        .expect("test preview bad provider");
+    assert_eq!(test_prev_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/automation-repos/test", 400);
+
+    let branches_prev_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/automation-repos/branches",
+            &token,
+            Some(serde_json::json!({
+                "provider": "generic",
+                "remote_url": "https://git.example.com/acme/x.git",
+                "project_ids": [project_id]
+            })),
+        ))
+        .await
+        .expect("branches preview generic provider");
+    assert_eq!(branches_prev_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/automation-repos/branches", 400);
 }
 
 #[tokio::test]
