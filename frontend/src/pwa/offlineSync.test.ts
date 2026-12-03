@@ -8,7 +8,6 @@ import {
 import {
   enqueueStepResult,
   listQueuedStepResults,
-  removeQueuedStepResult,
   updateQueuedStepResult,
 } from './offlineDb'
 import { isRetryableOfflineError, syncOfflineQueue } from './offlineSync'
