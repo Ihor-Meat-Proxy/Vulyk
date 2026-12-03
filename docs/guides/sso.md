@@ -1,6 +1,6 @@
-# SSO setup (OAuth2 / OIDC)
+# SSO setup (OAuth2 / OIDC / SAML)
 
-Vulyk supports Google, Microsoft Entra ID, GitHub, GitLab (cloud + self-hosted), Nextcloud, and generic OIDC. Providers are seeded disabled; enable them in **Admin → SSO** or via env on API boot.
+Vulyk supports Google, Microsoft Entra ID, GitHub, GitLab (cloud + self-hosted), Nextcloud, generic OIDC, and **SAML 2.0 SP**. Providers are seeded disabled; enable them in **Admin → SSO** or via env on API boot.
 
 Callback URL (all providers):
 
@@ -30,7 +30,7 @@ On boot, the API applies non-empty env vars into the matching `sso_providers` ro
 | `VULYK_SSO_<KEY>_BASE_URL` | GitLab / Nextcloud instance base |
 | `VULYK_SSO_<KEY>_TENANT` | Microsoft Entra tenant id / `common` / `organizations` |
 
-`<KEY>` is one of: `GOOGLE`, `MICROSOFT`, `GITHUB`, `GITLAB`, `NEXTCLOUD`, `OIDC`.
+`<KEY>` is one of: `GOOGLE`, `MICROSOFT`, `GITHUB`, `GITLAB`, `NEXTCLOUD`, `OIDC`, `SAML`.
 
 JIT provisioning respects instance `registration_mode` and optional `allowed_email_domains` / group→role mappings on the provider.
 
@@ -175,6 +175,53 @@ VULYK_SSO_OIDC_ENABLED=1
 |-------|-------|
 | Scopes (default) | `openid email profile` |
 | Discovery | `{issuer}/.well-known/openid-configuration` |
+
+---
+
+## SAML 2.0 (Service Provider)
+
+Use the seeded provider **`saml`**. Field mapping reuses the `sso_providers` columns:
+
+| DB / Admin field | SAML role |
+|------------------|-----------|
+| `client_id` | SP **entity ID** |
+| `issuer_url` | IdP **entity ID** |
+| `authorization_endpoint` | IdP **SSO URL** (HTTP-Redirect) |
+| `extra_config.idp_x509_certificate` | IdP **signing cert** (PEM) |
+| `extra_config.attribute_map` | Optional JSON map of `email` / `display_name` / `groups` attribute names |
+
+Endpoints:
+
+```text
+GET  /api/v1/auth/sso/saml/metadata   # SP metadata for IdP onboarding
+GET  /api/v1/auth/sso/saml/start      # HTTP-Redirect AuthnRequest (alias: /api/v1/auth/sso/{key}/start)
+POST /api/v1/auth/sso/saml/acs        # Assertion Consumer Service (HTTP-POST)
+```
+
+Start login:
+
+```text
+GET /api/v1/auth/sso/saml/start
+```
+
+ACS URL (register in the IdP):
+
+```text
+{VULYK_BASE_URL}/api/v1/auth/sso/saml/acs
+```
+
+Env sync (`VULYK_SSO_SAML_*`):
+
+```bash
+# @vulyk:sync
+VULYK_SSO_SAML_CLIENT_ID=https://vulyk.example.com/saml
+VULYK_SSO_SAML_ISSUER=https://idp.example.com/saml
+VULYK_SSO_SAML_SSO_URL=https://idp.example.com/sso
+VULYK_SSO_SAML_IDP_CERT="-----BEGIN CERTIFICATE-----..."
+VULYK_SSO_SAML_ENABLED=0
+```
+
+Assertion signatures are verified against `idp_x509_certificate`. Login state is sealed with `VULYK_SECRETS_KEY` (same key material as other encrypted secrets; upgrade preserves existing values).
 
 ---
 

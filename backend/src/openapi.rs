@@ -126,6 +126,8 @@ use crate::sso::{SsoProviderAdmin, UpdateSsoProviderRequest};
         crate::routes::auth::sso_providers,
         crate::routes::auth::sso_start,
         crate::routes::auth::sso_callback,
+        crate::routes::auth::saml_acs,
+        crate::routes::auth::saml_metadata,
         crate::routes::mfa::mfa_status,
         crate::routes::mfa::totp_setup,
         crate::routes::mfa::totp_confirm,
@@ -1306,6 +1308,8 @@ mod tests {
         for path in [
             "/api/v1/auth/sso/{key}/start",
             "/api/v1/auth/sso/callback",
+            "/api/v1/auth/sso/saml/acs",
+            "/api/v1/auth/sso/saml/metadata",
             "/api/v1/webhooks/github",
             "/api/v1/webhooks/github/{config_id}",
             "/api/v1/webhooks/gitlab",

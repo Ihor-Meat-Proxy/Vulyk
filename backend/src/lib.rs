@@ -15,6 +15,7 @@ pub mod llm;
 pub mod models;
 pub mod openapi;
 pub mod routes;
+pub mod saml;
 pub mod sample_seed;
 pub mod security_headers;
 pub mod seed;

@@ -13,6 +13,12 @@
     "GET /api/v1/auth/sso/{key}/start": {
       "justification": "OIDC authorization must start before a Vulyk session exists."
     },
+    "GET /api/v1/auth/sso/saml/metadata": {
+      "justification": "IdP administrators fetch SP metadata without an authenticated session."
+    },
+    "POST /api/v1/auth/sso/saml/acs": {
+      "justification": "SAML IdP posts assertions to the ACS before a Vulyk session exists."
+    },
     "GET /api/v1/auth/status": {
       "justification": "Login/setup clients and probes need authentication mode and setup status."
     },

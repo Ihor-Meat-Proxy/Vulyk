@@ -80,6 +80,13 @@ impl SecretsKey {
         Ok((ciphertext, nonce_bytes.to_vec()))
     }
 
+    /// Derive a 32-byte key for a labeled purpose (e.g. SAML login tracker sealing).
+    pub fn derive_key32(&self, label: &str) -> [u8; 32] {
+        let mut material = self.key.to_vec();
+        material.extend_from_slice(label.as_bytes());
+        hash32(&material)
+    }
+
     pub fn decrypt(&self, ciphertext: &[u8], nonce: &[u8]) -> AppResult<String> {
         let cipher = Aes256Gcm::new_from_slice(&self.key)
             .map_err(|e| AppError::BadRequest(format!("crypto init: {e}")))?;

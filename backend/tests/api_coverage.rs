@@ -10281,6 +10281,71 @@ async fn sso_start_and_callback_redirect_with_mock_idp() {
 }
 
 #[tokio::test]
+async fn saml_metadata_and_acs_validation() {
+    let Ok(database_url) = std::env::var("DATABASE_URL") else {
+        eprintln!("skipping SAML coverage: DATABASE_URL not set");
+        return;
+    };
+
+    let pool = vulyk_api::db::connect(&database_url)
+        .await
+        .expect("connect API coverage database");
+    vulyk_api::db::migrate(&pool)
+        .await
+        .expect("migrate API coverage database");
+    let app = app_router(test_state(pool.clone(), true));
+
+    let metadata = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::GET)
+                .uri("/api/v1/auth/sso/saml/metadata")
+                .body(Body::empty())
+                .expect("metadata request"),
+        )
+        .await
+        .expect("metadata response");
+    assert_eq!(
+        metadata.status(),
+        StatusCode::OK,
+        "SAML metadata: {}",
+        response_text(metadata).await
+    );
+    credit_status(
+        "GET /api/v1/auth/sso/saml/metadata",
+        200,
+        "api_coverage::saml_metadata",
+    );
+
+    let acs = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method(Method::POST)
+                .uri("/api/v1/auth/sso/saml/acs")
+                .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+                .body(Body::from(
+                    "SAMLResponse=abc&RelayState=missing-oauth-state",
+                ))
+                .expect("acs request"),
+        )
+        .await
+        .expect("acs response");
+    assert_eq!(
+        acs.status(),
+        StatusCode::UNAUTHORIZED,
+        "ACS without login state: {}",
+        response_text(acs).await
+    );
+    credit_status(
+        "POST /api/v1/auth/sso/saml/acs",
+        401,
+        "api_coverage::saml_acs_no_state",
+    );
+}
+
+#[tokio::test]
 async fn admin_updates_apply_rollback_download_with_mock_sidecar() {
     let Ok(database_url) = std::env::var("DATABASE_URL") else {
         eprintln!("skipping updater sidecar coverage: DATABASE_URL not set");

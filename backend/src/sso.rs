@@ -182,6 +182,7 @@ pub async fn sync_from_env(pool: &PgPool, secrets: &SecretsKey) -> AppResult<()>
         "gitlab",
         "nextcloud",
         "oidc",
+        "saml",
     ];
     for key in keys {
         let prefix = format!("VULYK_SSO_{}", key.to_uppercase());
@@ -193,6 +194,8 @@ pub async fn sync_from_env(pool: &PgPool, secrets: &SecretsKey) -> AppResult<()>
         let issuer = std::env::var(format!("{prefix}_ISSUER")).ok();
         let base_url = std::env::var(format!("{prefix}_BASE_URL")).ok();
         let tenant = std::env::var(format!("{prefix}_TENANT")).ok();
+        let sso_url = std::env::var(format!("{prefix}_SSO_URL")).ok();
+        let idp_cert = std::env::var(format!("{prefix}_IDP_CERT")).ok();
 
         if client_id.is_none()
             && client_secret.is_none()
@@ -200,6 +203,8 @@ pub async fn sync_from_env(pool: &PgPool, secrets: &SecretsKey) -> AppResult<()>
             && issuer.is_none()
             && base_url.is_none()
             && tenant.is_none()
+            && sso_url.is_none()
+            && idp_cert.is_none()
         {
             continue;
         }
@@ -222,6 +227,9 @@ pub async fn sync_from_env(pool: &PgPool, secrets: &SecretsKey) -> AppResult<()>
         if let Some(iss) = issuer.filter(|s| !s.is_empty()) {
             provider.issuer_url = Some(iss);
         }
+        if let Some(url) = sso_url.filter(|s| !s.is_empty()) {
+            provider.authorization_endpoint = Some(url);
+        }
 
         let mut extra = provider.extra_config.clone();
         if !extra.is_object() {
@@ -234,6 +242,9 @@ pub async fn sync_from_env(pool: &PgPool, secrets: &SecretsKey) -> AppResult<()>
             if let Some(t) = tenant.filter(|s| !s.is_empty()) {
                 obj.insert("tenant".into(), Value::String(t));
             }
+            if let Some(cert) = idp_cert.filter(|s| !s.is_empty()) {
+                obj.insert("idp_x509_certificate".into(), Value::String(cert));
+            }
         }
         provider.extra_config = extra;
 
@@ -244,7 +255,8 @@ pub async fn sync_from_env(pool: &PgPool, secrets: &SecretsKey) -> AppResult<()>
                  client_secret_nonce = $4,
                  enabled = $5,
                  issuer_url = $6,
-                 extra_config = $7,
+                 authorization_endpoint = $7,
+                 extra_config = $8,
                  updated_at = NOW()
                WHERE id = $1"#,
         )
@@ -254,6 +266,7 @@ pub async fn sync_from_env(pool: &PgPool, secrets: &SecretsKey) -> AppResult<()>
         .bind(&provider.client_secret_nonce)
         .bind(provider.enabled)
         .bind(&provider.issuer_url)
+        .bind(&provider.authorization_endpoint)
         .bind(&provider.extra_config)
         .execute(pool)
         .await?;
@@ -568,7 +581,7 @@ async fn discover_oidc(issuer: &str) -> AppResult<ResolvedEndpoints> {
     })
 }
 
-fn random_urlsafe(len: usize) -> String {
+pub(crate) fn random_urlsafe(len: usize) -> String {
     let mut buf = vec![0u8; len];
     rand::rng().fill_bytes(&mut buf);
     URL_SAFE_NO_PAD.encode(buf)
@@ -590,9 +603,15 @@ pub async fn start_authorization(
     provider: &SsoProvider,
     redirect_uri: &str,
     redirect_to: Option<&str>,
+    base_url: &str,
+    secrets: &SecretsKey,
 ) -> AppResult<AuthStart> {
     if !provider.enabled {
         return Err(AppError::BadRequest("SSO provider is disabled".into()));
+    }
+    if provider.provider_key == "saml" {
+        return crate::saml::start_authorization(pool, provider, redirect_to, base_url, secrets)
+            .await;
     }
     if provider.client_id.is_empty() {
         return Err(AppError::BadRequest(
@@ -1128,7 +1147,8 @@ fn role_from_groups(provider: &SsoProvider, groups: &[String]) -> ProjectRole {
     provider.default_role
 }
 
-async fn link_or_provision(
+/// Link SSO identity to an existing user or JIT-provision (OAuth / SAML).
+pub(crate) async fn link_or_provision(
     pool: &PgPool,
     provider: &SsoProvider,
     identity: &SsoIdentity,
