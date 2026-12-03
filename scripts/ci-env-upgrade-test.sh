@@ -151,7 +151,7 @@ python3 scripts/env_settings.py sync --example "${ROOT}/.env.example" "${MISSING
 GOT_MISSING="$(grep -E '^VULYK_SECRETS_KEY=' "${MISSING_SECRETS_ENV}" | head -n1 | cut -d= -f2-)"
 [[ "${GOT_MISSING}" == "${LEGACY_SOFT_FALLBACK}" ]] \
   || die "missing VULYK_SECRETS_KEY must sync to legacy soft-fallback (got '${GOT_MISSING}')"
-log "Missing VULYK_SECRETS_KEY → legacy soft-fallback (decrypt-compatible)"
+log "Missing VULYK_SECRETS_KEY -> legacy soft-fallback (decrypt-compatible)"
 
 python3 scripts/env_settings.py sync --example "${ROOT}/.env.example" "${PRESERVE_SECRETS_ENV}" >/dev/null
 GOT_PRESERVE="$(grep -E '^VULYK_SECRETS_KEY=' "${PRESERVE_SECRETS_ENV}" | head -n1 | cut -d= -f2-)"
