@@ -66,7 +66,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/ci-tokens",
     tag = "ci-report",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = [ProjectCiTokenPublic])),
+    responses(
+        (status = 200, body = [ProjectCiTokenPublic]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_ci_tokens(
@@ -101,7 +106,13 @@ pub async fn list_ci_tokens(
     tag = "ci-report",
     params(("project_id" = Uuid, Path)),
     request_body = CreateProjectCiToken,
-    responses((status = 200, body = CreateProjectCiTokenResponse)),
+    responses(
+        (status = 200, body = CreateProjectCiTokenResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_ci_token(
@@ -150,7 +161,12 @@ pub async fn create_ci_token(
     path = "/api/v1/projects/{project_id}/ci-tokens/{token_id}",
     tag = "ci-report",
     params(("project_id" = Uuid, Path), ("token_id" = Uuid, Path)),
-    responses((status = 204, description = "Revoked")),
+    responses(
+        (status = 204, description = "Revoked"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "CI token not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn revoke_ci_token(
@@ -224,7 +240,13 @@ fn is_ci_terminal(status: &str) -> bool {
     tag = "ci-report",
     params(("project_id" = Uuid, Path)),
     request_body = OpenCiRunRequest,
-    responses((status = 200, body = OpenCiRunResponse)),
+    responses(
+        (status = 200, body = OpenCiRunResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn open_ci_run(
@@ -506,7 +528,12 @@ pub async fn open_ci_run(
     path = "/api/v1/projects/{project_id}/ci/runs/{run_id}",
     tag = "ci-report",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 200, body = TestRun)),
+    responses(
+        (status = 200, body = TestRun),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_ci_run(
@@ -532,7 +559,13 @@ pub async fn get_ci_run(
     path = "/api/v1/projects/{project_id}/ci/runs/{run_id}/start",
     tag = "ci-report",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 200, body = TestRun)),
+    responses(
+        (status = 200, body = TestRun),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found"),
+        (status = 409, description = "Run is closed")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn start_ci_run(
@@ -586,7 +619,14 @@ pub async fn start_ci_run(
     tag = "ci-report",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = BulkResultsRequest,
-    responses((status = 200, body = CiRunResultsResponse)),
+    responses(
+        (status = 200, body = CiRunResultsResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found"),
+        (status = 409, description = "Run is closed")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn post_ci_results(
@@ -640,7 +680,14 @@ pub async fn post_ci_results(
     tag = "ci-report",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = IngestRequest,
-    responses((status = 200, body = CiRunResultsResponse)),
+    responses(
+        (status = 200, body = CiRunResultsResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found"),
+        (status = 409, description = "Run is closed")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn ingest_ci_run(
@@ -724,7 +771,12 @@ pub async fn ingest_ci_run(
     tag = "ci-report",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = CloseCiRunRequest,
-    responses((status = 200, body = TestRun)),
+    responses(
+        (status = 200, body = TestRun),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn close_ci_run(
