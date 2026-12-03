@@ -39,10 +39,6 @@ test('register passkey then sign in with virtual authenticator', {
 }, async ({ page }) => {
   await enableVirtualAuthenticator(page)
 
-  page.on('dialog', async (dialog) => {
-    await dialog.accept(PASSKEY_NAME)
-  })
-
   await loginAsAdmin(page)
 
   const settings = new SettingsPage(page)
@@ -52,6 +48,10 @@ test('register passkey then sign in with virtual authenticator', {
   ).toBeVisible({ timeout: 15_000 })
 
   await page.getByTestId(TestIds.settingsPasskeyRegisterButton).click()
+  const nameInput = page.getByTestId(TestIds.settingsPasskeyNameInput)
+  await expect(nameInput).toBeVisible({ timeout: 15_000 })
+  await nameInput.fill(PASSKEY_NAME)
+  await page.getByTestId(TestIds.promptDialogConfirm).click()
   await expect(page.getByTestId(TestIds.settingsPasskeyRow)).toBeVisible({
     timeout: 30_000,
   })
