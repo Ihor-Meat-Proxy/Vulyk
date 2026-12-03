@@ -4370,6 +4370,157 @@ async fn authenticated_resource_crud_credits_round_two() {
 
     // Touch linked defect so the id is used (and keep create path lean).
     let _ = defect_id;
+
+    // Integration route 4xx docs.
+    let integ = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/integrations"),
+                &token,
+                Some(serde_json::json!({
+                    "kind": "openproject",
+                    "name": format!("R2 Integ {suffix}"),
+                    "base_url": "https://openproject.example.test",
+                    "config": {
+                        "project_id": "1",
+                        "fixture_requirements": []
+                    },
+                    "secrets": { "api_token": "fixture-not-real" }
+                })),
+            ))
+            .await
+            .expect("create integration for 4xx credits"),
+    )
+    .await;
+    let integ_id = integ["id"].as_str().expect("integration id").to_string();
+    let ghost_integ = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/integrations"),
+            "GET /api/v1/projects/{project_id}/integrations",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/integrations/{integ_id}"),
+            "GET /api/v1/projects/{project_id}/integrations/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!(
+                "/api/v1/projects/{project_id}/integrations/{integ_id}/requirements:search?q=x"
+            ),
+            "GET /api/v1/projects/{project_id}/integrations/{id}/requirements:search",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/integrations"),
+            "POST /api/v1/projects/{project_id}/integrations",
+            Some(serde_json::json!({
+                "kind": "openproject",
+                "name": "denied",
+                "base_url": "https://example.test",
+                "config": {},
+                "secrets": {}
+            })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/integrations/{integ_id}"),
+            "PUT /api/v1/projects/{project_id}/integrations/{id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/integrations/{integ_id}"),
+            "DELETE /api/v1/projects/{project_id}/integrations/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/integrations/{integ_id}/requirements:import"),
+            "POST /api/v1/projects/{project_id}/integrations/{id}/requirements:import",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("integration op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_project = uuid::Uuid::new_v4();
+    let create_integ_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/integrations"),
+            &token,
+            Some(serde_json::json!({
+                "kind": "openproject",
+                "name": "ghost",
+                "base_url": "https://example.test",
+                "config": {},
+                "secrets": {}
+            })),
+        ))
+        .await
+        .expect("create integration missing project");
+    assert_eq!(create_integ_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/integrations", 404);
+
+    let put_integ_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/integrations/{ghost_integ}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing integration");
+    assert_eq!(put_integ_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/projects/{project_id}/integrations/{id}", 404);
+
+    let del_integ_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/integrations/{ghost_integ}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing integration");
+    assert_eq!(del_integ_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/integrations/{id}",
+        404,
+    );
+
+    let import_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/integrations/{ghost_integ}/requirements:import"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("import missing integration");
+    assert_eq!(import_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/integrations/{id}/requirements:import",
+        404,
+    );
 }
 
 #[tokio::test]
