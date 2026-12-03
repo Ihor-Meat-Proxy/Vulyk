@@ -44,7 +44,12 @@ pub fn router() -> Router<AppState> {
         ("limit" = Option<i64>, Query),
         ("offset" = Option<i64>, Query),
     ),
-    responses((status = 200, description = "Defects", body = [DefectView])),
+    responses(
+        (status = 200, description = "Defects", body = [DefectView]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_defects(
@@ -73,7 +78,13 @@ pub async fn list_defects(
     tag = "defects",
     params(("project_id" = Uuid, Path)),
     request_body = CreateDefectRequest,
-    responses((status = 200, description = "Created", body = DefectView)),
+    responses(
+        (status = 200, description = "Created", body = DefectView),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or integration not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_defect(
@@ -102,7 +113,14 @@ pub async fn create_defect(
     tag = "defects",
     params(("project_id" = Uuid, Path)),
     request_body = LinkDefectRequest,
-    responses((status = 200, description = "Linked", body = DefectView)),
+    responses(
+        (status = 200, description = "Linked", body = DefectView),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or integration not found"),
+        (status = 409, description = "External key already exists")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn link_defect(
@@ -130,7 +148,12 @@ pub async fn link_defect(
     path = "/api/v1/projects/{project_id}/defects/{defect_id}",
     tag = "defects",
     params(("project_id" = Uuid, Path), ("defect_id" = Uuid, Path)),
-    responses((status = 200, description = "Defect", body = DefectView)),
+    responses(
+        (status = 200, description = "Defect", body = DefectView),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_defect(
@@ -157,7 +180,13 @@ pub async fn get_defect(
     tag = "defects",
     params(("project_id" = Uuid, Path), ("defect_id" = Uuid, Path)),
     request_body = UpdateDefectRequest,
-    responses((status = 200, description = "Updated", body = DefectView)),
+    responses(
+        (status = 200, description = "Updated", body = DefectView),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_defect(

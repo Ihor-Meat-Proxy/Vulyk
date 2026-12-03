@@ -4215,6 +4215,161 @@ async fn authenticated_resource_crud_credits_round_two() {
         "POST /api/v1/projects/{project_id}/outbound-webhooks/deliveries/{delivery_id}/redeliver",
         404,
     );
+
+    // Defect route 4xx docs.
+    let ghost_defect = uuid::Uuid::new_v4();
+    let ghost_integration = uuid::Uuid::new_v4();
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/defects"),
+            "GET /api/v1/projects/{project_id}/defects",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/defects/{ghost_defect}"),
+            "GET /api/v1/projects/{project_id}/defects/{defect_id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/defects"),
+            "POST /api/v1/projects/{project_id}/defects",
+            Some(serde_json::json!({
+                "title": "denied",
+                "integration_id": ghost_integration
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/defects:link"),
+            "POST /api/v1/projects/{project_id}/defects:link",
+            Some(serde_json::json!({
+                "title": "denied",
+                "external_key": "BUG-DENIED"
+            })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/defects/{ghost_defect}"),
+            "PUT /api/v1/projects/{project_id}/defects/{defect_id}",
+            Some(serde_json::json!({ "title": "denied" })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("defect op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let create_defect_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/defects"),
+            &token,
+            Some(serde_json::json!({
+                "title": "ghost",
+                "integration_id": ghost_integration
+            })),
+        ))
+        .await
+        .expect("create defect missing integration");
+    assert_eq!(create_defect_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/defects", 404);
+
+    let defect_integration = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/integrations"),
+                &token,
+                Some(serde_json::json!({
+                    "kind": "openproject",
+                    "name": format!("R2 Defects {suffix}"),
+                    "base_url": "https://openproject.example.test",
+                    "config": { "project_id": "1" },
+                    "secrets": { "api_token": "fixture-not-real" }
+                })),
+            ))
+            .await
+            .expect("create integration for defect link 4xx"),
+    )
+    .await;
+    let defect_integration_id = defect_integration["id"]
+        .as_str()
+        .expect("defect integration id")
+        .to_string();
+    let link_key = format!("BUG-R2-{suffix}");
+    let link_body = serde_json::json!({
+        "integration_id": defect_integration_id,
+        "title": "Linked defect",
+        "external_key": link_key,
+        "external_url": format!("https://example.test/{link_key}")
+    });
+    let linked = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/defects:link"),
+                &token,
+                Some(link_body.clone()),
+            ))
+            .await
+            .expect("link defect for 409 credit"),
+    )
+    .await;
+    let defect_id = linked["id"].as_str().expect("defect id").to_string();
+
+    let link_409 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/defects:link"),
+            &token,
+            Some(link_body),
+        ))
+        .await
+        .expect("link defect key conflict");
+    assert_eq!(link_409.status(), StatusCode::CONFLICT);
+    credit("POST /api/v1/projects/{project_id}/defects:link", 409);
+
+    let missing_project = uuid::Uuid::new_v4();
+    let link_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/defects:link"),
+            &token,
+            Some(serde_json::json!({
+                "title": "ghost",
+                "external_key": "BUG-GHOST"
+            })),
+        ))
+        .await
+        .expect("link defect missing project");
+    assert_eq!(link_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/defects:link", 404);
+
+    let put_defect_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/defects/{ghost_defect}"),
+            &token,
+            Some(serde_json::json!({ "title": "ghost" })),
+        ))
+        .await
+        .expect("put missing defect");
+    assert_eq!(put_defect_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/projects/{project_id}/defects/{defect_id}", 404);
+
+    // Touch linked defect so the id is used (and keep create path lean).
+    let _ = defect_id;
 }
 
 #[tokio::test]
