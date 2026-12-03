@@ -96,7 +96,6 @@ async fn login_token(client: &reqwest::Client, base: &str, email: &str, password
 
 #[tokio::test]
 async fn register_list_rename_delete_and_authenticate_with_softpasskey() {
-
     let (base, pool) = spawn_app().await;
     let client = reqwest::Client::new();
     let email = unique_email("pk");
@@ -231,7 +230,6 @@ async fn register_list_rename_delete_and_authenticate_with_softpasskey() {
 
 #[tokio::test]
 async fn authenticate_begin_unknown_email_is_401() {
-
     let (base, _pool) = spawn_app().await;
     let client = reqwest::Client::new();
     let resp = client
@@ -245,7 +243,6 @@ async fn authenticate_begin_unknown_email_is_401() {
 
 #[tokio::test]
 async fn passkey_error_paths_and_discoverable_begin() {
-
     let (base, pool) = spawn_app().await;
     let client = reqwest::Client::new();
     let email = unique_email("pk-err");
@@ -453,7 +450,6 @@ async fn passkey_error_paths_and_discoverable_begin() {
 
 #[tokio::test]
 async fn authenticate_finish_disabled_user_is_403() {
-
     let (base, pool) = spawn_app().await;
     let client = reqwest::Client::new();
     let email = unique_email("pk-dis");
@@ -533,7 +529,6 @@ async fn authenticate_finish_disabled_user_is_403() {
 
 #[tokio::test]
 async fn register_duplicate_credential_is_409() {
-
     let (base, pool) = spawn_app().await;
     let client = reqwest::Client::new();
     let email = unique_email("pk-dup");
