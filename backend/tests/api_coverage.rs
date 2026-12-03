@@ -4035,6 +4035,186 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("delete missing admin custom field");
     assert_eq!(del_acf_404.status(), StatusCode::NOT_FOUND);
     credit("DELETE /api/v1/admin/custom-fields/{field_id}", 404);
+
+    // Outbound webhook route 4xx docs.
+    let owh = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/outbound-webhooks"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 OWH {suffix}"),
+                    "url": "https://example.com/vulyk-r2-hook",
+                    "events": ["case.created"],
+                    "format": "generic",
+                    "enabled": true
+                })),
+            ))
+            .await
+            .expect("create outbound webhook for 4xx credits"),
+    )
+    .await;
+    let owh_id = owh["endpoint"]["id"]
+        .as_str()
+        .or_else(|| owh["id"].as_str())
+        .expect("outbound webhook id")
+        .to_string();
+    let ghost_owh = uuid::Uuid::new_v4();
+    let ghost_delivery = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks"),
+            "GET /api/v1/projects/{project_id}/outbound-webhooks",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks/{owh_id}"),
+            "GET /api/v1/projects/{project_id}/outbound-webhooks/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks/{owh_id}/deliveries"),
+            "GET /api/v1/projects/{project_id}/outbound-webhooks/{id}/deliveries",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks"),
+            "POST /api/v1/projects/{project_id}/outbound-webhooks",
+            Some(serde_json::json!({
+                "name": "denied",
+                "url": "https://example.com/denied",
+                "events": ["case.created"],
+                "format": "generic",
+                "enabled": true
+            })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks/{owh_id}"),
+            "PUT /api/v1/projects/{project_id}/outbound-webhooks/{id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks/{owh_id}"),
+            "DELETE /api/v1/projects/{project_id}/outbound-webhooks/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks/{owh_id}/test"),
+            "POST /api/v1/projects/{project_id}/outbound-webhooks/{id}/test",
+            None,
+        ),
+        (
+            Method::POST,
+            format!(
+                "/api/v1/projects/{project_id}/outbound-webhooks/deliveries/{ghost_delivery}/redeliver"
+            ),
+            "POST /api/v1/projects/{project_id}/outbound-webhooks/deliveries/{delivery_id}/redeliver",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("outbound webhook op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_project = uuid::Uuid::new_v4();
+    let create_owh_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/outbound-webhooks"),
+            &token,
+            Some(serde_json::json!({
+                "name": "ghost",
+                "url": "https://example.com/ghost",
+                "events": ["case.created"],
+                "format": "generic",
+                "enabled": true
+            })),
+        ))
+        .await
+        .expect("create outbound webhook missing project");
+    assert_eq!(create_owh_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/outbound-webhooks", 404);
+
+    let put_owh_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks/{ghost_owh}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("put missing outbound webhook");
+    assert_eq!(put_owh_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/outbound-webhooks/{id}",
+        404,
+    );
+
+    let del_owh_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks/{ghost_owh}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing outbound webhook");
+    assert_eq!(del_owh_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/outbound-webhooks/{id}",
+        404,
+    );
+
+    let test_owh_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/outbound-webhooks/{ghost_owh}/test"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("test missing outbound webhook");
+    assert_eq!(test_owh_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/outbound-webhooks/{id}/test",
+        404,
+    );
+
+    let redeliver_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!(
+                "/api/v1/projects/{project_id}/outbound-webhooks/deliveries/{ghost_delivery}/redeliver"
+            ),
+            &token,
+            None,
+        ))
+        .await
+        .expect("redeliver missing delivery");
+    assert_eq!(redeliver_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/outbound-webhooks/deliveries/{delivery_id}/redeliver",
+        404,
+    );
 }
 
 #[tokio::test]
