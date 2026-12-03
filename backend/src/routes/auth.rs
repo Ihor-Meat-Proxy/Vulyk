@@ -397,7 +397,11 @@ pub async fn me(RequireAuth(auth): RequireAuth) -> AppResult<Json<UserPublic>> {
     path = "/api/v1/auth/me",
     tag = "auth",
     request_body = UpdateMeRequest,
-    responses((status = 200, description = "Updated profile", body = UserPublic)),
+    responses(
+        (status = 200, description = "Updated profile", body = UserPublic),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_me(
@@ -443,7 +447,11 @@ pub async fn update_me(
     path = "/api/v1/auth/change-password",
     tag = "auth",
     request_body = ChangePasswordRequest,
-    responses((status = 204, description = "Password changed")),
+    responses(
+        (status = 204, description = "Password changed"),
+        (status = 400, description = "Invalid password"),
+        (status = 401, description = "Unauthorized")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn change_password(

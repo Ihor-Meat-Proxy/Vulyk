@@ -6631,6 +6631,83 @@ async fn authenticated_resource_crud_credits_round_two() {
         .expect("revoke missing token");
     assert_eq!(revoke_tok_404.status(), StatusCode::NOT_FOUND);
     credit("DELETE /api/v1/tokens/{id}", 404);
+
+    // Auth MFA setup/confirm edge 4xx docs.
+    let sso_email = format!("r2-sso-{suffix}@example.com");
+    let sso_user_id: uuid::Uuid = sqlx::query_scalar(
+        r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
+           VALUES ($1, 'R2 SSO', NULL, FALSE) RETURNING id"#,
+    )
+    .bind(&sso_email)
+    .fetch_one(&pool)
+    .await
+    .expect("insert SSO user without password");
+    let sso_token = vulyk_api::auth::issue_jwt(
+        sso_user_id,
+        &sso_email,
+        false,
+        "api-coverage-test-jwt-secret",
+        1,
+    )
+    .expect("issue SSO JWT");
+    let setup_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/auth/mfa/totp/setup",
+            &sso_token,
+            None,
+        ))
+        .await
+        .expect("totp setup for SSO user");
+    assert_eq!(setup_400.status(), StatusCode::BAD_REQUEST);
+    credit("POST /api/v1/auth/mfa/totp/setup", 400);
+
+    // Password account with MFA already enabled → setup/confirm 409.
+    let mfa_email = format!("r2-mfa-{suffix}@example.com");
+    let mfa_password = format!("R2-Mfa-{suffix}-Aa1!");
+    let mfa_user_id: uuid::Uuid = sqlx::query_scalar(
+        r#"INSERT INTO users (email, display_name, password_hash, is_system_admin, mfa_totp_enabled)
+           VALUES ($1, 'R2 MFA', $2, FALSE, TRUE) RETURNING id"#,
+    )
+    .bind(&mfa_email)
+    .bind(vulyk_api::auth::hash_password(&mfa_password).expect("hash"))
+    .fetch_one(&pool)
+    .await
+    .expect("insert MFA-enabled user");
+    let mfa_token = vulyk_api::auth::issue_jwt(
+        mfa_user_id,
+        &mfa_email,
+        false,
+        "api-coverage-test-jwt-secret",
+        1,
+    )
+    .expect("issue MFA JWT");
+    let setup_409 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/auth/mfa/totp/setup",
+            &mfa_token,
+            None,
+        ))
+        .await
+        .expect("totp setup when already enabled");
+    assert_eq!(setup_409.status(), StatusCode::CONFLICT);
+    credit("POST /api/v1/auth/mfa/totp/setup", 409);
+
+    let confirm_409 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            "/api/v1/auth/mfa/totp/confirm",
+            &mfa_token,
+            Some(serde_json::json!({ "code": "000000" })),
+        ))
+        .await
+        .expect("totp confirm when already enabled");
+    assert_eq!(confirm_409.status(), StatusCode::CONFLICT);
+    credit("POST /api/v1/auth/mfa/totp/confirm", 409);
 }
 
 #[tokio::test]

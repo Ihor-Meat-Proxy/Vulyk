@@ -79,7 +79,10 @@ pub fn router() -> Router<AppState> {
     get,
     path = "/api/v1/auth/mfa",
     tag = "auth",
-    responses((status = 200, description = "MFA status for current user", body = MfaStatusResponse)),
+    responses(
+        (status = 200, description = "MFA status for current user", body = MfaStatusResponse),
+        (status = 401, description = "Unauthorized")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn mfa_status(
@@ -99,7 +102,12 @@ pub async fn mfa_status(
     post,
     path = "/api/v1/auth/mfa/totp/setup",
     tag = "auth",
-    responses((status = 200, description = "Pending TOTP secret", body = MfaTotpSetupResponse)),
+    responses(
+        (status = 200, description = "Pending TOTP secret", body = MfaTotpSetupResponse),
+        (status = 400, description = "Not a password account"),
+        (status = 401, description = "Unauthorized"),
+        (status = 409, description = "TOTP already enabled")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn totp_setup(
@@ -152,7 +160,12 @@ pub async fn totp_setup(
     path = "/api/v1/auth/mfa/totp/confirm",
     tag = "auth",
     request_body = MfaTotpConfirmRequest,
-    responses((status = 200, description = "TOTP enabled; recovery codes once", body = MfaTotpConfirmResponse)),
+    responses(
+        (status = 200, description = "TOTP enabled; recovery codes once", body = MfaTotpConfirmResponse),
+        (status = 400, description = "Setup required or invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 409, description = "TOTP already enabled")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn totp_confirm(
@@ -226,7 +239,11 @@ pub async fn totp_confirm(
     path = "/api/v1/auth/mfa/totp/disable",
     tag = "auth",
     request_body = MfaTotpDisableRequest,
-    responses((status = 204, description = "TOTP disabled")),
+    responses(
+        (status = 204, description = "TOTP disabled"),
+        (status = 400, description = "Not enabled or not a password account"),
+        (status = 401, description = "Unauthorized")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn totp_disable(
