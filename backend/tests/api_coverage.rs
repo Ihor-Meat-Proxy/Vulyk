@@ -5254,6 +5254,234 @@ async fn authenticated_resource_crud_credits_round_two() {
         "POST /api/v1/projects/{project_id}/suites-runs/{run_id}",
         400,
     );
+
+    // Run items / results / global-by-id 4xx docs.
+    let run_items = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/runs"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 Items {suffix}"),
+                    "include_all_cases": true
+                })),
+            ))
+            .await
+            .expect("create run for items/results 4xx"),
+    )
+    .await;
+    let run_items_id = run_items["run"]["id"].as_str().expect("run id").to_string();
+    let items_page = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::GET,
+                format!("/api/v1/projects/{project_id}/runs/{run_items_id}/items"),
+                &token,
+                None,
+            ))
+            .await
+            .expect("list run items for 4xx"),
+    )
+    .await;
+    let item_4xx_id = items_page["items"][0]["item"]["id"]
+        .as_str()
+        .or_else(|| items_page["items"][0]["id"].as_str())
+        .expect("run item id")
+        .to_string();
+    let ghost_item = uuid::Uuid::new_v4();
+    let ghost_run_items = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/items"),
+            "GET /api/v1/projects/{project_id}/runs/{run_id}/items",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/items/{item_4xx_id}"),
+            "GET /api/v1/projects/{project_id}/runs/{run_id}/items/{item_id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!(
+                "/api/v1/projects/{project_id}/runs/{run_items_id}/items/{item_4xx_id}/results"
+            ),
+            "GET /api/v1/projects/{project_id}/runs/{run_id}/items/{item_id}/results",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/items/{item_4xx_id}"),
+            "PUT /api/v1/projects/{project_id}/runs/{run_id}/items/{item_id}",
+            Some(serde_json::json!({ "status": "Passed" })),
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/results"),
+            "GET /api/v1/projects/{project_id}/runs/{run_id}/results",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/results/history"),
+            "GET /api/v1/projects/{project_id}/runs/{run_id}/results/history",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/results"),
+            "POST /api/v1/projects/{project_id}/runs/{run_id}/results",
+            Some(serde_json::json!({
+                "results": [{ "status": "passed", "case_key": "NOPE" }]
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/results/execute"),
+            "POST /api/v1/projects/{project_id}/runs/{run_id}/results/execute",
+            Some(serde_json::json!({
+                "case_id": case_sub_id,
+                "status": "Passed"
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/trigger"),
+            "POST /api/v1/projects/{project_id}/runs/{run_id}/trigger",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/runs/{run_items_id}"),
+            "GET /api/v1/runs/{id}",
+            None,
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/runs/{run_items_id}"),
+            "PUT /api/v1/runs/{id}",
+            Some(serde_json::json!({ "name": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/runs/{run_items_id}"),
+            "DELETE /api/v1/runs/{id}",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/runs/{run_items_id}/results"),
+            "GET /api/v1/runs/{id}/results",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("run items/results op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let put_item_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/runs/{run_items_id}/items/{ghost_item}"),
+            &token,
+            Some(serde_json::json!({ "status": "Passed" })),
+        ))
+        .await
+        .expect("update missing run item");
+    assert_eq!(put_item_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "PUT /api/v1/projects/{project_id}/runs/{run_id}/items/{item_id}",
+        404,
+    );
+
+    let post_results_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/runs/{ghost_run_items}/results"),
+            &token,
+            Some(serde_json::json!({
+                "results": [{ "status": "passed" }]
+            })),
+        ))
+        .await
+        .expect("ingest results missing run");
+    assert_eq!(post_results_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/runs/{run_id}/results",
+        404,
+    );
+
+    let execute_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/runs/{ghost_run_items}/results/execute"),
+            &token,
+            Some(serde_json::json!({
+                "case_id": case_sub_id,
+                "status": "Passed"
+            })),
+        ))
+        .await
+        .expect("execute result missing run");
+    assert_eq!(execute_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/runs/{run_id}/results/execute",
+        404,
+    );
+
+    let trigger_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/runs/{ghost_run_items}/trigger"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("trigger missing run");
+    assert_eq!(trigger_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/runs/{run_id}/trigger",
+        404,
+    );
+
+    let put_global_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/runs/{ghost_run_items}"),
+            &token,
+            Some(serde_json::json!({ "name": "ghost" })),
+        ))
+        .await
+        .expect("update global missing run");
+    assert_eq!(put_global_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/runs/{id}", 404);
+
+    let del_global_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/runs/{ghost_run_items}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete global missing run");
+    assert_eq!(del_global_404.status(), StatusCode::NOT_FOUND);
+    credit("DELETE /api/v1/runs/{id}", 404);
 }
 
 #[tokio::test]
