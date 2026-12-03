@@ -100,7 +100,10 @@ pub struct ProviderKindInfo {
     get,
     path = "/api/v1/llm/providers",
     tag = "llm",
-    responses((status = 200, body = [ProviderKindInfo])),
+    responses(
+        (status = 200, body = [ProviderKindInfo]),
+        (status = 401, description = "Unauthorized")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_provider_kinds(
@@ -140,7 +143,12 @@ fn info(kind: ProviderKind, name: &str, requires_api_key: bool) -> ProviderKindI
     path = "/api/v1/projects/{project_id}/llm/configs",
     tag = "llm",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = [LlmConfigPublic])),
+    responses(
+        (status = 200, body = [LlmConfigPublic]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_configs(
@@ -176,7 +184,13 @@ pub async fn list_configs(
     tag = "llm",
     request_body = CreateLlmConfig,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = LlmConfigPublic)),
+    responses(
+        (status = 200, body = LlmConfigPublic),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_config(
@@ -248,7 +262,12 @@ pub async fn create_config(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("config_id" = Uuid, Path, description = "Config id")
     ),
-    responses((status = 200, body = LlmConfigPublic)),
+    responses(
+        (status = 200, body = LlmConfigPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_config(
@@ -277,7 +296,12 @@ pub async fn get_config(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("config_id" = Uuid, Path, description = "Config id")
     ),
-    responses((status = 200, body = LlmConfigPublic)),
+    responses(
+        (status = 200, body = LlmConfigPublic),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_config(
@@ -347,7 +371,12 @@ pub async fn update_config(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("config_id" = Uuid, Path, description = "Config id")
     ),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_config(
@@ -377,7 +406,13 @@ pub async fn delete_config(
     tag = "llm",
     request_body = GenerateCasesRequest,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = GenerateCasesResponse)),
+    responses(
+        (status = 200, body = GenerateCasesResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn generate_cases(
@@ -472,7 +507,13 @@ pub async fn generate_cases(
     tag = "llm",
     request_body = LlmContextSelection,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = LlmContextPreviewResponse)),
+    responses(
+        (status = 200, body = LlmContextPreviewResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn context_preview(
@@ -526,7 +567,12 @@ fn normalize_preset_name(name: &str) -> AppResult<String> {
     path = "/api/v1/projects/{project_id}/llm/context-presets",
     tag = "llm",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = [LlmContextPreset])),
+    responses(
+        (status = 200, body = [LlmContextPreset]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_context_presets(
@@ -608,7 +654,12 @@ pub async fn create_context_preset(
     path = "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
     tag = "llm",
     params(("project_id" = Uuid, Path), ("preset_id" = Uuid, Path)),
-    responses((status = 200, body = LlmContextPreset)),
+    responses(
+        (status = 200, body = LlmContextPreset),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_context_preset(
@@ -707,7 +758,12 @@ pub async fn update_context_preset(
     path = "/api/v1/projects/{project_id}/llm/context-presets/{preset_id}",
     tag = "llm",
     params(("project_id" = Uuid, Path), ("preset_id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_context_preset(
@@ -1066,7 +1122,13 @@ async fn resolve_diff_selection(
     tag = "llm",
     request_body = DiffPreviewRequest,
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = DiffPreviewResponse)),
+    responses(
+        (status = 200, body = DiffPreviewResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn diff_preview(
@@ -1125,7 +1187,13 @@ pub async fn diff_preview(
     tag = "llm",
     request_body = GenerateCasesFromDiffRequest,
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = GenerateCasesFromDiffResponse)),
+    responses(
+        (status = 200, body = GenerateCasesFromDiffResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn generate_cases_from_diff(
@@ -1307,7 +1375,12 @@ pub async fn generate_cases_from_diff(
         ("project_id" = Uuid, Path, description = "Project id"),
         ReviewQueueQuery
     ),
-    responses((status = 200, body = Page<ReviewQueueItem>)),
+    responses(
+        (status = 200, body = Page<ReviewQueueItem>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_review_queue(
@@ -1343,7 +1416,13 @@ pub async fn list_review_queue(
     tag = "llm",
     request_body = ReviewQueueBulkRequest,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = ReviewQueueBulkResponse)),
+    responses(
+        (status = 200, body = ReviewQueueBulkResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn bulk_review_queue(
@@ -1386,7 +1465,13 @@ pub async fn bulk_review_queue(
     tag = "llm",
     request_body = GenerateCodeRequest,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = GenerateCodeResponse)),
+    responses(
+        (status = 200, body = GenerateCodeResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn generate_code(
@@ -1510,7 +1595,13 @@ pub async fn generate_code(
     tag = "llm",
     request_body = AskTestsRequest,
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, body = AskTestsResponse)),
+    responses(
+        (status = 200, body = AskTestsResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn ask_tests(
