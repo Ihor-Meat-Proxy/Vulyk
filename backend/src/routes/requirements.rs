@@ -508,7 +508,11 @@ pub async fn unlink_case(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("case_id" = Uuid, Path, description = "Case id")
     ),
-    responses((status = 200, body = [Requirement])),
+    responses(
+        (status = 200, body = [Requirement]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_case_requirements(
@@ -546,7 +550,12 @@ pub async fn list_case_requirements(
     path = "/api/v1/projects/{project_id}/requirement-folders",
     tag = "requirements",
     params(("project_id" = Uuid, Path, description = "Project id")),
-    responses((status = 200, description = "List requirement folders with recursive requirement_count", body = [RequirementFolder])),
+    responses(
+        (status = 200, description = "List requirement folders with recursive requirement_count", body = [RequirementFolder]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_requirement_folders(
@@ -574,7 +583,13 @@ pub async fn list_requirement_folders(
     tag = "requirements",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = CreateRequirementFolder,
-    responses((status = 200, body = RequirementFolder)),
+    responses(
+        (status = 200, body = RequirementFolder),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or parent folder not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_requirement_folder(
@@ -621,7 +636,12 @@ pub async fn create_requirement_folder(
         ("project_id" = Uuid, Path, description = "Project id"),
         ("folder_id" = Uuid, Path, description = "Requirement folder id")
     ),
-    responses((status = 200, body = RequirementFolder), (status = 404, description = "Not found")),
+    responses(
+        (status = 200, body = RequirementFolder),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_requirement_folder(
@@ -675,7 +695,13 @@ async fn would_create_req_folder_cycle(
         ("folder_id" = Uuid, Path, description = "Requirement folder id")
     ),
     request_body = UpdateRequirementFolder,
-    responses((status = 200, description = "Updated requirement folder", body = RequirementFolder)),
+    responses(
+        (status = 200, description = "Updated requirement folder", body = RequirementFolder),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn update_requirement_folder(
@@ -744,7 +770,13 @@ pub async fn update_requirement_folder(
         ("folder_id" = Uuid, Path, description = "Requirement folder id"),
         ("on_nonempty" = Option<String>, Query, description = "move_to_parent (default) or delete_requirements")
     ),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 400, description = "Invalid on_nonempty policy"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_requirement_folder(
