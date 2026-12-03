@@ -25,7 +25,13 @@ pub fn router() -> Router<AppState> {
     tag = "ingest",
     params(("id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = BulkResultsRequest,
-    responses((status = 200, description = "Bulk insert summary", body = BulkResultsResponse)),
+    responses(
+        (status = 200, description = "Bulk insert summary", body = BulkResultsResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn bulk_results(
@@ -97,7 +103,13 @@ pub async fn bulk_results(
     tag = "ingest",
     params(("id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = IngestRequest,
-    responses((status = 200, description = "Ingest summary", body = IngestResponse)),
+    responses(
+        (status = 200, description = "Ingest summary", body = IngestResponse),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn ingest(

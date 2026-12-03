@@ -50,7 +50,13 @@ pub async fn list_importers() -> AppResult<Json<Vec<ImporterInfo>>> {
     tag = "imports",
     params(("project_id" = Uuid, Path, description = "Project id")),
     request_body = ImportPreviewRequest,
-    responses((status = 200, body = ImportPreview)),
+    responses(
+        (status = 200, body = ImportPreview),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn preview_import(
@@ -99,6 +105,10 @@ pub async fn preview_import(
     request_body = ImportRunRequest,
     responses(
         (status = 200, description = "Import report or dry-run preview"),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
     ),
     security(("bearer_auth" = []))
 )]
