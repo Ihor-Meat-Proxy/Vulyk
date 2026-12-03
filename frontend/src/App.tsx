@@ -10,6 +10,7 @@ import { ApiError, api, type Project, type Suite } from './api'
 import { useAuth } from './auth'
 import { Layout } from './components/Layout'
 import { useI18n } from './i18n'
+import { seedDemoProject } from './lib/seedDemoProject'
 import { Admin } from './pages/Admin'
 import { Appearance } from './pages/Appearance'
 import { CaseDetail } from './pages/CaseDetail'
@@ -39,7 +40,6 @@ import { RunReportDetail } from './pages/RunReportDetail'
 import { RunsPage } from './pages/RunsPage'
 import { Settings } from './pages/Settings'
 import { SetupWizard } from './pages/SetupWizard'
-import { getStoredToken } from './token'
 
 const PROJECT_KEY = 'vulyk.selectedProjectId'
 
@@ -74,43 +74,19 @@ export default function App() {
     status?.authenticated && user?.must_change_password,
   )
 
-  const authHeaders = (): Record<string, string> => {
-    const token = getStoredToken()
-    return token ? { Authorization: `Bearer ${token}` } : {}
-  }
-
   // Auto-seed uses the active UI locale (user → localStorage → instance default → en).
+  // Suite/case POSTs go through `api` so cookie-only SSO sessions send X-Vulyk-Csrf.
   const refreshProjects = useCallback(async () => {
     let list = await api.listProjects()
     if (list.length === 0 && (!status?.auth_required || status.authenticated)) {
-      const demo = await api.createProject({
-        name: t('demo.projectName'),
-        description: t('demo.projectDescription'),
-      })
-      const suite = await fetch(`/api/v1/projects/${demo.id}/suites`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders() },
-        credentials: 'include',
-        body: JSON.stringify({ name: t('demo.suiteName'), sort_order: 0 }),
-      }).then((r) => r.json())
-      await fetch(`/api/v1/projects/${demo.id}/cases`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders() },
-        credentials: 'include',
-        body: JSON.stringify({
-          title: t('demo.caseTitle'),
-          suite_id: suite.id,
-          description: t('demo.caseDescription'),
-          priority: 'high',
-          status: 'ready',
-          tag_names: ['smoke'],
-          steps: [
-            {
-              action: t('demo.stepAction'),
-              expected_result: t('demo.stepExpected'),
-            },
-          ],
-        }),
+      await seedDemoProject({
+        projectName: t('demo.projectName'),
+        projectDescription: t('demo.projectDescription'),
+        suiteName: t('demo.suiteName'),
+        caseTitle: t('demo.caseTitle'),
+        caseDescription: t('demo.caseDescription'),
+        stepAction: t('demo.stepAction'),
+        stepExpected: t('demo.stepExpected'),
       })
       list = await api.listProjects()
     }
