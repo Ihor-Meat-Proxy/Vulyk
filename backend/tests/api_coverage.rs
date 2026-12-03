@@ -5074,6 +5074,186 @@ async fn authenticated_resource_crud_credits_round_two() {
         "POST /api/v1/projects/{project_id}/cases/{case_id}/custom-fields",
         400,
     );
+
+    // Executions / suites-runs / iteration dashboard 4xx docs.
+    let camp_ex = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/campaigns"),
+                &token,
+                Some(serde_json::json!({ "name": format!("R2 Exec {suffix}") })),
+            ))
+            .await
+            .expect("create campaign for executions 4xx"),
+    )
+    .await;
+    let camp_ex_id = camp_ex["id"].as_str().expect("campaign id").to_string();
+    let it_ex = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/campaigns/{camp_ex_id}/iterations"),
+                &token,
+                Some(serde_json::json!({ "name": format!("R2 Exec It {suffix}") })),
+            ))
+            .await
+            .expect("create iteration for executions 4xx"),
+    )
+    .await;
+    let it_ex_id = it_ex["id"].as_str().expect("iteration id").to_string();
+
+    let ingest_ex = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/ingest"),
+                &token,
+                Some(serde_json::json!({
+                    "format": "junit",
+                    "content": "<?xml version=\"1.0\"?><testsuite name=\"ex\" tests=\"1\"><testcase classname=\"t\" name=\"ok\" time=\"0.01\"/></testsuite>",
+                    "campaign": format!("R2 Exec Camp {suffix}"),
+                    "iteration": format!("R2 Exec It Ingest {suffix}"),
+                    "run_name": format!("R2 Exec Suite {suffix}"),
+                    "created_by_name": "coverage"
+                })),
+            ))
+            .await
+            .expect("pipeline ingest for suites-runs 4xx"),
+    )
+    .await;
+    let suite_ex_id = ingest_ex["run_id"]
+        .as_str()
+        .expect("suite run id")
+        .to_string();
+
+    let manual_run = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/runs"),
+                &token,
+                Some(serde_json::json!({
+                    "name": format!("R2 Manual Suite Probe {suffix}"),
+                    "include_all_cases": true
+                })),
+            ))
+            .await
+            .expect("create manual run for suites-runs 400"),
+    )
+    .await;
+    let manual_run_id = manual_run["run"]["id"]
+        .as_str()
+        .expect("manual run id")
+        .to_string();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/executions/tree"),
+            "GET /api/v1/projects/{project_id}/executions/tree",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/iterations/{it_ex_id}/dashboard"),
+            "GET /api/v1/projects/{project_id}/iterations/{iteration_id}/dashboard",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/iterations/{it_ex_id}/items"),
+            "GET /api/v1/projects/{project_id}/iterations/{iteration_id}/items",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/iterations/{it_ex_id}/suites"),
+            "GET /api/v1/projects/{project_id}/iterations/{iteration_id}/suites",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/cases/{case_sub_id}/executions"),
+            "GET /api/v1/projects/{project_id}/cases/{case_id}/executions",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/suites-runs/{suite_ex_id}/results"),
+            "GET /api/v1/projects/{project_id}/suites-runs/{run_id}/results",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/suites-runs/{suite_ex_id}"),
+            "POST /api/v1/projects/{project_id}/suites-runs/{run_id}",
+            None,
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/suites-runs/{suite_ex_id}"),
+            "DELETE /api/v1/projects/{project_id}/suites-runs/{run_id}",
+            None,
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("executions op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let ghost_run = uuid::Uuid::new_v4();
+    let suite_post_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/suites-runs/{ghost_run}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("rerun missing suite run");
+    assert_eq!(suite_post_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/suites-runs/{run_id}",
+        404,
+    );
+
+    let suite_del_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/suites-runs/{ghost_run}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing suite run");
+    assert_eq!(suite_del_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/suites-runs/{run_id}",
+        404,
+    );
+
+    let suite_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/suites-runs/{manual_run_id}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("rerun non-automated run");
+    assert_eq!(suite_400.status(), StatusCode::BAD_REQUEST);
+    credit(
+        "POST /api/v1/projects/{project_id}/suites-runs/{run_id}",
+        400,
+    );
 }
 
 #[tokio::test]

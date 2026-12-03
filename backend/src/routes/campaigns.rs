@@ -89,7 +89,12 @@ pub fn router() -> Router<AppState> {
     path = "/api/v1/projects/{project_id}/executions/tree",
     tag = "executions",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, description = "Campaign/iteration tree", body = [ExecutionsTreeNode])),
+    responses(
+        (status = 200, description = "Campaign/iteration tree", body = [ExecutionsTreeNode]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn executions_tree(
@@ -538,7 +543,12 @@ pub async fn delete_iteration(
     path = "/api/v1/projects/{project_id}/iterations/{iteration_id}/dashboard",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("iteration_id" = String, Path, description = "Iteration UUID or display_id")),
-    responses((status = 200, body = IterationDashboard)),
+    responses(
+        (status = 200, body = IterationDashboard),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or iteration not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn iteration_dashboard(
@@ -567,7 +577,12 @@ pub async fn iteration_dashboard(
     path = "/api/v1/projects/{project_id}/iterations/{iteration_id}/items",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("iteration_id" = String, Path, description = "Iteration UUID or display_id")),
-    responses((status = 200, body = [IterationItemView])),
+    responses(
+        (status = 200, body = [IterationItemView]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or iteration not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_iteration_items(
@@ -606,7 +621,12 @@ pub async fn list_iteration_items(
         ("offset" = Option<i64>, Query, description = "Offset (default 0)"),
         ("sort" = Option<String>, Query, description = "Sort key (default created_at_desc)")
     ),
-    responses((status = 200, body = Page<AutomatedSuite>)),
+    responses(
+        (status = 200, body = Page<AutomatedSuite>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or iteration not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_suites(
@@ -681,7 +701,12 @@ impl SuiteResultsQuery {
         ("limit" = Option<i64>, Query, description = "Page size (default 25, max 200)"),
         ("offset" = Option<i64>, Query, description = "Offset (default 0)")
     ),
-    responses((status = 200, body = Page<SuiteResultRow>)),
+    responses(
+        (status = 200, body = Page<SuiteResultRow>),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_suite_results(
@@ -720,7 +745,12 @@ pub async fn list_suite_results(
     path = "/api/v1/projects/{project_id}/suites-runs/{run_id}",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_suite_run(
@@ -754,7 +784,13 @@ pub async fn delete_suite_run(
     path = "/api/v1/projects/{project_id}/suites-runs/{run_id}",
     tag = "executions",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
-    responses((status = 200, description = "Rerun stub / new suite shell", body = AutomatedSuite)),
+    responses(
+        (status = 200, description = "Rerun stub / new suite shell", body = AutomatedSuite),
+        (status = 400, description = "Run is not an automated suite"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn rerun_suite(
@@ -831,7 +867,12 @@ pub async fn rerun_suite(
         ("limit" = Option<i64>, Query, description = "Page size (default 25, max 200)"),
         ("offset" = Option<i64>, Query, description = "Offset (default 0)")
     ),
-    responses((status = 200, body = CaseExecutionHistoryPage)),
+    responses(
+        (status = 200, body = CaseExecutionHistoryPage),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn case_executions(
