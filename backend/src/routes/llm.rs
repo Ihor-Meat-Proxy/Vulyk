@@ -750,7 +750,12 @@ fn normalize_document_name(name: &str) -> AppResult<String> {
     path = "/api/v1/projects/{project_id}/documents",
     tag = "documents",
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = [ProjectDocument])),
+    responses(
+        (status = 200, body = [ProjectDocument]),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn list_project_documents(
@@ -785,7 +790,13 @@ pub async fn list_project_documents(
     tag = "documents",
     request_body = CreateProjectDocument,
     params(("project_id" = Uuid, Path)),
-    responses((status = 200, body = ProjectDocument)),
+    responses(
+        (status = 200, body = ProjectDocument),
+        (status = 400, description = "Invalid request"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn create_project_document(
@@ -840,7 +851,12 @@ pub async fn create_project_document(
     path = "/api/v1/projects/{project_id}/documents/{document_id}",
     tag = "documents",
     params(("project_id" = Uuid, Path), ("document_id" = Uuid, Path)),
-    responses((status = 200, body = ProjectDocument)),
+    responses(
+        (status = 200, body = ProjectDocument),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Document not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn get_project_document(
@@ -873,7 +889,12 @@ pub async fn get_project_document(
     path = "/api/v1/projects/{project_id}/documents/{document_id}",
     tag = "documents",
     params(("project_id" = Uuid, Path), ("document_id" = Uuid, Path)),
-    responses((status = 204, description = "Deleted")),
+    responses(
+        (status = 204, description = "Deleted"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Document not found")
+    ),
     security(("bearer_auth" = []))
 )]
 pub async fn delete_project_document(
