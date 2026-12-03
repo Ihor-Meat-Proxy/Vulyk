@@ -3294,6 +3294,163 @@ async fn authenticated_resource_crud_credits_round_two() {
         "DELETE /api/v1/projects/{project_id}/iterations/{iteration_id}",
         404,
     );
+
+    // Requirement route 4xx docs.
+    let requirement = read_json(
+        app.clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!("/api/v1/projects/{project_id}/requirements"),
+                &token,
+                Some(serde_json::json!({ "title": format!("R2 Req {suffix}") })),
+            ))
+            .await
+            .expect("create requirement for 4xx credits"),
+    )
+    .await;
+    let requirement_id = requirement["id"]
+        .as_str()
+        .expect("requirement id")
+        .to_string();
+    let ghost_case = uuid::Uuid::new_v4();
+    let ghost_req = uuid::Uuid::new_v4();
+
+    for (method, path, op, body) in [
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/requirements"),
+            "GET /api/v1/projects/{project_id}/requirements",
+            None,
+        ),
+        (
+            Method::GET,
+            format!("/api/v1/projects/{project_id}/requirements/{requirement_id}"),
+            "GET /api/v1/projects/{project_id}/requirements/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/requirements"),
+            "POST /api/v1/projects/{project_id}/requirements",
+            Some(serde_json::json!({ "title": "denied" })),
+        ),
+        (
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/requirements/{requirement_id}"),
+            "PUT /api/v1/projects/{project_id}/requirements/{id}",
+            Some(serde_json::json!({ "title": "denied" })),
+        ),
+        (
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/requirements/{requirement_id}"),
+            "DELETE /api/v1/projects/{project_id}/requirements/{id}",
+            None,
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/requirements:link"),
+            "POST /api/v1/projects/{project_id}/requirements:link",
+            Some(serde_json::json!({
+                "case_id": ghost_case,
+                "requirement_id": requirement_id
+            })),
+        ),
+        (
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/requirements:unlink"),
+            "POST /api/v1/projects/{project_id}/requirements:unlink",
+            Some(serde_json::json!({
+                "case_id": ghost_case,
+                "requirement_id": requirement_id
+            })),
+        ),
+    ] {
+        let resp = app
+            .clone()
+            .oneshot(json_request(method, path, &member_token, body))
+            .await
+            .expect("requirement op as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+    }
+
+    let missing_project = uuid::Uuid::new_v4();
+    let create_req_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/requirements"),
+            &token,
+            Some(serde_json::json!({ "title": "ghost" })),
+        ))
+        .await
+        .expect("create requirement missing project");
+    assert_eq!(create_req_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/requirements", 404);
+
+    let put_req_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::PUT,
+            format!("/api/v1/projects/{project_id}/requirements/{ghost_req}"),
+            &token,
+            Some(serde_json::json!({ "title": "ghost" })),
+        ))
+        .await
+        .expect("put missing requirement");
+    assert_eq!(put_req_404.status(), StatusCode::NOT_FOUND);
+    credit("PUT /api/v1/projects/{project_id}/requirements/{id}", 404);
+
+    let del_req_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::DELETE,
+            format!("/api/v1/projects/{project_id}/requirements/{ghost_req}"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("delete missing requirement");
+    assert_eq!(del_req_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "DELETE /api/v1/projects/{project_id}/requirements/{id}",
+        404,
+    );
+
+    let link_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{project_id}/requirements:link"),
+            &token,
+            Some(serde_json::json!({
+                "case_id": ghost_case,
+                "requirement_id": requirement_id
+            })),
+        ))
+        .await
+        .expect("link missing case");
+    assert_eq!(link_404.status(), StatusCode::NOT_FOUND);
+    credit("POST /api/v1/projects/{project_id}/requirements:link", 404);
+
+    let unlink_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::POST,
+            format!("/api/v1/projects/{missing_project}/requirements:unlink"),
+            &token,
+            Some(serde_json::json!({
+                "case_id": ghost_case,
+                "requirement_id": requirement_id
+            })),
+        ))
+        .await
+        .expect("unlink missing project");
+    assert_eq!(unlink_404.status(), StatusCode::NOT_FOUND);
+    credit(
+        "POST /api/v1/projects/{project_id}/requirements:unlink",
+        404,
+    );
 }
 
 #[tokio::test]
