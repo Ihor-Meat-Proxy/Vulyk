@@ -15,6 +15,7 @@ import {
   type ProjectRole,
 } from '../api'
 import { useAuth } from '../auth'
+import { CreateTokenForm } from '../components/CreateTokenForm'
 import { PasswordRequirements } from '../components/PasswordRequirements'
 import { useToast } from '../components/ToastProvider'
 import { friendlyErrorMessage } from '../friendlyError'
@@ -23,7 +24,7 @@ import { usePromptDialog } from '../hooks/usePromptDialog'
 import { LOCALES, useI18n, type Locale } from '../i18n'
 import { writeClipboard } from '../lib/clipboard'
 import { DEFAULT_PASSWORD_POLICY, passwordMeetsPolicy } from '../passwordPolicy'
-import { can, PROJECT_PERMISSIONS, type Permission } from '../permissions'
+import { can } from '../permissions'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
 import { browserTimeZone, normalizeTimeZone } from '../timezone'
 import {
@@ -182,12 +183,6 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
     readNotify(user?.preferences),
   )
   const [tokens, setTokens] = useState<ApiTokenPublic[]>([])
-  const [tokenName, setTokenName] = useState('ci-mcp')
-  const [tokenProjectId, setTokenProjectId] = useState('')
-  const [tokenPerms, setTokenPerms] = useState<Permission[]>([
-    'view_project',
-    'view_reports',
-  ])
   const [secretOnce, setSecretOnce] = useState<string | null>(null)
   const [canTokens, setCanTokens] = useState(false)
   const [currentPassword, setCurrentPassword] = useState('')
@@ -527,11 +522,6 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
     [projects, projectRoles, user?.is_system_admin],
   )
 
-  useEffect(() => {
-    if (tokenProjectId) return
-    if (projectsForCi[0]?.id) setTokenProjectId(projectsForCi[0].id)
-  }, [projectsForCi, tokenProjectId])
-
   if (!user) {
     return (
       <div className="panel">
@@ -680,39 +670,10 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
     }
   }
 
-  const toggleTokenPerm = (perm: Permission) => {
-    setTokenPerms((prev) =>
-      prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm],
-    )
-  }
-
   const tokenProjectLabel = (id: string | null) => {
     if (!id) return t('settings.tokensNoProject')
     const p = projects.find((x) => x.id === id)
     return p ? `${p.key} — ${p.name}` : id
-  }
-
-  const onCreateToken = async (e: FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    if (!tokenProjectId) {
-      setError(t('settings.tokensProjectRequired'))
-      return
-    }
-    if (tokenPerms.length === 0) {
-      setError(t('settings.tokensPermissionsRequired'))
-      return
-    }
-    try {
-      const res = await api.createToken(tokenName.trim() || 'token', {
-        projectId: tokenProjectId,
-        permissions: tokenPerms,
-      })
-      setSecretOnce(res.secret)
-      await refreshTokens()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    }
   }
 
   const loadRepoBranches = async (form: RepoFormState = repoForm) => {
@@ -1349,75 +1310,35 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
                 ))}
               </ul>
             )}
-            <form
-              className="stack-form"
+            <CreateTokenForm
+              projects={projectsForCi}
+              preferredProjectId={activeProjectId}
+              defaultName="ci-mcp"
               style={{ marginTop: '1rem' }}
-              onSubmit={(e) => void onCreateToken(e)}
-            >
-              <label className="field">
-                <span>{t('settings.tokenName')}</span>
-                <input
-                  value={tokenName}
-                  onChange={(e) => setTokenName(e.target.value)}
-                  required
-                  {...testIdProps(TestIds.settingsTokenNameInput)}
-                />
-              </label>
-              <label className="field">
-                <span>{t('settings.tokensProject')}</span>
-                <select
-                  value={tokenProjectId}
-                  onChange={(e) => setTokenProjectId(e.target.value)}
-                  required
-                  aria-label={t('settings.tokensProject')}
-                  {...testIdProps(TestIds.settingsTokenProjectSelect)}
-                >
-                  {projectsForCi.length === 0 && (
-                    <option value="">
-                      {t('admin.automationRepoNeedProject')}
-                    </option>
-                  )}
-                  {projectsForCi.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.key} — {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <fieldset
-                className="field"
-                {...testIdProps(TestIds.settingsTokenPermissions)}
-              >
-                <legend>{t('settings.tokensPermissions')}</legend>
-                <p className="muted" style={{ marginTop: 0 }}>
-                  {t('settings.tokensPermissionsHelp')}
-                </p>
-                <div className="stack-form" style={{ gap: '0.35rem' }}>
-                  {PROJECT_PERMISSIONS.map((perm) => (
-                    <label key={perm} className="inline-check">
-                      <input
-                        type="checkbox"
-                        checked={tokenPerms.includes(perm)}
-                        onChange={() => toggleTokenPerm(perm)}
-                        // kebab-case suffix — underscores fail assertSafeTestAttrs
-                        {...listChildProps(
-                          TestIds.settingsTokenPermissionCheckbox,
-                          perm.replaceAll('_', '-'),
-                        )}
-                      />
-                      <span>{perm}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <button
-                className="btn"
-                type="submit"
-                {...testIdProps(TestIds.settingsCreateTokenButton)}
-              >
-                {t('settings.createToken')}
-              </button>
-            </form>
+              copy={{
+                name: t('settings.tokenName'),
+                project: t('settings.tokensProject'),
+                permissions: t('settings.tokensPermissions'),
+                permissionsHelp: t('settings.tokensPermissionsHelp'),
+                submit: t('settings.createToken'),
+                projectRequired: t('settings.tokensProjectRequired'),
+                permissionsRequired: t('settings.tokensPermissionsRequired'),
+                needProject: t('admin.automationRepoNeedProject'),
+              }}
+              testIds={{
+                nameInput: TestIds.settingsTokenNameInput,
+                projectSelect: TestIds.settingsTokenProjectSelect,
+                permissions: TestIds.settingsTokenPermissions,
+                permissionCheckbox: TestIds.settingsTokenPermissionCheckbox,
+                submit: TestIds.settingsCreateTokenButton,
+              }}
+              onCreated={(secret) => {
+                setError(null)
+                setSecretOnce(secret)
+                void refreshTokens()
+              }}
+              onError={(msg) => setError(msg)}
+            />
           </>
         )}
       </section>
