@@ -57,7 +57,7 @@ function TreeNode({
     >
       <div
         className={`exec-tree-row${selected ? ' active' : ''}`}
-        style={{ paddingLeft: `${0.45 + depth * 1rem}rem` }}
+        style={{ paddingLeft: `${0.45 + depth}rem` }}
       >
         {isCampaign ? (
           <button
