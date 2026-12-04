@@ -1,10 +1,14 @@
+use std::collections::HashMap;
+
+use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    FlakyCase, FlakyReport, PassFailTrends, ProjectDashboard, RequirementCoverageReport,
-    RequirementCoverageRow, RunSummaryReport, StatusCounts, TrendPoint,
+    FlakyCase, FlakyHistoryEntry, FlakyReport, PassFailTrends, ProjectDashboard,
+    RequirementCoverageReport, RequirementCoverageRow, RunSummaryReport, StatusCounts, TrendPoint,
+    BROKEN, FAILED, PASSED, SKIPPED, UNKNOWN,
 };
 
 #[derive(sqlx::FromRow)]
@@ -275,6 +279,115 @@ pub async fn requirement_coverage(
     })
 }
 
+/// Normalize a result/attempt status for flaky scoring (#319).
+fn flaky_norm_status(raw: &str) -> String {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "pass" | "passed" | "success" | "successful" | "ok" => PASSED.into(),
+        "fail" | "failed" | "failure" => FAILED.into(),
+        "broken" | "error" | "errored" => BROKEN.into(),
+        "skip" | "skipped" | "ignored" | "pending" => SKIPPED.into(),
+        "unknown" | "other" | "" => UNKNOWN.into(),
+        other => {
+            // Keep PascalCase knowns.
+            for s in [PASSED, FAILED, BROKEN, SKIPPED, UNKNOWN] {
+                if s.eq_ignore_ascii_case(other) {
+                    return s.into();
+                }
+            }
+            UNKNOWN.into()
+        }
+    }
+}
+
+fn is_significant(status: &str) -> bool {
+    matches!(status, PASSED | FAILED | BROKEN)
+}
+
+/// Transition vs the most recent previous significant status.
+fn transition_marker(current: &str, previous_significant: Option<&str>) -> Option<String> {
+    if !is_significant(current) {
+        return None;
+    }
+    let Some(prev) = previous_significant else {
+        return Some("new".into());
+    };
+    if current == FAILED && prev != FAILED {
+        return Some("new_failed".into());
+    }
+    if current == BROKEN && prev != BROKEN {
+        return Some("new_broken".into());
+    }
+    if current == PASSED && prev != PASSED {
+        return Some("fixed".into());
+    }
+    None
+}
+
+/// History-rule flake: current failed/broken AND within the previous 5
+/// significant runs (newest first) there is a Passed more recent than a Failed.
+fn history_flaky_marker(current: &str, older_significant: &[&str]) -> bool {
+    if current != FAILED && current != BROKEN {
+        return false;
+    }
+    let window: Vec<&str> = older_significant.iter().copied().take(5).collect();
+    let mut saw_passed = false;
+    for s in &window {
+        if *s == PASSED {
+            saw_passed = true;
+        } else if *s == FAILED && saw_passed {
+            return true;
+        }
+    }
+    false
+}
+
+/// Instability score over significant statuses (newest first).
+/// 0.0 = stable, 1.0 = unstable. See `docs/dev/flaky-scoring.md`.
+pub fn instability_score(significant_newest_first: &[String]) -> f64 {
+    if significant_newest_first.len() < 2 {
+        return 0.0;
+    }
+    // Work oldest→newest for streak / change counting.
+    let seq: Vec<&str> = significant_newest_first
+        .iter()
+        .rev()
+        .map(String::as_str)
+        .collect();
+    // Last streak of up to 5 identical statuses at the end of the oldest prefix…
+    // Spec: find the last streak of 5 identical statuses; count status changes after it.
+    let mut streak_end = 0usize; // index after the streak (in oldest→newest)
+    let mut i = 0usize;
+    while i < seq.len() {
+        let mut j = i + 1;
+        while j < seq.len() && seq[j] == seq[i] {
+            j += 1;
+        }
+        if j - i >= 5 {
+            streak_end = j;
+        }
+        i = j;
+    }
+    let after = &seq[streak_end..];
+    if after.len() < 2 {
+        return 0.0;
+    }
+    // Single fail-then-recover (passed→failed→passed) counts as stable.
+    if after.len() == 3 && after[0] == PASSED && after[1] == FAILED && after[2] == PASSED {
+        return 0.0;
+    }
+    let mut changes = 0i64;
+    for w in after.windows(2) {
+        if w[0] != w[1] {
+            changes += 1;
+        }
+    }
+    if changes <= 1 {
+        0.0
+    } else {
+        1.0
+    }
+}
+
 pub async fn flaky_cases(
     pool: &PgPool,
     project_id: Uuid,
@@ -285,87 +398,328 @@ pub async fn flaky_cases(
     let limit = limit.clamp(1, 200);
 
     #[derive(sqlx::FromRow)]
-    struct FlakeRow {
+    struct RawRow {
+        result_id: Uuid,
         case_id: Uuid,
         case_key: String,
         title: String,
-        runs_seen: i64,
-        passes: i64,
-        failures: i64,
-        last_statuses: Vec<String>,
+        identity_key: String,
+        run_id: Uuid,
+        status: String,
+        message: String,
+        executed_at: DateTime<Utc>,
+        duration_ms: Option<i32>,
+        flaky_marker: bool,
+        attempt_count: i64,
+        distinct_attempt_statuses: i64,
     }
 
-    let rows = sqlx::query_as::<_, FlakeRow>(
+    // Latest result per (case, identity, run) inside the lookback window.
+    let rows = sqlx::query_as::<_, RawRow>(
         r#"
         WITH recent_runs AS (
-            SELECT id FROM test_runs
+            SELECT id
+            FROM test_runs
             WHERE project_id = $1
             ORDER BY created_at DESC
             LIMIT $2
         ),
-        per_run AS (
-            SELECT DISTINCT ON (tr.case_id, tr.run_id)
+        ranked AS (
+            SELECT tr.id AS result_id,
                    tr.case_id,
+                   tc.key AS case_key,
+                   tc.title,
+                   COALESCE(NULLIF(btrim(tr.identity_key), ''), tr.case_id::text) AS identity_key,
                    tr.run_id,
                    tr.status,
-                   tr.executed_at
+                   tr.message,
+                   tr.executed_at,
+                   tr.duration_ms,
+                   tr.flaky_marker,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY tr.case_id,
+                                    COALESCE(NULLIF(btrim(tr.identity_key), ''), tr.case_id::text),
+                                    tr.run_id
+                       ORDER BY tr.executed_at DESC, tr.created_at DESC
+                   ) AS rn
             FROM test_results tr
             JOIN recent_runs rr ON rr.id = tr.run_id
+            JOIN test_cases tc ON tc.id = tr.case_id
             WHERE tr.case_id IS NOT NULL
-              AND tr.status IN ('Passed', 'Failed', 'passed', 'failed', 'error')
-            ORDER BY tr.case_id, tr.run_id, tr.executed_at DESC, tr.created_at DESC
-        ),
-        agg AS (
-            SELECT c.id AS case_id,
-                   c.key AS case_key,
-                   c.title,
-                   COUNT(*)::bigint AS runs_seen,
-                   COUNT(*) FILTER (WHERE lower(per_run.status) = 'passed')::bigint AS passes,
-                   COUNT(*) FILTER (WHERE lower(per_run.status) IN ('failed', 'error'))::bigint AS failures,
-                   ARRAY_AGG(per_run.status ORDER BY per_run.executed_at DESC) AS last_statuses
-            FROM per_run
-            JOIN test_cases c ON c.id = per_run.case_id
-            GROUP BY c.id, c.key, c.title
-            HAVING COUNT(*) FILTER (WHERE lower(per_run.status) = 'passed') > 0
-               AND COUNT(*) FILTER (WHERE lower(per_run.status) IN ('failed', 'error')) > 0
         )
-        SELECT case_id, case_key, title, runs_seen, passes, failures, last_statuses
-        FROM agg
-        ORDER BY LEAST(passes, failures)::float / NULLIF(runs_seen, 0) DESC, runs_seen DESC
-        LIMIT $3
+        SELECT r.result_id, r.case_id, r.case_key, r.title, r.identity_key, r.run_id,
+               r.status, r.message, r.executed_at, r.duration_ms, r.flaky_marker,
+               COALESCE((SELECT COUNT(*)::bigint FROM result_attempts ra WHERE ra.result_id = r.result_id), 1) AS attempt_count,
+               COALESCE((SELECT COUNT(DISTINCT ra.status)::bigint FROM result_attempts ra WHERE ra.result_id = r.result_id), 1) AS distinct_attempt_statuses
+        FROM ranked r
+        WHERE r.rn = 1
+        ORDER BY r.case_id, r.identity_key, r.executed_at DESC
         "#,
     )
     .bind(project_id)
     .bind(lookback_runs)
-    .bind(limit)
     .fetch_all(pool)
     .await?;
 
-    let cases = rows
-        .into_iter()
-        .map(|r| {
-            let flake_score = if r.runs_seen == 0 {
-                0.0
+    #[derive(Default)]
+    struct Agg {
+        case_id: Uuid,
+        case_key: String,
+        title: String,
+        identity_key: String,
+        history: Vec<FlakyHistoryEntry>,
+        significant: Vec<String>, // newest first
+    }
+
+    let mut by_key: HashMap<(Uuid, String), Agg> = HashMap::new();
+    let mut runs_with_flake: std::collections::HashSet<Uuid> = std::collections::HashSet::new();
+    let mut lookback_run_ids: std::collections::HashSet<Uuid> = std::collections::HashSet::new();
+
+    for row in rows {
+        lookback_run_ids.insert(row.run_id);
+        let status = flaky_norm_status(&row.status);
+        let retries_count = (row.attempt_count.saturating_sub(1)).max(0) as i32;
+        let retries_status_change = row.attempt_count > 1 && row.distinct_attempt_statuses > 1;
+        let key = (row.case_id, row.identity_key.clone());
+        let agg = by_key.entry(key).or_insert_with(|| Agg {
+            case_id: row.case_id,
+            case_key: row.case_key.clone(),
+            title: row.title.clone(),
+            identity_key: row.identity_key.clone(),
+            history: Vec::new(),
+            significant: Vec::new(),
+        });
+        // Rows arrive newest-first per identity; keep that order.
+        let prev_sig = agg.significant.first().map(String::as_str);
+        // For transition, previous = next older significant → computed after full history.
+        agg.history.push(FlakyHistoryEntry {
+            run_id: row.run_id,
+            result_id: row.result_id,
+            status: status.clone(),
+            message: row.message,
+            executed_at: row.executed_at,
+            duration_ms: row.duration_ms,
+            retries_count,
+            retries_status_change,
+            flaky_marker: row.flaky_marker,
+            transition: None, // filled below
+        });
+        let _ = prev_sig;
+        if is_significant(&status) {
+            agg.significant.push(status);
+        }
+    }
+
+    // Fill transitions (newest first): previous significant = next older in the list.
+    for agg in by_key.values_mut() {
+        let mut prev: Option<String> = None;
+        // Walk oldest→newest to know previous, then assign onto history entries.
+        let mut transitions: Vec<Option<String>> = Vec::with_capacity(agg.history.len());
+        for entry in agg.history.iter().rev() {
+            let cur = entry.status.as_str();
+            let t = if is_significant(cur) {
+                let marker = transition_marker(cur, prev.as_deref());
+                prev = Some(cur.to_string());
+                marker
             } else {
-                (r.passes.min(r.failures) as f64) / (r.runs_seen as f64)
+                None
             };
-            FlakyCase {
-                case_id: r.case_id,
-                case_key: r.case_key,
-                title: r.title,
-                runs_seen: r.runs_seen,
-                passes: r.passes,
-                failures: r.failures,
-                flake_score,
-                last_statuses: r.last_statuses.into_iter().take(10).collect(),
+            transitions.push(t);
+        }
+        transitions.reverse();
+        for (entry, t) in agg.history.iter_mut().zip(transitions) {
+            entry.transition = t;
+        }
+    }
+
+    let mut cases: Vec<FlakyCase> = Vec::new();
+    for agg in by_key.into_values() {
+        let runs_seen = agg.history.len() as i64;
+        let passes = agg.history.iter().filter(|h| h.status == PASSED).count() as i64;
+        let failures = agg.history.iter().filter(|h| h.status == FAILED).count() as i64;
+        let broken = agg.history.iter().filter(|h| h.status == BROKEN).count() as i64;
+        let retries = agg
+            .history
+            .iter()
+            .filter(|h| h.retries_status_change)
+            .count() as i64;
+
+        let mut reasons = Vec::new();
+        let cross_run = passes > 0 && (failures > 0 || broken > 0);
+        if cross_run {
+            reasons.push("cross_run".into());
+        }
+        let in_run_retry = agg.history.iter().any(|h| h.retries_status_change);
+        if in_run_retry {
+            reasons.push("in_run_retry".into());
+        }
+        let ingest_marker = agg.history.iter().any(|h| h.flaky_marker);
+        if ingest_marker {
+            reasons.push("ingest_marker".into());
+        }
+        // History rule on the newest significant status.
+        let history_rule = {
+            let sig: Vec<&str> = agg.significant.iter().map(String::as_str).collect();
+            if let Some(current) = sig.first().copied() {
+                let older = &sig[1..];
+                history_flaky_marker(current, older)
+            } else {
+                false
             }
-        })
-        .collect();
+        };
+        if history_rule {
+            reasons.push("history_rule".into());
+        }
+
+        if reasons.is_empty() {
+            continue;
+        }
+
+        for h in &agg.history {
+            if h.retries_status_change || h.flaky_marker || cross_run {
+                runs_with_flake.insert(h.run_id);
+            }
+        }
+
+        // Legacy flake_score: min(passes, failures_or_broken) / runs_seen.
+        // In-run-only flakes get a synthetic failure so score > 0.
+        let fail_like = failures + broken;
+        let score_failures = if fail_like == 0 && in_run_retry {
+            retries.max(1)
+        } else {
+            fail_like
+        };
+        let flake_score = if runs_seen == 0 {
+            0.0
+        } else {
+            (passes.min(score_failures) as f64) / (runs_seen as f64)
+        };
+
+        let mut first_flaky_at = None;
+        let mut last_flaky_at = None;
+        for h in agg.history.iter().rev() {
+            let marked = h.flaky_marker
+                || h.retries_status_change
+                || (h.status == FAILED || h.status == BROKEN);
+            if marked && (cross_run || in_run_retry || ingest_marker || history_rule) {
+                if first_flaky_at.is_none() {
+                    first_flaky_at = Some(h.executed_at);
+                }
+                last_flaky_at = Some(h.executed_at);
+            }
+        }
+
+        let history: Vec<FlakyHistoryEntry> = agg.history.into_iter().take(20).collect();
+        let last_statuses: Vec<String> =
+            history.iter().map(|h| h.status.clone()).take(10).collect();
+
+        cases.push(FlakyCase {
+            case_id: agg.case_id,
+            case_key: agg.case_key,
+            title: agg.title,
+            identity_key: agg.identity_key,
+            runs_seen,
+            passes,
+            failures,
+            broken,
+            retries,
+            flake_score,
+            instability_score: instability_score(&agg.significant),
+            last_statuses,
+            history,
+            first_flaky_at,
+            last_flaky_at,
+            reasons,
+            lifetime_passed: 0,
+            lifetime_failed: 0,
+            lifetime_broken: 0,
+            lifetime_skipped: 0,
+            lifetime_unknown: 0,
+            lifetime_total: 0,
+        });
+    }
+
+    // Lifetime counts for flaky identities only (bounded by limit after sort).
+    cases.sort_by(|a, b| {
+        b.flake_score
+            .partial_cmp(&a.flake_score)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| b.runs_seen.cmp(&a.runs_seen))
+    });
+    cases.truncate(limit as usize);
+
+    if !cases.is_empty() {
+        let case_ids: Vec<Uuid> = cases.iter().map(|c| c.case_id).collect();
+        let identity_keys: Vec<String> = cases.iter().map(|c| c.identity_key.clone()).collect();
+        #[derive(sqlx::FromRow)]
+        struct LifeRow {
+            case_id: Uuid,
+            identity_key: String,
+            status: String,
+            n: i64,
+        }
+        let life = sqlx::query_as::<_, LifeRow>(
+            r#"
+            SELECT case_id,
+                   COALESCE(NULLIF(btrim(identity_key), ''), case_id::text) AS identity_key,
+                   status,
+                   COUNT(*)::bigint AS n
+            FROM test_results
+            WHERE case_id = ANY($1)
+              AND COALESCE(NULLIF(btrim(identity_key), ''), case_id::text) = ANY($2)
+            GROUP BY case_id, COALESCE(NULLIF(btrim(identity_key), ''), case_id::text), status
+            "#,
+        )
+        .bind(&case_ids)
+        .bind(&identity_keys)
+        .fetch_all(pool)
+        .await?;
+
+        #[derive(Default)]
+        struct LifeCounts {
+            passed: i64,
+            failed: i64,
+            broken: i64,
+            skipped: i64,
+            unknown: i64,
+            total: i64,
+        }
+        let mut counts: HashMap<(Uuid, String), LifeCounts> = HashMap::new();
+        for row in life {
+            let e = counts.entry((row.case_id, row.identity_key)).or_default();
+            let st = flaky_norm_status(&row.status);
+            e.total += row.n;
+            match st.as_str() {
+                PASSED => e.passed += row.n,
+                FAILED => e.failed += row.n,
+                BROKEN => e.broken += row.n,
+                SKIPPED => e.skipped += row.n,
+                _ => e.unknown += row.n,
+            }
+        }
+        for c in &mut cases {
+            if let Some(e) = counts.get(&(c.case_id, c.identity_key.clone())) {
+                c.lifetime_passed = e.passed;
+                c.lifetime_failed = e.failed;
+                c.lifetime_broken = e.broken;
+                c.lifetime_skipped = e.skipped;
+                c.lifetime_unknown = e.unknown;
+                c.lifetime_total = e.total;
+            }
+        }
+    }
+
+    let flake_rate = if lookback_run_ids.is_empty() {
+        0.0
+    } else {
+        runs_with_flake.len() as f64 / lookback_run_ids.len() as f64
+    };
 
     Ok(FlakyReport {
         project_id,
         lookback_runs,
         cases,
+        flake_rate,
     })
 }
 
@@ -466,16 +820,22 @@ pub fn dashboard_to_csv(dash: &ProjectDashboard) -> String {
             r.pass_percent
         ));
     }
-    out.push_str("case_key,title,runs_seen,passes,failures,flake_score\n");
+    out.push_str(
+        "case_key,title,identity_key,runs_seen,passes,failures,broken,retries,flake_score,instability_score\n",
+    );
     for f in &dash.flaky.cases {
         out.push_str(&format!(
-            "{},{},{},{},{},{:.3}\n",
+            "{},{},{},{},{},{},{},{},{:.3},{:.1}\n",
             csv_escape(&f.case_key),
             csv_escape(&f.title),
+            csv_escape(&f.identity_key),
             f.runs_seen,
             f.passes,
             f.failures,
-            f.flake_score
+            f.broken,
+            f.retries,
+            f.flake_score,
+            f.instability_score
         ));
     }
     out
@@ -666,7 +1026,10 @@ fn pdf_escape(s: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::requirement_link_coverage_percent;
+    use super::{
+        history_flaky_marker, instability_score, requirement_link_coverage_percent,
+        transition_marker, BROKEN, FAILED, PASSED,
+    };
 
     #[test]
     fn link_coverage_percent_is_proportional() {
@@ -676,5 +1039,46 @@ mod tests {
         assert_eq!(requirement_link_coverage_percent(4, 4), 100.0);
         // Must not collapse any non-zero link count to a binary 100%.
         assert!(requirement_link_coverage_percent(10, 1) < 100.0);
+    }
+
+    #[test]
+    fn alternating_pass_fail_is_unstable() {
+        // Newest first: P F P F
+        let seq = vec![
+            PASSED.to_string(),
+            FAILED.to_string(),
+            PASSED.to_string(),
+            FAILED.to_string(),
+        ];
+        assert_eq!(instability_score(&seq), 1.0);
+    }
+
+    #[test]
+    fn single_fail_then_recover_is_stable() {
+        // Newest first: P F P → oldest→newest P F P
+        let seq = vec![PASSED.to_string(), FAILED.to_string(), PASSED.to_string()];
+        assert_eq!(instability_score(&seq), 0.0);
+    }
+
+    #[test]
+    fn history_rule_requires_passed_then_failed_in_window() {
+        assert!(history_flaky_marker(FAILED, &[PASSED, FAILED]));
+        assert!(!history_flaky_marker(FAILED, &[FAILED, FAILED]));
+        assert!(!history_flaky_marker(PASSED, &[PASSED, FAILED]));
+        assert!(!history_flaky_marker(BROKEN, &[BROKEN]));
+    }
+
+    #[test]
+    fn transition_markers() {
+        assert_eq!(transition_marker(FAILED, None).as_deref(), Some("new"));
+        assert_eq!(
+            transition_marker(FAILED, Some(PASSED)).as_deref(),
+            Some("new_failed")
+        );
+        assert_eq!(
+            transition_marker(PASSED, Some(FAILED)).as_deref(),
+            Some("fixed")
+        );
+        assert_eq!(transition_marker(PASSED, Some(PASSED)), None);
     }
 }

@@ -81,16 +81,72 @@ pub struct RequirementCoverageReport {
     pub rows: Vec<RequirementCoverageRow>,
 }
 
+/// One bounded history point for a flaky identity (#319).
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct FlakyHistoryEntry {
+    pub run_id: Uuid,
+    pub result_id: Uuid,
+    pub status: String,
+    pub message: String,
+    pub executed_at: DateTime<Utc>,
+    pub duration_ms: Option<i32>,
+    /// Earlier attempts in this run (attempt_count − 1).
+    pub retries_count: i32,
+    /// True when any earlier attempt status differs from the final attempt.
+    pub retries_status_change: bool,
+    /// Ingest-declared flake (for example CTRF `flaky`).
+    pub flaky_marker: bool,
+    /// `new` | `new_failed` | `new_broken` | `fixed` | null when unchanged / skipped.
+    pub transition: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct FlakyCase {
     pub case_id: Uuid,
     pub case_key: String,
     pub title: String,
+    /// Result identity key (#316); parameter variants get distinct keys.
+    #[serde(default)]
+    pub identity_key: String,
     pub runs_seen: i64,
     pub passes: i64,
     pub failures: i64,
+    /// Broken finals in the lookback window.
+    #[serde(default)]
+    pub broken: i64,
+    /// Runs whose result had a status-changing retry.
+    #[serde(default)]
+    pub retries: i64,
+    /// Legacy score: `min(passes, failures) / runs_seen`, with in-run retry
+    /// flakes contributing a synthetic failure so they remain ranked.
     pub flake_score: f64,
+    /// 0.0 = stable, 1.0 = unstable (see docs/dev/flaky-scoring.md).
+    #[serde(default)]
+    pub instability_score: f64,
     pub last_statuses: Vec<String>,
+    /// Newest-first strip (≤20) for UI sparkline / drill-down.
+    #[serde(default)]
+    pub history: Vec<FlakyHistoryEntry>,
+    #[serde(default)]
+    pub first_flaky_at: Option<DateTime<Utc>>,
+    #[serde(default)]
+    pub last_flaky_at: Option<DateTime<Utc>>,
+    /// Why this identity is listed: `cross_run`, `in_run_retry`, `ingest_marker`, `history_rule`.
+    #[serde(default)]
+    pub reasons: Vec<String>,
+    /// Lifetime status counts (not limited to the lookback strip).
+    #[serde(default)]
+    pub lifetime_passed: i64,
+    #[serde(default)]
+    pub lifetime_failed: i64,
+    #[serde(default)]
+    pub lifetime_broken: i64,
+    #[serde(default)]
+    pub lifetime_skipped: i64,
+    #[serde(default)]
+    pub lifetime_unknown: i64,
+    #[serde(default)]
+    pub lifetime_total: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -98,6 +154,9 @@ pub struct FlakyReport {
     pub project_id: Uuid,
     pub lookback_runs: i64,
     pub cases: Vec<FlakyCase>,
+    /// Share of lookback runs that contain ≥1 flaky identity (0–1).
+    #[serde(default)]
+    pub flake_rate: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

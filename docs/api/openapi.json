@@ -13827,7 +13827,7 @@
           {
             "name": "lookback_runs",
             "in": "query",
-            "description": "Recent runs to inspect",
+            "description": "Recent runs to inspect (default 20, clamp 2–100)",
             "required": false,
             "schema": {
               "type": "integer",
@@ -13837,7 +13837,7 @@
           {
             "name": "limit",
             "in": "query",
-            "description": "Max flaky cases",
+            "description": "Max flaky cases (default 20, clamp 1–200)",
             "required": false,
             "schema": {
               "type": "integer",
@@ -13847,7 +13847,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Flaky cases",
+            "description": "Flaky cases (retry-aware; see docs/dev/flaky-scoring.md)",
             "content": {
               "application/json": {
                 "schema": {
@@ -25005,6 +25005,11 @@
           "last_statuses"
         ],
         "properties": {
+          "broken": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Broken finals in the lookback window."
+          },
           "case_id": {
             "type": "string",
             "format": "uuid"
@@ -25016,9 +25021,40 @@
             "type": "integer",
             "format": "int64"
           },
+          "first_flaky_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
           "flake_score": {
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "description": "Legacy score: `min(passes, failures) / runs_seen`, with in-run retry\nflakes contributing a synthetic failure so they remain ranked."
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlakyHistoryEntry"
+            },
+            "description": "Newest-first strip (≤20) for UI sparkline / drill-down."
+          },
+          "identity_key": {
+            "type": "string",
+            "description": "Result identity key (#316); parameter variants get distinct keys."
+          },
+          "instability_score": {
+            "type": "number",
+            "format": "double",
+            "description": "0.0 = stable, 1.0 = unstable (see docs/dev/flaky-scoring.md)."
+          },
+          "last_flaky_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           },
           "last_statuses": {
             "type": "array",
@@ -25026,9 +25062,46 @@
               "type": "string"
             }
           },
+          "lifetime_broken": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lifetime_failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lifetime_passed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Lifetime status counts (not limited to the lookback strip)."
+          },
+          "lifetime_skipped": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lifetime_total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lifetime_unknown": {
+            "type": "integer",
+            "format": "int64"
+          },
           "passes": {
             "type": "integer",
             "format": "int64"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Why this identity is listed: `cross_run`, `in_run_retry`, `ingest_marker`, `history_rule`."
+          },
+          "retries": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Runs whose result had a status-changing retry."
           },
           "runs_seen": {
             "type": "integer",
@@ -25036,6 +25109,67 @@
           },
           "title": {
             "type": "string"
+          }
+        }
+      },
+      "FlakyHistoryEntry": {
+        "type": "object",
+        "description": "One bounded history point for a flaky identity (#319).",
+        "required": [
+          "run_id",
+          "result_id",
+          "status",
+          "message",
+          "executed_at",
+          "retries_count",
+          "retries_status_change",
+          "flaky_marker"
+        ],
+        "properties": {
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "flaky_marker": {
+            "type": "boolean",
+            "description": "Ingest-declared flake (for example CTRF `flaky`)."
+          },
+          "message": {
+            "type": "string"
+          },
+          "result_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retries_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Earlier attempts in this run (attempt_count − 1)."
+          },
+          "retries_status_change": {
+            "type": "boolean",
+            "description": "True when any earlier attempt status differs from the final attempt."
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "transition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`new` | `new_failed` | `new_broken` | `fixed` | null when unchanged / skipped."
           }
         }
       },
@@ -25071,6 +25205,11 @@
             "items": {
               "$ref": "#/components/schemas/FlakyCase"
             }
+          },
+          "flake_rate": {
+            "type": "number",
+            "format": "double",
+            "description": "Share of lookback runs that contain ≥1 flaky identity (0–1)."
           },
           "lookback_runs": {
             "type": "integer",
