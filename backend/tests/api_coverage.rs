@@ -5710,6 +5710,10 @@ async fn authenticated_resource_crud_credits_round_two() {
             "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/groups",
         ),
         (
+            format!("/api/v1/projects/{project_id}/reports/runs/{run_items_id}/timeline"),
+            "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/timeline",
+        ),
+        (
             format!(
                 "/api/v1/projects/{project_id}/reports/runs/{run_items_id}/cases/{case_sub_id}"
             ),

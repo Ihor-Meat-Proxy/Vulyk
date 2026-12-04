@@ -2291,11 +2291,40 @@ export type ResultAttemptDetail = {
     result_id: string
     attempt_index: number
     status: string
+    started_at?: string | null
+    finished_at?: string | null
     duration_ms: number | null
     message: string
     trace: string
+    host?: string | null
+    thread?: string | null
   }
   steps: ResultAttemptStep[]
+}
+
+export type RunTimelineBar = {
+  case_id: string
+  case_key: string
+  case_title: string
+  result_id: string
+  attempt_index: number
+  status: string
+  started_at: string | null
+  finished_at: string | null
+  duration_ms: number | null
+  host: string | null
+  thread: string | null
+  message: string
+  is_retry: boolean
+}
+
+export type RunTimelineReport = {
+  project_id: string
+  run_id: string
+  limit: number
+  total_attempts: number
+  has_timings: boolean
+  bars: RunTimelineBar[]
 }
 
 export type RunCaseResultExpand = {
@@ -4290,6 +4319,35 @@ export const api = {
     request<RunCaseResultExpand>(
       `/api/v1/projects/${projectId}/reports/runs/${runId}/cases/${caseId}`,
     ),
+  getRunTimeline: (
+    projectId: string,
+    runId: string,
+    opts: { limit?: number; min_duration_ms?: number } = {},
+  ) => {
+    const qs = new URLSearchParams()
+    if (opts.limit != null) qs.set('limit', String(opts.limit))
+    if (opts.min_duration_ms != null)
+      qs.set('min_duration_ms', String(opts.min_duration_ms))
+    const q = qs.toString()
+    return request<RunTimelineReport>(
+      `/api/v1/projects/${projectId}/reports/runs/${runId}/timeline${q ? `?${q}` : ''}`,
+    )
+  },
+  getCategories: (
+    projectId: string,
+    opts: { run_id?: string; lookback_runs?: number } = {},
+  ) => {
+    const qs = new URLSearchParams()
+    if (opts.run_id) qs.set('run_id', opts.run_id)
+    if (opts.lookback_runs != null)
+      qs.set('lookback_runs', String(opts.lookback_runs))
+    const q = qs.toString()
+    return request<{
+      project_id: string
+      top: Array<{ name: string; counts: { total: number } }>
+      categories: Array<{ name: string; counts: { total: number } }>
+    }>(`/api/v1/projects/${projectId}/reports/categories${q ? `?${q}` : ''}`)
+  },
   getAttachmentBlob: async (projectId: string, attachmentId: string) => {
     const token = getStoredToken()
     const headers: Record<string, string> = {}

@@ -14600,6 +14600,89 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/reports/runs/{run_id}/timeline": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Run timeline",
+        "operationId": "run_timeline",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Run id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Max attempt bars (default 500, clamp 1–2000).",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "min_duration_ms",
+            "in": "query",
+            "description": "Only include attempts with duration_ms >= this value (ms).",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Run timeline attempt bars",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunTimelineReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/reports/trends": {
       "get": {
         "tags": [
@@ -32306,6 +32389,144 @@
           },
           "status": {
             "type": "string"
+          }
+        }
+      },
+      "RunTimelineBar": {
+        "type": "object",
+        "description": "One attempt bar for the run report timeline (#322).",
+        "required": [
+          "case_id",
+          "case_key",
+          "case_title",
+          "result_id",
+          "attempt_index",
+          "status",
+          "message",
+          "is_retry"
+        ],
+        "properties": {
+          "attempt_index": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "case_key": {
+            "type": "string"
+          },
+          "case_title": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_retry": {
+            "type": "boolean",
+            "description": "True when this result has more than one attempt."
+          },
+          "message": {
+            "type": "string"
+          },
+          "result_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "thread": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "RunTimelineQuery": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Max attempt bars (default 500, clamp 1–2000)."
+          },
+          "min_duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Only include attempts with duration_ms >= this value (ms)."
+          }
+        }
+      },
+      "RunTimelineReport": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "run_id",
+          "limit",
+          "total_attempts",
+          "has_timings",
+          "bars"
+        ],
+        "properties": {
+          "bars": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunTimelineBar"
+            }
+          },
+          "has_timings": {
+            "type": "boolean",
+            "description": "True when at least one bar has a start timestamp."
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Soft cap applied (see `limit`)."
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "total_attempts": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },

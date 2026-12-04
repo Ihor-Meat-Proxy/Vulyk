@@ -17,7 +17,7 @@ use crate::models::{
     FailureCategoryRulesReport, FlakyQuery, FlakyReport, PassFailTrends, ProjectDashboard,
     PutFailureCategoryRules, RequirementCoverageDetail, RequirementCoverageReport,
     RunCaseResultExpand, RunCaseResultsPage, RunGroupsQuery, RunReportDetail, RunResultGroups,
-    RunResultsQuery, RunSummaryReport, TrendsQuery,
+    RunResultsQuery, RunSummaryReport, RunTimelineQuery, RunTimelineReport, TrendsQuery,
 };
 use crate::routes::AppState;
 use crate::services::cases::ensure_project;
@@ -49,6 +49,10 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/projects/{project_id}/reports/runs/{run_id}/groups",
             get(run_groups),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/reports/runs/{run_id}/timeline",
+            get(run_timeline),
         )
         .route("/api/v1/projects/{project_id}/reports/trends", get(trends))
         .route(
@@ -292,6 +296,44 @@ pub async fn run_groups(
     ensure_project(&state.pool, project_id).await?;
     Ok(Json(
         run_reports::run_result_groups(&state.pool, project_id, run_id, &q).await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/reports/runs/{run_id}/timeline",
+    tag = "reports",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("run_id" = Uuid, Path, description = "Run id"),
+        RunTimelineQuery,
+    ),
+    responses(
+        (status = 200, description = "Run timeline attempt bars", body = RunTimelineReport),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn run_timeline(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, run_id_param)): Path<(Uuid, String)>,
+    Query(q): Query<RunTimelineQuery>,
+) -> AppResult<Json<RunTimelineReport>> {
+    let run_id = resolve_run_id(&state.pool, Some(project_id), &run_id_param).await?;
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ViewReports,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    Ok(Json(
+        run_reports::run_timeline(&state.pool, project_id, run_id, &q).await?,
     ))
 }
 

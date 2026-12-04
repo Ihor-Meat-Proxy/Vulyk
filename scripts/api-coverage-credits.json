@@ -336,6 +336,9 @@
     "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/groups|status:200": [
       "backend/tests/run_report_drilldown.rs"
     ],
+    "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/timeline|status:200": [
+      "backend/tests/run_timeline.rs"
+    ],
     "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/results|status:200": [
       "backend/tests/run_report_drilldown.rs"
     ],
