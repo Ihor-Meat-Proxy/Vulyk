@@ -13,25 +13,22 @@ const PASSKEY_NAME = 'E2E Passkey'
 async function enableVirtualAuthenticator(page: Page): Promise<void> {
   const client = await page.context().newCDPSession(page)
   await client.send('WebAuthn.enable')
-  // Chrome allows one internal authenticator per environment.
-  const existing = (await client.send('WebAuthn.getAuthenticators')) as {
-    authenticators?: { authenticatorId: string }[]
-  }
-  for (const a of existing.authenticators ?? []) {
-    await client.send('WebAuthn.removeVirtualAuthenticator', {
-      authenticatorId: a.authenticatorId,
+  try {
+    await client.send('WebAuthn.addVirtualAuthenticator', {
+      options: {
+        protocol: 'ctap2',
+        transport: 'internal',
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
     })
+  } catch (err) {
+    // Retries may already have one internal authenticator on the context.
+    const msg = err instanceof Error ? err.message : String(err)
+    if (!/one internal authenticator/i.test(msg)) throw err
   }
-  await client.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
-    },
-  })
 }
 
 test.describe.configure({ mode: 'serial' })
