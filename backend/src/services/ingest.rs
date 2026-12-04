@@ -8,6 +8,7 @@
 //! `fail_unmatched`. Request `dry_run` previews auto-creates without persisting them.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use chrono::Utc;
 use serde_json::Value;
@@ -19,10 +20,13 @@ use crate::models::{
     normalize_result_status, AutoCreatedCaseSummary, BulkResultItem, BulkResultsResponse,
     CiUnmatchedPolicy, PASSED,
 };
-use crate::services::case_keys::{allocate_case_key, normalize_case_key};
+use crate::services::case_keys::{allocate_case_keys, normalize_case_key};
 use crate::services::cases::filter_case_ids_in_project;
 
 const SYNC_BATCH: usize = 500;
+
+/// How many DB transactions auto-create opened (test instrumentation for #424).
+pub static AUTO_CREATE_TX_OPENS: AtomicU64 = AtomicU64::new(0);
 
 /// Threshold above which ingest prefers the job queue.
 pub const ASYNC_THRESHOLD: usize = 200;
@@ -75,58 +79,102 @@ fn draft_title_for(row: &BulkResultItem) -> String {
         .to_string()
 }
 
-/// Create a draft case for an unmatched ingest row. Returns `(case_id, allocated_key, summary)`.
-async fn create_draft_case_for_result(
+/// Create draft cases for unmatched ingest rows in **one** transaction (#424).
+/// `items` is `(matched_by label, source row)` with unique labels.
+async fn create_draft_cases_batch(
     pool: &PgPool,
     project_id: Uuid,
-    row: &BulkResultItem,
-    matched_by: &str,
-) -> AppResult<(Uuid, String, AutoCreatedCaseSummary)> {
-    let title = draft_title_for(row);
-    let automation_id = row
-        .automation_id
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| s.to_ascii_uppercase());
-    // Preserve the attempted case key as external_key when it differs from automation_id.
-    let external_key = row
-        .case_key
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| s.to_ascii_uppercase())
-        .filter(|k| Some(k.as_str()) != automation_id.as_deref());
+    items: &[(String, BulkResultItem)],
+) -> AppResult<Vec<(Uuid, String, AutoCreatedCaseSummary)>> {
+    if items.is_empty() {
+        return Ok(Vec::new());
+    }
 
     let mut tx = pool.begin().await?;
-    let (key, _) = allocate_case_key(&mut tx, project_id).await?;
-    let case_id: Uuid = sqlx::query_scalar(
-        r#"INSERT INTO test_cases
-             (project_id, suite_id, key, title, description, precondition, priority, status,
-              external_key, automation_id, sort_order)
-           VALUES ($1, NULL, $2, $3, '', '', 'medium', 'draft', $4, $5, 0)
-           RETURNING id"#,
-    )
-    .bind(project_id)
-    .bind(&key)
-    .bind(&title)
-    .bind(external_key.as_deref())
-    .bind(automation_id.as_deref())
-    .fetch_one(&mut *tx)
-    .await?;
+    AUTO_CREATE_TX_OPENS.fetch_add(1, Ordering::Relaxed);
+
+    let count = i32::try_from(items.len()).map_err(|_| {
+        AppError::BadRequest("auto-create batch too large for case key allocation".into())
+    })?;
+    let keys = allocate_case_keys(&mut tx, project_id, count).await?;
+    if keys.len() != items.len() {
+        return Err(AppError::Internal(format!(
+            "allocate_case_keys returned {} keys for {} drafts",
+            keys.len(),
+            items.len()
+        )));
+    }
+
+    let mut qb: QueryBuilder<Postgres> = QueryBuilder::new(
+        "INSERT INTO test_cases \
+         (project_id, suite_id, key, title, description, precondition, priority, status, \
+          external_key, automation_id, sort_order) ",
+    );
+    qb.push_values(
+        items.iter().zip(keys.iter()),
+        |mut b, ((_, row), (key, _))| {
+            let title = draft_title_for(row);
+            let automation_id = row
+                .automation_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(|s| s.to_ascii_uppercase());
+            // Preserve the attempted case key as external_key when it differs from automation_id.
+            let external_key = row
+                .case_key
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(|s| s.to_ascii_uppercase())
+                .filter(|k| Some(k.as_str()) != automation_id.as_deref());
+            b.push_bind(project_id)
+                .push_bind(Option::<Uuid>::None)
+                .push_bind(key.clone())
+                .push_bind(title)
+                .push_bind("")
+                .push_bind("")
+                .push_bind("medium")
+                .push_bind("draft")
+                .push_bind(external_key)
+                .push_bind(automation_id)
+                .push_bind(0_i32);
+        },
+    );
+    qb.push(" RETURNING id, key");
+
+    let inserted: Vec<(Uuid, String)> = qb.build_query_as().fetch_all(&mut *tx).await?;
+    if inserted.len() != items.len() {
+        return Err(AppError::Internal(format!(
+            "draft batch insert returned {} rows for {} drafts",
+            inserted.len(),
+            items.len()
+        )));
+    }
     tx.commit().await?;
 
-    Ok((
-        case_id,
-        key.clone(),
-        AutoCreatedCaseSummary {
-            case_id: Some(case_id),
-            key: Some(key),
-            title,
-            automation_id,
-            matched_by: matched_by.to_string(),
-        },
-    ))
+    // Match summaries to insert order (PostgreSQL RETURNS rows in insert order).
+    let mut out = Vec::with_capacity(items.len());
+    for ((matched_by, row), (case_id, key)) in items.iter().zip(inserted) {
+        let automation_id = row
+            .automation_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_ascii_uppercase());
+        out.push((
+            case_id,
+            key.clone(),
+            AutoCreatedCaseSummary {
+                case_id: Some(case_id),
+                key: Some(key),
+                title: draft_title_for(row),
+                automation_id,
+                matched_by: matched_by.clone(),
+            },
+        ));
+    }
+    Ok(out)
 }
 
 pub async fn persist_results(
@@ -210,6 +258,61 @@ pub async fn persist_results(
                 .await?
                 .into_iter()
                 .collect();
+
+        // Pre-scan unique unmatched labels that need a draft, then create them in
+        // one transaction so large auto-create batches stay inside the job lock
+        // window (#424).
+        if !dry_run {
+            let mut drafts_needed: Vec<(String, BulkResultItem)> = Vec::new();
+            let mut draft_labels: HashSet<String> = HashSet::new();
+            for row in &prepared {
+                if row.case_id.is_some() {
+                    continue;
+                }
+                if row.case_key.is_none() && row.automation_id.is_none() {
+                    continue;
+                }
+                let matched = row
+                    .case_key
+                    .as_ref()
+                    .and_then(|k| by_key.get(k))
+                    .or_else(|| row.automation_id.as_ref().and_then(|a| by_key.get(a)));
+                if matched.is_some() {
+                    continue;
+                }
+                if !should_auto_create(policy, &row.status) {
+                    continue;
+                }
+                let label = row
+                    .case_key
+                    .clone()
+                    .or_else(|| row.automation_id.clone())
+                    .unwrap_or_else(|| "unknown".into());
+                if created_by_label.contains_key(&label) {
+                    continue;
+                }
+                if draft_labels.insert(label.clone()) {
+                    drafts_needed.push((label, row.clone()));
+                }
+            }
+            if !drafts_needed.is_empty() {
+                let created = create_draft_cases_batch(pool, project_id, &drafts_needed).await?;
+                for ((label, row), (case_id, _key, summary)) in
+                    drafts_needed.iter().zip(created)
+                {
+                    created_by_label.insert(label.clone(), case_id);
+                    by_key.insert(label.clone(), case_id);
+                    if let Some(ref aid) = row.automation_id {
+                        by_key.entry(aid.clone()).or_insert(case_id);
+                    }
+                    if let Some(ref ck) = row.case_key {
+                        by_key.entry(ck.clone()).or_insert(case_id);
+                    }
+                    auto_created_cases.push(summary);
+                }
+            }
+        }
+
         let mut resolved = Vec::with_capacity(prepared.len());
         for mut row in prepared {
             if let Some(cid) = row.case_id {
@@ -250,20 +353,10 @@ pub async fn persist_results(
                                 // Preview only — do not persist create or attach result.
                                 continue;
                             } else {
-                                let (case_id, _key, summary) =
-                                    create_draft_case_for_result(pool, project_id, &row, &label)
-                                        .await?;
-                                created_by_label.insert(label.clone(), case_id);
-                                // Index under all lookup tokens so later rows in the chunk hit.
-                                by_key.insert(label.clone(), case_id);
-                                if let Some(ref aid) = row.automation_id {
-                                    by_key.entry(aid.clone()).or_insert(case_id);
-                                }
-                                if let Some(ref ck) = row.case_key {
-                                    by_key.entry(ck.clone()).or_insert(case_id);
-                                }
-                                auto_created_cases.push(summary);
-                                row.case_id = Some(case_id);
+                                // Pre-scan should have created every draft already.
+                                return Err(AppError::Internal(format!(
+                                    "auto-create pre-scan missed label {label}"
+                                )));
                             }
                         } else {
                             unmatched_case_keys.push(label);

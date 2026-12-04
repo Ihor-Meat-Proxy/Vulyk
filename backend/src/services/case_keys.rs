@@ -101,25 +101,43 @@ pub fn derive_prefix_from_name(name: &str) -> String {
     }
 }
 
-/// Allocate next case key for a project inside an open transaction.
+/// Allocate the next case key for a project inside an open transaction.
 /// Uses `UPDATE … RETURNING` so concurrent creates never collide.
 pub async fn allocate_case_key(
     tx: &mut Transaction<'_, Postgres>,
     project_id: Uuid,
 ) -> AppResult<(String, i32)> {
+    let mut keys = allocate_case_keys(tx, project_id, 1).await?;
+    keys.pop()
+        .ok_or_else(|| AppError::Internal("allocate_case_key returned empty".into()))
+}
+
+/// Allocate `count` consecutive case keys in one counter bump (same TX safety).
+/// Returns keys in ascending number order: `(prefix-(end-count+1)) … (prefix-end)`.
+pub async fn allocate_case_keys(
+    tx: &mut Transaction<'_, Postgres>,
+    project_id: Uuid,
+    count: i32,
+) -> AppResult<Vec<(String, i32)>> {
+    if count <= 0 {
+        return Ok(Vec::new());
+    }
     let row: Option<(String, i32)> = sqlx::query_as(
         r#"UPDATE projects
-           SET next_case_number = next_case_number + 1, updated_at = NOW()
+           SET next_case_number = next_case_number + $2, updated_at = NOW()
            WHERE id = $1
            RETURNING case_key_prefix, next_case_number"#,
     )
     .bind(project_id)
+    .bind(count)
     .fetch_optional(&mut **tx)
     .await?;
 
-    let (prefix, number) = row.ok_or_else(|| AppError::NotFound("project".into()))?;
-    let key = format!("{prefix}-{number}");
-    Ok((key, number))
+    let (prefix, end_number) = row.ok_or_else(|| AppError::NotFound("project".into()))?;
+    let start = end_number - count + 1;
+    Ok((start..=end_number)
+        .map(|number| (format!("{prefix}-{number}"), number))
+        .collect())
 }
 
 /// Insert a tombstone for a deleted case key so it can never be reissued.
