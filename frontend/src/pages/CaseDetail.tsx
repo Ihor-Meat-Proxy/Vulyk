@@ -14,6 +14,7 @@ import {
   type CaseDatasetBinding,
   type CaseExecutionHistoryPage,
   type CaseResultsPage,
+  type FlakyCase,
   type CaseVersionSummary,
   type CustomField,
   type DatasetSummary,
@@ -186,6 +187,9 @@ export function CaseDetail({
   const [fieldValues, setFieldValues] = useState<Record<string, unknown>>({})
   const [tab, setTab] = useState<Tab>('details')
   const [resultsPage, setResultsPage] = useState<CaseResultsPage | null>(null)
+  const [flakyInfo, setFlakyInfo] = useState<
+    FlakyCase | null | 'loading' | 'missing'
+  >(null)
   const [resultsLoading, setResultsLoading] = useState(false)
   const [filterStatus, setFilterStatus] = useState('')
   const [filterRunId, setFilterRunId] = useState('')
@@ -802,6 +806,19 @@ export function CaseDetail({
   const onTabDataLoad = useEffectEvent((nextTab: Tab) => {
     if (nextTab === 'history' && detail?.case.id) {
       void loadResults(0)
+      void (async () => {
+        const pid = detail?.case.project_id ?? projectId
+        const id = detail?.case.id
+        if (!pid || !id) return
+        setFlakyInfo('loading')
+        try {
+          const report = await api.getFlaky(pid, 20, 100)
+          const hit = report.cases.find((c) => c.case_id === id) ?? null
+          setFlakyInfo(hit ?? 'missing')
+        } catch {
+          setFlakyInfo('missing')
+        }
+      })()
     }
     if (nextTab === 'executions' && detail?.case.id) {
       void loadExecutions(0)
@@ -2028,6 +2045,51 @@ export function CaseDetail({
           aria-label={t('a11y.resultHistory')}
           {...testIdProps(TestIds.caseDetailHistory)}
         >
+          <div
+            className="panel case-flaky-panel"
+            {...testIdProps(TestIds.caseDetailFlaky)}
+          >
+            <h3>{t('cases.flakyPanel')}</h3>
+            {flakyInfo === 'loading' && (
+              <p className="muted">{t('common.loading')}</p>
+            )}
+            {flakyInfo === 'missing' && (
+              <p className="muted">{t('cases.flakyNotListed')}</p>
+            )}
+            {flakyInfo &&
+              flakyInfo !== 'loading' &&
+              flakyInfo !== 'missing' && (
+                <>
+                  <p {...testIdProps(TestIds.caseDetailFlakyScore)}>
+                    {t('cases.flakyScore', {
+                      score: flakyInfo.flake_score.toFixed(2),
+                      stability: (
+                        1 - (flakyInfo.instability_score ?? 0)
+                      ).toFixed(2),
+                    })}
+                    {' · '}
+                    {flakyInfo.passes}P / {flakyInfo.failures}F ·{' '}
+                    {flakyInfo.runs_seen} runs
+                  </p>
+                  <div
+                    className="history-strip"
+                    {...testIdProps(TestIds.caseDetailFlakyHistoryStrip)}
+                  >
+                    {(flakyInfo.history?.length
+                      ? flakyInfo.history
+                      : flakyInfo.last_statuses.map((s) => ({ status: s }))
+                    )
+                      .slice(0, 10)
+                      .map((h, i) => (
+                        <StatusBadge
+                          key={`${h.status}-${i}`}
+                          status={h.status}
+                        />
+                      ))}
+                  </div>
+                </>
+              )}
+          </div>
           {summary && (
             <div className="meta-row results-summary">
               <span>

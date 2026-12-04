@@ -2154,21 +2154,49 @@ export type RequirementCoverageReport = {
   rows: RequirementCoverageRow[]
 }
 
+export type FlakyHistoryEntry = {
+  run_id: string
+  result_id: string
+  status: string
+  message: string
+  executed_at: string
+  duration_ms: number | null
+  retries_count: number
+  retries_status_change: boolean
+  flaky_marker: boolean
+  transition: string | null
+}
+
 export type FlakyCase = {
   case_id: string
   case_key: string
   title: string
+  identity_key?: string
   runs_seen: number
   passes: number
   failures: number
+  broken?: number
+  retries?: number
   flake_score: number
+  instability_score?: number
   last_statuses: string[]
+  history?: FlakyHistoryEntry[]
+  first_flaky_at?: string | null
+  last_flaky_at?: string | null
+  reasons?: string[]
+  lifetime_passed?: number
+  lifetime_failed?: number
+  lifetime_broken?: number
+  lifetime_skipped?: number
+  lifetime_unknown?: number
+  lifetime_total?: number
 }
 
 export type FlakyReport = {
   project_id: string
   lookback_runs: number
   cases: FlakyCase[]
+  flake_rate?: number
 }
 
 export type ProjectDashboard = {
