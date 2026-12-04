@@ -624,6 +624,11 @@ export const TestIds = {
   // —— Import ——
   importPage: 'import-page',
   importFileInput: 'import-file-input',
+  importDropZone: 'import-drop-zone',
+  importChooseButton: 'import-choose-button',
+  importUploadInput: 'import-upload-input',
+  importFileName: 'import-file-name',
+  importClearFileButton: 'import-clear-file-button',
   importSubmitButton: 'import-submit-button',
   importFormatSelect: 'import-format-select',
   importImporterSelect: 'import-importer-select',
