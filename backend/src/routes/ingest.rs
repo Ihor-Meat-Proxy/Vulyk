@@ -1,5 +1,5 @@
 use axum::{
-    extract::{Path, State},
+    extract::{DefaultBodyLimit, Path, State},
     routing::post,
     Json, Router,
 };
@@ -8,15 +8,20 @@ use serde_json::json;
 use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
 use crate::ingest::parse_payload_with_project;
+use crate::limits::{enforce_upload_size, MAX_UPLOAD_BYTES};
 use crate::models::{BulkResultsRequest, BulkResultsResponse, IngestRequest, IngestResponse};
 use crate::routes::AppState;
 use crate::services::display_ids::resolve_run_id;
-use crate::services::{ingest as ingest_svc, jobs as jobs_svc};
+use crate::services::{ingest as ingest_svc, job_blobs, jobs as jobs_svc};
 
 pub fn router() -> Router<AppState> {
+    // Align HTTP body limit with MAX_UPLOAD_BYTES / Cucumber parser (#427).
     Router::new()
         .route("/api/v1/runs/{id}/results:bulk", post(bulk_results))
         .route("/api/v1/runs/{id}/ingest", post(ingest))
+        .layer(DefaultBodyLimit::max(
+            MAX_UPLOAD_BYTES.saturating_add(1024 * 1024),
+        ))
 }
 
 #[utoipa::path(
@@ -55,24 +60,24 @@ pub async fn bulk_results(
     .await?;
 
     if body.results.len() >= ingest_svc::ASYNC_THRESHOLD {
-        let job = jobs_svc::enqueue(
+        let content = serde_json::to_string(&json!({
+            "format": "vulyk/results@v1",
+            "results": body.results,
+        }))
+        .unwrap_or_default();
+        enforce_upload_size(content.len())?;
+        let payload = job_blobs::ingest_job_payload(
             &state.pool,
-            "ingest",
-            json!({
-                "run_id": id,
-                "project_id": project_id,
-                "format": "vulyk_json",
-                "content": serde_json::to_string(&json!({
-                    "format": "vulyk/results@v1",
-                    "results": body.results,
-                })).unwrap_or_default(),
-                "source": "bulk",
-                "upsert": body.upsert,
-                "dry_run": body.dry_run,
-            }),
-            5,
+            id,
+            project_id,
+            "vulyk_json",
+            content,
+            "bulk",
+            body.upsert,
+            body.dry_run,
         )
         .await?;
+        let job = jobs_svc::enqueue(&state.pool, "ingest", payload, 5).await?;
         return Ok(Json(BulkResultsResponse {
             inserted: 0,
             updated: 0,
@@ -135,6 +140,7 @@ pub async fn ingest(
     if body.content.trim().is_empty() {
         return Err(AppError::BadRequest("content is required".into()));
     }
+    enforce_upload_size(body.content.len())?;
 
     // Validate parse early even for async path so clients get fast feedback.
     let project_key = ingest_svc::project_key(&state.pool, project_id).await?;
@@ -154,21 +160,18 @@ pub async fn ingest(
         } else {
             "ingest_json"
         };
-        let job = jobs_svc::enqueue(
+        let payload = job_blobs::ingest_job_payload(
             &state.pool,
-            kind,
-            json!({
-                "run_id": id,
-                "project_id": project_id,
-                "format": format,
-                "content": body.content,
-                "source": source,
-                "upsert": true,
-                "dry_run": body.dry_run,
-            }),
-            5,
+            id,
+            project_id,
+            &format,
+            body.content,
+            &source,
+            true,
+            body.dry_run,
         )
         .await?;
+        let job = jobs_svc::enqueue(&state.pool, kind, payload, 5).await?;
         return Ok(Json(IngestResponse {
             inserted: 0,
             updated: 0,

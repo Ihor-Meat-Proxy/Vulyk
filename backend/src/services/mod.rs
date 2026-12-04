@@ -23,6 +23,7 @@ pub mod display_ids;
 pub mod egress;
 pub mod external_links;
 pub mod ingest;
+pub mod job_blobs;
 pub mod jobs;
 pub mod llm_context;
 pub mod milestones;

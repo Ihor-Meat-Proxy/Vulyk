@@ -1,7 +1,7 @@
 //! Campaigns / iterations / automated suites HTTP surface.
 
 use axum::{
-    extract::{Path, Query, State},
+    extract::{DefaultBodyLimit, Path, Query, State},
     routing::{get, post},
     Json, Router,
 };
@@ -12,6 +12,7 @@ use uuid::Uuid;
 use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
 use crate::ingest::parse_payload_with_project;
+use crate::limits::{enforce_upload_size, MAX_UPLOAD_BYTES};
 use crate::models::{
     clamp_campaign_limit, AutomatedSuite, AutomatedSuitesQuery, Campaign, CaseExecutionHistoryPage,
     CreateCampaign, CreateIteration, ExecutionsTreeNode, IngestRequest, IngestResponse, Iteration,
@@ -22,9 +23,19 @@ use crate::routes::AppState;
 use crate::services::campaigns as camp;
 use crate::services::cases::ensure_project;
 use crate::services::display_ids::{resolve_campaign_id, resolve_iteration_id, resolve_run_id};
-use crate::services::{ingest as ingest_svc, jobs as jobs_svc};
+use crate::services::{ingest as ingest_svc, job_blobs, jobs as jobs_svc};
 
 pub fn router() -> Router<AppState> {
+    // Pipeline ingest shares MAX_UPLOAD_BYTES with run ingest / Cucumber (#427).
+    let pipeline = Router::new()
+        .route(
+            "/api/v1/projects/{project_id}/ingest",
+            post(pipeline_ingest),
+        )
+        .layer(DefaultBodyLimit::max(
+            MAX_UPLOAD_BYTES.saturating_add(1024 * 1024),
+        ));
+
     Router::new()
         .route(
             "/api/v1/projects/{project_id}/executions/tree",
@@ -78,10 +89,7 @@ pub fn router() -> Router<AppState> {
             "/api/v1/projects/{project_id}/cases/{case_id}/executions",
             get(case_executions),
         )
-        .route(
-            "/api/v1/projects/{project_id}/ingest",
-            post(pipeline_ingest),
-        )
+        .merge(pipeline)
 }
 
 #[utoipa::path(
@@ -932,6 +940,7 @@ pub async fn pipeline_ingest(
             "format and content are required".into(),
         ));
     }
+    enforce_upload_size(body.content.len())?;
     let project_key = ingest_svc::project_key(&state.pool, project_id).await?;
     let parsed = parse_payload_with_project(&format, &body.content, Some(&project_key))
         .map_err(AppError::BadRequest)?;
@@ -985,22 +994,19 @@ pub async fn pipeline_ingest(
     .await?;
 
     if body.async_mode || parsed.results.len() >= ingest_svc::ASYNC_THRESHOLD {
-        let job = jobs_svc::enqueue(
+        let mut payload = job_blobs::ingest_job_payload(
             &state.pool,
-            "ingest",
-            json!({
-                "run_id": run.id,
-                "project_id": project_id,
-                "iteration_id": iteration.id,
-                "format": format,
-                "content": body.content,
-                "source": body.source,
-                "upsert": false,
-                "dry_run": body.dry_run,
-            }),
-            5,
+            run.id,
+            project_id,
+            &format,
+            body.content,
+            &body.source,
+            false,
+            body.dry_run,
         )
         .await?;
+        payload["iteration_id"] = json!(iteration.id);
+        let job = jobs_svc::enqueue(&state.pool, "ingest", payload, 5).await?;
         // Sync now so a new empty iteration is Undefined (not stuck Running).
         let _ = camp::sync_iteration_item_statuses(&state.pool, iteration.id).await;
         return Ok(Json(PipelineIngestResponse {
