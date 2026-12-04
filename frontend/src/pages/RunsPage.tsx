@@ -4,6 +4,7 @@ import {
   api,
   isAbortError,
   type ConfigurationGroupDetail,
+  type ConfigurationGroupSummary,
   type Milestone,
   type Suite,
   type TestPlan,
@@ -27,10 +28,47 @@ import { formatTimestamp } from '../timezone'
 /** Page size for runs list + load-more (review #46). */
 export const RUNS_PAGE_SIZE = 50
 
+/**
+ * Eager `getConfigurationGroup` calls during Runs page bootstrap (#433).
+ * Details load only when the matrix picker is opened.
+ */
+export const RUNS_BOOTSTRAP_CONFIG_DETAIL_FETCHES = 0 as const
+
 /** Live / in-progress runs that admins may abandon from the list. */
 export function isAbandonableRunStatus(status: string): boolean {
   const v = status.toLowerCase()
   return v === 'in_progress' || v === 'running'
+}
+
+type RunsBootstrapApis = {
+  listRuns: typeof api.listRuns
+  listPlans: typeof api.listPlans
+  listConfigurationGroups: typeof api.listConfigurationGroups
+  listMilestones: typeof api.listMilestones
+  getConfigurationGroup?: typeof api.getConfigurationGroup
+}
+
+/** Initial Runs page fetches — summaries only for configuration groups (#433). */
+export async function fetchRunsPageBootstrap(
+  projectId: string,
+  signal: AbortSignal | undefined,
+  apis: RunsBootstrapApis = api,
+) {
+  const [runPage, plans, configSummaries, milestones] = await Promise.all([
+    apis.listRuns(projectId, RUNS_PAGE_SIZE, 0, { signal }),
+    apis.listPlans(projectId),
+    apis.listConfigurationGroups(projectId),
+    apis.listMilestones(projectId),
+  ])
+  return { runPage, plans, configSummaries, milestones }
+}
+
+export async function fetchConfigurationGroupDetails(
+  projectId: string,
+  summaries: ConfigurationGroupSummary[],
+  getDetail: typeof api.getConfigurationGroup = api.getConfigurationGroup,
+): Promise<ConfigurationGroupDetail[]> {
+  return Promise.all(summaries.map((g) => getDetail(projectId, g.id)))
 }
 
 type Props = {
@@ -73,13 +111,21 @@ export function RunsPage({ projectId, suites }: Props) {
   const [uploading, setUploading] = useState(false)
   const [uploadMessage, setUploadMessage] = useState<string | null>(null)
   const [abandoningId, setAbandoningId] = useState<string | null>(null)
+  const [configSummaries, setConfigSummaries] = useState<
+    ConfigurationGroupSummary[]
+  >([])
   const [configGroups, setConfigGroups] = useState<ConfigurationGroupDetail[]>(
     [],
   )
+  const [configMatrixOpen, setConfigMatrixOpen] = useState(false)
+  const [configDetailsLoading, setConfigDetailsLoading] = useState(false)
   const [selectedConfigIds, setSelectedConfigIds] = useState<string[]>([])
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [milestoneId, setMilestoneId] = useState('')
   const [planMilestoneId, setPlanMilestoneId] = useState('')
+  const hasConfigurableGroups = configSummaries.some(
+    (g) => g.configuration_count > 0,
+  )
 
   const abandonRun = async (runId: string) => {
     if (!projectId) return
@@ -117,7 +163,9 @@ export function RunsPage({ projectId, suites }: Props) {
       setRuns([])
       setRunsTotal(0)
       setPlans([])
+      setConfigSummaries([])
       setConfigGroups([])
+      setConfigMatrixOpen(false)
       setSelectedConfigIds([])
       setMilestones([])
       setMilestoneId('')
@@ -126,22 +174,15 @@ export function RunsPage({ projectId, suites }: Props) {
     }
     const ac = new AbortController()
     setLoading(true)
-    Promise.all([
-      api.listRuns(projectId, RUNS_PAGE_SIZE, 0, { signal: ac.signal }),
-      api.listPlans(projectId),
-      api.listConfigurationGroups(projectId).then(async (summaries) => {
-        const details = await Promise.all(
-          summaries.map((g) => api.getConfigurationGroup(projectId, g.id)),
-        )
-        return details
-      }),
-      api.listMilestones(projectId),
-    ])
-      .then(([runPage, planList, groups, milestoneList]) => {
+    // #433: do not GET each group detail up front — summaries only.
+    void fetchRunsPageBootstrap(projectId, ac.signal)
+      .then(({ runPage, plans: planList, configSummaries: summaries, milestones: milestoneList }) => {
         if (ac.signal.aborted) return
         applyRunsPage(runPage, false)
         setPlans(planList)
-        setConfigGroups(groups)
+        setConfigSummaries(summaries)
+        setConfigGroups([])
+        setConfigMatrixOpen(false)
         setSelectedConfigIds([])
         setMilestones(milestoneList)
         setError(null)
@@ -157,6 +198,26 @@ export function RunsPage({ projectId, suites }: Props) {
       ac.abort()
     }
   }, [projectId])
+
+  const openConfigMatrix = async () => {
+    if (!projectId) return
+    setConfigMatrixOpen(true)
+    if (configGroups.length > 0 || configDetailsLoading) return
+    setConfigDetailsLoading(true)
+    try {
+      const details = await fetchConfigurationGroupDetails(
+        projectId,
+        configSummaries,
+      )
+      setConfigGroups(details)
+      setError(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+      setConfigMatrixOpen(false)
+    } finally {
+      setConfigDetailsLoading(false)
+    }
+  }
 
   const matrixCombos = useMemo(
     () =>
@@ -370,74 +431,91 @@ export function RunsPage({ projectId, suites }: Props) {
               {creating ? t('runs.creating') : t('runs.create')}
             </button>
           </div>
-          {configGroups.some((g) => g.configurations.length > 0) && (
-            <div
-              style={{ marginTop: '0.85rem' }}
-              {...testIdProps(TestIds.runsConfigPicker)}
-            >
-              <div className="muted" style={{ marginBottom: '0.35rem' }}>
-                {t('runs.configurationsHelp')}
-              </div>
-              <div style={{ display: 'grid', gap: '0.65rem' }}>
-                {configGroups.map((group, groupIndex) =>
-                  group.configurations.length === 0 ? null : (
-                    <fieldset
-                      key={group.id}
-                      style={{
-                        margin: 0,
-                        border: '1px solid var(--border, #ddd)',
-                        borderRadius: '6px',
-                        padding: '0.5rem 0.75rem',
-                      }}
-                      {...listItemProps(TestIds.runsConfigGroup, {
-                        entityId: group.id,
-                        index: groupIndex,
-                      })}
-                    >
-                      <legend style={{ padding: '0 0.25rem' }}>
-                        {group.name}
-                      </legend>
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: '0.5rem 1rem',
-                        }}
-                      >
-                        {group.configurations.map((cfg, cfgIndex) => (
-                          <label
-                            key={cfg.id}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '0.35rem',
-                            }}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={selectedConfigIds.includes(cfg.id)}
-                              onChange={() => toggleConfigId(cfg.id)}
-                              {...listItemProps(TestIds.runsConfigOption, {
-                                entityId: cfg.id,
-                                index: cfgIndex,
-                              })}
-                            />
-                            <span>{cfg.name}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                  ),
-                )}
-              </div>
-              {matrixCombos > 0 && (
-                <p
-                  className="muted"
-                  style={{ margin: '0.5rem 0 0' }}
-                  {...testIdProps(TestIds.runsConfigMatrixPreview)}
+          {hasConfigurableGroups && (
+            <div style={{ marginTop: '0.85rem' }}>
+              {!configMatrixOpen ? (
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={configDetailsLoading}
+                  onClick={() => void openConfigMatrix()}
+                  {...testIdProps(TestIds.runsConfigMatrixToggle)}
                 >
-                  {t('runs.matrixPreview', { count: matrixCombos })}
-                </p>
+                  {configDetailsLoading
+                    ? t('runs.configurationsLoading')
+                    : t('runs.configurationsShow')}
+                </button>
+              ) : (
+                <div {...testIdProps(TestIds.runsConfigPicker)}>
+                  <div className="muted" style={{ marginBottom: '0.35rem' }}>
+                    {t('runs.configurationsHelp')}
+                  </div>
+                  {configDetailsLoading && configGroups.length === 0 ? (
+                    <p className="muted">{t('runs.configurationsLoading')}</p>
+                  ) : (
+                    <div style={{ display: 'grid', gap: '0.65rem' }}>
+                      {configGroups.map((group, groupIndex) =>
+                        group.configurations.length === 0 ? null : (
+                          <fieldset
+                            key={group.id}
+                            style={{
+                              margin: 0,
+                              border: '1px solid var(--border, #ddd)',
+                              borderRadius: '6px',
+                              padding: '0.5rem 0.75rem',
+                            }}
+                            {...listItemProps(TestIds.runsConfigGroup, {
+                              entityId: group.id,
+                              index: groupIndex,
+                            })}
+                          >
+                            <legend style={{ padding: '0 0.25rem' }}>
+                              {group.name}
+                            </legend>
+                            <div
+                              style={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                gap: '0.5rem 1rem',
+                              }}
+                            >
+                              {group.configurations.map((cfg, cfgIndex) => (
+                                <label
+                                  key={cfg.id}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.35rem',
+                                  }}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedConfigIds.includes(cfg.id)}
+                                    onChange={() => toggleConfigId(cfg.id)}
+                                    {...listItemProps(TestIds.runsConfigOption, {
+                                      entityId: cfg.id,
+                                      index: cfgIndex,
+                                    })}
+                                  />
+                                  <span>{cfg.name}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </fieldset>
+                        ),
+                      )}
+                    </div>
+                  )}
+                  {matrixCombos > 0 && (
+                    <p
+                      className="muted"
+                      style={{ margin: '0.5rem 0 0' }}
+                      {...testIdProps(TestIds.runsConfigMatrixPreview)}
+                    >
+                      {t('runs.matrixPreview', { count: matrixCombos })}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           )}

@@ -504,6 +504,10 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-detail-results-prev-button` | `caseDetailResultsPrevButton` |
 | `case-detail-results-run-filter` | `caseDetailResultsRunFilter` |
 | `case-detail-results-status-filter` | `caseDetailResultsStatusFilter` |
+| `case-detail-save-as-shared-accept` | `caseDetailSaveAsSharedAccept` |
+| `case-detail-save-as-shared-dismiss` | `caseDetailSaveAsSharedDismiss` |
+| `case-detail-save-as-shared-dont-show-again` | `caseDetailSaveAsSharedDontShowAgain` |
+| `case-detail-save-as-shared-prompt` | `caseDetailSaveAsSharedPrompt` |
 | `case-detail-save-button` | `caseDetailSaveButton` |
 | `case-detail-shared-step-block` | `caseDetailSharedStepBlock` |
 | `case-detail-shared-step-picker-cancel` | `caseDetailSharedStepPickerCancel` |
@@ -518,10 +522,6 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-detail-step-data` | `caseDetailStepData` |
 | `case-detail-step-expected` | `caseDetailStepExpected` |
 | `case-detail-step-hint` | `caseDetailStepHint` |
-| `case-detail-save-as-shared-prompt` | `caseDetailSaveAsSharedPrompt` |
-| `case-detail-save-as-shared-accept` | `caseDetailSaveAsSharedAccept` |
-| `case-detail-save-as-shared-dismiss` | `caseDetailSaveAsSharedDismiss` |
-| `case-detail-save-as-shared-dont-show-again` | `caseDetailSaveAsSharedDontShowAgain` |
 | `case-detail-step-remove` | `caseDetailStepRemove` |
 | `case-detail-steps` | `caseDetailSteps` |
 | `case-detail-sticky-bar` | `caseDetailStickyBar` |
@@ -876,8 +876,12 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `header-language-menu-panel` | `headerLanguageMenuPanel` |
 | `header-menu-toggle` | `headerMenuToggle` |
 | `header-project-select` | `headerProjectSelect` |
+| `import-choose-button` | `importChooseButton` |
+| `import-clear-file-button` | `importClearFileButton` |
+| `import-drop-zone` | `importDropZone` |
 | `import-error` | `importError` |
 | `import-file-input` | `importFileInput` |
+| `import-file-name` | `importFileName` |
 | `import-format-select` | `importFormatSelect` |
 | `import-importer-select` | `importImporterSelect` |
 | `import-mapping-input` | `importMappingInput` |
@@ -885,6 +889,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `import-preview-button` | `importPreviewButton` |
 | `import-submit-button` | `importSubmitButton` |
 | `import-success` | `importSuccess` |
+| `import-upload-input` | `importUploadInput` |
 | `iteration-cadence-input` | `iterationCadenceInput` |
 | `iteration-dashboard` | `iterationDashboard` |
 | `iteration-dialog-cadence-input` | `iterationDialogCadenceInput` |
@@ -909,6 +914,8 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `login-error` | `loginError` |
 | `login-invite-token-input` | `loginInviteTokenInput` |
 | `login-panel` | `loginPanel` |
+| `login-passkey-button` | `loginPasskeyButton` |
+| `login-passkey-error` | `loginPasskeyError` |
 | `login-password-input` | `loginPasswordInput` |
 | `login-register-toggle` | `loginRegisterToggle` |
 | `login-session-expired-notice` | `loginSessionExpiredNotice` |
@@ -1168,6 +1175,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `runs-ci-username-input` | `runsCiUsernameInput` |
 | `runs-config-group` | `runsConfigGroup` |
 | `runs-config-matrix-preview` | `runsConfigMatrixPreview` |
+| `runs-config-matrix-toggle` | `runsConfigMatrixToggle` |
 | `runs-config-option` | `runsConfigOption` |
 | `runs-config-picker` | `runsConfigPicker` |
 | `runs-create-button` | `runsCreateButton` |
@@ -1267,6 +1275,16 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `settings-outbound-wh-test-button` | `settingsOutboundWhTestButton` |
 | `settings-outbound-wh-url-input` | `settingsOutboundWhUrlInput` |
 | `settings-page` | `settingsPage` |
+| `settings-passkey-delete-button` | `settingsPasskeyDeleteButton` |
+| `settings-passkey-name` | `settingsPasskeyName` |
+| `settings-passkey-name-input` | `settingsPasskeyNameInput` |
+| `settings-passkey-register-button` | `settingsPasskeyRegisterButton` |
+| `settings-passkey-rename-button` | `settingsPasskeyRenameButton` |
+| `settings-passkey-row` | `settingsPasskeyRow` |
+| `settings-passkeys-empty` | `settingsPasskeysEmpty` |
+| `settings-passkeys-error` | `settingsPasskeysError` |
+| `settings-passkeys-list` | `settingsPasskeysList` |
+| `settings-passkeys-section` | `settingsPasskeysSection` |
 | `settings-save-profile-button` | `settingsSaveProfileButton` |
 | `settings-sign-in-link` | `settingsSignInLink` |
 | `settings-timezone-input` | `settingsTimezoneInput` |

@@ -28,6 +28,17 @@ export class RunsPage {
     })
   }
 
+  /** Open the lazy configuration matrix picker (#433). */
+  async openConfigMatrix() {
+    const toggle = this.page.getByTestId(TestIds.runsConfigMatrixToggle)
+    if (await toggle.isVisible().catch(() => false)) {
+      await toggle.click()
+    }
+    await expect(this.page.getByTestId(TestIds.runsConfigPicker)).toBeVisible({
+      timeout: 20_000,
+    })
+  }
+
   async uploadJunit(runName: string, filePath: string) {
     await this.open()
     await this.page.getByLabel('Upload target run').selectOption({ label: runName })

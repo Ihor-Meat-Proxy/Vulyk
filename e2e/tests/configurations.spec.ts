@@ -4,6 +4,7 @@ import { createCase, createProject } from "../fixtures/api";
 import { ensureAdminSession, loginAsAdmin } from "../fixtures/auth";
 import { uniqueKey } from "../fixtures/env";
 import { ConfigurationsPage } from "../pages/ConfigurationsPage";
+import { RunsPage } from "../pages/RunsPage";
 
 test.describe.configure({ mode: "serial" });
 
@@ -73,8 +74,9 @@ test(
     const runName = `Config matrix ${projectKey}`;
     await page.getByTestId(TestIds.runsCreateNameInput).fill(runName);
 
+    const runs = new RunsPage(page);
+    await runs.openConfigMatrix();
     const picker = page.getByTestId(TestIds.runsConfigPicker);
-    await expect(picker).toBeVisible({ timeout: 20_000 });
     await picker
       .locator('label')
       .filter({ hasText: configName })

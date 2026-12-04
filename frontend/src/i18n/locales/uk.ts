@@ -1199,6 +1199,8 @@ const uk: Dict = {
   'runs.configuration': "Конфігурація",
   'runs.colConfiguration': "Конфігурація",
   'runs.configurationsHelp': "За бажанням виберіть конфігурації з однієї чи кількох груп. Декартів добуток стане комірками матриці цього запуску.",
+  'runs.configurationsShow': "Вибрати конфігурації",
+  'runs.configurationsLoading': "Завантаження конфігурацій…",
   'runs.matrixPreview': "Перегляд матриці: {count} комбінація(ї) конфігурацій × кожне розширення кейсу/набору даних.",
   'runs.filterConfiguration': "Фільтр за конфігурацією",
   'runs.filterConfigurationAll': "Усі конфігурації",
