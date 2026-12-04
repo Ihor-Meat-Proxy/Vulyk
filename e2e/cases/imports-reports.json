@@ -340,6 +340,56 @@
         "type:positive",
         "reports"
       ]
+    },
+    {
+      "id": "isolated-CTRF-ingest-of-deliberate-flake-fixtures-@vulyk-deliberate-fl",
+      "key": "VUE-262",
+      "title": "isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test deliberate-flake.isolated.spec.ts -g \"isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "deliberate-flake.isolated.spec.ts",
+      "test": "isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+      "external_key": "e2e:deliberate-flake.isolated.spec.ts isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+      "automation_link": "e2e/tests/deliberate-flake.isolated.spec.ts :: isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+      "vqa_key": "VQA-396",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "reports"
+      ]
+    },
+    {
+      "id": "deliberate-flake-fixture-appears-on-reports-flaky-list",
+      "key": "VUE-263",
+      "title": "deliberate flake fixture appears on reports flaky list",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test reports-deliberate-flake-verify.spec.ts -g \"deliberate flake fixture appears on reports flaky list\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "reports-deliberate-flake-verify.spec.ts",
+      "test": "deliberate flake fixture appears on reports flaky list",
+      "external_key": "e2e:reports-deliberate-flake-verify.spec.ts deliberate flake fixture appears on reports flaky list",
+      "automation_link": "e2e/tests/reports-deliberate-flake-verify.spec.ts :: deliberate flake fixture appears on reports flaky list",
+      "vqa_key": "VQA-397",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "reports"
+      ]
     }
   ]
 }

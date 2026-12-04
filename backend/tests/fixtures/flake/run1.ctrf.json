@@ -1,0 +1,137 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.3.0",
+  "results": {
+    "tool": {
+      "name": "vulyk-deliberate-flake"
+    },
+    "summary": {
+      "tests": 8,
+      "passed": 4,
+      "failed": 3,
+      "skipped": 1,
+      "pending": 0,
+      "other": 0,
+      "start": 1733400000000,
+      "stop": 1733400005000
+    },
+    "tests": [
+      {
+        "name": "always pass",
+        "status": "passed",
+        "duration": 10,
+        "suite": [
+          "stable"
+        ],
+        "extra": {
+          "case_key": "DF-ALWAYS-PASS"
+        },
+        "testId": "DF-ALWAYS-PASS"
+      },
+      {
+        "name": "always fail",
+        "status": "failed",
+        "duration": 10,
+        "message": "always",
+        "suite": [
+          "stable"
+        ],
+        "extra": {
+          "case_key": "DF-ALWAYS-FAIL"
+        },
+        "testId": "DF-ALWAYS-FAIL"
+      },
+      {
+        "name": "flip cross-run",
+        "status": "passed",
+        "duration": 12,
+        "suite": [
+          "flip"
+        ],
+        "extra": {
+          "case_key": "DF-FLIP-CROSS-RUN"
+        },
+        "testId": "DF-FLIP-CROSS-RUN"
+      },
+      {
+        "name": "retry flake",
+        "status": "passed",
+        "duration": 80,
+        "flaky": true,
+        "retries": 1,
+        "retryAttempts": [
+          {
+            "attempt": 1,
+            "status": "failed",
+            "duration": 40,
+            "message": "flake timeout"
+          }
+        ],
+        "suite": [
+          "retry"
+        ],
+        "extra": {
+          "case_key": "DF-RETRY-FLAKE"
+        },
+        "testId": "DF-RETRY-FLAKE"
+      },
+      {
+        "name": "broken setup",
+        "status": "failed",
+        "rawStatus": "error",
+        "duration": 5,
+        "message": "suite setup exploded",
+        "suite": [
+          "setup"
+        ],
+        "extra": {
+          "case_key": "DF-BROKEN-SETUP"
+        },
+        "testId": "DF-BROKEN-SETUP"
+      },
+      {
+        "name": "skipped case",
+        "status": "skipped",
+        "duration": 0,
+        "suite": [
+          "skip"
+        ],
+        "extra": {
+          "case_key": "DF-SKIPPED-CASE"
+        },
+        "testId": "DF-SKIPPED-CASE"
+      },
+      {
+        "name": "param variant",
+        "status": "passed",
+        "duration": 3,
+        "parameters": {
+          "browser": "chrome"
+        },
+        "suite": [
+          "params"
+        ],
+        "extra": {
+          "case_key": "DF-PARAM-VARIANT-BROWSER-CHROME"
+        },
+        "testId": "DF-PARAM-VARIANT-BROWSER-CHROME"
+      },
+      {
+        "name": "param variant",
+        "status": "failed",
+        "duration": 4,
+        "message": "ff fail",
+        "parameters": {
+          "browser": "firefox"
+        },
+        "suite": [
+          "params"
+        ],
+        "extra": {
+          "case_key": "DF-PARAM-VARIANT-BROWSER-FIREFOX"
+        },
+        "testId": "DF-PARAM-VARIANT-BROWSER-FIREFOX"
+      }
+    ]
+  }
+}

@@ -45,7 +45,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: [/pwa-mobile\.spec\.ts/, /a11y-smoke\.spec\.ts/],
+      testIgnore: [
+        /pwa-mobile\.spec\.ts/,
+        /a11y-smoke\.spec\.ts/,
+        /deliberate-flake\.isolated\.spec\.ts/,
+      ],
       use: { ...devices['Desktop Chrome'] },
     },
     {
@@ -63,6 +67,13 @@ export default defineConfig({
         ...devices['Pixel 5'],
         browserName: 'chromium',
       },
+    },
+    {
+      // Isolated deliberate flake (#325). NEVER part of default CI chromium /
+      // a11y / mobile. Run locally: npx playwright test --project=deliberate-flake
+      name: 'deliberate-flake',
+      testMatch: /deliberate-flake\.isolated\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
     },
   ],
 })
