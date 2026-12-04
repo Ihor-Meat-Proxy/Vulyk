@@ -297,9 +297,7 @@ pub async fn persist_results(
             }
             if !drafts_needed.is_empty() {
                 let created = create_draft_cases_batch(pool, project_id, &drafts_needed).await?;
-                for ((label, row), (case_id, _key, summary)) in
-                    drafts_needed.iter().zip(created)
-                {
+                for ((label, row), (case_id, _key, summary)) in drafts_needed.iter().zip(created) {
                     created_by_label.insert(label.clone(), case_id);
                     by_key.insert(label.clone(), case_id);
                     if let Some(ref aid) = row.automation_id {
