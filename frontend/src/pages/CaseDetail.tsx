@@ -613,7 +613,7 @@ export function CaseDetail({
       setDeleted(false)
     })
     if (!guard?.isCancelled()) {
-      void cacheCase(pid, id, data)
+      void cacheCase(pid, id, data, data.case.key)
     }
   }
 
@@ -700,7 +700,8 @@ export function CaseDetail({
         })
         return
       }
-      if (projectId && caseRef && isCaseUuid(caseRef)) {
+      // Offline: look up by route ref (UUID or PREFIX-N). Cache stores both (#430).
+      if (projectId && caseRef) {
         const cached = (await getCachedCase(
           projectId,
           caseRef,

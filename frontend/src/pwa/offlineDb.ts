@@ -91,21 +91,34 @@ async function pruneStore(
   db.close()
 }
 
+/**
+ * Cache a case under its UUID and (when different) its human `PREFIX-N` key
+ * so offline reloads that navigate by case key still hit (#430).
+ */
 export async function cacheCase(
   projectId: string,
   caseId: string,
   payload: unknown,
+  caseKey?: string | null,
 ): Promise<void> {
   if (typeof indexedDB === 'undefined') return
   const db = await openDb()
   const tx = db.transaction('cases', 'readwrite')
-  tx.objectStore('cases').put({
-    key: `${projectId}:${caseId}`,
-    projectId,
-    caseId,
-    viewedAt: Date.now(),
-    payload,
-  } satisfies CachedCase)
+  const store = tx.objectStore('cases')
+  const viewedAt = Date.now()
+  const ids = new Set<string>([caseId])
+  if (caseKey && caseKey.trim() && caseKey !== caseId) {
+    ids.add(caseKey.trim())
+  }
+  for (const id of ids) {
+    store.put({
+      key: `${projectId}:${id}`,
+      projectId,
+      caseId,
+      viewedAt,
+      payload,
+    } satisfies CachedCase)
+  }
   await txDone(tx)
   db.close()
   await pruneStore('cases', MAX_CASES)
@@ -113,13 +126,13 @@ export async function cacheCase(
 
 export async function getCachedCase(
   projectId: string,
-  caseId: string,
+  caseIdOrKey: string,
 ): Promise<unknown | null> {
   if (typeof indexedDB === 'undefined') return null
   const db = await openDb()
   const tx = db.transaction('cases', 'readonly')
   const row = await new Promise<CachedCase | undefined>((resolve, reject) => {
-    const req = tx.objectStore('cases').get(`${projectId}:${caseId}`)
+    const req = tx.objectStore('cases').get(`${projectId}:${caseIdOrKey}`)
     req.onsuccess = () => resolve(req.result as CachedCase | undefined)
     req.onerror = () => reject(req.error)
   })
