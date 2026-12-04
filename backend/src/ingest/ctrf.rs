@@ -8,6 +8,7 @@ use chrono::{DateTime, TimeZone, Utc};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use crate::limits::MAX_UPLOAD_BYTES;
 use crate::models::{
     build_identity_key, normalize_attempt_status, BulkResultItem, CreateResultAttempt,
     CreateResultAttemptStep, IngestAttachment, ResultParameter, BROKEN, FAILED, PASSED, SKIPPED,
@@ -15,6 +16,13 @@ use crate::models::{
 };
 
 use super::case_key::extract_case_key;
+
+/// Soft ceiling for CTRF report bodies (shared with other ingest uploads).
+const MAX_CTRF_JSON_BYTES: usize = MAX_UPLOAD_BYTES;
+const MAX_CTRF_TESTS: usize = 100_000;
+const MAX_CTRF_STEPS_PER_TEST: usize = 10_000;
+const MAX_CTRF_RETRY_ATTEMPTS: usize = 1_000;
+const MAX_CTRF_ATTACHMENTS_PER_TEST: usize = 1_000;
 
 #[derive(Debug, Deserialize)]
 struct CtrfDocument {
@@ -163,9 +171,16 @@ struct CtrfAttachment {
 
 /// Parse a CTRF JSON document into bulk result items.
 pub fn parse_ctrf(content: &str) -> Result<CtrfDoc, String> {
+    // GOOD: validate input size before deserialization (CodeQL rust/unsafe-deserialization).
+    if content.len() > MAX_CTRF_JSON_BYTES {
+        return Err(format!("CTRF JSON exceeds {MAX_CTRF_JSON_BYTES} bytes"));
+    }
     let trimmed = content.trim();
     if trimmed.is_empty() {
         return Err("empty CTRF payload".into());
+    }
+    if !trimmed.starts_with('{') {
+        return Err("CTRF JSON must be an object".into());
     }
     let doc: CtrfDocument =
         serde_json::from_str(trimmed).map_err(|e| format!("invalid CTRF JSON: {e}"))?;
@@ -180,6 +195,26 @@ pub fn parse_ctrf(content: &str) -> Result<CtrfDoc, String> {
     };
     if results.tests.is_empty() {
         return Err("CTRF results.tests array is empty".into());
+    }
+    if results.tests.len() > MAX_CTRF_TESTS {
+        return Err(format!("too many CTRF tests (max {MAX_CTRF_TESTS})"));
+    }
+    for (i, t) in results.tests.iter().enumerate() {
+        if t.steps.len() > MAX_CTRF_STEPS_PER_TEST {
+            return Err(format!(
+                "results.tests[{i}] has too many steps (max {MAX_CTRF_STEPS_PER_TEST})"
+            ));
+        }
+        if t.retry_attempts.len() > MAX_CTRF_RETRY_ATTEMPTS {
+            return Err(format!(
+                "results.tests[{i}] has too many retryAttempts (max {MAX_CTRF_RETRY_ATTEMPTS})"
+            ));
+        }
+        if t.attachments.len() > MAX_CTRF_ATTACHMENTS_PER_TEST {
+            return Err(format!(
+                "results.tests[{i}] has too many attachments (max {MAX_CTRF_ATTACHMENTS_PER_TEST})"
+            ));
+        }
     }
 
     let run_name = results
@@ -601,12 +636,15 @@ mod tests {
     #[test]
     fn rejects_missing_results_and_bad_json() {
         assert!(parse_ctrf("{").is_err());
+        assert!(parse_ctrf("[]").unwrap_err().contains("object"));
         assert!(parse_ctrf(r#"{"tests":[]}"#)
             .unwrap_err()
             .contains("results"));
         assert!(parse_ctrf(r#"{"results":{"tests":[]}}"#)
             .unwrap_err()
             .contains("empty"));
+        let oversized = format!("{{\"x\":{}}}", "a".repeat(MAX_CTRF_JSON_BYTES));
+        assert!(parse_ctrf(&oversized).unwrap_err().contains("exceeds"));
     }
 
     #[test]
