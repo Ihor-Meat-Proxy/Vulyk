@@ -7,6 +7,8 @@ import {
   type ConfigurationGroupSummary,
 } from '../api'
 import { Dialog } from '../components/Dialog'
+import { RunsSectionNav } from '../components/RunsSectionNav'
+import { SectionBreadcrumbs } from '../components/SectionBreadcrumbs'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
@@ -316,9 +318,20 @@ export function ConfigurationsPage({ projectId }: Props) {
   }
 
   const configs = groupDetail?.configurations ?? []
+  const showLibraries = can('create_edit_cases') || can('view_project')
 
   return (
     <div className="panel" {...testIdProps(TestIds.configurationsPage)}>
+      <SectionBreadcrumbs
+        ariaLabel={t('runs.sectionBreadcrumbNav')}
+        parentTo="/runs"
+        parentLabel={t('nav.runs')}
+        currentLabel={t('nav.configurations')}
+        navTestId={TestIds.runsSectionBreadcrumbs}
+        parentTestId={TestIds.runsSectionBreadcrumbParent}
+        currentTestId={TestIds.runsSectionBreadcrumbCurrent}
+      />
+      <RunsSectionNav showLibraries={showLibraries} />
       <div className="detail-header">
         <h2>{t('nav.configurations')}</h2>
         {canManage && (

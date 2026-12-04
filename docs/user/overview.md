@@ -23,7 +23,8 @@ Vulyk is a self-hosted **test management system** (TMS) for manual and automated
 | Import | `/import` | Import cases from other tools / CSV |
 | Generate | `/generate` | AI case and automation generation |
 | Chat | `/chat` | AI Q&A and propose/create drafts |
-| Runs | `/runs`, `/runs/{id}` | Plans, runs, manual execution |
+| Runs | `/runs`, `/runs/{id}` | Plans, runs, manual execution; tab for Configurations |
+| Configurations | `/configurations` | Environment variable matrices for runs (under Runs) |
 | Executions | `/executions` | Campaigns, iterations, CI suites |
 | CI (legacy entry) | `/ci` | Same run/CI workspace as Runs CI tooling |
 | Reports | `/reports`, `/reports/runs/{id}`, `/reports/coverage` | Dashboards, run reports, coverage |

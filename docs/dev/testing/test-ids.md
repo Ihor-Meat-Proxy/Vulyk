@@ -1181,6 +1181,10 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `runs-plan-name-input` | `runsPlanNameInput` |
 | `runs-plan-select` | `runsPlanSelect` |
 | `runs-results-config-filter` | `runsResultsConfigFilter` |
+| `runs-section-breadcrumb-current` | `runsSectionBreadcrumbCurrent` |
+| `runs-section-breadcrumb-parent` | `runsSectionBreadcrumbParent` |
+| `runs-section-breadcrumbs` | `runsSectionBreadcrumbs` |
+| `runs-section-subnav` | `runsSectionSubnav` |
 | `runs-suite-select` | `runsSuiteSelect` |
 | `runs-upload-choose-button` | `runsUploadChooseButton` |
 | `runs-upload-disabled-hint` | `runsUploadDisabledHint` |
@@ -1189,6 +1193,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `runs-upload-format-select` | `runsUploadFormatSelect` |
 | `runs-upload-run-select` | `runsUploadRunSelect` |
 | `section-subnav-cases` | `sectionSubnavCases` |
+| `section-subnav-runs` | `sectionSubnavRuns` |
 | `settings-automation-actions-token-input` | `settingsAutomationActionsTokenInput` |
 | `settings-automation-branch-input` | `settingsAutomationBranchInput` |
 | `settings-automation-branch-select` | `settingsAutomationBranchSelect` |

@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../auth'
 import { DocsLink } from '../components/DocsLink'
 import { FileDropZone } from '../components/FileDropZone'
+import { RunsSectionNav } from '../components/RunsSectionNav'
 import { StatusBadge } from '../components/StatusBadge'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
@@ -299,6 +300,9 @@ export function RunsPage({ projectId, suites }: Props) {
 
   return (
     <div className="runs-page" {...testIdProps(TestIds.runsPage)}>
+      <RunsSectionNav
+        showLibraries={can('create_edit_cases') || can('view_project')}
+      />
       {canExecute && (
         <section className="panel" style={{ marginBottom: '1rem' }}>
           <h2 style={{ marginTop: 0 }}>{t('runs.startTitle')}</h2>

@@ -172,6 +172,30 @@
         "bdd",
         "cucumber"
       ]
+    },
+    {
+      "id": "runs-configurations-nav-runs-section-hosts-configurations-old-url-works",
+      "key": "VUE-253",
+      "title": "Runs section hosts Configurations; old URL works",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test runs-configurations-nav.spec.ts -g \"Runs section hosts Configurations; old URL works\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "runs-configurations-nav.spec.ts",
+      "test": "Runs section hosts Configurations; old URL works",
+      "external_key": "e2e:runs-configurations-nav.spec.ts Runs section hosts Configurations; old URL works",
+      "automation_link": "e2e/tests/runs-configurations-nav.spec.ts :: Runs section hosts Configurations; old URL works",
+      "vqa_key": "VQA-387",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
+      ]
     }
   ]
 }

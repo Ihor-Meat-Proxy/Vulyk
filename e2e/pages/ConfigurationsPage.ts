@@ -5,6 +5,10 @@ export class ConfigurationsPage {
   constructor(readonly page: Page) {}
 
   async open() {
+    await this.page.getByTestId(TestIds.navLinkRuns).click();
+    await expect(
+      this.page.getByTestId(TestIds.runsSectionSubnav),
+    ).toBeVisible();
     await this.page.getByTestId(TestIds.navLinkConfigurations).click();
     await expect(
       this.page.getByTestId(TestIds.configurationsPage),

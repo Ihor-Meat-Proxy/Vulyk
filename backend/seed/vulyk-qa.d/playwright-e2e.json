@@ -8238,6 +8238,66 @@
             }
           ],
           "key": "VQA-386"
+        },
+        {
+          "title": {
+            "en": "Runs section hosts Configurations; old URL works",
+            "uk": "Runs section hosts Configurations; old URL works",
+            "fr": "Runs section hosts Configurations; old URL works",
+            "es": "Runs section hosts Configurations; old URL works",
+            "de": "Runs section hosts Configurations; old URL works"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: runs-configurations-nav.spec.ts — Runs section hosts Configurations; old URL works",
+            "uk": "Покриття Playwright e2e: runs-configurations-nav.spec.ts — Runs section hosts Configurations; old URL works",
+            "fr": "Playwright e2e coverage: runs-configurations-nav.spec.ts — Runs section hosts Configurations; old URL works",
+            "es": "Playwright e2e coverage: runs-configurations-nav.spec.ts — Runs section hosts Configurations; old URL works",
+            "de": "Playwright e2e coverage: runs-configurations-nav.spec.ts — Runs section hosts Configurations; old URL works"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "navigation",
+            "runs"
+          ],
+          "external_key": "e2e:runs-configurations-nav.spec.ts Runs section hosts Configurations; old URL works",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test runs-configurations-nav.spec.ts -g \"Runs section hosts Configurations; old URL works\"",
+                "uk": "Run Playwright: npx playwright test runs-configurations-nav.spec.ts -g \"Runs section hosts Configurations; old URL works\"",
+                "fr": "Run Playwright: npx playwright test runs-configurations-nav.spec.ts -g \"Runs section hosts Configurations; old URL works\"",
+                "es": "Run Playwright: npx playwright test runs-configurations-nav.spec.ts -g \"Runs section hosts Configurations; old URL works\"",
+                "de": "Run Playwright: npx playwright test runs-configurations-nav.spec.ts -g \"Runs section hosts Configurations; old URL works\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-387"
         }
       ]
     }
