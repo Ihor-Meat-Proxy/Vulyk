@@ -50,10 +50,11 @@
   --code-bg: #24292f;
   --code-ink: #e6edf3;
   --surface-input: #efe6d6;
-  /* Content-sized sidebar (longest label + padding), capped for long locales. */
+  /* Content-sized sidebar (longest label + padding), capped for long locales.
+     Do not store fit-content() in a custom property — browsers drop the
+     grid-template-columns declaration and the shell collapses to one column. */
   --sidebar-min-width: 8.5rem;
   --sidebar-max-width: 18rem;
-  --sidebar-width: fit-content(var(--sidebar-max-width));
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -192,8 +193,7 @@ select {
 
 .app-shell {
   display: grid;
-  grid-template-columns: minmax(var(--sidebar-min-width), var(--sidebar-width))
-    1fr;
+  grid-template-columns: max-content 1fr;
   min-height: 100vh;
 }
 
