@@ -234,6 +234,10 @@ fn to_item(t: PytestTest) -> BulkResultItem {
         })),
         attempts,
         attachments: vec![],
+        flaky_marker: false,
+        parameters: json!(parameters),
+        labels: json!({}),
+        identity_key: None,
     }
 }
 

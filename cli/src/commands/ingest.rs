@@ -15,7 +15,7 @@ pub struct IngestArgs {
     /// Path to JUnit XML or Vulyk / Playwright / pytest JSON results
     #[arg(short, long)]
     pub file: PathBuf,
-    /// Result format: auto | junit | vulyk_json | playwright_json | pytest_json | cucumber_json
+    /// Result format: auto | junit | vulyk_json | playwright_json | pytest_json | cucumber_json | ctrf
     #[arg(long, default_value = "auto")]
     pub format: String,
     /// Target run id (created when omitted with --create-run, or unused with --pipeline)

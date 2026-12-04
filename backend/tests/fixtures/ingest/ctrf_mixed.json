@@ -1,0 +1,86 @@
+{
+  "reportFormat": "CTRF",
+  "specVersion": "0.3.0",
+  "results": {
+    "tool": { "name": "ctrf-fixture" },
+    "summary": {
+      "tests": 5,
+      "passed": 2,
+      "failed": 1,
+      "skipped": 1,
+      "pending": 0,
+      "other": 1,
+      "start": 1733300000000,
+      "stop": 1733300005000
+    },
+    "tests": [
+      {
+        "name": "health check",
+        "status": "passed",
+        "duration": 12,
+        "suite": ["api"],
+        "filePath": "tests/health.spec.ts",
+        "tags": ["smoke"]
+      },
+      {
+        "name": "flaky login",
+        "status": "passed",
+        "duration": 80,
+        "flaky": true,
+        "retries": 1,
+        "retryAttempts": [
+          {
+            "attempt": 1,
+            "status": "failed",
+            "duration": 60,
+            "message": "expect(received).toBe(expected)",
+            "trace": "Error: expect\n    at login.spec.ts:20"
+          }
+        ],
+        "steps": [
+          { "name": "open /login", "status": "passed", "duration": 10 },
+          { "name": "submit", "status": "passed", "duration": 20 }
+        ],
+        "attachments": [
+          {
+            "name": "shot.png",
+            "contentType": "image/png",
+            "path": "artifacts/shot.png",
+            "contentBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+          }
+        ]
+      },
+      {
+        "name": "broken setup",
+        "status": "failed",
+        "rawStatus": "error",
+        "duration": 5,
+        "message": "fixture timeout",
+        "suite": "setup"
+      },
+      {
+        "name": "skipped pending",
+        "status": "pending",
+        "duration": 0
+      },
+      {
+        "name": "unknown other",
+        "status": "other",
+        "duration": 1
+      },
+      {
+        "name": "param chrome",
+        "status": "passed",
+        "duration": 3,
+        "parameters": { "browser": "chrome" }
+      },
+      {
+        "name": "param firefox",
+        "status": "failed",
+        "duration": 4,
+        "message": "firefox fail",
+        "parameters": { "browser": "firefox" }
+      }
+    ]
+  }
+}

@@ -151,6 +151,10 @@ fn walk_suites(suites: &[PwSuite], prefix: &str, out: &mut Vec<BulkResultItem>) 
                 })),
                 attempts: resolved.attempts,
                 attachments: vec![],
+                flaky_marker: false,
+                parameters: json!([]),
+                labels: json!({}),
+                identity_key: None,
             });
         }
         walk_suites(&suite.suites, &path, out);

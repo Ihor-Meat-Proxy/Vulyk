@@ -395,12 +395,14 @@ detect_format() {
   local f="$1" content
   content="$(head -c 512 "${f}" || true)"
   case "${FORMAT}" in
-    junit|vulyk_json|playwright_json|pytest_json|cucumber_json) echo "${FORMAT}"; return ;;
+    junit|vulyk_json|playwright_json|pytest_json|cucumber_json|ctrf|ctrf_json) echo "${FORMAT}"; return ;;
     auto) ;;
     *) echo "error: bad --format" >&2; exit 2 ;;
   esac
   if [[ "${f}" == *.xml ]] || [[ "${content}" == "<?xml"* ]] || [[ "${content}" == "<testsuites"* ]] || [[ "${content}" == "<testsuite"* ]]; then
     echo junit
+  elif [[ "${content}" == *"\"results\""* ]] && [[ "${content}" == *"\"tool\""* ]] && [[ "${content}" == *"\"tests\""* ]]; then
+    echo ctrf
   elif [[ "${content}" == *"\"suites\""* ]] && [[ "${content}" == *"\"specs\""* ]]; then
     echo playwright_json
   elif [[ "${content}" == *"\"nodeid\""* ]] || [[ "${content}" == *"\"created\""* && "${content}" == *"\"tests\""* ]]; then

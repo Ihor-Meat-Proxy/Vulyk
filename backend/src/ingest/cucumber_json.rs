@@ -242,6 +242,10 @@ fn element_to_item(feature: &FeatureMeta, element: Element) -> BulkResultItem {
         })),
         attempts: vec![],
         attachments: vec![],
+        flaky_marker: false,
+        parameters: json!([]),
+        labels: json!({}),
+        identity_key: None,
     }
 }
 

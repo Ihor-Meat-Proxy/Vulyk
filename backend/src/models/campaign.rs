@@ -330,7 +330,7 @@ pub struct CaseExecutionHistoryPage {
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct PipelineIngestRequest {
-    /// `junit`, `vulyk_json`, `playwright_json`, or `pytest_json`.
+    /// `junit`, `vulyk_json`, `playwright_json`, `pytest_json`, `cucumber_json`, or `ctrf`.
     pub format: String,
     pub content: String,
     #[serde(default)]
