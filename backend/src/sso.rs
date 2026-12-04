@@ -639,11 +639,33 @@ pub async fn start_authorization(
     })
 }
 
-#[derive(Debug)]
-struct OAuthStateRow {
-    provider_id: Uuid,
-    redirect_to: Option<String>,
-    code_verifier: Option<String>,
+#[derive(Debug, Clone)]
+pub struct OAuthStateRow {
+    pub provider_id: Uuid,
+    pub redirect_to: Option<String>,
+    pub code_verifier: Option<String>,
+}
+
+/// Atomically consume a one-time OAuth `state` (#428).
+///
+/// Uses `DELETE … RETURNING` so concurrent callbacks cannot both redeem the
+/// same value (select-then-delete was racy).
+pub async fn consume_oauth_state(pool: &PgPool, state: &str) -> AppResult<OAuthStateRow> {
+    let row = sqlx::query_as::<_, (Uuid, Option<String>, Option<String>)>(
+        r#"DELETE FROM oauth_states
+           WHERE state = $1 AND expires_at > NOW()
+           RETURNING provider_id, redirect_to, code_verifier"#,
+    )
+    .bind(state)
+    .fetch_optional(pool)
+    .await?
+    .ok_or_else(|| AppError::Unauthorized("invalid or expired OAuth state".into()))?;
+
+    Ok(OAuthStateRow {
+        provider_id: row.0,
+        redirect_to: row.1,
+        code_verifier: row.2,
+    })
 }
 
 /// Exchange code, resolve identity, link or JIT-provision user.
@@ -654,26 +676,7 @@ pub async fn handle_callback(
     state: &str,
     redirect_uri: &str,
 ) -> AppResult<(User, Option<String>)> {
-    let row = sqlx::query_as::<_, (Uuid, Option<String>, Option<String>)>(
-        r#"SELECT provider_id, redirect_to, code_verifier
-           FROM oauth_states
-           WHERE state = $1 AND expires_at > NOW()"#,
-    )
-    .bind(state)
-    .fetch_optional(pool)
-    .await?
-    .ok_or_else(|| AppError::Unauthorized("invalid or expired OAuth state".into()))?;
-
-    let oauth = OAuthStateRow {
-        provider_id: row.0,
-        redirect_to: row.1,
-        code_verifier: row.2,
-    };
-
-    sqlx::query("DELETE FROM oauth_states WHERE state = $1")
-        .bind(state)
-        .execute(pool)
-        .await?;
+    let oauth = consume_oauth_state(pool, state).await?;
 
     let provider = load_provider_by_id(pool, oauth.provider_id).await?;
     if !provider.enabled {
