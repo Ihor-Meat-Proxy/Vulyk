@@ -82,12 +82,7 @@ async fn open_run(client: &reqwest::Client, base: &str, project_id: &str, name: 
         .to_string()
 }
 
-async fn ingest_ctrf(
-    client: &reqwest::Client,
-    base: &str,
-    run_id: &str,
-    content: &str,
-) -> Value {
+async fn ingest_ctrf(client: &reqwest::Client, base: &str, run_id: &str, content: &str) -> Value {
     client
         .post(format!("{base}/api/v1/runs/{run_id}/ingest"))
         .json(&serde_json::json!({
@@ -135,7 +130,6 @@ async fn deliberate_flake_fixture_marks_expected_identities() {
     )
     .await;
     assert!(r2["inserted"].as_i64().unwrap_or(0) >= 9, "{r2}");
-
 
     let flaky: Value = client
         .get(format!(
