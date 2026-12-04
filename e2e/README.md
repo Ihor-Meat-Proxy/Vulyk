@@ -144,3 +144,30 @@ Set `E2E_SKIP_MOCK_OIDC=1` to skip starting the mock (SSO test will skip).
 Uses `DATABASE_URL` + `psql` to flip `setup_completed=false`, insert a known setup token hash, exercise the wizard (bad token → 403/error, good token + locale `uk` + timezone), then restores setup complete in `afterAll`.
 
 Also asserts `cargo run -p vulyk-api -- setup --help`.
+
+## Deliberate flake project (#325)
+
+Checked-in CTRF fixtures live under
+[`backend/tests/fixtures/flake/`](../backend/tests/fixtures/flake/). Backend
+coverage: `cargo test -p vulyk-api --test deliberate_flake_fixture`.
+
+Default chromium includes the **deterministic** UI proof
+`reports-deliberate-flake-verify.spec.ts` (API seed, always green when the
+feature works).
+
+The isolated Playwright project `deliberate-flake` matches only
+`deliberate-flake.isolated.spec.ts` (`@vulyk-deliberate-flake`). It is
+registered only when `RUN_DELIBERATE_FLAKE=1`, so default
+`npx playwright test` / CI never runs it. Chromium also `testIgnore`s the file.
+
+```bash
+# default suite (no deliberate-flake project)
+npx playwright test
+
+# optional local sandbox (ingests the CTRF fixtures)
+RUN_DELIBERATE_FLAKE=1 npx playwright test --project=deliberate-flake
+```
+
+Do not copy the isolated spec into the main test list or remove its
+`testIgnore` / env gate.
+

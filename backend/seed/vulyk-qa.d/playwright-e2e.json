@@ -8774,6 +8774,124 @@
             }
           ],
           "key": "VQA-395"
+        },
+        {
+          "title": {
+            "en": "isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+            "uk": "isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+            "fr": "isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+            "es": "isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+            "de": "isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: deliberate-flake.isolated.spec.ts",
+            "uk": "Playwright e2e coverage: deliberate-flake.isolated.spec.ts",
+            "fr": "Playwright e2e coverage: deliberate-flake.isolated.spec.ts",
+            "es": "Playwright e2e coverage: deliberate-flake.isolated.spec.ts",
+            "de": "Playwright e2e coverage: deliberate-flake.isolated.spec.ts"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "reports"
+          ],
+          "external_key": "e2e:deliberate-flake.isolated.spec.ts isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test deliberate-flake.isolated.spec.ts -g \"isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake\"",
+                "uk": "Run Playwright: npx playwright test deliberate-flake.isolated.spec.ts -g \"isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake\"",
+                "fr": "Run Playwright: npx playwright test deliberate-flake.isolated.spec.ts -g \"isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake\"",
+                "es": "Run Playwright: npx playwright test deliberate-flake.isolated.spec.ts -g \"isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake\"",
+                "de": "Run Playwright: npx playwright test deliberate-flake.isolated.spec.ts -g \"isolated CTRF ingest of deliberate flake fixtures @vulyk-deliberate-flake\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-396"
+        },
+        {
+          "title": {
+            "en": "deliberate flake fixture appears on reports flaky list",
+            "uk": "deliberate flake fixture appears on reports flaky list",
+            "fr": "deliberate flake fixture appears on reports flaky list",
+            "es": "deliberate flake fixture appears on reports flaky list",
+            "de": "deliberate flake fixture appears on reports flaky list"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: reports-deliberate-flake-verify.spec.ts",
+            "uk": "Playwright e2e coverage: reports-deliberate-flake-verify.spec.ts",
+            "fr": "Playwright e2e coverage: reports-deliberate-flake-verify.spec.ts",
+            "es": "Playwright e2e coverage: reports-deliberate-flake-verify.spec.ts",
+            "de": "Playwright e2e coverage: reports-deliberate-flake-verify.spec.ts"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "reports"
+          ],
+          "external_key": "e2e:reports-deliberate-flake-verify.spec.ts deliberate flake fixture appears on reports flaky list",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test reports-deliberate-flake-verify.spec.ts -g \"deliberate flake fixture appears on reports flaky list\"",
+                "uk": "Run Playwright: npx playwright test reports-deliberate-flake-verify.spec.ts -g \"deliberate flake fixture appears on reports flaky list\"",
+                "fr": "Run Playwright: npx playwright test reports-deliberate-flake-verify.spec.ts -g \"deliberate flake fixture appears on reports flaky list\"",
+                "es": "Run Playwright: npx playwright test reports-deliberate-flake-verify.spec.ts -g \"deliberate flake fixture appears on reports flaky list\"",
+                "de": "Run Playwright: npx playwright test reports-deliberate-flake-verify.spec.ts -g \"deliberate flake fixture appears on reports flaky list\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-397"
         }
       ]
     }

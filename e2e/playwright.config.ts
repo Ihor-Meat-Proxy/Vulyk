@@ -45,7 +45,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: [/pwa-mobile\.spec\.ts/, /a11y-smoke\.spec\.ts/],
+      testIgnore: [
+        /pwa-mobile\.spec\.ts/,
+        /a11y-smoke\.spec\.ts/,
+        /deliberate-flake\.isolated\.spec\.ts/,
+      ],
       use: { ...devices['Desktop Chrome'] },
     },
     {
@@ -64,5 +68,16 @@ export default defineConfig({
         browserName: 'chromium',
       },
     },
+    // Opt-in only: default `npx playwright test` / CI must not run this project.
+    // Local: RUN_DELIBERATE_FLAKE=1 npx playwright test --project=deliberate-flake
+    ...(process.env.RUN_DELIBERATE_FLAKE === '1'
+      ? [
+          {
+            name: 'deliberate-flake',
+            testMatch: /deliberate-flake\.isolated\.spec\.ts/,
+            use: { ...devices['Desktop Chrome'] },
+          },
+        ]
+      : []),
   ],
 })
