@@ -58,6 +58,20 @@ Multi-attempt ingest replaces the list through `services::result_attempts`.
 
 Upgrade backfill: each existing result becomes a single final attempt.
 
+## Ingest (#317)
+
+Parsers dual-write attempts (and nested steps when present):
+
+| Format | Attempts | Steps / fixtures | Attachments |
+| --- | --- | --- | --- |
+| Playwright JSON | every `results[]` entry | nested `steps` tree | path refs in `raw.attachment_refs`; embed via Vulyk JSON / attachments API |
+| JUnit | `rerun*` / `flaky*` → earlier attempts; `<error>` → Broken | — | `system-out` / `system-err` as `log` |
+| pytest JSON | single attempt when setup/call/teardown present | setup / call / teardown | — |
+| Vulyk JSON (`vulyk/results@v1`) | optional `attempts[]` | optional nested `steps` | optional `attachments[]` (base64) |
+
+Final result status is the last attempt. Empty `attempts` keeps the trigger default.
+Re-ingest with the same `external_id`+status is idempotent (no duplicate attempts).
+
 ## Steps and fixtures
 
 `result_attempt_steps`: nested tree (`parent_id`) with `kind` =
@@ -88,5 +102,7 @@ untouched.)
 
 `GET …/reports/runs/{run_id}/cases/{case_id}` includes `attempts[]` with nested
 `steps`. Attachment list/create accept and return `kind` (and optional owner
-fields). OpenAPI schemas: `ResultAttempt`, `ResultAttemptDetail`,
-`ResultAttemptStep`, `CreateResultAttempt`, `ResultParameter`.
+fields). Bulk / ingest payloads accept `attempts` and `attachments` on
+`BulkResultItem`. OpenAPI schemas: `ResultAttempt`, `ResultAttemptDetail`,
+`ResultAttemptStep`, `CreateResultAttempt`, `CreateResultAttemptStep`,
+`IngestAttachment`, `ResultParameter`.

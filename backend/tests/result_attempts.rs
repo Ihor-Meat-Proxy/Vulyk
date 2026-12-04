@@ -194,6 +194,7 @@ async fn multi_attempt_insert_preserves_order_status_timings() {
             trace: "stack-1".into(),
             host: Some("ci-1".into()),
             thread: Some("worker-0".into()),
+            steps: vec![],
         },
         vulyk_api::models::CreateResultAttempt {
             attempt_index: 1,
@@ -205,6 +206,7 @@ async fn multi_attempt_insert_preserves_order_status_timings() {
             trace: String::new(),
             host: Some("ci-1".into()),
             thread: Some("worker-0".into()),
+            steps: vec![],
         },
     ];
     let stored =

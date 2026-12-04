@@ -7,8 +7,8 @@ use uuid::Uuid;
 
 use crate::error::AppResult;
 use crate::models::{
-    normalize_attempt_status, CreateResultAttempt, ResultAttempt, ResultAttemptDetail,
-    ResultAttemptStep, ResultParameter, BROKEN, UNKNOWN,
+    normalize_attempt_status, CreateResultAttempt, CreateResultAttemptStep, ResultAttempt,
+    ResultAttemptDetail, ResultAttemptStep, ResultParameter, BROKEN, UNKNOWN,
 };
 
 pub const ATTEMPT_COLS: &str = "id, result_id, attempt_index, status, started_at, finished_at, duration_ms, message, trace, host, thread, created_at";
@@ -41,7 +41,61 @@ pub async fn insert_attempt_tx(
     .bind(attempt.thread.as_deref())
     .fetch_one(&mut **tx)
     .await?;
+    insert_steps_tx(tx, row.id, None, &attempt.steps).await?;
     Ok(row)
+}
+
+fn normalize_step_kind(raw: &str) -> String {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "setup" => "setup".into(),
+        "teardown" => "teardown".into(),
+        _ => "step".into(),
+    }
+}
+
+/// Recursively insert attempt steps (depth-first; position = sibling order).
+async fn insert_steps_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    attempt_id: Uuid,
+    parent_id: Option<Uuid>,
+    steps: &[CreateResultAttemptStep],
+) -> AppResult<()> {
+    for (position, step) in steps.iter().enumerate() {
+        let status = if step.status.trim().is_empty() {
+            UNKNOWN.to_string()
+        } else {
+            normalize_attempt_status(&step.status)
+        };
+        let kind = normalize_step_kind(&step.kind);
+        let params = if step.parameters.is_null() {
+            Value::Object(Default::default())
+        } else {
+            step.parameters.clone()
+        };
+        let row = sqlx::query_as::<_, ResultAttemptStep>(sqlx::AssertSqlSafe(format!(
+            r#"INSERT INTO result_attempt_steps
+                 (attempt_id, parent_id, position, name, status, duration_ms, message, trace,
+                  parameters, kind)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+               RETURNING {ATTEMPT_STEP_COLS}"#
+        )))
+        .bind(attempt_id)
+        .bind(parent_id)
+        .bind(position as i32)
+        .bind(step.name.trim())
+        .bind(&status)
+        .bind(step.duration_ms)
+        .bind(&step.message)
+        .bind(&step.trace)
+        .bind(&params)
+        .bind(&kind)
+        .fetch_one(&mut **tx)
+        .await?;
+        if !step.steps.is_empty() {
+            Box::pin(insert_steps_tx(tx, attempt_id, Some(row.id), &step.steps)).await?;
+        }
+    }
+    Ok(())
 }
 
 /// Insert attempts for a result; empty list creates a single final attempt from
@@ -66,6 +120,7 @@ pub async fn insert_attempts_for_result_tx(
             trace: String::new(),
             host: None,
             thread: None,
+            steps: vec![],
         };
         return Ok(vec![insert_attempt_tx(tx, result_id, &one).await?]);
     }

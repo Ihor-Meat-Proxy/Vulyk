@@ -59,6 +59,32 @@ pub struct ResultParameter {
     pub excluded: bool,
 }
 
+/// Nested step / fixture node for ingest (#317).
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct CreateResultAttemptStep {
+    pub name: String,
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub duration_ms: Option<i32>,
+    #[serde(default)]
+    pub message: String,
+    #[serde(default)]
+    pub trace: String,
+    /// `step` | `setup` | `teardown`
+    #[serde(default = "default_step_kind")]
+    pub kind: String,
+    #[serde(default)]
+    #[schema(value_type = Object)]
+    pub parameters: Value,
+    #[serde(default)]
+    pub steps: Vec<CreateResultAttemptStep>,
+}
+
+fn default_step_kind() -> String {
+    "step".into()
+}
+
 /// Input for inserting an attempt (ingest / tests).
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct CreateResultAttempt {
@@ -78,6 +104,9 @@ pub struct CreateResultAttempt {
     pub host: Option<String>,
     #[serde(default)]
     pub thread: Option<String>,
+    /// Nested steps / fixtures for this attempt (#317).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub steps: Vec<CreateResultAttemptStep>,
 }
 
 /// Public expand payload: attempts ordered by index, with nested steps.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="surefire" tests="3" failures="1" errors="1" skipped="1">
+    <testcase classname="com.example.Login" name="flaky" time="0.40">
+      <rerunFailure message="first assert"/>
+      <failure message="still failing">stack</failure>
+      <system-out>debug line for flaky</system-out>
+    </testcase>
+    <testcase classname="com.example.Setup" name="brokenSetup" time="0.01">
+      <error message="NullPointerException"/>
+    </testcase>
+    <testcase classname="com.example.Skip" name="pending" time="0.00">
+      <skipped message="not ready"/>
+    </testcase>
+  </testsuite>
+</testsuites>

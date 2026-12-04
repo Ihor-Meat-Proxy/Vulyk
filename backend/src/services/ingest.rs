@@ -17,8 +17,9 @@ use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
+    infer_attachment_kind, is_valid_attachment_kind, normalize_attachment_kind,
     normalize_result_status, AutoCreatedCaseSummary, BulkResultItem, BulkResultsResponse,
-    CiUnmatchedPolicy, PASSED,
+    CiUnmatchedPolicy, IngestAttachment, ResultAttempt, PASSED,
 };
 use crate::services::case_keys::{allocate_case_keys, normalize_case_key};
 use crate::services::cases::filter_case_ids_in_project;
@@ -671,17 +672,108 @@ async fn insert_batch(
         " ON CONFLICT (run_id, external_id, status) \
           WHERE (external_id IS NOT NULL AND btrim(external_id) <> '') \
           DO NOTHING \
-          RETURNING case_id, status",
+          RETURNING id, case_id, status, external_id",
     );
 
-    let inserted_rows: Vec<(Option<Uuid>, String)> = qb.build_query_as().fetch_all(pool).await?;
+    let inserted_rows: Vec<(Uuid, Option<Uuid>, String, Option<String>)> =
+        qb.build_query_as().fetch_all(pool).await?;
     let inserted = inserted_rows.len() as i64;
     replays += attempted - inserted;
+
+    // Dual-write multi-attempt payloads + embedded attachments (#317).
+    // Trigger already wrote attempt 0; replace when the parser provided attempts.
+    for (result_id, _case_id, status, external_id) in &inserted_rows {
+        let Some(row) = to_insert.iter().find(|r| {
+            r.status == *status
+                && match (&r.external_id, external_id) {
+                    (Some(a), Some(b)) => a == b,
+                    (None, None) => true,
+                    _ => false,
+                }
+        }) else {
+            continue;
+        };
+        let attempts = if row.attempts.is_empty() {
+            crate::services::result_attempts::list_attempts_for_result(pool, *result_id).await?
+        } else {
+            crate::services::result_attempts::replace_attempts(pool, *result_id, &row.attempts)
+                .await?
+        };
+        if !row.attachments.is_empty() {
+            persist_ingest_attachments(pool, run_id, *result_id, &attempts, &row.attachments)
+                .await?;
+        }
+    }
+
     let matched: Vec<(Uuid, String)> = inserted_rows
         .into_iter()
-        .filter_map(|(id, status)| id.map(|id| (id, status)))
+        .filter_map(|(_id, case_id, status, _ext)| case_id.map(|cid| (cid, status)))
         .collect();
     Ok((inserted, replays, matched))
+}
+
+async fn persist_ingest_attachments(
+    pool: &PgPool,
+    run_id: Uuid,
+    result_id: Uuid,
+    attempts: &[ResultAttempt],
+    attachments: &[IngestAttachment],
+) -> AppResult<()> {
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+
+    let project_id: Uuid = sqlx::query_scalar("SELECT project_id FROM test_runs WHERE id = $1")
+        .bind(run_id)
+        .fetch_one(pool)
+        .await?;
+
+    for att in attachments {
+        if att.filename.trim().is_empty() || att.content_base64.trim().is_empty() {
+            continue;
+        }
+        let cleaned: String = att
+            .content_base64
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect();
+        let Ok(bytes) = STANDARD.decode(cleaned.as_bytes()) else {
+            continue;
+        };
+        if bytes.is_empty() || bytes.len() > 5 * 1024 * 1024 {
+            continue;
+        }
+        let kind = match att.kind.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            Some(raw) if is_valid_attachment_kind(raw) => normalize_attachment_kind(raw),
+            _ => infer_attachment_kind(att.filename.trim(), &att.content_type),
+        };
+        let (owner_type, owner_id) = match att.owner_attempt_index {
+            Some(idx) => {
+                let aid = attempts
+                    .iter()
+                    .find(|a| a.attempt_index == idx)
+                    .map(|a| a.id);
+                ("attempt", aid)
+            }
+            None => ("result", Some(result_id)),
+        };
+        sqlx::query(
+            r#"INSERT INTO attachments
+                 (project_id, entity_type, entity_id, filename, content_type, size_bytes, content,
+                  kind, owner_type, owner_id)
+               VALUES ($1, 'result', $2, $3, $4, $5, $6, $7, $8, $9)"#,
+        )
+        .bind(project_id)
+        .bind(result_id)
+        .bind(att.filename.trim())
+        .bind(&att.content_type)
+        .bind(bytes.len() as i64)
+        .bind(&bytes)
+        .bind(&kind)
+        .bind(owner_type)
+        .bind(owner_id)
+        .execute(pool)
+        .await?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]

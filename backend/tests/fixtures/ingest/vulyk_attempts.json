@@ -1,0 +1,55 @@
+{
+  "format": "vulyk/results@v1",
+  "run": { "name": "ingest-attempts-fixture" },
+  "results": [
+    {
+      "external_id": "suite::retry-pass",
+      "title": "retry fail then pass",
+      "status": "passed",
+      "duration_ms": 90,
+      "attempts": [
+        {
+          "attempt_index": 0,
+          "status": "failed",
+          "duration_ms": 120,
+          "message": "assert url",
+          "trace": "stack-0",
+          "steps": [
+            { "name": "open", "status": "passed", "duration_ms": 10, "kind": "step" },
+            { "name": "assert", "status": "failed", "duration_ms": 5, "kind": "step", "message": "assert url" }
+          ]
+        },
+        {
+          "attempt_index": 1,
+          "status": "passed",
+          "duration_ms": 90,
+          "steps": [
+            { "name": "open", "status": "passed", "duration_ms": 8, "kind": "step" }
+          ]
+        }
+      ],
+      "attachments": [
+        {
+          "filename": "failure.png",
+          "content_type": "image/png",
+          "kind": "screenshot",
+          "owner_attempt_index": 0,
+          "content_base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+        }
+      ]
+    },
+    {
+      "external_id": "suite::param-a",
+      "title": "param variant a",
+      "status": "passed",
+      "duration_ms": 11
+    },
+    {
+      "external_id": "suite::param-b",
+      "title": "param variant b",
+      "status": "failed",
+      "message": "variant b failed",
+      "duration_ms": 12
+    }
+  ]
+}
