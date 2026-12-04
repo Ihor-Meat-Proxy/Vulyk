@@ -449,7 +449,7 @@ export function Reports({ projectId }: Props) {
               <li
                 key={c.name}
                 {...listItemProps(TestIds.reportsCategoriesItem, {
-                  entityId: c.name,
+                  entityId: String(idx),
                   index: idx,
                 })}
               >
