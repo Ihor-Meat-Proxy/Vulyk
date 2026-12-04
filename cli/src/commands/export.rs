@@ -58,10 +58,10 @@ pub enum ExportCmd {
         /// Report kind: dashboard|coverage|trends|flaky|run|run_results
         #[arg(long, default_value = "dashboard")]
         report: String,
-        /// Output format: csv or pdf
+        /// Output format: csv, pdf, or ctrf (ctrf requires --report run --run-id)
         #[arg(long, default_value = "csv")]
         format: String,
-        /// Required when report=run or run_results
+        /// Required when report=run or run_results, or format=ctrf
         #[arg(long)]
         run_id: Option<String>,
         #[arg(long, short = 'o')]
@@ -134,8 +134,13 @@ pub fn run(cmd: ExportCmd, client: &HttpClient) -> Result<()> {
             out,
         } => {
             let pid = resolve_project_id(client, project, project_id, project_key)?;
-            if matches!(report.as_str(), "run" | "run_results") && run_id.is_none() {
-                bail!("--run-id is required when --report is run or run_results");
+            if (matches!(report.as_str(), "run" | "run_results") || format == "ctrf")
+                && run_id.is_none()
+            {
+                bail!("--run-id is required when --report is run/run_results or --format ctrf");
+            }
+            if format == "ctrf" && report != "run" {
+                bail!("--format ctrf requires --report run");
             }
             let mut query = vec![("report", report), ("format", format)];
             if let Some(id) = run_id {

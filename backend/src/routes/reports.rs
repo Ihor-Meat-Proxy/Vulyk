@@ -639,13 +639,15 @@ pub async fn put_category_rules(
     tag = "reports",
     params(
         ("project_id" = Uuid, Path, description = "Project id"),
-        ("format" = Option<String>, Query, description = "csv or pdf"),
-        ("report" = Option<String>, Query, description = "dashboard|coverage|trends|flaky|run|run_results"),
-        ("run_id" = Option<Uuid>, Query, description = "Required when report=run or run_results"),
+        ("format" = Option<String>, Query, description = "csv, pdf, or ctrf"),
+        ("report" = Option<String>, Query, description = "dashboard|coverage|trends|flaky|run|run_results (ctrf requires report=run)"),
+        ("run_id" = Option<Uuid>, Query, description = "Required when report=run or run_results, or format=ctrf"),
     ),
     responses(
         (status = 200, description = "Exported report file"),
-        (status = 400, description = "Bad request")
+        (status = 400, description = "Bad request"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Run not found")
     ),
     security(("bearer_auth" = []))
 )]
@@ -782,6 +784,26 @@ pub async fn export_report(
                 "application/pdf",
                 reports::text_report_to_pdf("Vulyk project report", &lines),
             )
+        }
+        ("ctrf", "run") => {
+            let run_id = q.run_id.ok_or_else(|| {
+                crate::error::AppError::BadRequest("run_id required for CTRF export".into())
+            })?;
+            let doc =
+                crate::services::ctrf_export::export_run_ctrf(&state.pool, project_id, run_id)
+                    .await?;
+            let body = serde_json::to_vec_pretty(&doc)
+                .map_err(|e| crate::error::AppError::Internal(format!("ctrf export json: {e}")))?;
+            (
+                "vulyk-run.ctrf.json",
+                "application/json; charset=utf-8",
+                body,
+            )
+        }
+        ("ctrf", _) => {
+            return Err(crate::error::AppError::BadRequest(
+                "CTRF export requires report=run".into(),
+            ));
         }
         _ => {
             return Err(crate::error::AppError::BadRequest(format!(

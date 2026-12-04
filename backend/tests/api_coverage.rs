@@ -2243,6 +2243,18 @@ async fn authenticated_resource_crud_credits_round_two() {
     assert_eq!(export_400.status(), StatusCode::BAD_REQUEST);
     credit("GET /api/v1/projects/{project_id}/reports/export", 400);
 
+    let export_ctrf_400 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p("/reports/export?format=ctrf&report=dashboard"),
+            &token,
+            None,
+        ))
+        .await
+        .expect("ctrf without report=run");
+    assert_eq!(export_ctrf_400.status(), StatusCode::BAD_REQUEST);
+
     let member_token = {
         // Non-admin JWT for 403 sample-data cells.
         let email = format!("r2-nonadmin-{suffix}@example.com");
@@ -2259,6 +2271,37 @@ async fn authenticated_resource_crud_credits_round_two() {
         vulyk_api::auth::issue_jwt(user_id, &email, false, "api-coverage-test-jwt-secret", 1)
             .expect("issue non-admin JWT")
     };
+    let export_403 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!(
+                "/reports/export?format=ctrf&report=run&run_id={run_id}"
+            )),
+            &member_token,
+            None,
+        ))
+        .await
+        .expect("export as non-member");
+    assert_eq!(export_403.status(), StatusCode::FORBIDDEN);
+    credit("GET /api/v1/projects/{project_id}/reports/export", 403);
+
+    let export_404 = app
+        .clone()
+        .oneshot(json_request(
+            Method::GET,
+            p(&format!(
+                "/reports/export?format=ctrf&report=run&run_id={}",
+                uuid::Uuid::new_v4()
+            )),
+            &token,
+            None,
+        ))
+        .await
+        .expect("export missing run");
+    assert_eq!(export_404.status(), StatusCode::NOT_FOUND);
+    credit("GET /api/v1/projects/{project_id}/reports/export", 404);
+
     let sample_get_403 = app
         .clone()
         .oneshot(json_request(
