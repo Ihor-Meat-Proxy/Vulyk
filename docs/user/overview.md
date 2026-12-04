@@ -13,6 +13,8 @@ Vulyk is a self-hosted **test management system** (TMS) for manual and automated
 
 ## Main areas in the app
 
+The left sidebar sizes to its longest label (plus padding), so translations stay readable without a fixed wide column.
+
 | Area | Route | Purpose |
 |------|-------|---------|
 | Cases | `/` | Folder tree + case list; tabs for Shared steps and Datasets |
