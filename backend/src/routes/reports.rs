@@ -391,11 +391,11 @@ pub async fn coverage_detail(
     tag = "reports",
     params(
         ("project_id" = Uuid, Path, description = "Project id"),
-        ("lookback_runs" = Option<i64>, Query, description = "Recent runs to inspect"),
-        ("limit" = Option<i64>, Query, description = "Max flaky cases"),
+        ("lookback_runs" = Option<i64>, Query, description = "Recent runs to inspect (default 20, clamp 2–100)"),
+        ("limit" = Option<i64>, Query, description = "Max flaky cases (default 20, clamp 1–200)"),
     ),
     responses(
-        (status = 200, description = "Flaky cases", body = FlakyReport),
+        (status = 200, description = "Flaky cases (retry-aware; see docs/dev/flaky-scoring.md)", body = FlakyReport),
         (status = 401, description = "Unauthorized"),
         (status = 403, description = "Forbidden"),
         (status = 404, description = "Project not found")
