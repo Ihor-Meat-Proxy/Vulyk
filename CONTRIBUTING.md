@@ -5,9 +5,8 @@ Thanks for helping build the beehive.
 ## Ground rules
 
 1. Read [docs/README.md](docs/README.md) and [docs/dev/architecture.md](docs/dev/architecture.md) before large changes. Keep module boundaries (`routes` / `services` / …).
-2. Do **not** open PRs or commits against the OpenProject project itself. Document Vulyk↔OpenProject integration only in this repo.
-3. Prefer small, reviewable PRs. Match existing style (`cargo fmt`, frontend oxlint/tsc).
-4. License is AGPL-3.0 (existing `LICENSE`). Do not re-license without maintainer agreement.
+2. Prefer small, reviewable PRs. Match existing style (`cargo fmt`, frontend oxlint/tsc).
+3. License is AGPL-3.0 (existing `LICENSE`). Do not re-license without maintainer agreement.
 
 ## Dev setup
 
