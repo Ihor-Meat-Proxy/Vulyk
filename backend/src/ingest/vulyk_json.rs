@@ -100,4 +100,33 @@ mod tests {
         assert_eq!(doc.results.len(), 2);
         assert_eq!(doc.results[1].status, crate::models::FAILED);
     }
+
+    #[test]
+    fn parses_optional_attempts_and_attachments() {
+        let raw = r#"{
+          "format": "vulyk/results@v1",
+          "results": [{
+            "external_id": "flaky::login",
+            "status": "passed",
+            "attempts": [
+              { "attempt_index": 0, "status": "failed", "message": "assert" },
+              { "attempt_index": 1, "status": "passed" }
+            ],
+            "attachments": [{
+              "filename": "shot.png",
+              "content_type": "image/png",
+              "kind": "screenshot",
+              "content_base64": "aGVsbG8=",
+              "owner_attempt_index": 0
+            }]
+          }]
+        }"#;
+        let doc = parse_vulyk_json(raw).expect("parse");
+        assert_eq!(doc.results[0].attempts.len(), 2);
+        assert_eq!(doc.results[0].attachments.len(), 1);
+        assert_eq!(
+            doc.results[0].attachments[0].kind.as_deref(),
+            Some("screenshot")
+        );
+    }
 }

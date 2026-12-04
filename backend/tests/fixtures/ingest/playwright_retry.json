@@ -1,0 +1,106 @@
+{
+  "suites": [
+    {
+      "title": "",
+      "file": "retry.spec.ts",
+      "suites": [],
+      "specs": [
+        {
+          "title": "flaky login retry",
+          "ok": true,
+          "tests": [
+            {
+              "status": "flaky",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 120,
+                  "workerIndex": 1,
+                  "startTime": "2026-12-03T10:00:00.000Z",
+                  "error": {
+                    "message": "expect(page).toHaveURL",
+                    "stack": "Error: expect(page).toHaveURL\n    at retry.spec.ts:12"
+                  },
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "test-results/shot.png"
+                    }
+                  ],
+                  "steps": [
+                    {
+                      "title": "goto /login",
+                      "category": "pw:api",
+                      "duration": 40,
+                      "steps": []
+                    },
+                    {
+                      "title": "click submit",
+                      "category": "pw:api",
+                      "duration": 80,
+                      "error": {
+                        "message": "timeout",
+                        "stack": "at click"
+                      },
+                      "steps": []
+                    }
+                  ]
+                },
+                {
+                  "status": "passed",
+                  "duration": 90,
+                  "workerIndex": 1,
+                  "startTime": "2026-12-03T10:00:01.000Z",
+                  "attachments": [],
+                  "steps": [
+                    {
+                      "title": "goto /login",
+                      "category": "pw:api",
+                      "duration": 30,
+                      "steps": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "always fails retry",
+          "ok": false,
+          "tests": [
+            {
+              "status": "unexpected",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "status": "failed",
+                  "duration": 50,
+                  "error": { "message": "first", "stack": "s1" }
+                },
+                {
+                  "status": "failed",
+                  "duration": 55,
+                  "error": { "message": "second", "stack": "s2" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "skipped pending",
+          "ok": true,
+          "tests": [
+            {
+              "status": "skipped",
+              "projectName": "chromium",
+              "results": [{ "status": "skipped", "duration": 0 }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -361,6 +361,32 @@ pub struct BulkResultItem {
     #[serde(default)]
     #[schema(value_type = Option<Object>)]
     pub raw: Option<Value>,
+    /// In-run attempts (#317). Final item status should match the last attempt.
+    /// Empty → DB trigger creates a single default attempt from the result row.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attempts: Vec<crate::models::CreateResultAttempt>,
+    /// Optional embedded attachments (base64) for the result / an attempt (#317).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachments: Vec<IngestAttachment>,
+}
+
+/// Attachment embedded in a Vulyk JSON / ingest result payload.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct IngestAttachment {
+    pub filename: String,
+    #[serde(default = "default_ingest_content_type")]
+    pub content_type: String,
+    /// screenshot | video | trace | log | other (inferred when omitted).
+    #[serde(default)]
+    pub kind: Option<String>,
+    pub content_base64: String,
+    /// When set, attach as owner_type=attempt for that attempt_index.
+    #[serde(default)]
+    pub owner_attempt_index: Option<i32>,
+}
+
+fn default_ingest_content_type() -> String {
+    "application/octet-stream".into()
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

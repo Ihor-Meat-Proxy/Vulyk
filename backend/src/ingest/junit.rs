@@ -10,7 +10,9 @@ use quick_xml::events::Event;
 use quick_xml::reader::Reader;
 use serde_json::json;
 
-use crate::models::BulkResultItem;
+use crate::models::{
+    BulkResultItem, CreateResultAttempt, IngestAttachment, BROKEN, FAILED, SKIPPED,
+};
 
 #[derive(Default)]
 struct CaseBuilder {
@@ -25,6 +27,8 @@ struct CaseBuilder {
     property_key: Option<String>,
     /// Explicit automation id from `<property name="automation_id|…" …>`.
     property_automation_id: Option<String>,
+    /// Earlier attempts from rerunFailure / rerunError / flaky* children (#317).
+    prior_attempts: Vec<(String, String)>,
 }
 
 /// Parse JUnit XML into bulk result items.
@@ -80,12 +84,30 @@ fn parse_document(xml: &str) -> Result<Vec<BulkResultItem>, String> {
                 apply_property(&mut current, &e);
             }
             Ok(Event::Empty(e))
-                if matches!(e.local_name().as_ref(), "failure" | "error" | "skipped") =>
+                if matches!(
+                    e.local_name().as_ref(),
+                    "failure"
+                        | "error"
+                        | "skipped"
+                        | "rerunFailure"
+                        | "rerunError"
+                        | "flakyFailure"
+                        | "flakyError"
+                ) =>
             {
                 apply_outcome(&mut current, e.local_name().as_ref(), &e);
             }
             Ok(Event::Start(e))
-                if matches!(e.local_name().as_ref(), "failure" | "error" | "skipped") =>
+                if matches!(
+                    e.local_name().as_ref(),
+                    "failure"
+                        | "error"
+                        | "skipped"
+                        | "rerunFailure"
+                        | "rerunError"
+                        | "flakyFailure"
+                        | "flakyError"
+                ) =>
             {
                 apply_outcome(&mut current, e.local_name().as_ref(), &e);
                 // Capture body text for failures/errors and skipped (key may live in body).
@@ -122,7 +144,8 @@ fn parse_document(xml: &str) -> Result<Vec<BulkResultItem>, String> {
                     capture_to_body = false;
                     in_testcase = false;
                 }
-                "failure" | "error" | "skipped" | "system-out" | "system-err" => {
+                "failure" | "error" | "skipped" | "rerunFailure" | "rerunError"
+                | "flakyFailure" | "flakyError" | "system-out" | "system-err" => {
                     capture_text = false;
                     capture_to_body = false;
                 }
@@ -231,15 +254,28 @@ fn apply_outcome(
     let Some(c) = current.as_mut() else {
         return;
     };
-    // JUnit: skipped → Skipped, error → Failed (no separate Error status).
-    c.status = match tag {
-        "error" => crate::models::FAILED.into(),
-        "skipped" => crate::models::SKIPPED.into(),
-        _ => crate::models::FAILED.into(),
+    // #317: failure → Failed, error → Broken, skipped → Skipped.
+    // rerun*/flaky* children are earlier attempts (Surefire / flaky-plugin dialects).
+    let status = match tag {
+        "error" | "rerunError" | "flakyError" => BROKEN.to_string(),
+        "skipped" => SKIPPED.to_string(),
+        _ => FAILED.to_string(),
     };
+    let mut message = String::new();
     for attr in e.attributes().flatten() {
         if attr.key.as_ref() == "message" {
-            c.message = attr_string(&attr.value);
+            message = attr_string(&attr.value);
+        }
+    }
+    if matches!(
+        tag,
+        "rerunFailure" | "rerunError" | "flakyFailure" | "flakyError"
+    ) {
+        c.prior_attempts.push((status, message));
+    } else {
+        c.status = status;
+        if !message.is_empty() {
+            c.message = message;
         }
     }
 }
@@ -281,6 +317,51 @@ fn finish_case(c: CaseBuilder, project_key: Option<&str>) -> BulkResultItem {
         .time_secs
         .map(|t| (t * 1000.0).round() as i32)
         .filter(|&ms| ms >= 0);
+    let mut attempts = Vec::new();
+    if !c.prior_attempts.is_empty() {
+        for (idx, (status, message)) in c.prior_attempts.iter().enumerate() {
+            attempts.push(CreateResultAttempt {
+                attempt_index: idx as i32,
+                status: status.clone(),
+                started_at: None,
+                finished_at: None,
+                duration_ms: None,
+                message: message.clone(),
+                trace: String::new(),
+                host: None,
+                thread: None,
+                steps: vec![],
+            });
+        }
+        // Final attempt = current outcome (index after priors).
+        attempts.push(CreateResultAttempt {
+            attempt_index: attempts.len() as i32,
+            status: c.status.clone(),
+            started_at: None,
+            finished_at: None,
+            duration_ms,
+            message: c.message.clone(),
+            trace: c.body_text.clone(),
+            host: None,
+            thread: None,
+            steps: vec![],
+        });
+    }
+    // system-out / system-err → text attachment (log kind).
+    let mut attachments = Vec::new();
+    let system_log = if c.body_text.is_empty() {
+        None
+    } else {
+        use base64::{engine::general_purpose::STANDARD, Engine as _};
+        attachments.push(IngestAttachment {
+            filename: "system-out.txt".into(),
+            content_type: "text/plain".into(),
+            kind: Some("log".into()),
+            content_base64: STANDARD.encode(c.body_text.as_bytes()),
+            owner_attempt_index: None,
+        });
+        Some(c.body_text.clone())
+    };
     BulkResultItem {
         status: c.status,
         message: c.message,
@@ -291,7 +372,12 @@ fn finish_case(c: CaseBuilder, project_key: Option<&str>) -> BulkResultItem {
         title: Some(title),
         duration_ms,
         executed_at: Some(Utc::now()),
-        raw: Some(json!({ "external_id": external_id })),
+        raw: Some(json!({
+            "external_id": external_id,
+            "system_log": system_log,
+        })),
+        attempts,
+        attachments,
     }
 }
 
@@ -302,7 +388,7 @@ fn attr_string(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::{FAILED, PASSED, SKIPPED};
+    use crate::models::{BROKEN, FAILED, PASSED, SKIPPED};
 
     #[test]
     fn parses_pytest_style_suite() {
@@ -331,7 +417,7 @@ mod tests {
     }
 
     #[test]
-    fn maps_junit_error_to_failed() {
+    fn maps_junit_error_to_broken() {
         let xml = r#"<?xml version="1.0"?>
 <testsuite name="s" tests="1" errors="1">
   <testcase name="boom" classname="t">
@@ -339,7 +425,25 @@ mod tests {
   </testcase>
 </testsuite>"#;
         let items = parse_junit(xml).expect("parse");
+        assert_eq!(items[0].status, BROKEN);
+    }
+
+    #[test]
+    fn stores_rerun_failures_as_earlier_attempts() {
+        let xml = r#"<?xml version="1.0"?>
+<testsuite name="s" tests="1" failures="0">
+  <testcase name="flaky" classname="t" time="0.2">
+    <rerunFailure message="first fail"/>
+    <failure message="still fail"/>
+  </testcase>
+</testsuite>"#;
+        let items = parse_junit(xml).expect("parse");
         assert_eq!(items[0].status, FAILED);
+        assert_eq!(items[0].attempts.len(), 2);
+        assert_eq!(items[0].attempts[0].status, FAILED);
+        assert_eq!(items[0].attempts[0].message, "first fail");
+        assert_eq!(items[0].attempts[1].status, FAILED);
+        assert_eq!(items[0].attempts[1].message, "still fail");
     }
 
     #[test]

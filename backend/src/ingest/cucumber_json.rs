@@ -240,6 +240,8 @@ fn element_to_item(feature: &FeatureMeta, element: Element) -> BulkResultItem {
             "tags": tags,
             "steps": step_summaries,
         })),
+        attempts: vec![],
+        attachments: vec![],
     }
 }
 
