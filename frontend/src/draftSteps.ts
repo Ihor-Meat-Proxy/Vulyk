@@ -141,6 +141,29 @@ export function insertSharedStepLines(
   return next
 }
 
+/**
+ * Replace the draft step at `index` with expanded shared-step lines
+ * (used after creating a shared step from that row).
+ */
+export function replaceDraftStepWithShared(
+  steps: DraftStep[],
+  index: number,
+  sharedStepId: string,
+  lines: SharedStepLineInput[],
+): DraftStep[] {
+  if (index < 0 || index >= steps.length || lines.length === 0) return steps
+  const next = [...steps]
+  const drafts = lines.map((line) => ({
+    clientKey: newClientKey(),
+    action: line.action,
+    expected_result: line.expected_result,
+    data: line.data,
+    shared_step_id: sharedStepId,
+  }))
+  next.splice(index, 1, ...drafts)
+  return next
+}
+
 /** Remove the entire consecutive shared-step block containing `index`. */
 export function removeSharedStepBlock(
   steps: DraftStep[],

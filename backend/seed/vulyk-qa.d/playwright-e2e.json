@@ -8478,6 +8478,66 @@
             }
           ],
           "key": "VQA-390"
+        },
+        {
+          "title": {
+            "en": "save as shared step: accept, dismiss, and don’t-show-again",
+            "uk": "save as shared step: accept, dismiss, and don’t-show-again",
+            "fr": "save as shared step: accept, dismiss, and don’t-show-again",
+            "es": "save as shared step: accept, dismiss, and don’t-show-again",
+            "de": "save as shared step: accept, dismiss, and don’t-show-again"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: save-as-shared-step.spec.ts — save as shared step: accept, dismiss, and don’t-show-again",
+            "uk": "Покриття Playwright e2e: save-as-shared-step.spec.ts — save as shared step: accept, dismiss, and don’t-show-again",
+            "fr": "Playwright e2e coverage: save-as-shared-step.spec.ts — save as shared step: accept, dismiss, and don’t-show-again",
+            "es": "Playwright e2e coverage: save-as-shared-step.spec.ts — save as shared step: accept, dismiss, and don’t-show-again",
+            "de": "Playwright e2e coverage: save-as-shared-step.spec.ts — save as shared step: accept, dismiss, and don’t-show-again"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "shared-steps",
+            "cases"
+          ],
+          "external_key": "e2e:save-as-shared-step.spec.ts save as shared step: accept, dismiss, and don’t-show-again",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test save-as-shared-step.spec.ts -g \"save as shared step: accept, dismiss, and don’t-show-again\"",
+                "uk": "Run Playwright: npx playwright test save-as-shared-step.spec.ts -g \"save as shared step: accept, dismiss, and don’t-show-again\"",
+                "fr": "Run Playwright: npx playwright test save-as-shared-step.spec.ts -g \"save as shared step: accept, dismiss, and don’t-show-again\"",
+                "es": "Run Playwright: npx playwright test save-as-shared-step.spec.ts -g \"save as shared step: accept, dismiss, and don’t-show-again\"",
+                "de": "Run Playwright: npx playwright test save-as-shared-step.spec.ts -g \"save as shared step: accept, dismiss, and don’t-show-again\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-391"
         }
       ]
     }

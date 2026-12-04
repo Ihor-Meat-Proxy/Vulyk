@@ -288,6 +288,11 @@ export const TestIds = {
   caseDetailStepData: 'case-detail-step-data',
   caseDetailStepRemove: 'case-detail-step-remove',
   caseDetailStepHint: 'case-detail-step-hint',
+  caseDetailSaveAsSharedPrompt: 'case-detail-save-as-shared-prompt',
+  caseDetailSaveAsSharedAccept: 'case-detail-save-as-shared-accept',
+  caseDetailSaveAsSharedDismiss: 'case-detail-save-as-shared-dismiss',
+  caseDetailSaveAsSharedDontShowAgain:
+    'case-detail-save-as-shared-dont-show-again',
   caseDetailStickyBar: 'case-detail-sticky-bar',
   caseDetailStickyUnsaved: 'case-detail-sticky-unsaved',
   caseDetailHistory: 'case-detail-history',
