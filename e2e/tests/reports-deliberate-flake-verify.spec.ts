@@ -103,6 +103,9 @@ test.beforeAll(async ({ request }) => {
           case_id: retry.case.id,
           status: 'Passed',
           message: 'ok after retry',
+          // Dual signal: attempts (in_run_retry) + marker (ingest_marker).
+          flaky_marker: true,
+          external_id: `${projectKey}-retry-r1`,
           attempts: [
             {
               attempt_index: 0,

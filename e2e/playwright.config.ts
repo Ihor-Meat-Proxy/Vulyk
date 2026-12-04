@@ -68,12 +68,16 @@ export default defineConfig({
         browserName: 'chromium',
       },
     },
-    {
-      // Isolated deliberate flake (#325). NEVER part of default CI chromium /
-      // a11y / mobile. Run locally: npx playwright test --project=deliberate-flake
-      name: 'deliberate-flake',
-      testMatch: /deliberate-flake\.isolated\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'] },
-    },
+    // Opt-in only: default `npx playwright test` / CI must not run this project.
+    // Local: RUN_DELIBERATE_FLAKE=1 npx playwright test --project=deliberate-flake
+    ...(process.env.RUN_DELIBERATE_FLAKE === '1'
+      ? [
+          {
+            name: 'deliberate-flake',
+            testMatch: /deliberate-flake\.isolated\.spec\.ts/,
+            use: { ...devices['Desktop Chrome'] },
+          },
+        ]
+      : []),
   ],
 })

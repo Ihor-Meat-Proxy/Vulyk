@@ -160,11 +160,11 @@ async fn deliberate_flake_fixture_marks_expected_identities() {
         "retry flake: {titles:?}"
     );
     assert!(
-        !titles.iter().any(|t| *t == "always pass"),
+        !titles.contains(&"always pass"),
         "stable pass listed: {titles:?}"
     );
     assert!(
-        !titles.iter().any(|t| *t == "always fail"),
+        !titles.contains(&"always fail"),
         "stable fail listed: {titles:?}"
     );
     assert!(

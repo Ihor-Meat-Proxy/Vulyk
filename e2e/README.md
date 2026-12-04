@@ -157,17 +157,17 @@ feature works).
 
 The isolated Playwright project `deliberate-flake` matches only
 `deliberate-flake.isolated.spec.ts` (`@vulyk-deliberate-flake`). It is
-**excluded** from the `chromium`, `a11y-smoke`, and `chromium-mobile` projects
-so default `npx playwright test` / CI never runs it as a product gate.
+registered only when `RUN_DELIBERATE_FLAKE=1`, so default
+`npx playwright test` / CI never runs it. Chromium also `testIgnore`s the file.
 
 ```bash
-# default suite (skips isolated deliberate-flake file)
+# default suite (no deliberate-flake project)
 npx playwright test
 
 # optional local sandbox (ingests the CTRF fixtures)
-npx playwright test --project=deliberate-flake
+RUN_DELIBERATE_FLAKE=1 npx playwright test --project=deliberate-flake
 ```
 
 Do not copy the isolated spec into the main test list or remove its
-`testIgnore` / `testMatch` wiring.
+`testIgnore` / env gate.
 
