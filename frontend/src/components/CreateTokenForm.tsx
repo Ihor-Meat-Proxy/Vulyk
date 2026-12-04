@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-} from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { api, type Project } from '../api'
 import { PROJECT_PERMISSIONS, type Permission } from '../permissions'
 import { listChildProps, testIdProps } from '../testing'
@@ -165,11 +160,7 @@ export function CreateTokenForm({
           ))}
         </div>
       </fieldset>
-      <button
-        className="btn"
-        type="submit"
-        {...testIdProps(testIds.submit)}
-      >
+      <button className="btn" type="submit" {...testIdProps(testIds.submit)}>
         {copy.submit}
       </button>
     </form>
