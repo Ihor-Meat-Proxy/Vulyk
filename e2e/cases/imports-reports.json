@@ -315,6 +315,31 @@
         "type:positive",
         "reports"
       ]
+    },
+    {
+      "id": "reports-flaky-list-score-history-case-detail",
+      "key": "VUE-261",
+      "title": "reports flaky list score history and case detail agree",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test reports-flaky-history.spec.ts -g \"reports flaky list score history and case detail agree\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "reports-flaky-history.spec.ts",
+      "test": "reports flaky list score history and case detail agree",
+      "external_key": "e2e:reports-flaky-history.spec.ts reports flaky list score history and case detail agree",
+      "automation_link": "e2e/tests/reports-flaky-history.spec.ts :: reports flaky list score history and case detail agree",
+      "vqa_key": "VQA-395",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "reports"
+      ]
     }
   ]
 }

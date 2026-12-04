@@ -8715,6 +8715,65 @@
             }
           ],
           "key": "VQA-394"
+        },
+        {
+          "title": {
+            "en": "reports flaky list score history and case detail agree",
+            "uk": "reports flaky list score history and case detail agree",
+            "fr": "reports flaky list score history and case detail agree",
+            "es": "reports flaky list score history and case detail agree",
+            "de": "reports flaky list score history and case detail agree"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: reports-flaky-history.spec.ts",
+            "uk": "Playwright e2e coverage: reports-flaky-history.spec.ts",
+            "fr": "Playwright e2e coverage: reports-flaky-history.spec.ts",
+            "es": "Playwright e2e coverage: reports-flaky-history.spec.ts",
+            "de": "Playwright e2e coverage: reports-flaky-history.spec.ts"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "reports"
+          ],
+          "external_key": "e2e:reports-flaky-history.spec.ts reports flaky list score history and case detail agree",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test reports-flaky-history.spec.ts -g \"reports flaky list score history and case detail agree\"",
+                "uk": "Run Playwright: npx playwright test reports-flaky-history.spec.ts -g \"reports flaky list score history and case detail agree\"",
+                "fr": "Run Playwright: npx playwright test reports-flaky-history.spec.ts -g \"reports flaky list score history and case detail agree\"",
+                "es": "Run Playwright: npx playwright test reports-flaky-history.spec.ts -g \"reports flaky list score history and case detail agree\"",
+                "de": "Run Playwright: npx playwright test reports-flaky-history.spec.ts -g \"reports flaky list score history and case detail agree\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-395"
         }
       ]
     }

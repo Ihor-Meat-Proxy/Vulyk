@@ -2463,6 +2463,26 @@ button.trend-seg.clickable:focus-visible {
   margin: 0 0 0.5rem;
 }
 
+.flaky-lookback {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+.flaky-meta {
+  margin-top: 0.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.case-flaky-panel {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+}
+
 .step-section h5 {
   margin: 0.5rem 0 0.2rem;
   font-size: 0.85rem;

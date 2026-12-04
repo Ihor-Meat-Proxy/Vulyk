@@ -9,9 +9,11 @@ import {
   type RunSummaryReport,
   type CategoriesReport,
 } from '../api'
+import { StatusBadge } from '../components/StatusBadge'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
+import { formatTimestamp } from '../timezone'
 
 type Props = {
   projectId: string | null
@@ -126,6 +128,8 @@ export function Reports({ projectId }: Props) {
     null,
   )
   const [flaky, setFlaky] = useState<FlakyReport | null>(null)
+  const [flakyLookback, setFlakyLookback] = useState(20)
+  const [flakyReason, setFlakyReason] = useState<string | null>(null)
   const [categories, setCategories] = useState<CategoriesReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -164,7 +168,7 @@ export function Reports({ projectId }: Props) {
         api.getDashboard(projectId),
         api.getTrends(projectId, 'run', 12),
         api.getCoverage(projectId),
-        api.getFlaky(projectId),
+        api.getFlaky(projectId, flakyLookback),
         api.getCategories(projectId, { lookback_runs: 20 }).catch(() => null),
       ])
       setDash(d)
@@ -178,7 +182,7 @@ export function Reports({ projectId }: Props) {
     } finally {
       setBusy(false)
     }
-  }, [projectId])
+  }, [projectId, flakyLookback])
 
   useEffect(() => {
     void refresh()
@@ -463,40 +467,173 @@ export function Reports({ projectId }: Props) {
         </section>
 
         <section className="panel" {...testIdProps(TestIds.reportsFlaky)}>
-          <h3>{t('reports.flaky')}</h3>
+          <div className="panel-header compact">
+            <h3>{t('reports.flaky')}</h3>
+            <label className="flaky-lookback">
+              <span className="muted">{t('reports.flakyLookback')}</span>
+              <select
+                value={flakyLookback}
+                onChange={(e) => setFlakyLookback(Number(e.target.value))}
+                {...testIdProps(TestIds.reportsFlakyLookback)}
+              >
+                {[5, 10, 20, 50, 100].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <p className="muted">
             {t('reports.flakyHelp', {
-              count: String(flaky?.lookback_runs ?? '—'),
+              count: String(flaky?.lookback_runs ?? flakyLookback),
             })}
+            {flaky?.flake_rate != null
+              ? ` · ${t('reports.flakyRate', { rate: (flaky.flake_rate * 100).toFixed(0) })}`
+              : ''}
           </p>
-          {!flaky?.cases.length && (
-            <p className="muted">{t('reports.noFlaky')}</p>
-          )}
-          <ul className="report-list">
-            {flaky?.cases.map((c, idx) => (
-              <li
-                key={c.case_id}
-                {...listItemProps(TestIds.reportsFlakyItem, {
-                  entityId: c.case_id,
-                  entityKey: c.case_key,
-                  index: idx,
-                })}
+          <div
+            className="category-chips"
+            role="group"
+            aria-label={t('reports.flakyReasonFilter')}
+            {...testIdProps(TestIds.reportsFlakyReasonFilter)}
+          >
+            <button
+              type="button"
+              className={`btn secondary${!flakyReason ? ' active' : ''}`}
+              onClick={() => setFlakyReason(null)}
+              {...testIdProps(TestIds.reportsFlakyReasonChip)}
+            >
+              {t('reports.flakyReasonAll')}
+            </button>
+            {(
+              [
+                'cross_run',
+                'in_run_retry',
+                'ingest_marker',
+                'history_rule',
+              ] as const
+            ).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={`btn secondary${flakyReason === r ? ' active' : ''}`}
+                title={t(`reports.flakyReasonHint.${r}`)}
+                onClick={() =>
+                  setFlakyReason((prev) => (prev === r ? null : r))
+                }
+                {...testIdProps(TestIds.reportsFlakyReasonChip)}
               >
-                <strong>
-                  <Link
-                    to={`/cases/${encodeURIComponent(c.case_key)}`}
-                    {...listChildProps(TestIds.reportsFlakyItem, 'link')}
-                  >
-                    {c.case_key}
-                  </Link>{' '}
-                  — {c.title}
-                </strong>
-                <span className="muted">
-                  flake {c.flake_score.toFixed(2)} · {c.passes}P / {c.failures}F
-                  over {c.runs_seen} runs · {c.last_statuses.join(' → ')}
-                </span>
-              </li>
+                {t(`reports.flakyReason.${r}`)}
+              </button>
             ))}
+          </div>
+          {!flaky?.cases.length && (
+            <p className="muted" {...testIdProps(TestIds.reportsFlakyEmpty)}>
+              {t('reports.noFlaky')}
+            </p>
+          )}
+          <ul
+            className="report-list flaky-list"
+            {...testIdProps(TestIds.reportsFlakyList)}
+          >
+            {(flaky?.cases ?? [])
+              .filter(
+                (c) => !flakyReason || (c.reasons ?? []).includes(flakyReason),
+              )
+              .map((c, idx) => {
+                const failRun =
+                  (c.history ?? []).find((h) =>
+                    ['Failed', 'Broken'].includes(h.status),
+                  ) ?? null
+                return (
+                  <li
+                    key={`${c.case_id}-${c.identity_key ?? idx}`}
+                    {...listItemProps(TestIds.reportsFlakyItem, {
+                      entityId: c.case_id,
+                      entityKey: c.case_key,
+                      index: idx,
+                    })}
+                  >
+                    <strong>
+                      <Link
+                        to={`/cases/${encodeURIComponent(c.case_key)}`}
+                        {...listChildProps(TestIds.reportsFlakyItem, 'link')}
+                      >
+                        {c.case_key}
+                      </Link>{' '}
+                      — {c.title}
+                    </strong>
+                    <span className="muted">
+                      {t('reports.flakyScore', {
+                        score: c.flake_score.toFixed(2),
+                        stability: (1 - (c.instability_score ?? 0)).toFixed(2),
+                      })}{' '}
+                      · {c.passes}P / {c.failures}F
+                      {(c.broken ?? 0) > 0 ? ` / ${c.broken}B` : ''} ·{' '}
+                      {t('reports.flakyRunsSeen', {
+                        count: String(c.runs_seen),
+                      })}
+                      {(c.retries ?? 0) > 0
+                        ? ` · ${t('reports.flakyRetries', { count: String(c.retries) })}`
+                        : ''}
+                    </span>
+                    <div
+                      className="history-strip"
+                      {...testIdProps(TestIds.reportsFlakyHistoryStrip)}
+                    >
+                      {(c.history?.length
+                        ? c.history
+                        : c.last_statuses.map((s) => ({ status: s }))
+                      )
+                        .slice(0, 8)
+                        .map((h, i) => (
+                          <StatusBadge
+                            key={`${'run_id' in h && h.run_id ? h.run_id : h.status}-${i}`}
+                            status={h.status}
+                          />
+                        ))}
+                    </div>
+                    <div className="muted flaky-meta">
+                      {(c.reasons ?? []).map((r) => (
+                        <span
+                          key={r}
+                          className="comparison-pill comparison-flaky"
+                          title={t(`reports.flakyReasonHint.${r}`)}
+                        >
+                          {t(`reports.flakyReason.${r}`)}
+                        </span>
+                      ))}
+                      {c.first_flaky_at && (
+                        <span>
+                          {' '}
+                          · {t('reports.flakyFirst')}:{' '}
+                          {formatTimestamp(c.first_flaky_at)}
+                        </span>
+                      )}
+                      {c.last_flaky_at && (
+                        <span>
+                          {' '}
+                          · {t('reports.flakyLast')}:{' '}
+                          {formatTimestamp(c.last_flaky_at)}
+                        </span>
+                      )}
+                      {failRun && (
+                        <>
+                          {' '}
+                          ·{' '}
+                          <Link
+                            to={`/reports/runs/${failRun.run_id}`}
+                            {...testIdProps(TestIds.reportsFlakyRunLink)}
+                          >
+                            {t('reports.flakyOpenFailRun')}
+                          </Link>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
           </ul>
           <button
             type="button"
