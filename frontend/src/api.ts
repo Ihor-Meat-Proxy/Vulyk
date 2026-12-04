@@ -54,7 +54,8 @@ function isCredentialChallengePath(path: string): boolean {
     path.startsWith('/api/v1/auth/register') ||
     path.startsWith('/api/v1/auth/bootstrap') ||
     path.startsWith('/api/v1/auth/change-password') ||
-    path.startsWith('/api/v1/auth/passkeys/authenticate/')
+    path.startsWith('/api/v1/auth/passkeys/authenticate/') ||
+    path.startsWith('/api/v1/auth/mfa/verify')
   )
 }
 
@@ -1305,6 +1306,37 @@ export type PasskeyCeremonyBeginResponse = {
   options: unknown
 }
 
+/** Password login returned 202 — finish with POST /auth/mfa/verify. */
+export type MfaChallengeResponse = {
+  mfa_required: boolean
+  mfa_token: string
+  expires_in_seconds: number
+}
+
+export type MfaStatusResponse = {
+  mfa_totp_enabled: boolean
+}
+
+export type MfaTotpSetupResponse = {
+  secret: string
+  otpauth_url: string
+}
+
+export type MfaTotpConfirmResponse = {
+  recovery_codes: string[]
+}
+
+export function isMfaChallenge(
+  res: AuthResponse | MfaChallengeResponse,
+): res is MfaChallengeResponse {
+  return (
+    typeof res === 'object' &&
+    res !== null &&
+    'mfa_required' in res &&
+    (res as MfaChallengeResponse).mfa_required === true
+  )
+}
+
 export type InvitePublic = {
   id: string
   email: string
@@ -2499,11 +2531,51 @@ export function ssoStartUrl(providerKey: string): string {
 
 export const api = {
   authStatus: () => request<AuthStatus>('/api/v1/auth/status'),
-  login: (body: { email: string; password: string }) =>
-    request<AuthResponse>('/api/v1/auth/login', {
+  /** Password login: 200 AuthResponse or 202 MFA challenge (both are HTTP ok). */
+  login: async (body: {
+    email: string
+    password: string
+  }): Promise<AuthResponse | MfaChallengeResponse> => {
+    const path = '/api/v1/auth/login'
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+    const csrf = getCsrfToken()
+    if (csrf) headers['X-Vulyk-Csrf'] = csrf
+    const res = await fetch(`${API_BASE}${path}`, {
       method: 'POST',
+      headers,
+      credentials: 'include',
       body: JSON.stringify(body),
-    }),
+    })
+    if (!res.ok) {
+      const text = await res.text()
+      let code = 'error'
+      let message = text || res.statusText
+      try {
+        const parsed = JSON.parse(text) as {
+          detail?: string
+          code?: string
+          title?: string
+          error?: { message?: string; code?: string }
+        }
+        if (typeof parsed?.detail === 'string' && parsed.detail) {
+          message = parsed.detail
+          code = parsed.code ?? parsed.error?.code ?? 'error'
+        } else if (parsed?.error?.message) {
+          message = parsed.error.message
+          code = parsed.error.code ?? 'error'
+        } else if (typeof parsed?.title === 'string' && parsed.title) {
+          message = parsed.title
+          code = parsed.code ?? 'error'
+        }
+      } catch {
+        /* raw body */
+      }
+      throw new ApiError(message, res.status, code)
+    }
+    return res.json() as Promise<AuthResponse | MfaChallengeResponse>
+  },
   register: (body: {
     email: string
     password: string
@@ -2564,6 +2636,26 @@ export const api = {
     credential: unknown
   }) =>
     request<AuthResponse>('/api/v1/auth/passkeys/authenticate/finish', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  mfaStatus: () => request<MfaStatusResponse>('/api/v1/auth/mfa'),
+  mfaTotpSetup: () =>
+    request<MfaTotpSetupResponse>('/api/v1/auth/mfa/totp/setup', {
+      method: 'POST',
+    }),
+  mfaTotpConfirm: (body: { code: string }) =>
+    request<MfaTotpConfirmResponse>('/api/v1/auth/mfa/totp/confirm', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  mfaTotpDisable: (body: { password: string; code: string }) =>
+    request<void>('/api/v1/auth/mfa/totp/disable', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  mfaVerify: (body: { mfa_token: string; code: string }) =>
+    request<AuthResponse>('/api/v1/auth/mfa/verify', {
       method: 'POST',
       body: JSON.stringify(body),
     }),

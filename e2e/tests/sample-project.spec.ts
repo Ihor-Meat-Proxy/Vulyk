@@ -111,7 +111,7 @@ test.describe('sample project seed', () => {
     expect(total).toBeGreaterThanOrEqual(120)
     // Upper bound grows as feature fragments add Vulyk QA cases
     // (columns, pdf, lists/CF, coverage hardening, playwright-e2e 1:1, …).
-    expect(total).toBeLessThanOrEqual(420)
+    expect(total).toBeLessThanOrEqual(450)
 
     const runs = await apiJson<{
       items: { name: string; status: string }[]

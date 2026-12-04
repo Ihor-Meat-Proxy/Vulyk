@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { api, ssoStartUrl } from '../api'
+import { api, ssoStartUrl, type MfaChallengeResponse } from '../api'
 import { useAuth } from '../auth'
 import { LanguageMenu } from '../components/LanguageMenu'
 import { PasswordRequirements } from '../components/PasswordRequirements'
@@ -48,8 +48,15 @@ function rememberLoginEmail(email: string) {
 }
 
 export function Login() {
-  const { status, login, bootstrap, register, setToken, refreshStatus } =
-    useAuth()
+  const {
+    status,
+    login,
+    verifyMfa,
+    bootstrap,
+    register,
+    setToken,
+    refreshStatus,
+  } = useAuth()
   const { t } = useI18n()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -66,6 +73,10 @@ export function Login() {
   const [inviteToken, setInviteToken] = useState(
     () => searchParams.get('invite')?.trim() ?? '',
   )
+  const [mfaChallenge, setMfaChallenge] = useState<MfaChallengeResponse | null>(
+    null,
+  )
+  const [mfaCode, setMfaCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [passkeyError, setPasskeyError] = useState<string | null>(null)
   const [sessionNotice, setSessionNotice] = useState(false)
@@ -105,9 +116,14 @@ export function Login() {
   const submitDisabled =
     busy ||
     (settingPassword && !passwordMeetsPolicy(password, policy)) ||
-    (showRegister && inviteRequired && !inviteToken.trim())
+    (showRegister && inviteRequired && !inviteToken.trim()) ||
+    (mfaChallenge != null && !mfaCode.trim())
   const showPasskey =
-    Boolean(status) && !isBootstrap && !showRegister && isWebAuthnSupported()
+    Boolean(status) &&
+    !isBootstrap &&
+    !showRegister &&
+    !mfaChallenge &&
+    isWebAuthnSupported()
 
   const navigateAfterSignIn = () => {
     const returnTo =
@@ -222,6 +238,14 @@ export function Login() {
     setError(null)
     setPasskeyError(null)
     try {
+      if (mfaChallenge) {
+        await verifyMfa(mfaChallenge.mfa_token, mfaCode.trim())
+        setMfaChallenge(null)
+        setMfaCode('')
+        rememberLoginEmail(email)
+        navigateAfterSignIn()
+        return
+      }
       if (isBootstrap) {
         await bootstrap(email, password, displayName)
       } else if (showRegister) {
@@ -232,7 +256,12 @@ export function Login() {
           inviteRequired ? inviteToken.trim() : undefined,
         )
       } else {
-        await login(email, password)
+        const result = await login(email, password)
+        if (result !== 'ok') {
+          setMfaChallenge(result)
+          setPassword('')
+          return
+        }
       }
       rememberLoginEmail(email)
       navigateAfterSignIn()
@@ -241,6 +270,12 @@ export function Login() {
     } finally {
       setBusy(false)
     }
+  }
+
+  const cancelMfa = () => {
+    setMfaChallenge(null)
+    setMfaCode('')
+    setError(null)
   }
 
   return (
@@ -256,17 +291,23 @@ export function Login() {
         <div className="brand">
           <VulykLogo />
           <span className="brand-tag" {...testIdProps(TestIds.loginBrandTag)}>
-            {isBootstrap
-              ? t('login.bootstrapTitle')
-              : showRegister
-                ? t('login.registerTitle')
-                : t('login.title')}
+            {mfaChallenge
+              ? t('login.mfaTitle')
+              : isBootstrap
+                ? t('login.bootstrapTitle')
+                : showRegister
+                  ? t('login.registerTitle')
+                  : t('login.title')}
           </span>
         </div>
         <p className="muted">
-          {isBootstrap ? t('login.bootstrapSubtitle') : t('login.subtitle')}
+          {mfaChallenge
+            ? t('login.mfaSubtitle')
+            : isBootstrap
+              ? t('login.bootstrapSubtitle')
+              : t('login.subtitle')}
         </p>
-        {sessionNotice ? (
+        {sessionNotice && !mfaChallenge ? (
           <p
             className="error"
             role="status"
@@ -275,57 +316,78 @@ export function Login() {
             {t('login.sessionExpired')}
           </p>
         ) : null}
-        {(isBootstrap || showRegister) && (
+
+        {mfaChallenge ? (
           <label className="field">
-            <span>{t('login.displayName')}</span>
+            <span>{t('login.mfaCode')}</span>
             <input
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={mfaCode}
+              onChange={(e) => setMfaCode(e.target.value)}
               required
-              autoComplete="name"
-              {...testIdProps(TestIds.loginDisplayNameInput)}
-            />
-          </label>
-        )}
-        <label className="field">
-          <span>{t('login.email')}</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={t('login.emailPlaceholder')}
-            required
-            autoComplete={showPasskey ? 'username webauthn' : 'username'}
-            {...testIdProps(TestIds.loginEmailInput)}
-          />
-        </label>
-        <label className="field">
-          <span>{t('login.password')}</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            {...(minLength != null ? { minLength } : {})}
-            autoComplete={settingPassword ? 'new-password' : 'current-password'}
-            {...testIdProps(TestIds.loginPasswordInput)}
-          />
-          {settingPassword && (
-            <PasswordRequirements password={password} policy={policy} />
-          )}
-        </label>
-        {showRegister && inviteRequired && (
-          <label className="field">
-            <span>{t('login.inviteToken')}</span>
-            <input
-              value={inviteToken}
-              onChange={(e) => setInviteToken(e.target.value)}
-              required
-              autoComplete="off"
               spellCheck={false}
-              {...testIdProps(TestIds.loginInviteTokenInput)}
+              {...testIdProps(TestIds.loginMfaCodeInput)}
             />
           </label>
+        ) : (
+          <>
+            {(isBootstrap || showRegister) && (
+              <label className="field">
+                <span>{t('login.displayName')}</span>
+                <input
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  required
+                  autoComplete="name"
+                  {...testIdProps(TestIds.loginDisplayNameInput)}
+                />
+              </label>
+            )}
+            <label className="field">
+              <span>{t('login.email')}</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t('login.emailPlaceholder')}
+                required
+                autoComplete={showPasskey ? 'username webauthn' : 'username'}
+                {...testIdProps(TestIds.loginEmailInput)}
+              />
+            </label>
+            <label className="field">
+              <span>{t('login.password')}</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                {...(minLength != null ? { minLength } : {})}
+                autoComplete={
+                  settingPassword ? 'new-password' : 'current-password'
+                }
+                {...testIdProps(TestIds.loginPasswordInput)}
+              />
+              {settingPassword && (
+                <PasswordRequirements password={password} policy={policy} />
+              )}
+            </label>
+            {showRegister && inviteRequired && (
+              <label className="field">
+                <span>{t('login.inviteToken')}</span>
+                <input
+                  value={inviteToken}
+                  onChange={(e) => setInviteToken(e.target.value)}
+                  required
+                  autoComplete="off"
+                  spellCheck={false}
+                  {...testIdProps(TestIds.loginInviteTokenInput)}
+                />
+              </label>
+            )}
+          </>
         )}
         {error && (
           <p className="error" {...testIdProps(TestIds.loginError)}>
@@ -341,65 +403,85 @@ export function Login() {
           className="btn"
           type="submit"
           disabled={submitDisabled}
-          {...testIdProps(TestIds.loginSubmitButton)}
+          {...testIdProps(
+            mfaChallenge
+              ? TestIds.loginMfaSubmitButton
+              : TestIds.loginSubmitButton,
+          )}
         >
           {busy
             ? t('login.working')
-            : isBootstrap
-              ? t('login.createAdmin')
-              : showRegister
-                ? t('login.registerSubmit')
-                : t('login.submit')}
+            : mfaChallenge
+              ? t('login.mfaSubmit')
+              : isBootstrap
+                ? t('login.createAdmin')
+                : showRegister
+                  ? t('login.registerSubmit')
+                  : t('login.submit')}
         </button>
 
-        {showPasskey && (
+        {mfaChallenge ? (
           <button
             type="button"
             className="btn secondary"
             style={{ marginTop: '0.5rem' }}
-            disabled={passkeyBusy || busy}
-            onClick={() => void onPasskeyClick()}
-            {...testIdProps(TestIds.loginPasskeyButton)}
+            onClick={cancelMfa}
+            {...testIdProps(TestIds.loginMfaCancelButton)}
           >
-            {passkeyBusy ? t('login.passkeyWorking') : t('login.passkey')}
+            {t('login.backToSignIn')}
           </button>
-        )}
-
-        {!isBootstrap && canRegister && (
-          <button
-            type="button"
-            className="btn secondary"
-            style={{ marginTop: '0.5rem' }}
-            onClick={() =>
-              setMode((m) => (m === 'login' ? 'register' : 'login'))
-            }
-            {...testIdProps(TestIds.loginRegisterToggle)}
-          >
-            {showRegister ? t('login.backToSignIn') : t('login.register')}
-          </button>
-        )}
-
-        {!isBootstrap && ssoProviders.length > 0 && (
-          <div style={{ marginTop: '1rem' }}>
-            {ssoProviders.map((p, index) => (
+        ) : (
+          <>
+            {showPasskey && (
               <button
-                key={p.id}
                 type="button"
                 className="btn secondary"
-                style={{ width: '100%', marginTop: '0.35rem' }}
-                onClick={() => {
-                  window.location.href = ssoStartUrl(p.provider_key)
-                }}
-                {...listItemProps(TestIds.loginSsoButton, {
-                  entityId: p.id,
-                  entityKey: p.provider_key,
-                  index,
-                })}
+                style={{ marginTop: '0.5rem' }}
+                disabled={passkeyBusy || busy}
+                onClick={() => void onPasskeyClick()}
+                {...testIdProps(TestIds.loginPasskeyButton)}
               >
-                {t('login.sso', { name: p.display_name })}
+                {passkeyBusy ? t('login.passkeyWorking') : t('login.passkey')}
               </button>
-            ))}
-          </div>
+            )}
+
+            {!isBootstrap && canRegister && (
+              <button
+                type="button"
+                className="btn secondary"
+                style={{ marginTop: '0.5rem' }}
+                onClick={() =>
+                  setMode((m) => (m === 'login' ? 'register' : 'login'))
+                }
+                {...testIdProps(TestIds.loginRegisterToggle)}
+              >
+                {showRegister ? t('login.backToSignIn') : t('login.register')}
+              </button>
+            )}
+
+            {!isBootstrap && ssoProviders.length > 0 && (
+              <div style={{ marginTop: '1rem' }}>
+                {ssoProviders.map((p, index) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="btn secondary"
+                    style={{ width: '100%', marginTop: '0.35rem' }}
+                    onClick={() => {
+                      window.location.href = ssoStartUrl(p.provider_key)
+                    }}
+                    {...listItemProps(TestIds.loginSsoButton, {
+                      entityId: p.id,
+                      entityKey: p.provider_key,
+                      index,
+                    })}
+                  >
+                    {t('login.sso', { name: p.display_name })}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </form>
     </div>

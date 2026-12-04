@@ -166,6 +166,27 @@ describe('api client', () => {
     expect(assign).not.toHaveBeenCalled()
   })
 
+  it('login returns MFA challenge on 202', async () => {
+    globalThis.fetch = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            mfa_required: true,
+            mfa_token: 'chal',
+            expires_in_seconds: 300,
+          }),
+          { status: 202, headers: { 'Content-Type': 'application/json' } },
+        ),
+    ) as typeof fetch
+
+    const res = await api.login({ email: 'a@b.c', password: 'ok-password-xx' })
+    expect(res).toMatchObject({
+      mfa_required: true,
+      mfa_token: 'chal',
+      expires_in_seconds: 300,
+    })
+  })
+
   it('parses RFC 9457 problem+json detail and code', async () => {
     globalThis.fetch = vi.fn(
       async () =>

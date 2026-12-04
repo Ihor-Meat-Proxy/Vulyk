@@ -1451,8 +1451,8 @@ mod seed_file_tests {
             }
             if key == "VULYK_QA" {
                 assert!(
-                    (120..=420).contains(&cases.len()),
-                    "Vulyk QA expected 120–420 cases, got {}",
+                    (120..=450).contains(&cases.len()),
+                    "Vulyk QA expected 120–450 cases, got {}",
                     cases.len()
                 );
                 assert_eq!(
