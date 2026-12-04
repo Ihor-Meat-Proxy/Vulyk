@@ -2221,6 +2221,8 @@ export type RunResultAttachment = {
   filename: string
   content_type: string
   size_bytes: number
+  /** screenshot | video | trace | log | other */
+  kind?: string
 }
 
 export type RunCaseResultRow = {
@@ -2269,12 +2271,40 @@ export type RunResultCommentEntry = {
   executed_by_name: string | null
 }
 
+export type ResultAttemptStep = {
+  id: string
+  attempt_id: string
+  parent_id: string | null
+  position: number
+  name: string
+  status: string
+  duration_ms: number | null
+  message: string
+  trace: string
+  kind: string
+  parameters?: unknown
+}
+
+export type ResultAttemptDetail = {
+  attempt: {
+    id: string
+    result_id: string
+    attempt_index: number
+    status: string
+    duration_ms: number | null
+    message: string
+    trace: string
+  }
+  steps: ResultAttemptStep[]
+}
+
 export type RunCaseResultExpand = {
   case_id: string
   run_item_id: string | null
   result_id: string | null
   steps: RunResultStepRow[]
   comment_history: RunResultCommentEntry[]
+  attempts?: ResultAttemptDetail[]
 }
 
 export type RunResultGroup = {
@@ -4260,11 +4290,26 @@ export const api = {
     request<RunCaseResultExpand>(
       `/api/v1/projects/${projectId}/reports/runs/${runId}/cases/${caseId}`,
     ),
+  getAttachmentBlob: async (projectId: string, attachmentId: string) => {
+    const token = getStoredToken()
+    const headers: Record<string, string> = {}
+    if (token) headers.Authorization = `Bearer ${token}`
+    const csrf = getCsrfToken()
+    if (csrf) headers['X-Vulyk-Csrf'] = csrf
+    const res = await fetch(
+      `${API_BASE}/api/v1/projects/${projectId}/attachments/${attachmentId}`,
+      { headers, credentials: 'include' },
+    )
+    if (!res.ok) {
+      throw new Error((await res.text()) || res.statusText)
+    }
+    return res.blob()
+  },
   getRunResultGroups: (
     projectId: string,
     runId: string,
     params: Omit<RunResultsParams, 'sort' | 'limit' | 'offset'> & {
-      group_by?: 'folder' | 'status'
+      group_by?: 'folder' | 'status' | 'behaviour'
     } = {},
   ) => {
     const qs = new URLSearchParams()

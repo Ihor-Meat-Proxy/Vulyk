@@ -2250,6 +2250,42 @@ button.trend-seg.clickable:focus-visible {
   gap: 1rem;
 }
 
+.step-section h5 {
+  margin: 0.5rem 0 0.2rem;
+  font-size: 0.85rem;
+}
+
+.step-message {
+  margin-top: 0.2rem;
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+}
+
+.attachment-list {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+}
+
+.attachment-preview {
+  margin-top: 0.75rem;
+  max-width: 100%;
+}
+
+.attachment-preview img {
+  max-width: min(480px, 100%);
+  height: auto;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.attachment-json {
+  max-height: 240px;
+  overflow: auto;
+  padding: 0.6rem;
+  font-size: 0.8rem;
+  background: color-mix(in srgb, var(--bg) 70%, var(--accent-soft));
+}
+
 .step-list,
 .comment-history,
 .coverage-req-list,

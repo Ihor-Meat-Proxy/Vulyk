@@ -8538,6 +8538,51 @@
             }
           ],
           "key": "VQA-391"
+        },
+        {
+          "title": {
+            "en": "run report overview, suite/behaviour grouping, steps and attachments",
+            "uk": "run report overview, suite/behaviour grouping, steps and attachments",
+            "fr": "run report overview, suite/behaviour grouping, steps and attachments",
+            "es": "run report overview, suite/behaviour grouping, steps and attachments",
+            "de": "run report overview, suite/behaviour grouping, steps and attachments"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: run-report-overview.spec.ts",
+            "uk": "Playwright e2e coverage: run-report-overview.spec.ts",
+            "fr": "Playwright e2e coverage: run-report-overview.spec.ts",
+            "es": "Playwright e2e coverage: run-report-overview.spec.ts",
+            "de": "Playwright e2e coverage: run-report-overview.spec.ts"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["e2e", "playwright", "type:functional", "vulyk-qa", "reports"],
+          "external_key": "e2e:run-report-overview.spec.ts run report overview, suite/behaviour grouping, steps and attachments",
+          "steps": [{
+            "action": {
+              "en": "Run Playwright: npx playwright test run-report-overview.spec.ts -g \"run report overview, suite/behaviour grouping, steps and attachments\"",
+              "uk": "Run Playwright: npx playwright test run-report-overview.spec.ts -g \"run report overview, suite/behaviour grouping, steps and attachments\"",
+              "fr": "Run Playwright: npx playwright test run-report-overview.spec.ts -g \"run report overview, suite/behaviour grouping, steps and attachments\"",
+              "es": "Run Playwright: npx playwright test run-report-overview.spec.ts -g \"run report overview, suite/behaviour grouping, steps and attachments\"",
+              "de": "Run Playwright: npx playwright test run-report-overview.spec.ts -g \"run report overview, suite/behaviour grouping, steps and attachments\""
+            },
+            "expected_result": {
+              "en": "Test passes; reporter posts result by case key when configured.",
+              "uk": "Test passes; reporter posts result by case key when configured.",
+              "fr": "Test passes; reporter posts result by case key when configured.",
+              "es": "Test passes; reporter posts result by case key when configured.",
+              "de": "Test passes; reporter posts result by case key when configured."
+            },
+            "data": {"en": "", "uk": "", "fr": "", "es": "", "de": ""}
+          }],
+          "key": "VQA-392"
         }
       ]
     }

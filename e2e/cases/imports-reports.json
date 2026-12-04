@@ -240,6 +240,31 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "run-report-overview-suite-behaviour-steps-attachments",
+      "key": "VUE-258",
+      "title": "run report overview, suite/behaviour grouping, steps and attachments",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test run-report-overview.spec.ts -g \"run report overview, suite/behaviour grouping, steps and attachments\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "run-report-overview.spec.ts",
+      "test": "run report overview, suite/behaviour grouping, steps and attachments",
+      "external_key": "e2e:run-report-overview.spec.ts run report overview, suite/behaviour grouping, steps and attachments",
+      "automation_link": "e2e/tests/run-report-overview.spec.ts :: run report overview, suite/behaviour grouping, steps and attachments",
+      "vqa_key": "VQA-392",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "reports"
+      ]
     }
   ]
 }
