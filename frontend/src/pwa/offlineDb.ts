@@ -178,34 +178,6 @@ export async function getCachedRun(
   return row?.payload ?? null
 }
 
-export async function listCachedCases(): Promise<CachedCase[]> {
-  if (typeof indexedDB === 'undefined') return []
-  const db = await openDb()
-  const tx = db.transaction('cases', 'readonly')
-  const rows = await new Promise<CachedCase[]>((resolve, reject) => {
-    const req = tx.objectStore('cases').getAll()
-    req.onsuccess = () => resolve(req.result as CachedCase[])
-    req.onerror = () => reject(req.error)
-  })
-  await txDone(tx)
-  db.close()
-  return rows.sort((a, b) => b.viewedAt - a.viewedAt)
-}
-
-export async function listCachedRuns(): Promise<CachedRun[]> {
-  if (typeof indexedDB === 'undefined') return []
-  const db = await openDb()
-  const tx = db.transaction('runs', 'readonly')
-  const rows = await new Promise<CachedRun[]>((resolve, reject) => {
-    const req = tx.objectStore('runs').getAll()
-    req.onsuccess = () => resolve(req.result as CachedRun[])
-    req.onerror = () => reject(req.error)
-  })
-  await txDone(tx)
-  db.close()
-  return rows.sort((a, b) => b.viewedAt - a.viewedAt)
-}
-
 export async function enqueueStepResult(
   item: Omit<QueuedStepResult, 'id' | 'createdAt' | 'attempts'> & {
     id?: string
