@@ -118,9 +118,7 @@ fn parse_csv(content: &str, mapping: &FieldMapping) -> AppResult<Vec<ImportCaseD
         out.push(draft);
     }
     if out.is_empty() {
-        return Err(AppError::BadRequest(
-            "testrail csv: no data rows".into(),
-        ));
+        return Err(AppError::BadRequest("testrail csv: no data rows".into()));
     }
     Ok(out)
 }
@@ -259,7 +257,11 @@ fn steps_from_text(steps: &str, expected: &str) -> Vec<ImportStepDraft> {
 
 fn get_str<'a>(row: &'a Value, keys: &[&str]) -> Option<&'a str> {
     for k in keys {
-        if let Some(s) = row.get(*k).and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+        if let Some(s) = row
+            .get(*k)
+            .and_then(|v| v.as_str())
+            .filter(|s| !s.is_empty())
+        {
             return Some(s);
         }
     }
