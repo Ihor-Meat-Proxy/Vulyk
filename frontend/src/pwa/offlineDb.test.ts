@@ -5,7 +5,9 @@ import {
   resetFakeIndexedDb,
 } from '../testing/fakeIndexedDb'
 import {
+  cacheCase,
   enqueueStepResult,
+  getCachedCase,
   listQueuedStepResults,
   removeQueuedStepResult,
   updateQueuedStepResult,
@@ -21,6 +23,21 @@ afterEach(() => {
 })
 
 describe('offlineDb (IndexedDB)', () => {
+  it('finds a case cached by UUID when looked up by PREFIX-N key (#430)', async () => {
+    const projectId = 'proj-offline'
+    const caseUuid = '11111111-1111-1111-1111-111111111111'
+    const caseKey = 'DEMO-42'
+    const payload = {
+      case: { id: caseUuid, key: caseKey, title: 'Offline case' },
+    }
+    await cacheCase(projectId, caseUuid, payload, caseKey)
+
+    const byUuid = await getCachedCase(projectId, caseUuid)
+    const byKey = await getCachedCase(projectId, caseKey)
+    expect(byUuid).toEqual(payload)
+    expect(byKey).toEqual(payload)
+  })
+
   it('persists, lists, updates, and removes queued step results', async () => {
     const entry = await enqueueStepResult({
       projectId: 'proj-1',
