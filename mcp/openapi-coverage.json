@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "MCP tool \u2194 OpenAPI contract. Every operation in docs/api/openapi.json must be listed under tools or excluded_operations. Tags admin/backups/webhooks stay off the default tool surface.",
+  "description": "MCP tool ↔ OpenAPI contract. Every operation in docs/api/openapi.json must be listed under tools or excluded_operations. Tags admin/backups/webhooks stay off the default tool surface.",
   "excluded_tags": [
     "admin",
     "backups",
@@ -209,6 +209,7 @@
     "GET /api/v1/auth/passkeys": "Auth/session passkey management is browser oriented; MCP uses API tokens.",
     "GET /api/v1/auth/sso/callback": "Auth/session flows are browser/CLI oriented; MCP uses API tokens.",
     "GET /api/v1/auth/sso/providers": "Auth/session flows are browser/CLI oriented; MCP uses API tokens.",
+    "GET /api/v1/auth/sso/saml/metadata": "Auth/session SAML SP metadata is IdP-admin oriented; MCP uses API tokens.",
     "GET /api/v1/auth/sso/{key}/start": "Auth/session flows are browser/CLI oriented; MCP uses API tokens.",
     "GET /api/v1/auth/status": "Auth/session flows are browser/CLI oriented; MCP uses API tokens.",
     "GET /api/v1/automation-repos": "Advanced repo admin (test/reindex/branches/legacy singular); list/get/create cover agent needs.",
@@ -340,6 +341,7 @@
     "POST /api/v1/auth/passkeys/register/begin": "Auth/session passkey enrollment is browser oriented; MCP uses API tokens.",
     "POST /api/v1/auth/passkeys/register/finish": "Auth/session passkey enrollment is browser oriented; MCP uses API tokens.",
     "POST /api/v1/auth/register": "Auth/session flows are browser/CLI oriented; MCP uses API tokens.",
+    "POST /api/v1/auth/sso/saml/acs": "Auth/session SAML ACS is browser IdP-post oriented; MCP uses API tokens.",
     "POST /api/v1/automation-repos/branches": "Advanced repo admin (test/reindex/branches/legacy singular); list/get/create cover agent needs.",
     "POST /api/v1/automation-repos/test": "Advanced repo admin (test/reindex/branches/legacy singular); list/get/create cover agent needs.",
     "POST /api/v1/automation-repos/{id}/reindex": "Advanced repo admin (test/reindex/branches/legacy singular); list/get/create cover agent needs.",
