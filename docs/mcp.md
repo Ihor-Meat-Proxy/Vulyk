@@ -29,6 +29,13 @@ cargo run -p vulyk-mcp -- http
 # listens on VULYK_MCP_BIND (default 127.0.0.1:8090), path /mcp
 ```
 
+### HTTP bind safety
+
+- Default bind is **loopback** (`127.0.0.1:8090`). Loopback may run without an inbound shared secret.
+- A **non-loopback** bind (`0.0.0.0`, LAN IP, public interface) **refuses to start** unless `VULYK_MCP_HTTP_SECRET` is set to a non-empty value.
+- When `VULYK_MCP_HTTP_SECRET` is set, every HTTP request must send that value as `X-Vulyk-Mcp-Secret` or `Authorization: Bearer <secret>`. This is separate from `VULYK_API_TOKEN` (which authenticates the MCP process to the Vulyk API).
+
+
 ## Tools
 
 | Tool | Purpose |
@@ -103,4 +110,4 @@ Edit `claude_desktop_config.json`:
 
 ### HTTP clients
 
-Connect to `http://127.0.0.1:8090/mcp` after `vulyk-mcp http`. Use the same API token only for the Vulyk backend — the MCP HTTP transport itself is intended for trusted local use; put it behind your usual network controls in production.
+Connect to `http://127.0.0.1:8090/mcp` after `vulyk-mcp http`. Use `VULYK_API_TOKEN` only for the Vulyk backend. For non-loopback binds, set `VULYK_MCP_HTTP_SECRET` and send it on each request (see [HTTP bind safety](#http-bind-safety)).
