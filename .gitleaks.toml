@@ -28,7 +28,7 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Deterministic RSA PEM fixtures for offline SSO/SAML unit tests only"
+description = "Deterministic RSA PEM fixtures for offline SSO/SAML unit and coverage tests only"
 paths = [
     '''(^|/)backend/src/sso\.rs$''',
     '''(^|/)backend/src/saml\.rs$''',
