@@ -309,7 +309,10 @@ async fn load_base_rows(
             ), 0) AS attachment_count,
             COALESCE((
                 SELECT COUNT(*)::bigint FROM defects d WHERE d.result_id = b.result_id
-            ), 0) AS defect_count
+            ), 0) AS defect_count,
+            COALESCE((
+                SELECT tr.labels FROM test_results tr WHERE tr.id = b.result_id
+            ), '{}'::jsonb) AS labels
         FROM base b
         JOIN test_cases tc ON tc.id = b.case_id
         LEFT JOIN suite_paths sp ON sp.id = tc.suite_id
@@ -842,6 +845,14 @@ pub async fn run_result_groups(
         .as_deref()
         .unwrap_or("folder")
         .to_ascii_lowercase();
+    // `suite` is an alias for folder path grouping (suite tree proxy).
+    let group_by = if group_by == "suite" || group_by == "suites" {
+        "folder".to_string()
+    } else if group_by == "behavior" || group_by == "behaviours" || group_by == "behaviors" {
+        "behaviour".to_string()
+    } else {
+        group_by
+    };
 
     use std::collections::BTreeMap;
     let mut map: BTreeMap<String, StatusCounts> = BTreeMap::new();
@@ -850,6 +861,8 @@ pub async fn run_result_groups(
         let key = if group_by == "status" {
             let s: String = row.try_get("status")?;
             s
+        } else if group_by == "behaviour" {
+            behaviour_group_key(row.try_get("labels").unwrap_or(serde_json::json!({})))
         } else {
             let s: String = row.try_get("folder_path")?;
             s
@@ -890,6 +903,36 @@ pub async fn run_result_groups(
     }
 
     Ok(RunResultGroups { group_by, groups })
+}
+
+/// Prefer feature → epic → story → tag / suite labels; else Unlabelled (#321).
+fn behaviour_group_key(labels: serde_json::Value) -> String {
+    for key in [
+        "feature",
+        "epic",
+        "story",
+        "tag",
+        "parentSuite",
+        "parent_suite",
+        "suite",
+    ] {
+        if let Some(s) = labels
+            .get(key)
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            return s.to_string();
+        }
+    }
+    if let Some(arr) = labels.get("tags").and_then(|v| v.as_array()) {
+        for item in arr {
+            if let Some(s) = item.as_str().map(str::trim).filter(|s| !s.is_empty()) {
+                return s.to_string();
+            }
+        }
+    }
+    "Unlabelled".into()
 }
 
 pub async fn requirement_coverage_detail(

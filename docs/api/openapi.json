@@ -14277,7 +14277,7 @@
           {
             "name": "group_by",
             "in": "query",
-            "description": "`folder` (default) or `status`",
+            "description": "`folder` / `suite` (default), `status`, or `behaviour` (labels: feature/epic/story/tag)",
             "required": false,
             "schema": {
               "type": [

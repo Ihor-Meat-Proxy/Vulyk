@@ -9,10 +9,13 @@ import {
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   api,
+  type ResultAttemptDetail,
+  type ResultAttemptStep,
   type RunCaseResultExpand,
   type RunCaseResultRow,
   type RunConfigurationView,
   type RunReportDetail as RunReportDetailType,
+  type RunResultAttachment,
   type RunResultGroup,
   type RunResultsParams,
 } from '../api'
@@ -46,6 +49,53 @@ function comparisonClass(c: string | null): string {
   return `comparison-pill comparison-${c}`
 }
 
+function legacyStepsAsAttemptSteps(
+  expand: RunCaseResultExpand,
+): ResultAttemptStep[] {
+  return expand.steps.map((s, i) => ({
+    id: `legacy-${s.position}`,
+    attempt_id: '',
+    parent_id: null,
+    position: s.position ?? i,
+    // Keep action + expected in the title so existing e2e text matches.
+    name:
+      [s.action, s.expected_result].filter(Boolean).join(' · ') ||
+      `Step ${s.position}`,
+    status: s.status,
+    duration_ms: null,
+    message: [s.actual_result, s.comment].filter(Boolean).join(' — '),
+    trace: '',
+    kind: 'step',
+  }))
+}
+
+function finalAttemptSteps(expand: RunCaseResultExpand): {
+  source: 'attempt' | 'legacy'
+  steps: ResultAttemptStep[]
+} {
+  const attempts = expand.attempts ?? []
+  if (attempts.length > 0) {
+    const last = attempts.reduce<ResultAttemptDetail>(
+      (best, cur) =>
+        cur.attempt.attempt_index >= best.attempt.attempt_index ? cur : best,
+      attempts[0],
+    )
+    // Default dual-write attempt often has no nested steps; fall back to
+    // legacy result_steps so manual/API posts still show in the expand panel.
+    if (last.steps.length > 0) {
+      return { source: 'attempt', steps: last.steps }
+    }
+  }
+  return { source: 'legacy', steps: legacyStepsAsAttemptSteps(expand) }
+}
+
+function stepsByKind(steps: ResultAttemptStep[]) {
+  const setup = steps.filter((s) => s.kind === 'setup')
+  const teardown = steps.filter((s) => s.kind === 'teardown')
+  const body = steps.filter((s) => s.kind !== 'setup' && s.kind !== 'teardown')
+  return { setup, body, teardown }
+}
+
 export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const { runId } = useParams()
   const navigate = useNavigate()
@@ -65,7 +115,8 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const configurationFilter = searchParams.get('configuration_id') ?? ''
   const sort = searchParams.get('sort') ?? 'key_asc'
   const groupBy =
-    (searchParams.get('group_by') as 'folder' | 'status' | null) ?? null
+    (searchParams.get('group_by') as
+      'folder' | 'status' | 'behaviour' | null) ?? null
   const offset = Number(searchParams.get('offset') ?? '0') || 0
 
   const deferredQ = useDeferredValue(qFilter)
@@ -82,6 +133,13 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   >({})
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [attachmentPreview, setAttachmentPreview] = useState<{
+    id: string
+    url: string
+    contentType: string
+    filename: string
+    text?: string
+  } | null>(null)
 
   const goBack = useCallback(() => {
     navigate('/reports')
@@ -193,6 +251,46 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   useEffect(() => {
     void refresh()
   }, [refresh])
+
+  useEffect(() => {
+    return () => {
+      if (attachmentPreview?.url) URL.revokeObjectURL(attachmentPreview.url)
+    }
+  }, [attachmentPreview])
+
+  const openAttachment = async (att: RunResultAttachment) => {
+    if (!projectId) return
+    try {
+      if (attachmentPreview?.url) URL.revokeObjectURL(attachmentPreview.url)
+      const blob = await api.getAttachmentBlob(projectId, att.id)
+      const url = URL.createObjectURL(blob)
+      const isTextish =
+        att.content_type.includes('json') ||
+        att.content_type.startsWith('text/') ||
+        /\.(json|txt|log|md)$/i.test(att.filename)
+      const text = isTextish ? await blob.text() : undefined
+      let pretty = text
+      if (
+        text &&
+        (att.content_type.includes('json') || /\.json$/i.test(att.filename))
+      ) {
+        try {
+          pretty = JSON.stringify(JSON.parse(text), null, 2)
+        } catch {
+          pretty = text
+        }
+      }
+      setAttachmentPreview({
+        id: att.id,
+        url,
+        contentType: att.content_type,
+        filename: att.filename,
+        text: pretty,
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
 
   const toggleExpand = async (row: RunCaseResultRow) => {
     if (!projectId || !runId) return
@@ -354,124 +452,133 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
           className="run-report-header panel"
           {...testIdProps(TestIds.reportsRunHeader)}
         >
-          <dl className="run-meta-grid">
-            <div>
-              <dt>{t('reports.source')}</dt>
-              <dd {...testIdProps(TestIds.reportsRunSource)}>
-                {detail.source_kind === 'manual'
-                  ? t('reports.sourceManual')
-                  : detail.source_kind === 'ci'
-                    ? t('reports.sourceCi')
-                    : t('reports.sourceAutomated')}
-                <span className="muted"> ({detail.source})</span>
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.status')}</dt>
-              <dd>
-                <StatusBadge status={detail.status} />
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.environment')}</dt>
-              <dd {...testIdProps(TestIds.reportsRunEnvironment)}>
-                {detail.environment_label ?? '—'}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.branch')}</dt>
-              <dd {...testIdProps(TestIds.reportsRunBranch)}>
-                {detail.branch ?? '—'}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.commit')}</dt>
-              <dd {...testIdProps(TestIds.reportsRunCommit)}>
-                {detail.commit ? (
-                  <code>{detail.commit.slice(0, 12)}</code>
-                ) : (
-                  '—'
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.pipeline')}</dt>
-              <dd>
-                {detail.pipeline_url ? (
-                  <a
-                    href={detail.pipeline_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    {...testIdProps(TestIds.reportsRunPipeline)}
-                  >
-                    {t('reports.pipelineLink')}
-                  </a>
-                ) : (
-                  '—'
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.started')}</dt>
-              <dd>
-                {detail.started_at ? formatTimestamp(detail.started_at) : '—'}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.finished')}</dt>
-              <dd>
-                {detail.finished_at ? formatTimestamp(detail.finished_at) : '—'}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.duration')}</dt>
-              <dd {...testIdProps(TestIds.reportsRunDuration)}>
-                {formatDuration(detail.duration_ms)}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('reports.ranBy')}</dt>
-              <dd {...testIdProps(TestIds.reportsRunRanBy)}>
-                {detail.created_by_name ?? '—'}
-              </dd>
-            </div>
-          </dl>
+          <div {...testIdProps(TestIds.runReportOverview)}>
+            <dl className="run-meta-grid">
+              <div>
+                <dt>{t('reports.source')}</dt>
+                <dd {...testIdProps(TestIds.reportsRunSource)}>
+                  {detail.source_kind === 'manual'
+                    ? t('reports.sourceManual')
+                    : detail.source_kind === 'ci'
+                      ? t('reports.sourceCi')
+                      : t('reports.sourceAutomated')}
+                  <span className="muted"> ({detail.source})</span>
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.status')}</dt>
+                <dd>
+                  <StatusBadge status={detail.status} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.environment')}</dt>
+                <dd {...testIdProps(TestIds.reportsRunEnvironment)}>
+                  {detail.environment_label ?? '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.branch')}</dt>
+                <dd {...testIdProps(TestIds.reportsRunBranch)}>
+                  {detail.branch ?? '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.commit')}</dt>
+                <dd {...testIdProps(TestIds.reportsRunCommit)}>
+                  {detail.commit ? (
+                    <code>{detail.commit.slice(0, 12)}</code>
+                  ) : (
+                    '—'
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.pipeline')}</dt>
+                <dd>
+                  {detail.pipeline_url ? (
+                    <a
+                      href={detail.pipeline_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      {...testIdProps(TestIds.reportsRunPipeline)}
+                    >
+                      {t('reports.pipelineLink')}
+                    </a>
+                  ) : (
+                    '—'
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.started')}</dt>
+                <dd>
+                  {detail.started_at ? formatTimestamp(detail.started_at) : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.finished')}</dt>
+                <dd>
+                  {detail.finished_at
+                    ? formatTimestamp(detail.finished_at)
+                    : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.duration')}</dt>
+                <dd {...testIdProps(TestIds.reportsRunDuration)}>
+                  {formatDuration(detail.duration_ms)}
+                </dd>
+              </div>
+              <div>
+                <dt>{t('reports.ranBy')}</dt>
+                <dd {...testIdProps(TestIds.reportsRunRanBy)}>
+                  {detail.created_by_name ?? '—'}
+                </dd>
+              </div>
+            </dl>
 
-          <section
-            className="report-kpis"
-            aria-label={t('reports.kpis')}
-            {...testIdProps(TestIds.reportsRunKpis)}
-          >
-            <div className="kpi">
-              <span className="kpi-label">{t('reports.kpiTotal')}</span>
-              <span className="kpi-value">{detail.counts.total}</span>
-            </div>
-            <div className="kpi">
-              <span className="kpi-label">{t('status.passed')}</span>
-              <span className="kpi-value">{detail.counts.passed}</span>
-            </div>
-            <div className="kpi">
-              <span className="kpi-label">{t('status.failed')}</span>
-              <span className="kpi-value">{detail.counts.failed}</span>
-            </div>
-            <div className="kpi" {...testIdProps(TestIds.reportsRunKpiSkipped)}>
-              <span className="kpi-label">{t('status.skipped')}</span>
-              <span className="kpi-value">{detail.counts.skipped}</span>
-            </div>
-            <div
-              className="kpi"
-              {...testIdProps(TestIds.reportsRunKpiPassRate)}
+            <section
+              className="report-kpis"
+              aria-label={t('reports.kpis')}
+              {...testIdProps(TestIds.reportsRunKpis)}
             >
-              <span className="kpi-label">{t('reports.passRate')}</span>
-              <span className="kpi-value">{detail.pass_rate.toFixed(1)}%</span>
-              <span
-                className="kpi-hint"
-                {...testIdProps(TestIds.reportsRunPassRateHint)}
+              <div className="kpi">
+                <span className="kpi-label">{t('reports.kpiTotal')}</span>
+                <span className="kpi-value">{detail.counts.total}</span>
+              </div>
+              <div className="kpi">
+                <span className="kpi-label">{t('status.passed')}</span>
+                <span className="kpi-value">{detail.counts.passed}</span>
+              </div>
+              <div className="kpi">
+                <span className="kpi-label">{t('status.failed')}</span>
+                <span className="kpi-value">{detail.counts.failed}</span>
+              </div>
+              <div
+                className="kpi"
+                {...testIdProps(TestIds.reportsRunKpiSkipped)}
               >
-                {t('reports.passRateHint')}
-              </span>
-            </div>
-          </section>
+                <span className="kpi-label">{t('status.skipped')}</span>
+                <span className="kpi-value">{detail.counts.skipped}</span>
+              </div>
+              <div
+                className="kpi"
+                {...testIdProps(TestIds.reportsRunKpiPassRate)}
+              >
+                <span className="kpi-label">{t('reports.passRate')}</span>
+                <span className="kpi-value">
+                  {detail.pass_rate.toFixed(1)}%
+                </span>
+                <span
+                  className="kpi-hint"
+                  {...testIdProps(TestIds.reportsRunPassRateHint)}
+                >
+                  {t('reports.passRateHint')}
+                </span>
+              </div>
+            </section>
+          </div>
         </section>
       )}
 
@@ -589,6 +696,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
           className="filter-row group-toggle"
           role="group"
           aria-label={t('reports.grouping')}
+          {...testIdProps(TestIds.runReportGroupBy)}
         >
           <button
             type="button"
@@ -604,7 +712,15 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
             onClick={() => patchParams({ group_by: 'folder' })}
             {...testIdProps(TestIds.reportsRunGroupFolder)}
           >
-            {t('reports.groupFolder')}
+            {t('reports.groupSuites')}
+          </button>
+          <button
+            type="button"
+            className={`btn secondary${groupBy === 'behaviour' ? ' active' : ''}`}
+            onClick={() => patchParams({ group_by: 'behaviour' })}
+            {...testIdProps(TestIds.reportsRunGroupBehaviour)}
+          >
+            {t('reports.groupBehaviour')}
           </button>
           <button
             type="button"
@@ -620,6 +736,16 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
       {groupBy ? (
         <section className="panel" {...testIdProps(TestIds.reportsRunGroups)}>
           <h3>{t('reports.groups')}</h3>
+          {groupBy === 'behaviour' &&
+            groups.length > 0 &&
+            groups.every((g) => g.key === 'Unlabelled') && (
+              <p
+                className="muted"
+                {...testIdProps(TestIds.runReportBehavioursEmpty)}
+              >
+                {t('reports.behavioursEmpty')}
+              </p>
+            )}
           {!groups.length && <p className="muted">{t('reports.noResults')}</p>}
           <ul className="report-list">
             {groups.map((g, idx) => (
@@ -634,6 +760,12 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                   onClick={() => {
                     if (groupBy === 'status') {
                       patchParams({ group_by: null, status: g.key })
+                    } else if (groupBy === 'behaviour') {
+                      // No dedicated behaviour filter yet — fall back to list.
+                      patchParams({
+                        group_by: null,
+                        q: g.key === 'Unlabelled' ? null : g.key,
+                      })
                     } else {
                       patchParams({ group_by: null, folder: g.key })
                     }
@@ -789,32 +921,142 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                             )}
                             {exp && exp !== 'loading' && exp !== 'error' && (
                               <div className="expand-panels">
-                                <div>
+                                <div {...testIdProps(TestIds.runReportSteps)}>
                                   <h4>{t('reports.steps')}</h4>
-                                  <ol className="step-list">
-                                    {exp.steps.map((s) => (
-                                      <li key={s.position}>
-                                        <StatusBadge status={s.status} />{' '}
-                                        <strong>
-                                          {t('reports.stepAction')}:
-                                        </strong>{' '}
-                                        {s.action}{' '}
-                                        <strong>
-                                          {t('reports.stepExpected')}:
-                                        </strong>{' '}
-                                        {s.expected_result}{' '}
-                                        {s.actual_result && (
-                                          <>
-                                            <strong>
-                                              {t('reports.stepActual')}:
-                                            </strong>{' '}
-                                            {s.actual_result}
-                                          </>
+                                  {(() => {
+                                    const { steps } = finalAttemptSteps(exp)
+                                    const { setup, body, teardown } =
+                                      stepsByKind(steps)
+                                    const renderSteps = (
+                                      title: string,
+                                      list: ResultAttemptStep[],
+                                    ) =>
+                                      list.length > 0 ? (
+                                        <div className="step-section">
+                                          <h5>{title}</h5>
+                                          <ol className="step-list">
+                                            {list.map((s) => (
+                                              <li
+                                                key={
+                                                  s.id ||
+                                                  `${s.position}-${s.name}`
+                                                }
+                                              >
+                                                <StatusBadge
+                                                  status={s.status}
+                                                />{' '}
+                                                <strong>{s.name}</strong>
+                                                {s.duration_ms != null && (
+                                                  <span className="muted">
+                                                    {' '}
+                                                    (
+                                                    {formatDuration(
+                                                      s.duration_ms,
+                                                    )}
+                                                    )
+                                                  </span>
+                                                )}
+                                                {s.message && (
+                                                  <div className="step-message">
+                                                    {s.message}
+                                                  </div>
+                                                )}
+                                              </li>
+                                            ))}
+                                          </ol>
+                                        </div>
+                                      ) : null
+                                    return (
+                                      <>
+                                        {renderSteps(
+                                          t('reports.stepSetup'),
+                                          setup,
                                         )}
-                                      </li>
-                                    ))}
-                                  </ol>
+                                        {renderSteps(
+                                          t('reports.stepBody'),
+                                          body,
+                                        )}
+                                        {renderSteps(
+                                          t('reports.stepTeardown'),
+                                          teardown,
+                                        )}
+                                        {!steps.length && (
+                                          <p className="muted">
+                                            {t('reports.noSteps')}
+                                          </p>
+                                        )}
+                                      </>
+                                    )
+                                  })()}
                                 </div>
+                                {row.attachments.length > 0 && (
+                                  <div>
+                                    <h4>{t('reports.attachments')}</h4>
+                                    <ul className="attachment-list">
+                                      {row.attachments.map((att) => (
+                                        <li key={att.id}>
+                                          <button
+                                            type="button"
+                                            className="linkish"
+                                            onClick={() =>
+                                              void openAttachment(att)
+                                            }
+                                            {...testIdProps(
+                                              TestIds.runReportAttachment,
+                                            )}
+                                          >
+                                            {att.filename}
+                                            {att.kind ? ` (${att.kind})` : ''}
+                                          </button>
+                                          <span className="muted">
+                                            {' '}
+                                            ·{' '}
+                                            {Math.round(
+                                              att.size_bytes / 1024,
+                                            )}{' '}
+                                            KB
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                    {attachmentPreview &&
+                                      row.attachments.some(
+                                        (a) => a.id === attachmentPreview.id,
+                                      ) && (
+                                        <div
+                                          className="attachment-preview"
+                                          {...testIdProps(
+                                            TestIds.runReportAttachmentPreview,
+                                          )}
+                                        >
+                                          {attachmentPreview.contentType.startsWith(
+                                            'image/',
+                                          ) ? (
+                                            <img
+                                              src={attachmentPreview.url}
+                                              alt={attachmentPreview.filename}
+                                            />
+                                          ) : attachmentPreview.text != null ? (
+                                            <pre className="attachment-json">
+                                              {attachmentPreview.text}
+                                            </pre>
+                                          ) : (
+                                            <a
+                                              href={attachmentPreview.url}
+                                              download={
+                                                attachmentPreview.filename
+                                              }
+                                              {...testIdProps(
+                                                TestIds.runReportAttachmentDownload,
+                                              )}
+                                            >
+                                              {t('reports.downloadAttachment')}
+                                            </a>
+                                          )}
+                                        </div>
+                                      )}
+                                  </div>
+                                )}
                                 <div>
                                   <h4>{t('reports.commentHistory')}</h4>
                                   {!exp.comment_history.length && (

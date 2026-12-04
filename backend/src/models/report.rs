@@ -470,7 +470,7 @@ pub struct RunResultsQuery {
 
 #[derive(Debug, Deserialize, ToSchema, utoipa::IntoParams)]
 pub struct RunGroupsQuery {
-    /// `folder` (default) or `status`
+    /// `folder` / `suite` (default), `status`, or `behaviour` (labels: feature/epic/story/tag)
     pub group_by: Option<String>,
     pub status: Option<String>,
     pub folder: Option<String>,

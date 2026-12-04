@@ -815,6 +815,7 @@ export const TestIds = {
   reportsRunGroupNone: 'reports-run-group-none',
   reportsRunGroupFolder: 'reports-run-group-folder',
   reportsRunGroupStatus: 'reports-run-group-status',
+  reportsRunGroupBehaviour: 'reports-run-group-behaviour',
   reportsRunGroups: 'reports-run-groups',
   reportsRunGroupRow: 'reports-run-group-row',
   reportsRunResults: 'reports-run-results',
@@ -827,6 +828,14 @@ export const TestIds = {
   reportsRunPagination: 'reports-run-pagination',
   reportsRunPagePrev: 'reports-run-page-prev',
   reportsRunPageNext: 'reports-run-page-next',
+  /** #321 aliases / new hooks for overview, grouping, steps, attachments */
+  runReportOverview: 'run-report-overview',
+  runReportGroupBy: 'run-report-group-by',
+  runReportSteps: 'run-report-steps',
+  runReportAttachment: 'run-report-attachment',
+  runReportAttachmentPreview: 'run-report-attachment-preview',
+  runReportAttachmentDownload: 'run-report-attachment-download',
+  runReportBehavioursEmpty: 'run-report-behaviours-empty',
   // Coverage drill-down
   reportsCoveragePage: 'reports-coverage-page',
   reportsCoverageBreadcrumbs: 'reports-coverage-breadcrumbs',
