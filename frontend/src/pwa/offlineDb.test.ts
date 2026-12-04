@@ -6,8 +6,10 @@ import {
 } from '../testing/fakeIndexedDb'
 import {
   cacheCase,
+  cacheRun,
   enqueueStepResult,
   getCachedCase,
+  getCachedRun,
   listQueuedStepResults,
   removeQueuedStepResult,
   updateQueuedStepResult,
@@ -23,6 +25,16 @@ afterEach(() => {
 })
 
 describe('offlineDb (IndexedDB)', () => {
+  it('round-trips case cache through IndexedDB (#432)', async () => {
+    const projectId = 'proj-cases'
+    const caseId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+    const payload = { case: { id: caseId, title: 'Cached' }, steps: [{ id: 1 }] }
+    expect(await getCachedCase(projectId, caseId)).toBeNull()
+    await cacheCase(projectId, caseId, payload)
+    expect(await getCachedCase(projectId, caseId)).toEqual(payload)
+    expect(await getCachedCase(projectId, 'missing')).toBeNull()
+  })
+
   it('finds a case cached by UUID when looked up by PREFIX-N key (#430)', async () => {
     const projectId = 'proj-offline'
     const caseUuid = '11111111-1111-1111-1111-111111111111'
@@ -36,6 +48,16 @@ describe('offlineDb (IndexedDB)', () => {
     const byKey = await getCachedCase(projectId, caseKey)
     expect(byUuid).toEqual(payload)
     expect(byKey).toEqual(payload)
+  })
+
+  it('round-trips run cache through IndexedDB (#432)', async () => {
+    const projectId = 'proj-runs'
+    const runId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
+    const payload = { run: { id: runId, name: 'Nightly' }, items: [] }
+    expect(await getCachedRun(projectId, runId)).toBeNull()
+    await cacheRun(projectId, runId, payload)
+    expect(await getCachedRun(projectId, runId)).toEqual(payload)
+    expect(await getCachedRun('other', runId)).toBeNull()
   })
 
   it('persists, lists, updates, and removes queued step results', async () => {
