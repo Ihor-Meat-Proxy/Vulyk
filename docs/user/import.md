@@ -4,22 +4,22 @@ Bring cases into a Vulyk project from other test tools or a generic CSV / Gherki
 
 ## Supported importers
 
-| Id | Name | Formats |
-|----|------|---------|
-| `csv` | Generic CSV | csv |
-| `gherkin` | Gherkin / Cucumber feature | feature, gherkin |
-| `xray` | Jira Xray | json, csv |
-| `zephyr` | Zephyr Scale / Squad | json |
-| `squash` | Squash TM | xls, xlsx |
-| `testlink` | TestLink | xml |
-| `testrail` | TestRail | csv, xml, json, api |
-| `qase` | Qase | json |
-| `qtest` | qTest | json |
-| `kiwi` | Kiwi TCMS | json |
+| Id | Name | Formats | Notes |
+|----|------|---------|-------|
+| `csv` | Generic CSV | csv | Column mapping |
+| `gherkin` | Gherkin / Cucumber feature | feature, gherkin | One `.feature` file → scenarios |
+| `xray` | Jira Xray | csv, json | Prefer CSV export; JSON is API-shaped paste |
+| `zephyr` | Zephyr Scale / Squad | json | API-shaped JSON paste |
+| `squash` | Squash TM | xls, xlsx | Real multi-sheet workbook |
+| `testlink` | TestLink | xml | Nested suites → folders; HTML → Markdown |
+| `testrail` | TestRail | csv, xml, json, api | Prefer CSV export; JSON/API is paste |
+| `qase` | Qase | json | API-shaped JSON paste |
+| `qtest` | qTest | json | API-shaped JSON paste |
+| `kiwi` | Kiwi TCMS | json | API JSON (intentional) |
 
-The Import page loads this registry from the API (`GET /api/v1/importers`) and shows only adapters your server exposes. Each descriptor includes `accepted_extensions`, `max_bytes` (32 MiB soft ceiling, shared with large CI ingest bodies), and `multi_file` when zip / multi-file upload is supported.
+The Import page loads this registry from the API (`GET /api/v1/importers`) and shows only adapters your server exposes. Each descriptor includes `accepted_extensions` and `max_bytes` (32 MiB soft ceiling, shared with large CI ingest bodies).
 
-Squash TM imports use the real multi-sheet XLS/XLSX export (HTML cells → Markdown, nested folders from `TC_PATH`, `TC_UUID` as external id). Native parsers for TestRail, Zephyr, Xray, TestLink, qTest, and Qase land in follow-up work.
+**File exports:** Squash XLS/XLSX (HTML→Markdown, nested `TC_PATH` folders), TestLink XML (nested `<testsuite>`), TestRail CSV (`section` path + steps), Generic CSV, Gherkin `.feature`, and Xray CSV. Fixtures under `backend/tests/fixtures/importers/` are synthetic only.
 
 ## How import works
 

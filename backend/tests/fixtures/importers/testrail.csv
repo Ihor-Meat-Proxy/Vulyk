@@ -1,2 +1,5 @@
-id,title,section,priority_id,custom_preconds,custom_steps
-88,Export report,Reports,3,User is admin,Click export
+id,title,section,priority_id,custom_preconds,custom_steps,custom_expected
+88,Export report,Reports/Exports,3,User is admin,"Open reports
+Click export","List visible
+File downloads"
+89,Filter report,Reports/Exports,2,Report exists,Apply date filter,Rows update
