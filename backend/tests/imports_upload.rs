@@ -173,7 +173,13 @@ async fn list_importers_exposes_upload_metadata() {
         .iter()
         .find(|i| i["id"] == "gherkin")
         .expect("gherkin importer");
-    assert_eq!(gherkin["multi_file"], true);
+    // Single .feature only — zip multi-file not implemented.
+    assert_eq!(gherkin["multi_file"], false);
+    assert!(gherkin["accepted_extensions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|e| e == "feature"));
 }
 
 #[tokio::test]
