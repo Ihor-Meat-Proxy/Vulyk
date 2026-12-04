@@ -1,6 +1,7 @@
 //! Background worker loop for ingest and CI-related jobs.
 
-use std::time::Duration;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::Deserialize;
 use serde_json::json;
@@ -12,6 +13,53 @@ use crate::ingest::parse_payload_with_project;
 use crate::services::{
     ci_dispatch_follow, ingest as ingest_svc, jobs as jobs_svc, outbound_webhooks,
 };
+
+/// Default minimum seconds between stale-run expire DB sweeps (#426).
+pub const STALE_RUN_SWEEP_INTERVAL_SECS: u64 = 30;
+
+/// How many times expire sweeps executed a DB UPDATE (test instrumentation).
+pub static STALE_RUN_SWEEP_DB_HITS: AtomicU64 = AtomicU64::new(0);
+
+static LAST_STALE_RUN_SWEEP_UNIX: AtomicU64 = AtomicU64::new(0);
+
+/// Override with `VULYK_STALE_RUN_SWEEP_SECS` (0 = sweep every call).
+pub fn stale_run_sweep_interval_secs() -> u64 {
+    std::env::var("VULYK_STALE_RUN_SWEEP_SECS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(STALE_RUN_SWEEP_INTERVAL_SECS)
+}
+
+fn unix_now_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn stale_run_sweep_due() -> bool {
+    let interval = stale_run_sweep_interval_secs();
+    if interval == 0 {
+        return true;
+    }
+    let now = unix_now_secs();
+    let prev = LAST_STALE_RUN_SWEEP_UNIX.load(Ordering::Relaxed);
+    if now.saturating_sub(prev) < interval {
+        return false;
+    }
+    LAST_STALE_RUN_SWEEP_UNIX.store(now, Ordering::Relaxed);
+    true
+}
+
+/// Throttled stale-run expire (queued CI + in_progress). No-op when called too often.
+pub async fn maybe_expire_stale_runs(pool: &PgPool) -> Result<(u64, u64), String> {
+    if !stale_run_sweep_due() {
+        return Ok((0, 0));
+    }
+    let queued = expire_stale_queued_ci_runs(pool).await?;
+    let in_progress = expire_stale_in_progress_runs(pool).await?;
+    Ok((queued, in_progress))
+}
 
 #[derive(Debug, Deserialize)]
 struct IngestJobPayload {
@@ -59,10 +107,8 @@ pub async fn process_one(
 }
 
 async fn tick(pool: &PgPool, secrets: &SecretsKey, worker_id: &str) -> Result<bool, String> {
-    // Best-effort: mark abandoned Queued CI runs (never started by the workflow)
-    // and age out stale in_progress / running runs (hard-killed reporters).
-    let _ = expire_stale_queued_ci_runs(pool).await;
-    let _ = expire_stale_in_progress_runs(pool).await;
+    // Coarse timer: avoid hitting the DB on every ~750ms idle tick (#426).
+    let _ = maybe_expire_stale_runs(pool).await;
 
     let Some(job) = jobs_svc::claim_next(pool, worker_id)
         .await
@@ -157,6 +203,7 @@ pub fn stale_run_ttl_hours() -> i64 {
 
 async fn expire_stale_queued_ci_runs(pool: &PgPool) -> Result<u64, String> {
     let secs = queued_ci_timeout_secs();
+    STALE_RUN_SWEEP_DB_HITS.fetch_add(1, Ordering::Relaxed);
     let result = sqlx::query(
         r#"
         WITH stale AS (
@@ -196,6 +243,7 @@ pub async fn expire_stale_in_progress_runs(pool: &PgPool) -> Result<u64, String>
     if hours <= 0 {
         return Ok(0);
     }
+    STALE_RUN_SWEEP_DB_HITS.fetch_add(1, Ordering::Relaxed);
     let result = sqlx::query(
         r#"
         UPDATE test_runs

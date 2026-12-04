@@ -1,5 +1,8 @@
 //! Postgres-backed job queue helpers (`SKIP LOCKED`).
 
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use serde_json::Value;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -11,6 +14,14 @@ use crate::models::Job;
 /// (worker crash / deploy) and returned to `pending` for another claim.
 pub const STALE_RUNNING_SECS: i64 = 15 * 60;
 
+/// Default minimum seconds between idle `reclaim_stale` DB hits (#426).
+pub const RECLAIM_MIN_INTERVAL_SECS: u64 = 30;
+
+/// How many times `reclaim_stale` executed a DB UPDATE (test instrumentation).
+pub static RECLAIM_DB_HITS: AtomicU64 = AtomicU64::new(0);
+
+static LAST_RECLAIM_UNIX: AtomicU64 = AtomicU64::new(0);
+
 /// Override with `VULYK_JOB_STALE_SECS` (positive seconds) for tests / ops.
 pub fn stale_running_secs() -> i64 {
     std::env::var("VULYK_JOB_STALE_SECS")
@@ -18,6 +29,34 @@ pub fn stale_running_secs() -> i64 {
         .and_then(|v| v.parse().ok())
         .filter(|v: &i64| *v > 0)
         .unwrap_or(STALE_RUNNING_SECS)
+}
+
+/// Override with `VULYK_JOB_RECLAIM_INTERVAL_SECS` (0 = reclaim every idle claim).
+pub fn reclaim_min_interval_secs() -> u64 {
+    std::env::var("VULYK_JOB_RECLAIM_INTERVAL_SECS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(RECLAIM_MIN_INTERVAL_SECS)
+}
+
+fn unix_now_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn throttle_due(last_unix: &AtomicU64, interval_secs: u64) -> bool {
+    if interval_secs == 0 {
+        return true;
+    }
+    let now = unix_now_secs();
+    let prev = last_unix.load(Ordering::Relaxed);
+    if now.saturating_sub(prev) < interval_secs {
+        return false;
+    }
+    last_unix.store(now, Ordering::Relaxed);
+    true
 }
 
 /// How often a running worker should refresh `locked_at` (must be ≪ stale TTL).
@@ -64,6 +103,7 @@ pub async fn get_job(pool: &PgPool, id: Uuid) -> AppResult<Option<Job>> {
 /// Jobs that have already exhausted `max_attempts` are marked `failed`
 /// instead of looping forever.
 pub async fn reclaim_stale(pool: &PgPool, stale_after_secs: i64) -> AppResult<u64> {
+    RECLAIM_DB_HITS.fetch_add(1, Ordering::Relaxed);
     let result = sqlx::query(
         r#"
         UPDATE jobs
@@ -97,10 +137,7 @@ pub async fn reclaim_stale(pool: &PgPool, stale_after_secs: i64) -> AppResult<u6
     Ok(result.rows_affected())
 }
 
-pub async fn claim_next(pool: &PgPool, worker_id: &str) -> AppResult<Option<Job>> {
-    // Best-effort: free abandoned locks before selecting the next pending job.
-    let _ = reclaim_stale(pool, stale_running_secs()).await?;
-
+async fn try_claim_one(pool: &PgPool, worker_id: &str) -> AppResult<Option<Job>> {
     let job = sqlx::query_as::<_, Job>(
         r#"
         UPDATE jobs
@@ -124,6 +161,19 @@ pub async fn claim_next(pool: &PgPool, worker_id: &str) -> AppResult<Option<Job>
     .fetch_optional(pool)
     .await?;
     Ok(job)
+}
+
+pub async fn claim_next(pool: &PgPool, worker_id: &str) -> AppResult<Option<Job>> {
+    // Fast path: claim without a reclaim sweep when work is already pending.
+    if let Some(job) = try_claim_one(pool, worker_id).await? {
+        return Ok(Some(job));
+    }
+    // Idle path: reclaim abandoned locks on a coarse timer (#426), then retry once.
+    if throttle_due(&LAST_RECLAIM_UNIX, reclaim_min_interval_secs()) {
+        let _ = reclaim_stale(pool, stale_running_secs()).await?;
+        return try_claim_one(pool, worker_id).await;
+    }
+    Ok(None)
 }
 
 /// Refresh the lock lease for a still-running job owned by `worker_id`.
