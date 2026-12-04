@@ -378,6 +378,10 @@ fn finish_case(c: CaseBuilder, project_key: Option<&str>) -> BulkResultItem {
         })),
         attempts,
         attachments,
+        flaky_marker: false,
+        parameters: json!([]),
+        labels: json!({}),
+        identity_key: None,
     }
 }
 

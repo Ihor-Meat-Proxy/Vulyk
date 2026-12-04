@@ -79,6 +79,12 @@ pub fn resolve_format(format: &str, file: &Path, content: &str) -> Result<String
     {
         return Ok("junit".into());
     }
+    if trimmed.contains("\"results\"")
+        && trimmed.contains("\"tool\"")
+        && trimmed.contains("\"tests\"")
+    {
+        return Ok("ctrf".into());
+    }
     if trimmed.contains("\"elements\"")
         && (trimmed.contains("\"uri\"") || trimmed.contains("\"keyword\""))
     {
@@ -88,7 +94,7 @@ pub fn resolve_format(format: &str, file: &Path, content: &str) -> Result<String
         return Ok("vulyk_json".into());
     }
     bail!(
-        "cannot detect format; pass --format junit|vulyk_json|playwright_json|pytest_json|cucumber_json"
+        "cannot detect format; pass --format junit|vulyk_json|playwright_json|pytest_json|cucumber_json|ctrf"
     );
 }
 
@@ -167,6 +173,20 @@ mod tests {
         assert_eq!(
             resolve_format("playwright_json", &p, "nope").unwrap(),
             "playwright_json"
+        );
+    }
+
+    #[test]
+    fn format_auto_ctrf() {
+        let p = PathBuf::from("ctrf-report.json");
+        assert_eq!(
+            resolve_format(
+                "auto",
+                &p,
+                r#"{"results":{"tool":{"name":"x"},"tests":[]}}"#
+            )
+            .unwrap(),
+            "ctrf"
         );
     }
 }

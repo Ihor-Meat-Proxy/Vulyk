@@ -61,7 +61,7 @@ POST /api/v1/projects/{project_id}/ingest
 }
 ```
 
-Supported formats: `junit`, `vulyk_json`, `playwright_json`, `pytest_json`.
+Supported formats: `junit`, `vulyk_json`, `playwright_json`, `pytest_json`, `cucumber_json`, `ctrf`.
 
 Cases are matched by **Vulyk key** in the title / annotation (e.g. `KC-12`, `@vulyk:KC-12`) or by `external_key`.
 

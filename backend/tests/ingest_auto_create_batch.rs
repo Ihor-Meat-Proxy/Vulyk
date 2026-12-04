@@ -93,6 +93,10 @@ fn unmatched_items(count: usize, prefix: &str) -> Vec<BulkResultItem> {
                 executed_at: None,
                 attempts: vec![],
                 attachments: vec![],
+                flaky_marker: false,
+                parameters: serde_json::json!([]),
+                labels: serde_json::json!({}),
+                identity_key: None,
             }
         })
         .collect()

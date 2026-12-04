@@ -368,6 +368,28 @@ pub struct BulkResultItem {
     /// Optional embedded attachments (base64) for the result / an attempt (#317).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<IngestAttachment>,
+    /// CTRF / ingest-declared flake for this result (#318).
+    #[serde(default)]
+    pub flaky_marker: bool,
+    /// Identity parameters (JSONB array of `{name,value,excluded?}`).
+    #[serde(default = "default_parameters_json")]
+    #[schema(value_type = Object)]
+    pub parameters: Value,
+    /// Suite / tag / file labels (JSONB object).
+    #[serde(default = "default_labels_json")]
+    #[schema(value_type = Object)]
+    pub labels: Value,
+    /// Precomputed identity key; trigger fills when omitted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub identity_key: Option<String>,
+}
+
+fn default_parameters_json() -> Value {
+    Value::Array(vec![])
+}
+
+fn default_labels_json() -> Value {
+    Value::Object(Default::default())
 }
 
 /// Attachment embedded in a Vulyk JSON / ingest result payload.
@@ -434,7 +456,7 @@ pub struct BulkResultsResponse {
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct IngestRequest {
-    /// `junit`, `vulyk_json`, `playwright_json`, `pytest_json`, or `cucumber_json`
+    /// `junit`, `vulyk_json`, `playwright_json`, `pytest_json`, `cucumber_json`, or `ctrf`
     pub format: String,
     /// Raw payload (XML or JSON text). Prefer multipart/file via CLI for large bodies.
     pub content: String,

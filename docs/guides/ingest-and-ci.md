@@ -51,6 +51,9 @@ pytest, Playwright, Surefire, and similar reporters are supported. Each `<testca
 | Playwright JSON reporter | `playwright_json` | Nested `suites` / `specs` / `tests` |
 | pytest-json-report | `pytest_json` | `tests[].nodeid` + `outcome`; `metadata.case_key` supported |
 | Cucumber JSON | `cucumber_json` | Feature `elements` (scenarios); `@CASE-KEY` tags / title keys; step statuses in `raw` |
+| CTRF | `ctrf` / `ctrf_json` | [Common Test Report Format](https://ctrf.io); retries → attempts; `flaky` → `flaky_marker`; `extra.case_key` / title keys |
+
+Status mapping for CTRF: `passed`→Passed, `failed`→Failed (or Broken when `rawStatus` / extra marks an error), `skipped`/`pending`→Skipped, `other`→Unknown.
 
 Import Gherkin `.feature` files as cases via the **gherkin** importer (Feature → suite, Background → precondition, keyword-prefixed steps). Scenario Outline `Examples` tables are skipped with a warning in preview (use datasets later).
 
@@ -60,7 +63,7 @@ Import Gherkin `.feature` files as cases via the **gherkin** importer (Feature �
 |--------|------|---------|
 | `POST` | `/api/v1/projects/{id}/runs` | Create a run |
 | `POST` | `/api/v1/projects/{id}/ingest` | **Pipeline ingest**: auto campaign/iteration/suite + parse results |
-| `POST` | `/api/v1/runs/{id}/ingest` | Parse JUnit / Vulyk / Playwright / pytest / Cucumber JSON into an existing run |
+| `POST` | `/api/v1/runs/{id}/ingest` | Parse JUnit / Vulyk / Playwright / pytest / Cucumber / CTRF into an existing run |
 | `POST` | `/api/v1/runs/{id}/results:bulk` | Bulk insert already-normalized results |
 | `GET` | `/api/v1/jobs/{id}` | Poll background ingest jobs |
 | `POST` | `/api/v1/ci-configs/{id}/dispatch` | Trigger GitHub `workflow_dispatch`, GitLab pipeline, or Jenkins `buildWithParameters` |

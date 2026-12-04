@@ -651,10 +651,15 @@ async fn insert_batch(
 
     let attempted = to_insert.len() as i64;
     let mut qb: QueryBuilder<Postgres> = QueryBuilder::new(
-        "INSERT INTO test_results (run_id, case_id, status, message, source, external_id, duration_ms, raw, executed_at, case_version) ",
+        "INSERT INTO test_results (run_id, case_id, status, message, source, external_id, duration_ms, raw, executed_at, case_version, flaky_marker, parameters, labels, identity_key) ",
     );
     qb.push_values(&to_insert, |mut b, row| {
         let ver = row.case_id.and_then(|id| version_map.get(&id).copied());
+        let identity = row
+            .identity_key
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
         b.push_bind(run_id)
             .push_bind(row.case_id)
             .push_bind(row.status.clone())
@@ -664,7 +669,11 @@ async fn insert_batch(
             .push_bind(row.duration_ms)
             .push_bind(row.raw.clone().unwrap_or(Value::Null))
             .push_bind(row.executed_at.unwrap_or_else(Utc::now))
-            .push_bind(ver);
+            .push_bind(ver)
+            .push_bind(row.flaky_marker)
+            .push_bind(row.parameters.clone())
+            .push_bind(row.labels.clone())
+            .push_bind(identity);
     });
     // Unique index `test_results_run_external_status_uidx` (review #6) — concurrent
     // workers racing the old SELECT-then-INSERT path become no-op replays.

@@ -19674,6 +19674,20 @@
           "status"
         ],
         "properties": {
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngestAttachment"
+            },
+            "description": "Optional embedded attachments (base64) for the result / an attempt (#317)."
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateResultAttempt"
+            },
+            "description": "In-run attempts (#317). Final item status should match the last attempt.\nEmpty → DB trigger creates a single default attempt from the result row."
+          },
           "automation_id": {
             "type": [
               "string",
@@ -19714,8 +19728,27 @@
               "null"
             ]
           },
+          "flaky_marker": {
+            "type": "boolean",
+            "description": "CTRF / ingest-declared flake for this result (#318)."
+          },
+          "identity_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Precomputed identity key; trigger fills when omitted."
+          },
+          "labels": {
+            "type": "object",
+            "description": "Suite / tag / file labels (JSONB object)."
+          },
           "message": {
             "type": "string"
+          },
+          "parameters": {
+            "type": "object",
+            "description": "Identity parameters (JSONB array of `{name,value,excluded?}`)."
           },
           "raw": {
             "type": [
@@ -23609,11 +23642,60 @@
           "status": {
             "type": "string"
           },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateResultAttemptStep"
+            },
+            "description": "Nested steps / fixtures for this attempt (#317)."
+          },
           "thread": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "trace": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateResultAttemptStep": {
+        "type": "object",
+        "description": "Nested step / fixture node for ingest (#317).",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`step` | `setup` | `teardown`"
+          },
+          "message": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "status": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Nested child steps (schema flattened to avoid recursive OpenAPI)."
           },
           "trace": {
             "type": "string"
@@ -25753,6 +25835,40 @@
           }
         }
       },
+      "IngestAttachment": {
+        "type": "object",
+        "description": "Attachment embedded in a Vulyk JSON / ingest result payload.",
+        "required": [
+          "filename",
+          "content_base64"
+        ],
+        "properties": {
+          "content_base64": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "screenshot | video | trace | log | other (inferred when omitted)."
+          },
+          "owner_attempt_index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "When set, attach as owner_type=attempt for that attempt_index."
+          }
+        }
+      },
       "IngestRequest": {
         "type": "object",
         "required": [
@@ -25787,7 +25903,7 @@
           },
           "format": {
             "type": "string",
-            "description": "`junit`, `vulyk_json`, `playwright_json`, `pytest_json`, or `cucumber_json`"
+            "description": "`junit`, `vulyk_json`, `playwright_json`, `pytest_json`, `cucumber_json`, or `ctrf`"
           },
           "source": {
             "type": "string"
@@ -29038,7 +29154,7 @@
           },
           "format": {
             "type": "string",
-            "description": "`junit`, `vulyk_json`, `playwright_json`, or `pytest_json`."
+            "description": "`junit`, `vulyk_json`, `playwright_json`, `pytest_json`, `cucumber_json`, or `ctrf`."
           },
           "iteration": {
             "type": [

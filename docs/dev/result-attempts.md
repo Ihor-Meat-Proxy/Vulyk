@@ -68,6 +68,7 @@ Parsers dual-write attempts (and nested steps when present):
 | JUnit | `rerun*` / `flaky*` → earlier attempts; `<error>` → Broken | — | `system-out` / `system-err` as `log` |
 | pytest JSON | single attempt when setup/call/teardown present | setup / call / teardown | — |
 | Vulyk JSON (`vulyk/results@v1`) | optional `attempts[]` | optional nested `steps` | optional `attachments[]` (base64) |
+| CTRF (`ctrf` / `ctrf_json`) | `retryAttempts` + final | `steps[]` | path refs + optional base64 / `screenshot` |
 
 Final result status is the last attempt. Empty `attempts` keeps the trigger default.
 Re-ingest with the same `external_id`+status is idempotent (no duplicate attempts).

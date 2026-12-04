@@ -22,7 +22,7 @@ inputs:
     description: Path to JUnit XML or JSON results
     required: true
   format:
-    description: auto | junit | vulyk_json | playwright_json | pytest_json
+    description: auto | junit | vulyk_json | playwright_json | pytest_json | cucumber_json | ctrf
     required: false
     default: auto
   suite-name:
