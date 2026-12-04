@@ -9,7 +9,7 @@ use crate::models::{
     CoverageDetailRow, CoverageLinkedCase, RequirementCoverageDetail, RunCaseResultExpand,
     RunCaseResultRow, RunCaseResultsPage, RunGroupsQuery, RunReportDetail, RunResultAttachment,
     RunResultCommentEntry, RunResultDefect, RunResultGroup, RunResultGroups, RunResultStepRow,
-    RunResultsQuery, StatusCounts,
+    RunResultsQuery, RunTimelineBar, RunTimelineQuery, RunTimelineReport, StatusCounts,
 };
 use crate::services::reports::{self, empty_counts, from_rows, CountRow};
 
@@ -933,6 +933,112 @@ fn behaviour_group_key(labels: serde_json::Value) -> String {
         }
     }
     "Unlabelled".into()
+}
+
+/// Soft-capped attempt bars for the run timeline (#322).
+pub async fn run_timeline(
+    pool: &PgPool,
+    project_id: Uuid,
+    run_id: Uuid,
+    query: &RunTimelineQuery,
+) -> AppResult<RunTimelineReport> {
+    let limit = query.limit.unwrap_or(500).clamp(1, 2000);
+    let min_duration = query.min_duration_ms.unwrap_or(0).max(0);
+
+    #[derive(sqlx::FromRow)]
+    struct Raw {
+        case_id: Uuid,
+        case_key: String,
+        case_title: String,
+        result_id: Uuid,
+        attempt_index: i32,
+        status: String,
+        started_at: Option<chrono::DateTime<chrono::Utc>>,
+        finished_at: Option<chrono::DateTime<chrono::Utc>>,
+        duration_ms: Option<i32>,
+        host: Option<String>,
+        thread: Option<String>,
+        message: String,
+        attempt_count: i64,
+    }
+
+    let total_attempts: i64 = sqlx::query_scalar(
+        r#"
+        SELECT COUNT(ra.id)::bigint
+        FROM result_attempts ra
+        JOIN test_results tr ON tr.id = ra.result_id
+        JOIN test_runs run ON run.id = tr.run_id
+        WHERE run.project_id = $1 AND tr.run_id = $2
+          AND ($3::bigint <= 0 OR COALESCE(ra.duration_ms, 0) >= $3)
+        "#,
+    )
+    .bind(project_id)
+    .bind(run_id)
+    .bind(min_duration)
+    .fetch_one(pool)
+    .await?;
+
+    let rows = sqlx::query_as::<_, Raw>(
+        r#"
+        SELECT tc.id AS case_id,
+               tc.key AS case_key,
+               tc.title AS case_title,
+               tr.id AS result_id,
+               ra.attempt_index,
+               ra.status,
+               ra.started_at,
+               ra.finished_at,
+               ra.duration_ms,
+               ra.host,
+               ra.thread,
+               ra.message,
+               (SELECT COUNT(*)::bigint FROM result_attempts x WHERE x.result_id = tr.id) AS attempt_count
+        FROM result_attempts ra
+        JOIN test_results tr ON tr.id = ra.result_id
+        JOIN test_runs run ON run.id = tr.run_id
+        JOIN test_cases tc ON tc.id = tr.case_id
+        WHERE run.project_id = $1 AND tr.run_id = $2
+          AND ($3::bigint <= 0 OR COALESCE(ra.duration_ms, 0) >= $3)
+        ORDER BY COALESCE(ra.host, ''), COALESCE(ra.thread, ''),
+                 COALESCE(ra.started_at, tr.executed_at), ra.attempt_index
+        LIMIT $4
+        "#,
+    )
+    .bind(project_id)
+    .bind(run_id)
+    .bind(min_duration)
+    .bind(limit)
+    .fetch_all(pool)
+    .await?;
+
+    let has_timings = rows.iter().any(|r| r.started_at.is_some());
+    let bars = rows
+        .into_iter()
+        .map(|r| RunTimelineBar {
+            case_id: r.case_id,
+            case_key: r.case_key,
+            case_title: r.case_title,
+            result_id: r.result_id,
+            attempt_index: r.attempt_index,
+            status: r.status,
+            started_at: r.started_at,
+            finished_at: r.finished_at,
+            duration_ms: r.duration_ms,
+            host: r.host,
+            thread: r.thread,
+            message: r.message,
+            is_retry: r.attempt_count > 1,
+        })
+        .collect();
+
+    Ok(RunTimelineReport {
+        project_id,
+        run_id,
+        limit,
+        total_attempts,
+        has_timings,
+        bars,
+    })
 }
 
 pub async fn requirement_coverage_detail(

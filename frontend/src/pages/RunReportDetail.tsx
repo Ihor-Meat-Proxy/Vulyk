@@ -18,8 +18,11 @@ import {
   type RunResultAttachment,
   type RunResultGroup,
   type RunResultsParams,
+  type CaseResultsPage,
+  type PassFailTrends,
 } from '../api'
 import { StatusBadge } from '../components/StatusBadge'
+import { RunReportTimeline } from '../components/RunReportTimeline'
 import { useBackspaceNavigate } from '../hooks/useBackspaceNavigate'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
@@ -133,6 +136,19 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   >({})
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [expandTab, setExpandTab] = useState<
+    Record<string, 'overview' | 'history' | 'retries'>
+  >({})
+  const [caseHistory, setCaseHistory] = useState<
+    Record<string, CaseResultsPage | 'loading' | 'error'>
+  >({})
+  const [selectedAttempt, setSelectedAttempt] = useState<
+    Record<string, number>
+  >({})
+  const [trends, setTrends] = useState<PassFailTrends | null>(null)
+  const [categoryTop, setCategoryTop] = useState<
+    Array<{ name: string; total: number }>
+  >([])
   const [attachmentPreview, setAttachmentPreview] = useState<{
     id: string
     url: string
@@ -233,6 +249,19 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
         )
         setGroups([])
       }
+      const [tr, cats] = await Promise.all([
+        api.getTrends(projectId, 'run', 20).catch(() => null),
+        api
+          .getCategories(projectId, { run_id: runId, lookback_runs: 20 })
+          .catch(() => null),
+      ])
+      setTrends(tr)
+      setCategoryTop(
+        (cats?.top ?? []).map((c) => ({
+          name: c.name,
+          total: c.counts.total,
+        })),
+      )
       setError(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -292,6 +321,40 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
     }
   }
 
+  const openCaseExpand = async (caseId: string) => {
+    if (!projectId || !runId) return
+    if (
+      expanded[caseId] &&
+      expanded[caseId] !== 'loading' &&
+      expanded[caseId] !== 'error'
+    ) {
+      return
+    }
+    setExpanded((prev) => ({ ...prev, [caseId]: 'loading' }))
+    try {
+      const data = await api.getRunCaseExpand(projectId, runId, caseId)
+      setExpanded((prev) => ({ ...prev, [caseId]: data }))
+      setExpandTab((prev) => ({
+        ...prev,
+        [caseId]: prev[caseId] ?? 'overview',
+      }))
+    } catch {
+      setExpanded((prev) => ({ ...prev, [caseId]: 'error' }))
+    }
+  }
+
+  const loadCaseHistory = async (caseId: string) => {
+    if (!projectId) return
+    if (caseHistory[caseId] && caseHistory[caseId] !== 'error') return
+    setCaseHistory((prev) => ({ ...prev, [caseId]: 'loading' }))
+    try {
+      const page = await api.listCaseResults(projectId, caseId, { limit: 20 })
+      setCaseHistory((prev) => ({ ...prev, [caseId]: page }))
+    } catch {
+      setCaseHistory((prev) => ({ ...prev, [caseId]: 'error' }))
+    }
+  }
+
   const toggleExpand = async (row: RunCaseResultRow) => {
     if (!projectId || !runId) return
     if (expanded[row.case_id]) {
@@ -302,13 +365,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
       })
       return
     }
-    setExpanded((prev) => ({ ...prev, [row.case_id]: 'loading' }))
-    try {
-      const data = await api.getRunCaseExpand(projectId, runId, row.case_id)
-      setExpanded((prev) => ({ ...prev, [row.case_id]: data }))
-    } catch {
-      setExpanded((prev) => ({ ...prev, [row.case_id]: 'error' }))
-    }
+    await openCaseExpand(row.case_id)
   }
 
   const onExport = async (format: 'csv' | 'pdf') => {
@@ -733,6 +790,71 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
         </div>
       </section>
 
+      {runId && projectId && (
+        <RunReportTimeline
+          projectId={projectId}
+          runId={runId}
+          onSelectCase={(caseId) => {
+            patchParams({ group_by: null })
+            void openCaseExpand(caseId)
+          }}
+        />
+      )}
+
+      {detail && (
+        <section
+          className="panel run-report-graphs"
+          {...testIdProps(TestIds.runReportGraphs)}
+        >
+          <h3>{t('reports.graphs')}</h3>
+          <div className="graphs-grid">
+            <div>
+              <h4>{t('reports.graphsStatus')}</h4>
+              <ul className="graph-status-list">
+                <li>
+                  {t('status.passed')}: {detail.counts.passed}
+                </li>
+                <li>
+                  {t('status.failed')}: {detail.counts.failed}
+                </li>
+                <li>
+                  {t('status.skipped')}: {detail.counts.skipped}
+                </li>
+                <li>
+                  {t('reports.kpiTotal')}: {detail.counts.total}
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4>{t('reports.graphsCategories')}</h4>
+              {!categoryTop.length && (
+                <p className="muted">{t('reports.noResults')}</p>
+              )}
+              <ul className="graph-status-list">
+                {categoryTop.map((c) => (
+                  <li key={c.name}>
+                    {c.name}: {c.total}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4>{t('reports.graphsTrend')}</h4>
+              {!trends?.points?.length && (
+                <p className="muted">{t('reports.noResults')}</p>
+              )}
+              <ul className="graph-status-list">
+                {(trends?.points ?? []).slice(0, 20).map((p) => (
+                  <li key={p.bucket + (p.run_id ?? '')}>
+                    {p.run_name ?? p.bucket}: {p.pass_rate.toFixed(0)}%
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
       {groupBy ? (
         <section className="panel" {...testIdProps(TestIds.reportsRunGroups)}>
           <h3>{t('reports.groups')}</h3>
@@ -920,168 +1042,427 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                               </p>
                             )}
                             {exp && exp !== 'loading' && exp !== 'error' && (
-                              <div className="expand-panels">
-                                <div {...testIdProps(TestIds.runReportSteps)}>
-                                  <h4>{t('reports.steps')}</h4>
-                                  {(() => {
-                                    const { steps } = finalAttemptSteps(exp)
-                                    const { setup, body, teardown } =
-                                      stepsByKind(steps)
-                                    const renderSteps = (
-                                      title: string,
-                                      list: ResultAttemptStep[],
-                                    ) =>
-                                      list.length > 0 ? (
-                                        <div className="step-section">
-                                          <h5>{title}</h5>
-                                          <ol className="step-list">
-                                            {list.map((s) => (
-                                              <li
-                                                key={
-                                                  s.id ||
-                                                  `${s.position}-${s.name}`
-                                                }
-                                              >
-                                                <StatusBadge
-                                                  status={s.status}
-                                                />{' '}
-                                                <strong>{s.name}</strong>
-                                                {s.duration_ms != null && (
-                                                  <span className="muted">
-                                                    {' '}
-                                                    (
-                                                    {formatDuration(
-                                                      s.duration_ms,
-                                                    )}
-                                                    )
-                                                  </span>
-                                                )}
-                                                {s.message && (
-                                                  <div className="step-message">
-                                                    {s.message}
-                                                  </div>
-                                                )}
-                                              </li>
-                                            ))}
-                                          </ol>
-                                        </div>
-                                      ) : null
-                                    return (
-                                      <>
-                                        {renderSteps(
-                                          t('reports.stepSetup'),
-                                          setup,
-                                        )}
-                                        {renderSteps(
-                                          t('reports.stepBody'),
-                                          body,
-                                        )}
-                                        {renderSteps(
-                                          t('reports.stepTeardown'),
-                                          teardown,
-                                        )}
-                                        {!steps.length && (
-                                          <p className="muted">
-                                            {t('reports.noSteps')}
-                                          </p>
-                                        )}
-                                      </>
-                                    )
-                                  })()}
+                              <>
+                                <div className="expand-tabs" role="tablist">
+                                  <button
+                                    type="button"
+                                    role="tab"
+                                    className={`btn secondary${(expandTab[row.case_id] ?? 'overview') === 'overview' ? ' active' : ''}`}
+                                    onClick={() =>
+                                      setExpandTab((p) => ({
+                                        ...p,
+                                        [row.case_id]: 'overview',
+                                      }))
+                                    }
+                                    {...testIdProps(
+                                      TestIds.runReportExpandTabOverview,
+                                    )}
+                                  >
+                                    {t('reports.expandTabOverview')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="tab"
+                                    className={`btn secondary${expandTab[row.case_id] === 'history' ? ' active' : ''}`}
+                                    onClick={() => {
+                                      setExpandTab((p) => ({
+                                        ...p,
+                                        [row.case_id]: 'history',
+                                      }))
+                                      void loadCaseHistory(row.case_id)
+                                    }}
+                                    {...testIdProps(
+                                      TestIds.runReportExpandTabHistory,
+                                    )}
+                                  >
+                                    {t('reports.expandTabHistory')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="tab"
+                                    className={`btn secondary${expandTab[row.case_id] === 'retries' ? ' active' : ''}`}
+                                    onClick={() =>
+                                      setExpandTab((p) => ({
+                                        ...p,
+                                        [row.case_id]: 'retries',
+                                      }))
+                                    }
+                                    {...testIdProps(
+                                      TestIds.runReportExpandTabRetries,
+                                    )}
+                                  >
+                                    {t('reports.expandTabRetries')}
+                                  </button>
                                 </div>
-                                {row.attachments.length > 0 && (
-                                  <div>
-                                    <h4>{t('reports.attachments')}</h4>
-                                    <ul className="attachment-list">
-                                      {row.attachments.map((att) => (
-                                        <li key={att.id}>
-                                          <button
-                                            type="button"
-                                            className="linkish"
-                                            onClick={() =>
-                                              void openAttachment(att)
-                                            }
-                                            {...testIdProps(
-                                              TestIds.runReportAttachment,
-                                            )}
-                                          >
-                                            {att.filename}
-                                            {att.kind ? ` (${att.kind})` : ''}
-                                          </button>
-                                          <span className="muted">
-                                            {' '}
-                                            ·{' '}
-                                            {Math.round(
-                                              att.size_bytes / 1024,
-                                            )}{' '}
-                                            KB
-                                          </span>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                    {attachmentPreview &&
-                                      row.attachments.some(
-                                        (a) => a.id === attachmentPreview.id,
-                                      ) && (
-                                        <div
-                                          className="attachment-preview"
-                                          {...testIdProps(
-                                            TestIds.runReportAttachmentPreview,
-                                          )}
-                                        >
-                                          {attachmentPreview.contentType.startsWith(
-                                            'image/',
-                                          ) ? (
-                                            <img
-                                              src={attachmentPreview.url}
-                                              alt={attachmentPreview.filename}
-                                            />
-                                          ) : attachmentPreview.text != null ? (
-                                            <pre className="attachment-json">
-                                              {attachmentPreview.text}
-                                            </pre>
-                                          ) : (
-                                            <a
-                                              href={attachmentPreview.url}
-                                              download={
-                                                attachmentPreview.filename
-                                              }
+                                {(expandTab[row.case_id] ?? 'overview') ===
+                                  'history' && (
+                                  <div
+                                    {...testIdProps(TestIds.runReportHistory)}
+                                  >
+                                    {caseHistory[row.case_id] === 'loading' && (
+                                      <p className="muted">
+                                        {t('common.loading')}
+                                      </p>
+                                    )}
+                                    {caseHistory[row.case_id] === 'error' && (
+                                      <p className="error">
+                                        {t('reports.expandError')}
+                                      </p>
+                                    )}
+                                    {caseHistory[row.case_id] &&
+                                      caseHistory[row.case_id] !== 'loading' &&
+                                      caseHistory[row.case_id] !== 'error' &&
+                                      (() => {
+                                        const hist = caseHistory[
+                                          row.case_id
+                                        ] as CaseResultsPage
+                                        const strip = hist.items
+                                          .slice(0, 5)
+                                          .map((i) => i.result.status)
+                                        return (
+                                          <>
+                                            <p>
+                                              {t('reports.historySuccessRate', {
+                                                rate: hist.summary.pass_rate.toFixed(
+                                                  1,
+                                                ),
+                                                passed: hist.summary.passed,
+                                                total:
+                                                  hist.summary.total_results,
+                                              })}
+                                            </p>
+                                            <div
+                                              className="history-strip"
                                               {...testIdProps(
-                                                TestIds.runReportAttachmentDownload,
+                                                TestIds.runReportHistoryStrip,
                                               )}
                                             >
-                                              {t('reports.downloadAttachment')}
-                                            </a>
-                                          )}
-                                        </div>
-                                      )}
+                                              {strip.map((s, i) => (
+                                                <StatusBadge
+                                                  key={`${s}-${i}`}
+                                                  status={s}
+                                                />
+                                              ))}
+                                            </div>
+                                            {!hist.items.length && (
+                                              <p className="muted">
+                                                {t('reports.historyEmpty')}
+                                              </p>
+                                            )}
+                                            <ul className="comment-history">
+                                              {hist.items.map((item) => (
+                                                <li key={item.result.id}>
+                                                  <StatusBadge
+                                                    status={item.result.status}
+                                                  />{' '}
+                                                  <Link
+                                                    to={`/reports/runs/${item.result.run_id}`}
+                                                    {...testIdProps(
+                                                      TestIds.runReportHistoryLink,
+                                                    )}
+                                                  >
+                                                    {item.run_name ??
+                                                      item.result.run_id}
+                                                  </Link>
+                                                  <span className="muted">
+                                                    {' '}
+                                                    ·{' '}
+                                                    {formatTimestamp(
+                                                      item.result.executed_at,
+                                                    )}
+                                                    {item.result.duration_ms !=
+                                                    null
+                                                      ? ` · ${formatDuration(item.result.duration_ms)}`
+                                                      : ''}
+                                                  </span>
+                                                  {item.result.message && (
+                                                    <div
+                                                      className="muted"
+                                                      title={
+                                                        item.result.message
+                                                      }
+                                                    >
+                                                      {item.result.message.slice(
+                                                        0,
+                                                        120,
+                                                      )}
+                                                    </div>
+                                                  )}
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          </>
+                                        )
+                                      })()}
                                   </div>
                                 )}
-                                <div>
-                                  <h4>{t('reports.commentHistory')}</h4>
-                                  {!exp.comment_history.length && (
-                                    <p className="muted">
-                                      {t('reports.noComments')}
-                                    </p>
-                                  )}
-                                  <ul className="comment-history">
-                                    {exp.comment_history.map((c, idx) => (
-                                      <li key={`${c.result_id}-${idx}`}>
-                                        <span className="muted">
-                                          {formatTimestamp(c.executed_at)}
-                                          {c.executed_by_name
-                                            ? ` · ${c.executed_by_name}`
-                                            : ''}
-                                        </span>
-                                        {c.status && (
-                                          <StatusBadge status={c.status} />
-                                        )}
-                                        <div>{c.message || '—'}</div>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              </div>
+                                {(expandTab[row.case_id] ?? 'overview') ===
+                                  'retries' && (
+                                  <div
+                                    {...testIdProps(TestIds.runReportRetries)}
+                                  >
+                                    {(() => {
+                                      const attempts = [
+                                        ...(exp.attempts ?? []),
+                                      ].sort(
+                                        (a, b) =>
+                                          a.attempt.attempt_index -
+                                          b.attempt.attempt_index,
+                                      )
+                                      const earlier =
+                                        attempts.length > 1
+                                          ? attempts.slice(0, -1)
+                                          : []
+                                      if (!earlier.length) {
+                                        return (
+                                          <p className="muted">
+                                            {t('reports.retriesEmpty')}
+                                          </p>
+                                        )
+                                      }
+                                      const sel =
+                                        selectedAttempt[row.case_id] ??
+                                        earlier[0].attempt.attempt_index
+                                      const active =
+                                        attempts.find(
+                                          (a) =>
+                                            a.attempt.attempt_index === sel,
+                                        ) ?? earlier[0]
+                                      return (
+                                        <>
+                                          <ul className="retry-list">
+                                            {earlier.map((a) => (
+                                              <li key={a.attempt.id}>
+                                                <button
+                                                  type="button"
+                                                  className={`linkish${sel === a.attempt.attempt_index ? ' active' : ''}`}
+                                                  onClick={() =>
+                                                    setSelectedAttempt((p) => ({
+                                                      ...p,
+                                                      [row.case_id]:
+                                                        a.attempt.attempt_index,
+                                                    }))
+                                                  }
+                                                  {...testIdProps(
+                                                    TestIds.runReportRetryItem,
+                                                  )}
+                                                >
+                                                  <StatusBadge
+                                                    status={a.attempt.status}
+                                                  />{' '}
+                                                  #{a.attempt.attempt_index}
+                                                  {a.attempt.started_at
+                                                    ? ` · ${formatTimestamp(a.attempt.started_at)}`
+                                                    : ''}
+                                                  {a.attempt.message
+                                                    ? ` — ${a.attempt.message.slice(0, 80)}`
+                                                    : ''}
+                                                </button>
+                                              </li>
+                                            ))}
+                                          </ul>
+                                          <div className="step-section">
+                                            <h5>
+                                              {t('reports.steps')} #
+                                              {active.attempt.attempt_index}
+                                            </h5>
+                                            <ol className="step-list">
+                                              {active.steps.map((s) => (
+                                                <li key={s.id}>
+                                                  <StatusBadge
+                                                    status={s.status}
+                                                  />{' '}
+                                                  <strong>{s.name}</strong>
+                                                  {s.message && (
+                                                    <div className="step-message">
+                                                      {s.message}
+                                                    </div>
+                                                  )}
+                                                </li>
+                                              ))}
+                                            </ol>
+                                          </div>
+                                        </>
+                                      )
+                                    })()}
+                                  </div>
+                                )}
+                                {(expandTab[row.case_id] ?? 'overview') ===
+                                  'overview' && (
+                                  <div className="expand-panels">
+                                    <div
+                                      {...testIdProps(TestIds.runReportSteps)}
+                                    >
+                                      <h4>{t('reports.steps')}</h4>
+                                      {(() => {
+                                        const { steps } = finalAttemptSteps(exp)
+                                        const { setup, body, teardown } =
+                                          stepsByKind(steps)
+                                        const renderSteps = (
+                                          title: string,
+                                          list: ResultAttemptStep[],
+                                        ) =>
+                                          list.length > 0 ? (
+                                            <div className="step-section">
+                                              <h5>{title}</h5>
+                                              <ol className="step-list">
+                                                {list.map((s) => (
+                                                  <li
+                                                    key={
+                                                      s.id ||
+                                                      `${s.position}-${s.name}`
+                                                    }
+                                                  >
+                                                    <StatusBadge
+                                                      status={s.status}
+                                                    />{' '}
+                                                    <strong>{s.name}</strong>
+                                                    {s.duration_ms != null && (
+                                                      <span className="muted">
+                                                        {' '}
+                                                        (
+                                                        {formatDuration(
+                                                          s.duration_ms,
+                                                        )}
+                                                        )
+                                                      </span>
+                                                    )}
+                                                    {s.message && (
+                                                      <div className="step-message">
+                                                        {s.message}
+                                                      </div>
+                                                    )}
+                                                  </li>
+                                                ))}
+                                              </ol>
+                                            </div>
+                                          ) : null
+                                        return (
+                                          <>
+                                            {renderSteps(
+                                              t('reports.stepSetup'),
+                                              setup,
+                                            )}
+                                            {renderSteps(
+                                              t('reports.stepBody'),
+                                              body,
+                                            )}
+                                            {renderSteps(
+                                              t('reports.stepTeardown'),
+                                              teardown,
+                                            )}
+                                            {!steps.length && (
+                                              <p className="muted">
+                                                {t('reports.noSteps')}
+                                              </p>
+                                            )}
+                                          </>
+                                        )
+                                      })()}
+                                    </div>
+                                    {row.attachments.length > 0 && (
+                                      <div>
+                                        <h4>{t('reports.attachments')}</h4>
+                                        <ul className="attachment-list">
+                                          {row.attachments.map((att) => (
+                                            <li key={att.id}>
+                                              <button
+                                                type="button"
+                                                className="linkish"
+                                                onClick={() =>
+                                                  void openAttachment(att)
+                                                }
+                                                {...testIdProps(
+                                                  TestIds.runReportAttachment,
+                                                )}
+                                              >
+                                                {att.filename}
+                                                {att.kind
+                                                  ? ` (${att.kind})`
+                                                  : ''}
+                                              </button>
+                                              <span className="muted">
+                                                {' '}
+                                                ·{' '}
+                                                {Math.round(
+                                                  att.size_bytes / 1024,
+                                                )}{' '}
+                                                KB
+                                              </span>
+                                            </li>
+                                          ))}
+                                        </ul>
+                                        {attachmentPreview &&
+                                          row.attachments.some(
+                                            (a) =>
+                                              a.id === attachmentPreview.id,
+                                          ) && (
+                                            <div
+                                              className="attachment-preview"
+                                              {...testIdProps(
+                                                TestIds.runReportAttachmentPreview,
+                                              )}
+                                            >
+                                              {attachmentPreview.contentType.startsWith(
+                                                'image/',
+                                              ) ? (
+                                                <img
+                                                  src={attachmentPreview.url}
+                                                  alt={
+                                                    attachmentPreview.filename
+                                                  }
+                                                />
+                                              ) : attachmentPreview.text !=
+                                                null ? (
+                                                <pre className="attachment-json">
+                                                  {attachmentPreview.text}
+                                                </pre>
+                                              ) : (
+                                                <a
+                                                  href={attachmentPreview.url}
+                                                  download={
+                                                    attachmentPreview.filename
+                                                  }
+                                                  {...testIdProps(
+                                                    TestIds.runReportAttachmentDownload,
+                                                  )}
+                                                >
+                                                  {t(
+                                                    'reports.downloadAttachment',
+                                                  )}
+                                                </a>
+                                              )}
+                                            </div>
+                                          )}
+                                      </div>
+                                    )}
+                                    <div>
+                                      <h4>{t('reports.commentHistory')}</h4>
+                                      {!exp.comment_history.length && (
+                                        <p className="muted">
+                                          {t('reports.noComments')}
+                                        </p>
+                                      )}
+                                      <ul className="comment-history">
+                                        {exp.comment_history.map((c, idx) => (
+                                          <li key={`${c.result_id}-${idx}`}>
+                                            <span className="muted">
+                                              {formatTimestamp(c.executed_at)}
+                                              {c.executed_by_name
+                                                ? ` · ${c.executed_by_name}`
+                                                : ''}
+                                            </span>
+                                            {c.status && (
+                                              <StatusBadge status={c.status} />
+                                            )}
+                                            <div>{c.message || '—'}</div>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  </div>
+                                )}
+                              </>
                             )}
                           </td>
                         </tr>

@@ -452,6 +452,45 @@ pub struct RunResultGroups {
     pub groups: Vec<RunResultGroup>,
 }
 
+/// One attempt bar for the run report timeline (#322).
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct RunTimelineBar {
+    pub case_id: Uuid,
+    pub case_key: String,
+    pub case_title: String,
+    pub result_id: Uuid,
+    pub attempt_index: i32,
+    pub status: String,
+    pub started_at: Option<DateTime<Utc>>,
+    pub finished_at: Option<DateTime<Utc>>,
+    pub duration_ms: Option<i32>,
+    pub host: Option<String>,
+    pub thread: Option<String>,
+    pub message: String,
+    /// True when this result has more than one attempt.
+    pub is_retry: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct RunTimelineReport {
+    pub project_id: Uuid,
+    pub run_id: Uuid,
+    /// Soft cap applied (see `limit`).
+    pub limit: i64,
+    pub total_attempts: i64,
+    /// True when at least one bar has a start timestamp.
+    pub has_timings: bool,
+    pub bars: Vec<RunTimelineBar>,
+}
+
+#[derive(Debug, Deserialize, ToSchema, utoipa::IntoParams)]
+pub struct RunTimelineQuery {
+    /// Max attempt bars (default 500, clamp 1–2000).
+    pub limit: Option<i64>,
+    /// Only include attempts with duration_ms >= this value (ms).
+    pub min_duration_ms: Option<i64>,
+}
+
 #[derive(Debug, Deserialize, ToSchema, utoipa::IntoParams)]
 pub struct RunResultsQuery {
     pub status: Option<String>,

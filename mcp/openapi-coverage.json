@@ -279,6 +279,7 @@
     "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/cases/{case_id}": "Extra report slices (export/groups/case detail); dashboard/summary/trends/coverage/flaky covered.",
     "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/groups": "Extra report slices (export/groups/case detail); dashboard/summary/trends/coverage/flaky covered.",
     "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/results": "Extra report slices (export/groups/case detail); dashboard/summary/trends/coverage/flaky covered.",
+    "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/timeline": "Run timeline bars for UI report; agents use run results/summary/dashboard.",
     "PUT /api/v1/projects/{project_id}/reports/category-rules": "Project category-rule editor; agents read reports via dashboard/flaky; rule CRUD stays UI/API.",
     "GET /api/v1/projects/{project_id}/requirement-folders": "Requirement folders/update/delete/unlink/custom-fields; list/get/create/link cover agent needs.",
     "GET /api/v1/projects/{project_id}/requirement-folders/{folder_id}": "Requirement folders/update/delete/unlink/custom-fields; list/get/create/link cover agent needs.",

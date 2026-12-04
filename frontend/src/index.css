@@ -2244,10 +2244,137 @@ button.trend-seg.clickable:focus-visible {
   padding: 0.85rem 1rem;
 }
 
+.expand-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.expand-tabs .btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .expand-panels {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
   gap: 1rem;
+}
+
+.history-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0.65rem;
+}
+
+.retry-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.retry-list .linkish.active {
+  font-weight: 600;
+}
+
+.run-report-timeline .timeline-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.run-report-timeline .timeline-filter input {
+  width: 6.5rem;
+}
+
+.timeline-scroll {
+  overflow-x: auto;
+  max-height: 28rem;
+  overflow-y: auto;
+  padding-bottom: 0.35rem;
+}
+
+.timeline-fallback-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.timeline-lane {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.45rem;
+  min-width: 36rem;
+}
+
+.timeline-lane-label {
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-lane-track {
+  position: relative;
+  height: 2rem;
+  background: color-mix(in srgb, var(--bg) 70%, var(--accent-soft));
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 0.35rem;
+}
+
+.timeline-bar {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 0.25rem;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  cursor: pointer;
+  overflow: hidden;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.timeline-bar.is-retry {
+  outline: 1px dashed var(--accent);
+  outline-offset: 1px;
+}
+
+.timeline-bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.run-report-graphs .graphs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.graph-status-list {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .step-section h5 {

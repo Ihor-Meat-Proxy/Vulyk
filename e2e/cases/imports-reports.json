@@ -265,6 +265,31 @@
         "type:positive",
         "reports"
       ]
+    },
+    {
+      "id": "run-report-timeline-history-retries",
+      "key": "VUE-259",
+      "title": "run report timeline, history strip, and retries tab",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test run-report-timeline.spec.ts -g \"run report timeline, history strip, and retries tab\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "run-report-timeline.spec.ts",
+      "test": "run report timeline, history strip, and retries tab",
+      "external_key": "e2e:run-report-timeline.spec.ts run report timeline, history strip, and retries tab",
+      "automation_link": "e2e/tests/run-report-timeline.spec.ts :: run report timeline, history strip, and retries tab",
+      "vqa_key": "VQA-393",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "reports"
+      ]
     }
   ]
 }
