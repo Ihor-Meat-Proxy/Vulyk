@@ -91,6 +91,8 @@ fn unmatched_items(count: usize, prefix: &str) -> Vec<BulkResultItem> {
                 duration_ms: None,
                 raw: None,
                 executed_at: None,
+                attempts: vec![],
+                attachments: vec![],
             }
         })
         .collect()

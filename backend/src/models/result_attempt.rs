@@ -77,7 +77,9 @@ pub struct CreateResultAttemptStep {
     #[serde(default)]
     #[schema(value_type = Object)]
     pub parameters: Value,
+    /// Nested child steps (schema flattened to avoid recursive OpenAPI).
     #[serde(default)]
+    #[schema(value_type = Vec<Object>)]
     pub steps: Vec<CreateResultAttemptStep>,
 }
 
