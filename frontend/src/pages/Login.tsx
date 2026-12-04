@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ssoStartUrl } from '../api'
+import { api, ssoStartUrl } from '../api'
 import { useAuth } from '../auth'
 import { LanguageMenu } from '../components/LanguageMenu'
 import { PasswordRequirements } from '../components/PasswordRequirements'
@@ -19,6 +19,13 @@ import {
   peekReturnToPath,
 } from '../sessionExpiry'
 import { TestIds, listItemProps, testIdProps } from '../testing'
+import {
+  credentialToJson,
+  isConditionalMediationAvailable,
+  isWebAuthnCancel,
+  isWebAuthnSupported,
+  requestOptionsFromServer,
+} from '../webauthn'
 
 /** Remember last successful login email across sessions (not a secret). */
 const LAST_LOGIN_EMAIL_KEY = 'vulyk.lastLoginEmail'
@@ -41,7 +48,8 @@ function rememberLoginEmail(email: string) {
 }
 
 export function Login() {
-  const { status, login, bootstrap, register } = useAuth()
+  const { status, login, bootstrap, register, setToken, refreshStatus } =
+    useAuth()
   const { t } = useI18n()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -59,8 +67,16 @@ export function Login() {
     () => searchParams.get('invite')?.trim() ?? '',
   )
   const [error, setError] = useState<string | null>(null)
+  const [passkeyError, setPasskeyError] = useState<string | null>(null)
   const [sessionNotice, setSessionNotice] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [passkeyBusy, setPasskeyBusy] = useState(false)
+  const conditionalAbortRef = useRef<AbortController | null>(null)
+  const emailRef = useRef(email)
+
+  useEffect(() => {
+    emailRef.current = email
+  }, [email])
 
   useEffect(() => {
     const fromQuery = searchParams.get('returnTo')
@@ -90,11 +106,121 @@ export function Login() {
     busy ||
     (settingPassword && !passwordMeetsPolicy(password, policy)) ||
     (showRegister && inviteRequired && !inviteToken.trim())
+  const showPasskey =
+    Boolean(status) && !isBootstrap && !showRegister && isWebAuthnSupported()
+
+  const navigateAfterSignIn = () => {
+    const returnTo =
+      consumeReturnToPath() ??
+      peekReturnToPath() ??
+      searchParams.get('returnTo')
+    if (
+      returnTo &&
+      returnTo.startsWith('/') &&
+      !returnTo.startsWith('//') &&
+      !returnTo.startsWith('/login')
+    ) {
+      navigate(returnTo, { replace: true })
+    }
+  }
+
+  /** Same post-login path as password `login()`: store token, refresh, navigate. */
+  const completePasskeySignIn = async (
+    token: string,
+    emailForRemember?: string,
+  ) => {
+    setToken(token)
+    await refreshStatus()
+    if (emailForRemember?.trim()) rememberLoginEmail(emailForRemember)
+    navigateAfterSignIn()
+  }
+
+  const abortConditional = () => {
+    conditionalAbortRef.current?.abort()
+    conditionalAbortRef.current = null
+  }
+
+  const runPasskeyAuthenticate = async (opts: {
+    conditional: boolean
+    signal?: AbortSignal
+  }) => {
+    const trimmed = emailRef.current.trim()
+    const begin = await api.passkeyAuthenticateBegin({
+      conditional: opts.conditional,
+      ...(trimmed ? { email: trimmed } : {}),
+    })
+    const requestOptions = requestOptionsFromServer(begin.options)
+    if (opts.signal) {
+      requestOptions.signal = opts.signal
+    }
+    if (opts.conditional) {
+      requestOptions.mediation = 'conditional'
+    }
+    const assertion = (await navigator.credentials.get(
+      requestOptions,
+    )) as PublicKeyCredential | null
+    if (!assertion) {
+      throw new Error('passkey assertion missing')
+    }
+    const res = await api.passkeyAuthenticateFinish({
+      challenge_id: begin.challenge_id,
+      credential: credentialToJson(assertion),
+    })
+    await completePasskeySignIn(res.token, trimmed || res.user.email)
+  }
+
+  // Conditional UI (autofill) — discoverable / identified when email is filled.
+  useEffect(() => {
+    if (!showPasskey) return
+    let cancelled = false
+    const ac = new AbortController()
+    conditionalAbortRef.current = ac
+    void (async () => {
+      const available = await isConditionalMediationAvailable()
+      if (!available || cancelled) return
+      try {
+        await runPasskeyAuthenticate({ conditional: true, signal: ac.signal })
+      } catch (err) {
+        // Autofill noise must stay silent — password form stays usable.
+        // (Surfacing here breaks setup-wizard e2e: Login mounts after setup
+        // with `.login-panel .error` from a failed conditional ceremony.)
+        void err
+      } finally {
+        if (conditionalAbortRef.current === ac) {
+          conditionalAbortRef.current = null
+        }
+      }
+    })()
+    return () => {
+      cancelled = true
+      ac.abort()
+    }
+    // Mount once per login shell; email read via ref for identified flow.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- conditional UI starts once
+  }, [showPasskey])
+
+  const onPasskeyClick = async () => {
+    abortConditional()
+    setPasskeyBusy(true)
+    setPasskeyError(null)
+    setError(null)
+    try {
+      await runPasskeyAuthenticate({ conditional: false })
+    } catch (err) {
+      if (!isWebAuthnCancel(err)) {
+        setPasskeyError(friendlyErrorMessage(err, t, 'login'))
+      }
+    } finally {
+      setPasskeyBusy(false)
+    }
+  }
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    abortConditional()
     setBusy(true)
     setError(null)
+    setPasskeyError(null)
     try {
       if (isBootstrap) {
         await bootstrap(email, password, displayName)
@@ -109,18 +235,7 @@ export function Login() {
         await login(email, password)
       }
       rememberLoginEmail(email)
-      const returnTo =
-        consumeReturnToPath() ??
-        peekReturnToPath() ??
-        searchParams.get('returnTo')
-      if (
-        returnTo &&
-        returnTo.startsWith('/') &&
-        !returnTo.startsWith('//') &&
-        !returnTo.startsWith('/login')
-      ) {
-        navigate(returnTo, { replace: true })
-      }
+      navigateAfterSignIn()
     } catch (err) {
       setError(friendlyErrorMessage(err, t, 'login'))
     } finally {
@@ -180,7 +295,7 @@ export function Login() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('login.emailPlaceholder')}
             required
-            autoComplete="username"
+            autoComplete={showPasskey ? 'username webauthn' : 'username'}
             {...testIdProps(TestIds.loginEmailInput)}
           />
         </label>
@@ -217,6 +332,11 @@ export function Login() {
             {error}
           </p>
         )}
+        {passkeyError && (
+          <p className="error" {...testIdProps(TestIds.loginPasskeyError)}>
+            {passkeyError}
+          </p>
+        )}
         <button
           className="btn"
           type="submit"
@@ -231,6 +351,19 @@ export function Login() {
                 ? t('login.registerSubmit')
                 : t('login.submit')}
         </button>
+
+        {showPasskey && (
+          <button
+            type="button"
+            className="btn secondary"
+            style={{ marginTop: '0.5rem' }}
+            disabled={passkeyBusy || busy}
+            onClick={() => void onPasskeyClick()}
+            {...testIdProps(TestIds.loginPasskeyButton)}
+          >
+            {passkeyBusy ? t('login.passkeyWorking') : t('login.passkey')}
+          </button>
+        )}
 
         {!isBootstrap && canRegister && (
           <button
