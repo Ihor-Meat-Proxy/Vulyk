@@ -49,6 +49,26 @@ function comparisonClass(c: string | null): string {
   return `comparison-pill comparison-${c}`
 }
 
+function legacyStepsAsAttemptSteps(
+  expand: RunCaseResultExpand,
+): ResultAttemptStep[] {
+  return expand.steps.map((s, i) => ({
+    id: `legacy-${s.position}`,
+    attempt_id: '',
+    parent_id: null,
+    position: s.position ?? i,
+    // Keep action + expected in the title so existing e2e text matches.
+    name:
+      [s.action, s.expected_result].filter(Boolean).join(' · ') ||
+      `Step ${s.position}`,
+    status: s.status,
+    duration_ms: null,
+    message: [s.actual_result, s.comment].filter(Boolean).join(' — '),
+    trace: '',
+    kind: 'step',
+  }))
+}
+
 function finalAttemptSteps(expand: RunCaseResultExpand): {
   source: 'attempt' | 'legacy'
   steps: ResultAttemptStep[]
@@ -60,23 +80,13 @@ function finalAttemptSteps(expand: RunCaseResultExpand): {
         cur.attempt.attempt_index >= best.attempt.attempt_index ? cur : best,
       attempts[0],
     )
-    return { source: 'attempt', steps: last.steps }
+    // Default dual-write attempt often has no nested steps; fall back to
+    // legacy result_steps so manual/API posts still show in the expand panel.
+    if (last.steps.length > 0) {
+      return { source: 'attempt', steps: last.steps }
+    }
   }
-  return {
-    source: 'legacy',
-    steps: expand.steps.map((s, i) => ({
-      id: `legacy-${s.position}`,
-      attempt_id: '',
-      parent_id: null,
-      position: s.position ?? i,
-      name: s.action || `Step ${s.position}`,
-      status: s.status,
-      duration_ms: null,
-      message: [s.actual_result, s.comment].filter(Boolean).join(' — '),
-      trace: '',
-      kind: 'step',
-    })),
-  }
+  return { source: 'legacy', steps: legacyStepsAsAttemptSteps(expand) }
 }
 
 function stepsByKind(steps: ResultAttemptStep[]) {

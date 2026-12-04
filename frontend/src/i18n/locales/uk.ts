@@ -1021,7 +1021,7 @@ const uk: Dict = {
   'reports.groupStatus': "За статусом",
   'reports.groupSuites': 'За наборами',
   'reports.groupBehaviour': 'За поведінкою',
-  'reports.behavioursEmpty': 'Немає міток поведінки в цих результатах — показано групу Unlabelled. Групування за наборами може бути кориснішим.',
+  'reports.behavioursEmpty': 'Немає міток поведінки в цих результатах — показано групу «Без мітки». Групування за наборами може бути кориснішим.',
   'reports.stepSetup': 'Підготовка',
   'reports.stepBody': 'Тіло тесту',
   'reports.stepTeardown': 'Очищення',
