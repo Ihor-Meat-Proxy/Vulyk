@@ -506,6 +506,19 @@ Optional overrides (`VULYK_WEBAUTHN_RP_ID`, `VULYK_WEBAUTHN_RP_ORIGIN`,
 so upgrade does **not** append empty keys or regenerate secrets/admin passwords.
 Passkeys sit alongside password and OIDC. See [auth-and-rbac.md](../auth-and-rbac.md).
 
+### Result attempts + attachment kinds (#316)
+
+Forward migration `20261203213000_result_attempts_and_attachment_kinds.sql`
+adds `result_attempts` / `result_attempt_steps`, result `identity_key` /
+`parameters` / `labels` / `links` / `flaky_marker`, attachment `kind` (+ optional
+owner), and run `report_environment` / `executor` JSONB. **Backfill:** every
+existing `test_results` row becomes a single final attempt (index 0); attachment
+`kind` defaults to `other`. New results still get a default attempt via trigger.
+No new `.env` keys; secrets and admin password are not regenerated. Applied
+automatically by `install.sh upgrade` / Helm migrate Job. See
+[result-attempts.md](../dev/result-attempts.md).
+
+
 ## Web image build context
 
 The `vulyk-web` image is built from the **repository root** (`docker build -f frontend/Dockerfile .`)

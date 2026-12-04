@@ -11,7 +11,10 @@ use uuid::Uuid;
 
 use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
-use crate::models::{AttachmentMeta, CreateAttachment};
+use crate::models::{
+    infer_attachment_kind, is_valid_attachment_kind, normalize_attachment_kind, AttachmentMeta,
+    CreateAttachment,
+};
 use crate::routes::AppState;
 use crate::services::cases::ensure_project;
 
@@ -67,7 +70,7 @@ pub async fn list_attachments(
     ensure_project(&state.pool, project_id).await?;
     let rows = sqlx::query_as::<_, AttachmentMeta>(
         r#"SELECT id, project_id, entity_type, entity_id, filename, content_type,
-                  size_bytes, created_at
+                  size_bytes, kind, owner_type, owner_id, created_at
            FROM attachments
            WHERE project_id = $1
              AND ($2::text IS NULL OR entity_type = $2)
@@ -120,6 +123,37 @@ pub async fn create_attachment(
         return Err(AppError::BadRequest("filename required".into()));
     }
 
+    let kind = match body
+        .kind
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        Some(raw) => {
+            if !is_valid_attachment_kind(raw) {
+                return Err(AppError::BadRequest(
+                    "kind must be screenshot, video, trace, log, or other".into(),
+                ));
+            }
+            normalize_attachment_kind(raw)
+        }
+        None => infer_attachment_kind(body.filename.trim(), &body.content_type),
+    };
+
+    if let Some(ref owner_type) = body.owner_type {
+        let allowed_owners = ["result", "attempt", "step", "fixture"];
+        if !allowed_owners.contains(&owner_type.as_str()) {
+            return Err(AppError::BadRequest(
+                "owner_type must be result, attempt, step, or fixture".into(),
+            ));
+        }
+        if body.owner_id.is_none() {
+            return Err(AppError::BadRequest(
+                "owner_id required when owner_type is set".into(),
+            ));
+        }
+    }
+
     let cleaned: String = body
         .content_base64
         .chars()
@@ -136,10 +170,11 @@ pub async fn create_attachment(
 
     let row = sqlx::query_as::<_, AttachmentMeta>(
         r#"INSERT INTO attachments
-             (project_id, entity_type, entity_id, filename, content_type, size_bytes, content)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
+             (project_id, entity_type, entity_id, filename, content_type, size_bytes, content,
+              kind, owner_type, owner_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
            RETURNING id, project_id, entity_type, entity_id, filename, content_type,
-                     size_bytes, created_at"#,
+                     size_bytes, kind, owner_type, owner_id, created_at"#,
     )
     .bind(project_id)
     .bind(&body.entity_type)
@@ -148,6 +183,9 @@ pub async fn create_attachment(
     .bind(&body.content_type)
     .bind(bytes.len() as i64)
     .bind(&bytes)
+    .bind(&kind)
+    .bind(body.owner_type.as_deref())
+    .bind(body.owner_id)
     .fetch_one(&state.pool)
     .await?;
     Ok(Json(row))

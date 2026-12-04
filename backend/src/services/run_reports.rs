@@ -382,8 +382,8 @@ async fn enrich_row(
                     .collect();
             }
             if attachment_count > 0 {
-                let att_rows = sqlx::query_as::<_, (Uuid, String, String, i64)>(
-                    r#"SELECT id, filename, content_type, size_bytes
+                let att_rows = sqlx::query_as::<_, (Uuid, String, String, i64, String)>(
+                    r#"SELECT id, filename, content_type, size_bytes, kind
                        FROM attachments
                        WHERE entity_type = 'result' AND entity_id = $1
                        ORDER BY created_at DESC LIMIT 20"#,
@@ -394,11 +394,12 @@ async fn enrich_row(
                 attachments = att_rows
                     .into_iter()
                     .map(
-                        |(id, filename, content_type, size_bytes)| RunResultAttachment {
+                        |(id, filename, content_type, size_bytes, kind)| RunResultAttachment {
                             id,
                             filename,
                             content_type,
                             size_bytes,
+                            kind,
                         },
                     )
                     .collect();
@@ -812,12 +813,19 @@ pub async fn expand_run_case_result(
         }
     }
 
+    let attempts = if let Some(rid) = result_id {
+        crate::services::result_attempts::list_attempt_details_for_result(pool, rid).await?
+    } else {
+        Vec::new()
+    };
+
     Ok(RunCaseResultExpand {
         case_id,
         run_item_id,
         result_id,
         steps,
         comment_history,
+        attempts,
     })
 }
 

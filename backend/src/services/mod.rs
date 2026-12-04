@@ -29,6 +29,7 @@ pub mod milestones;
 pub mod option_lists;
 pub mod outbound_webhooks;
 pub mod reports;
+pub mod result_attempts;
 pub mod results;
 pub mod run_reports;
 pub mod runs;
