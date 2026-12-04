@@ -98,6 +98,9 @@ test("folder delete dialog shows counts and moves cases to parent", async ({
   await expect(cases.folderTree().getByText(folderName)).toHaveCount(0, {
     timeout: 20_000,
   });
+  // After delete, ensure All cases is selected so the moved case is listed
+  // (suite selection can race with reloadList and leave an empty filter).
+  await cases.folderTree().getByTestId(TestIds.folderAllCases).click();
   await expect(cases.listPanel().getByText(caseTitle)).toBeVisible({
     timeout: 20_000,
   });

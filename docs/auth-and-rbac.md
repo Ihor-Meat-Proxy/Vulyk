@@ -21,7 +21,7 @@ Bearer auth accepts **JWT**, **session secrets** (`vulyk_s_…`), or **API token
 5. **Register**: subject to [registration modes](#registration-modes).
 6. **Personal API tokens**: `POST /api/v1/tokens` with `project_id` + nonempty `permissions` → secret shown once. Use as `VULYK_API_TOKEN` for MCP/CLI. Tokens are limited to that project and allowlisted permissions (intersected with the owner’s membership).
 7. **Logout**: `POST /api/v1/auth/logout`.
-8. **SSO**: see [guides/sso.md](guides/sso.md). Prefer OIDC (including Entra) for enterprise IdP login; SAML SP is deferred.
+8. **SSO**: see [guides/sso.md](guides/sso.md). OAuth2/OIDC and SAML 2.0 SP (additive; configure in Admin → SSO).
 9. **MFA (TOTP)**: optional for **password** accounts — Settings → Authenticator app for enroll/disable; login shows a second step after **202**. API: `POST /api/v1/auth/mfa/totp/setup` → confirm → recovery codes once; disable with password + code. Secrets encrypted with `VULYK_SECRETS_KEY`.
 10. **Passkeys (WebAuthn)**: optional alongside password and OIDC — register/list/rename/delete under `/api/v1/auth/passkeys*`; sign in with `authenticate/begin` + `authenticate/finish`. Losing a passkey does **not** lock an admin out (password/SSO remain). RP ID/origin default from `VULYK_BASE_URL` (optional `VULYK_WEBAUTHN_RP_*` overrides). Attestation `none`; UV required; synced passkeys may keep sign-count at 0.
 

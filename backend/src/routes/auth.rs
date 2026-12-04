@@ -3,7 +3,7 @@ use axum::{
     http::{header::SET_COOKIE, HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Redirect, Response},
     routing::{get, post},
-    Json, Router,
+    Form, Json, Router,
 };
 use axum_extra::extract::CookieJar;
 use cookie::{Cookie, SameSite};
@@ -20,6 +20,7 @@ use crate::models::{
     RegisterRequest, SsoProviderPublic, UpdateMeRequest, User, UserPublic,
 };
 use crate::routes::AppState;
+use crate::saml;
 use crate::settings::{self, RegistrationMode};
 use crate::sso;
 
@@ -43,6 +44,8 @@ pub fn router() -> Router<AppState> {
         .route("/api/v1/auth/sso/providers", get(sso_providers))
         .route("/api/v1/auth/sso/{key}/start", get(sso_start))
         .route("/api/v1/auth/sso/callback", get(sso_callback))
+        .route("/api/v1/auth/sso/saml/acs", post(saml_acs))
+        .route("/api/v1/auth/sso/saml/metadata", get(saml_metadata))
         .merge(super::mfa::router())
         .merge(super::passkeys::router())
 }
@@ -551,6 +554,8 @@ pub async fn sso_start(
         &provider,
         &redirect_uri,
         query.redirect_to.as_deref(),
+        &base,
+        &state.secrets,
     )
     .await?;
 
@@ -612,6 +617,78 @@ pub async fn sso_callback(
     let (headers, _) = issue_auth_response(&state, user).await?;
     let dest = safe_post_login_redirect(redirect_to.as_deref(), &base);
 
+    Ok((headers, Redirect::temporary(&dest)))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/auth/sso/saml/metadata",
+    tag = "auth",
+    responses(
+        (status = 200, description = "SAML SP metadata XML", content_type = "application/samlmetadata+xml"),
+        (status = 404, description = "SAML provider not configured"),
+        (status = 400, description = "Invalid SAML SP configuration")
+    )
+)]
+pub async fn saml_metadata(State(state): State<AppState>) -> AppResult<Response> {
+    let provider = sso::load_provider_by_key(&state.pool, "saml")
+        .await?
+        .ok_or_else(|| AppError::NotFound("saml provider".into()))?;
+
+    let instance = settings::load_settings(&state.pool).await?;
+    let base = if instance.base_url.is_empty() {
+        std::env::var("VULYK_BASE_URL").unwrap_or_else(|_| "http://localhost:8080".into())
+    } else {
+        instance.base_url.clone()
+    };
+
+    let xml = saml::metadata_xml(&provider, &base)?;
+    let mut headers = HeaderMap::new();
+    headers.insert(
+        axum::http::header::CONTENT_TYPE,
+        HeaderValue::from_static("application/samlmetadata+xml; charset=utf-8"),
+    );
+    Ok((headers, xml).into_response())
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/auth/sso/saml/acs",
+    tag = "auth",
+    responses(
+        (status = 307, description = "Temporary redirect after SAML login (form fields SAMLResponse, RelayState)"),
+        (status = 400, description = "Missing SAMLResponse or RelayState"),
+        (status = 401, description = "Invalid SAML assertion or relay state"),
+        (status = 403, description = "Provider disabled or user forbidden")
+    )
+)]
+pub async fn saml_acs(
+    State(state): State<AppState>,
+    Form(form): Form<saml::AcsForm>,
+) -> AppResult<(HeaderMap, Redirect)> {
+    if form.saml_response.trim().is_empty() {
+        return Err(AppError::BadRequest("missing SAMLResponse".into()));
+    }
+    let provider = sso::load_provider_by_key(&state.pool, "saml")
+        .await?
+        .ok_or_else(|| AppError::NotFound("saml provider".into()))?;
+
+    let instance = settings::load_settings(&state.pool).await?;
+    let base = if instance.base_url.is_empty() {
+        std::env::var("VULYK_BASE_URL").unwrap_or_else(|_| "http://localhost:8080".into())
+    } else {
+        instance.base_url.clone()
+    };
+
+    let (user, redirect_to) =
+        saml::handle_acs(&state.pool, &state.secrets, &provider, &base, &form).await?;
+
+    if user.disabled_at.is_some() {
+        return Err(AppError::Forbidden("user account is disabled".into()));
+    }
+
+    let (headers, _) = issue_auth_response(&state, user).await?;
+    let dest = safe_post_login_redirect(redirect_to.as_deref(), &base);
     Ok((headers, Redirect::temporary(&dest)))
 }
 

@@ -150,6 +150,27 @@
     "GET /api/v1/auth/sso/providers|status:200": [
       "backend/tests/api_coverage.rs"
     ],
+    "GET /api/v1/auth/sso/saml/metadata|status:200": [
+      "backend/tests/api_coverage.rs"
+    ],
+    "GET /api/v1/auth/sso/saml/metadata|status:400": [
+      "backend/tests/api_coverage.rs"
+    ],
+    "GET /api/v1/auth/sso/saml/metadata|status:404": [
+      "backend/tests/api_coverage.rs"
+    ],
+    "POST /api/v1/auth/sso/saml/acs|status:307": [
+      "backend/tests/api_coverage.rs"
+    ],
+    "POST /api/v1/auth/sso/saml/acs|status:400": [
+      "backend/tests/api_coverage.rs"
+    ],
+    "POST /api/v1/auth/sso/saml/acs|status:401": [
+      "backend/tests/api_coverage.rs"
+    ],
+    "POST /api/v1/auth/sso/saml/acs|status:403": [
+      "backend/tests/api_coverage.rs"
+    ],
     "GET /api/v1/auth/status|status:200": [
       "backend/tests/auth_rbac.rs"
     ],
