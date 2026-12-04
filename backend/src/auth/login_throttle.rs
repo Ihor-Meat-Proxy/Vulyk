@@ -1,34 +1,24 @@
-//! In-memory login rate limiting with exponential backoff.
+//! Shared login rate limiting with exponential backoff (#429).
+//!
+//! Counters live in Postgres so every API replica honors the same limit.
 
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use sqlx::PgPool;
 
 use crate::error::{AppError, AppResult};
 
-const MAX_TRACKED_KEYS: usize = 10_000;
-const FAILURE_WINDOW: Duration = Duration::from_secs(15 * 60);
-const BASE_LOCK_SECS: u64 = 2;
-const MAX_LOCK_SECS: u64 = 15 * 60;
+const FAILURE_WINDOW_SECS: i64 = 15 * 60;
+const BASE_LOCK_SECS: i64 = 2;
+const MAX_LOCK_SECS: i64 = 15 * 60;
 /// Failures before the first lockout is applied.
-const LOCK_AFTER_FAILURES: u32 = 5;
+pub const LOCK_AFTER_FAILURES: u32 = 5;
 
-#[derive(Debug, Default)]
-struct AttemptState {
-    failures: u32,
-    window_started: Option<Instant>,
-    locked_until: Option<Instant>,
-}
-
-/// Per-process login throttle keyed by normalized email (and optional IP).
+/// Login throttle facade (state is shared via Postgres).
 #[derive(Clone, Default)]
-pub struct LoginThrottle {
-    inner: Arc<Mutex<HashMap<String, AttemptState>>>,
-}
+pub struct LoginThrottle;
 
 impl LoginThrottle {
     pub fn new() -> Self {
-        Self::default()
+        Self
     }
 
     fn key(email: &str, client_ip: Option<&str>) -> String {
@@ -38,76 +28,118 @@ impl LoginThrottle {
         }
     }
 
+    fn lock_secs(failures: u32) -> Option<i64> {
+        if failures < LOCK_AFTER_FAILURES {
+            return None;
+        }
+        let excess = failures - LOCK_AFTER_FAILURES;
+        let secs = BASE_LOCK_SECS
+            .saturating_mul(2i64.saturating_pow(excess.min(16)))
+            .min(MAX_LOCK_SECS);
+        Some(secs.max(1))
+    }
+
     /// Reject with 429 when the key is currently locked out.
-    pub fn check(&self, email: &str, client_ip: Option<&str>) -> AppResult<()> {
+    pub async fn check(
+        &self,
+        pool: &PgPool,
+        email: &str,
+        client_ip: Option<&str>,
+    ) -> AppResult<()> {
         let key = Self::key(email, client_ip);
-        let mut map = self
-            .inner
-            .lock()
-            .map_err(|_| AppError::Internal("login throttle lock poisoned".into()))?;
-        self.prune_locked(&mut map);
-        if let Some(state) = map.get(&key) {
-            if let Some(until) = state.locked_until {
-                if Instant::now() < until {
-                    let secs = until
-                        .saturating_duration_since(Instant::now())
-                        .as_secs()
-                        .max(1);
-                    return Err(AppError::TooManyRequests(format!(
-                        "too many login attempts; try again in {secs}s"
-                    )));
-                }
-            }
+        let remaining: Option<i64> = sqlx::query_scalar(
+            r#"SELECT GREATEST(
+                   CEIL(EXTRACT(EPOCH FROM (locked_until - NOW()))),
+                   1
+               )::bigint
+               FROM login_throttle
+               WHERE key = $1 AND locked_until IS NOT NULL AND locked_until > NOW()"#,
+        )
+        .bind(&key)
+        .fetch_optional(pool)
+        .await?;
+        if let Some(secs) = remaining {
+            return Err(AppError::TooManyRequests(format!(
+                "too many login attempts; try again in {secs}s"
+            )));
         }
         Ok(())
     }
 
-    pub fn record_failure(&self, email: &str, client_ip: Option<&str>) {
+    pub async fn record_failure(&self, pool: &PgPool, email: &str, client_ip: Option<&str>) {
         let key = Self::key(email, client_ip);
-        let Ok(mut map) = self.inner.lock() else {
+        let result = sqlx::query_scalar::<_, i32>(
+            r#"INSERT INTO login_throttle (key, failures, window_started, locked_until, updated_at)
+               VALUES ($1, 1, NOW(), NULL, NOW())
+               ON CONFLICT (key) DO UPDATE SET
+                 failures = CASE
+                   WHEN login_throttle.window_started IS NOT NULL
+                        AND login_throttle.window_started
+                            > NOW() - make_interval(secs => $2::int)
+                   THEN login_throttle.failures + 1
+                   ELSE 1
+                 END,
+                 window_started = CASE
+                   WHEN login_throttle.window_started IS NOT NULL
+                        AND login_throttle.window_started
+                            > NOW() - make_interval(secs => $2::int)
+                   THEN login_throttle.window_started
+                   ELSE NOW()
+                 END,
+                 updated_at = NOW()
+               RETURNING failures"#,
+        )
+        .bind(&key)
+        .bind(FAILURE_WINDOW_SECS as i32)
+        .fetch_one(pool)
+        .await;
+
+        let Ok(failures) = result else {
+            tracing::warn!("login throttle record_failure failed");
             return;
         };
-        self.prune_locked(&mut map);
-        if map.len() >= MAX_TRACKED_KEYS && !map.contains_key(&key) {
-            map.clear();
-        }
-        let state = map.entry(key).or_default();
-        let now = Instant::now();
-        match state.window_started {
-            Some(start) if now.duration_since(start) <= FAILURE_WINDOW => {
-                state.failures = state.failures.saturating_add(1);
-            }
-            _ => {
-                state.window_started = Some(now);
-                state.failures = 1;
-            }
-        }
-        if state.failures >= LOCK_AFTER_FAILURES {
-            let excess = state.failures - LOCK_AFTER_FAILURES;
-            let lock_secs = BASE_LOCK_SECS
-                .saturating_mul(2u64.saturating_pow(excess.min(16)))
-                .min(MAX_LOCK_SECS);
-            state.locked_until = Some(now + Duration::from_secs(lock_secs));
+        let failures = u32::try_from(failures).unwrap_or(u32::MAX);
+        if let Some(secs) = Self::lock_secs(failures) {
+            let _ = sqlx::query(
+                r#"UPDATE login_throttle
+                   SET locked_until = NOW() + make_interval(secs => $2::int),
+                       updated_at = NOW()
+                   WHERE key = $1"#,
+            )
+            .bind(&key)
+            .bind(secs as i32)
+            .execute(pool)
+            .await;
         }
     }
 
-    pub fn record_success(&self, email: &str, client_ip: Option<&str>) {
+    pub async fn record_success(&self, pool: &PgPool, email: &str, client_ip: Option<&str>) {
         let key = Self::key(email, client_ip);
-        if let Ok(mut map) = self.inner.lock() {
-            map.remove(&key);
-        }
+        let _ = sqlx::query("DELETE FROM login_throttle WHERE key = $1")
+            .bind(&key)
+            .execute(pool)
+            .await;
     }
 
-    fn prune_locked(&self, map: &mut HashMap<String, AttemptState>) {
-        let now = Instant::now();
-        map.retain(|_, state| {
-            let locked = state.locked_until.map(|u| u > now).unwrap_or(false);
-            let in_window = state
-                .window_started
-                .map(|s| now.duration_since(s) <= FAILURE_WINDOW)
-                .unwrap_or(false);
-            locked || in_window
-        });
+    /// Current failure count for tests / diagnostics (0 when absent).
+    pub async fn failure_count(
+        &self,
+        pool: &PgPool,
+        email: &str,
+        client_ip: Option<&str>,
+    ) -> AppResult<u32> {
+        let key = Self::key(email, client_ip);
+        let n: Option<i32> = sqlx::query_scalar(
+            r#"SELECT failures FROM login_throttle
+               WHERE key = $1
+                 AND window_started IS NOT NULL
+                 AND window_started > NOW() - make_interval(secs => $2::int)"#,
+        )
+        .bind(&key)
+        .bind(FAILURE_WINDOW_SECS as i32)
+        .fetch_optional(pool)
+        .await?;
+        Ok(n.unwrap_or(0).max(0) as u32)
     }
 }
 
@@ -116,16 +148,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn locks_after_repeated_failures() {
-        let t = LoginThrottle::new();
-        let email = "lock@example.com";
-        for _ in 0..LOCK_AFTER_FAILURES {
-            assert!(t.check(email, None).is_ok());
-            t.record_failure(email, None);
-        }
-        let err = t.check(email, None).unwrap_err();
-        assert!(matches!(err, AppError::TooManyRequests(_)));
-        t.record_success(email, None);
-        assert!(t.check(email, None).is_ok());
+    fn lock_secs_ramps_after_threshold() {
+        assert_eq!(LoginThrottle::lock_secs(LOCK_AFTER_FAILURES - 1), None);
+        assert_eq!(LoginThrottle::lock_secs(LOCK_AFTER_FAILURES), Some(2));
+        assert_eq!(LoginThrottle::lock_secs(LOCK_AFTER_FAILURES + 1), Some(4));
+        assert_eq!(
+            LoginThrottle::lock_secs(LOCK_AFTER_FAILURES + 20),
+            Some(MAX_LOCK_SECS)
+        );
     }
 }
