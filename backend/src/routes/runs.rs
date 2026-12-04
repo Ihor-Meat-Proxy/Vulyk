@@ -120,9 +120,8 @@ pub async fn list_runs(
     )
     .await?;
     ensure_project(&state.pool, project_id).await?;
-    // Lazy cancel: age out stale in_progress runs so list never shows zombies forever
-    // even if the job worker is idle.
-    let _ = crate::jobs::expire_stale_in_progress_runs(&state.pool).await;
+    // Lazy cancel on a coarse timer (worker is primary); avoid per-list DB sweep (#426).
+    let _ = crate::jobs::maybe_expire_stale_runs(&state.pool).await;
     let page = PageQuery {
         limit: query.limit,
         offset: query.offset,
@@ -384,8 +383,8 @@ pub async fn get_run(
         Permission::ViewProject,
     )
     .await?;
-    // Lazy cancel before read so detail reflects auto-cancel without waiting for the worker.
-    let _ = crate::jobs::expire_stale_in_progress_runs(&state.pool).await;
+    // Lazy cancel on a coarse timer only — not a full sweep on every GET (#426).
+    let _ = crate::jobs::maybe_expire_stale_runs(&state.pool).await;
     let run = load_run(&state.pool, project_id, run_id).await?;
     let progress = run_progress(&state.pool, run.id).await?;
     let items = load_run_items(&state.pool, run.id).await?;
