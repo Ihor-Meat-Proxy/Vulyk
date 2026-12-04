@@ -6,6 +6,7 @@ import requirementsMd from '../../../docs/user/requirements.md?raw'
 import importMd from '../../../docs/user/import.md?raw'
 import aiMd from '../../../docs/user/ai.md?raw'
 import runsMd from '../../../docs/user/runs.md?raw'
+import reportsMd from '../../../docs/user/reports.md?raw'
 import cicdMd from '../../../docs/user/cicd.md?raw'
 import adminMd from '../../../docs/user/admin.md?raw'
 import passkeysMd from '../../../docs/user/passkeys.md?raw'
@@ -36,6 +37,7 @@ const rawByFile: Record<string, string> = {
   'import.md': importMd,
   'ai.md': aiMd,
   'runs.md': runsMd,
+  'reports.md': reportsMd,
   'cicd.md': cicdMd,
   'admin.md': adminMd,
   'passkeys.md': passkeysMd,
