@@ -15,7 +15,7 @@ Frontend: `npm run check:i18n` / `npm run check:test-ids`.
 | **CI** | `.github/workflows/ci.yml` | PR + push `main` | Required product gates (fmt, clippy, tests, API coverage, **Migration integrity** verify/lint/upgrade-from-release, upgrade base→PR, frontend, Docker, Playwright, doc links, …) |
 | **Fast CI gates** | `.github/workflows/ci-fast-gates.yml` | PR + push `main` | Required **fast** checks (≤~2 min each, parallel + cached): PR hygiene, shellcheck/hadolint, machete, knip, cargo deny, npm audit, gitleaks |
 | **Security** | `.github/workflows/security.yml` | PR + push `main` + **weekly** Monday | Deeper CVE/deps, containers, SAST, secrets (complements fast gates) |
-| **Quality** | `.github/workflows/quality.yml` | PR + push `main` + weekly | Coverage floors, ESLint/Prettier, pedantic clippy; machete/knip also mirrored as fast required jobs |
+| **Quality** | `.github/workflows/quality.yml` | PR + push `main` + weekly | Coverage floors, ESLint/Prettier, pedantic clippy, llvm-cov; knip also mirrored as a fast required job. **cargo machete** runs only in Fast CI gates (#434). Seed/e2e-key uniqueness runs once on Backend in `ci.yml`. |
 | **Dependabot auto-merge** | `.github/workflows/dependabot-auto-merge.yml` | `pull_request_target` (Dependabot only) | Enables squash auto-merge for **patch** + **≥1.x minor** only; **0.x minor treated as breaking**; majors stay manual |
 | **Release** | `.github/workflows/release.yml` | tags / release | Publish images |
 

@@ -1,7 +1,7 @@
-# Code quality — coverage, unused deps, prettier, knip, ESLint.
+# Code quality — coverage, prettier, knip, ESLint, pedantic clippy, llvm-cov.
 # See docs/dev/ci-checks.md. Complements ci.yml (fmt/clippy/oxlint/tsc) and security.yml.
-# Fast required counterparts: cargo machete + knip also run in ci-fast-gates.yml
-# (stable names for branch protection). Keep llvm-cov / pedantic clippy here.
+# Required cargo machete lives only in ci-fast-gates.yml (#434); do not re-add here.
+# Knip also has a fast required counterpart in ci-fast-gates.yml.
 
 name: Quality
 
@@ -26,7 +26,7 @@ env:
 
 jobs:
   rust-quality:
-    name: Rust (machete, llvm-cov, clippy pedantic)
+    name: Rust (llvm-cov, clippy pedantic)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -48,10 +48,8 @@ jobs:
         with:
           components: rustfmt, clippy, llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
-      - name: Install cargo-machete + cargo-llvm-cov
-        run: cargo install cargo-machete cargo-llvm-cov --locked
-      - name: cargo machete
-        run: cargo machete
+      - name: Install cargo-llvm-cov
+        run: cargo install cargo-llvm-cov --locked
       - name: cargo clippy --locked (pedantic, advisory)
         # Strict -D warnings lives in ci.yml. Pedantic is advisory here: report
         # findings for ratchet, documented allows for the noisiest lints.

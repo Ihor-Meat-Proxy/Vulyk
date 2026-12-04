@@ -198,14 +198,7 @@ jobs:
         run: |
           chmod +x scripts/test-migration-lint.sh
           ./scripts/test-migration-lint.sh
-      - name: Sample seed key uniqueness
-        run: |
-          chmod +x scripts/check-seed-keys.sh
-          ./scripts/check-seed-keys.sh
-      - name: E2E case-key hygiene
-        run: |
-          chmod +x scripts/check-e2e-case-keys.sh
-          ./scripts/check-e2e-case-keys.sh
+      # Seed / e2e-key uniqueness stays on Backend (fmt, clippy, test) only (#434).
       - name: Verify fresh migrate + schema smoke
         run: |
           chmod +x scripts/ci-migrations-verify.sh
