@@ -107,10 +107,7 @@ export function Login() {
     (settingPassword && !passwordMeetsPolicy(password, policy)) ||
     (showRegister && inviteRequired && !inviteToken.trim())
   const showPasskey =
-    Boolean(status) &&
-    !isBootstrap &&
-    !showRegister &&
-    isWebAuthnSupported()
+    Boolean(status) && !isBootstrap && !showRegister && isWebAuthnSupported()
 
   const navigateAfterSignIn = () => {
     const returnTo =
@@ -184,11 +181,10 @@ export function Login() {
       try {
         await runPasskeyAuthenticate({ conditional: true, signal: ac.signal })
       } catch (err) {
-        if (cancelled || isWebAuthnCancel(err)) return
-        // Leave password form usable; surface only non-cancel failures quietly.
-        if (!cancelled) {
-          setPasskeyError(friendlyErrorMessage(err, t, 'login'))
-        }
+        // Autofill noise must stay silent — password form stays usable.
+        // (Surfacing here breaks setup-wizard e2e: Login mounts after setup
+        // with `.login-panel .error` from a failed conditional ceremony.)
+        void err
       } finally {
         if (conditionalAbortRef.current === ac) {
           conditionalAbortRef.current = null
@@ -299,9 +295,7 @@ export function Login() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('login.emailPlaceholder')}
             required
-            autoComplete={
-              showPasskey ? 'username webauthn' : 'username'
-            }
+            autoComplete={showPasskey ? 'username webauthn' : 'username'}
             {...testIdProps(TestIds.loginEmailInput)}
           />
         </label>

@@ -17,8 +17,7 @@ export function bufferToBase64url(data: BufferSource): string {
 
 export function base64urlToBuffer(value: string): ArrayBuffer {
   const padded = value.replace(/-/g, '+').replace(/_/g, '/')
-  const pad =
-    padded.length % 4 === 0 ? '' : '='.repeat(4 - (padded.length % 4))
+  const pad = padded.length % 4 === 0 ? '' : '='.repeat(4 - (padded.length % 4))
   const binary = atob(padded + pad)
   const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i++) {
