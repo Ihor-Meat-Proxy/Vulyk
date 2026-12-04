@@ -13,6 +13,15 @@ const PASSKEY_NAME = 'E2E Passkey'
 async function enableVirtualAuthenticator(page: Page): Promise<void> {
   const client = await page.context().newCDPSession(page)
   await client.send('WebAuthn.enable')
+  // Chrome allows one internal authenticator per environment.
+  const existing = (await client.send('WebAuthn.getAuthenticators')) as {
+    authenticators?: { authenticatorId: string }[]
+  }
+  for (const a of existing.authenticators ?? []) {
+    await client.send('WebAuthn.removeVirtualAuthenticator', {
+      authenticatorId: a.authenticatorId,
+    })
+  }
   await client.send('WebAuthn.addVirtualAuthenticator', {
     options: {
       protocol: 'ctap2',
@@ -20,6 +29,7 @@ async function enableVirtualAuthenticator(page: Page): Promise<void> {
       hasResidentKey: true,
       hasUserVerification: true,
       isUserVerified: true,
+      automaticPresenceSimulation: true,
     },
   })
 }
@@ -65,7 +75,7 @@ test('register passkey then sign in with virtual authenticator', {
   )
 
   await logout(page)
-  await enableVirtualAuthenticator(page)
+  // Reuse the same virtual authenticator (holds the resident key from register).
   await expect(page.getByTestId(TestIds.loginPasskeyButton)).toBeVisible({
     timeout: 15_000,
   })
