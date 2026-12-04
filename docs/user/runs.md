@@ -94,12 +94,13 @@ Suites show GitHub/GitLab source badges and pipeline links when metadata was pro
 
 ## Reports and dashboards
 
-Open **Reports** (`/reports`):
+Open **Reports** (`/reports`) — see [Reports](reports.md) for the full walkthrough:
 
 - Project dashboard KPIs (drill into cases, runs, or coverage)
-- Pass/fail trends
-- Requirement coverage (`/reports/coverage`)
-- Flaky detection
-- Deep-linkable run report `/reports/runs/{id}` with filters, grouping, expandable steps, filtered CSV/PDF export
+- Pass/fail trends and requirement coverage (`/reports/coverage`)
+- Flaky list (cross-run flips, in-run retries, ingest markers)
+- Failure categories / clusters (rule-based, not ML)
+- Deep-linkable run report `/reports/runs/{id}` with filters, grouping, attempts,
+  timeline, history, and CSV / PDF / CTRF export
 
 Export requires **export reports**. Backspace returns to Reports when you are not typing in a field.

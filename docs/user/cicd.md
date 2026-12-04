@@ -191,7 +191,30 @@ One-shot pipeline ingest (auto campaign / iteration / suite):
   --format junit
 ```
 
-Supported `--format` values: `auto`, `junit`, `vulyk_json`, `playwright_json`, `pytest_json`.
+Supported `--format` values: `auto`, `junit`, `vulyk_json`, `playwright_json`,
+`pytest_json`, `cucumber_json`, `ctrf`.
+
+### CTRF (Common Test Report Format)
+
+Upload a [CTRF](https://ctrf.io) JSON report the same way as JUnit — set
+`--format ctrf` (or `ctrf_json`). Prefer `extra.case_key` / `testId` (or the key
+in the title) so results match cases; with project unmatched policy
+`create_all`, those keys can draft cases automatically.
+
+```bash
+export VULYK_API_URL=https://vulyk.example
+export VULYK_API_TOKEN=vulyk_ci_REPLACE_ME
+export VULYK_PROJECT_KEY=DEMO
+VULYK_RUN_ID="$(./scripts/vulyk-upload.sh --open-run --print-run-id \
+  --suite-name ctrf-nightly --provider other)"
+./scripts/vulyk-upload.sh --file ctrf-report.json --format ctrf --run-id "$VULYK_RUN_ID"
+./scripts/vulyk-upload.sh --close-run --run-id "$VULYK_RUN_ID"
+```
+
+Retries become in-run **attempts**; CTRF `flaky` sets the ingest flake marker.
+Then open [Reports](reports.md) for the run overview, history, and flaky list.
+Optional export: `vulyk export report --format ctrf --report run --run-id …`.
+Full field mapping: [ingest-and-ci.md](../guides/ingest-and-ci.md).
 
 ## Start a run from the pipeline vs report into an existing run
 

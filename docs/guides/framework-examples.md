@@ -102,6 +102,15 @@ Regenerate all sample CI files after editing the shared template logic:
 python3 examples/_gen_ci.py
 ```
 
+## CTRF upload
+
+Any sample (or your own runner) can emit [CTRF](https://ctrf.io) JSON instead of
+JUnit. Use `--format ctrf` with `vulyk-upload.sh` or
+`vulyk ingest --format ctrf`. Set `extra.case_key` / `testId` for matching.
+See [ingest-and-ci.md](./ingest-and-ci.md) and the in-app
+[Reports](../user/reports.md) / [CI/CD](../user/cicd.md#ctrf-common-test-report-format)
+pages. Vulyk does not require any external report tool at runtime.
+
 ## Troubleshooting
 
 | Symptom | Fix |

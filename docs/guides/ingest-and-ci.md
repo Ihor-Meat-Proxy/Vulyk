@@ -51,11 +51,43 @@ pytest, Playwright, Surefire, and similar reporters are supported. Each `<testca
 | Playwright JSON reporter | `playwright_json` | Nested `suites` / `specs` / `tests` |
 | pytest-json-report | `pytest_json` | `tests[].nodeid` + `outcome`; `metadata.case_key` supported |
 | Cucumber JSON | `cucumber_json` | Feature `elements` (scenarios); `@CASE-KEY` tags / title keys; step statuses in `raw` |
-| CTRF | `ctrf` / `ctrf_json` | [Common Test Report Format](https://ctrf.io); retries → attempts; `flaky` → `flaky_marker`; `extra.case_key` / title keys |
+| CTRF | `ctrf` / `ctrf_json` | [Common Test Report Format](https://ctrf.io); retries → attempts; `flaky` → `flaky_marker`; `extra.case_key` / `testId` / title keys |
 
-Status mapping for CTRF: `passed`→Passed, `failed`→Failed (or Broken when `rawStatus` / extra marks an error), `skipped`/`pending`→Skipped, `other`→Unknown.
+### CTRF details
 
-Export a run back to CTRF with `GET /api/v1/projects/{id}/reports/export?format=ctrf&report=run&run_id=…` (permission `export_reports`). Final attempt status is exported; earlier attempts become `retries`/`retryAttempts`; `flaky_marker` → `flaky`; Broken → `failed` with `rawStatus: "broken"` so re-ingest restores Broken. CLI: `vulyk export report --format ctrf --report run --run-id <id> --out run.ctrf.json`.
+Status mapping: `passed`→Passed, `failed`→Failed (or **Broken** when `rawStatus` /
+extra marks an error such as `broken` / `error`), `skipped`/`pending`→Skipped,
+`other`→Unknown.
+
+| CTRF field | Vulyk |
+|------------|--------|
+| `retryAttempts` + final status | `result_attempts` (final = result status) |
+| `flaky` | `flaky_marker` (feeds flaky `ingest_marker`) |
+| `steps[]` | Attempt steps |
+| `attachments` / `screenshot` | Attachment refs or embedded bytes |
+| `parameters` / `labels` / `suite` | Identity parameters + labels |
+| `extra.case_key` / `testId` | Case matching / auto-create |
+
+```bash
+# Upload CTRF into a new run (placeholder token)
+export VULYK_API_URL=https://vulyk.example VULYK_API_TOKEN=vulyk_ci_… VULYK_PROJECT_KEY=DEMO
+./scripts/vulyk-upload.sh --open-run --print-run-id --suite-name ctrf-demo --provider other
+./scripts/vulyk-upload.sh --file ctrf-report.json --format ctrf --run-id "$VULYK_RUN_ID"
+./scripts/vulyk-upload.sh --close-run --run-id "$VULYK_RUN_ID"
+```
+
+Export a run back to CTRF with
+`GET /api/v1/projects/{id}/reports/export?format=ctrf&report=run&run_id=…`
+(permission `export_reports`). Final attempt status is exported; earlier
+attempts become `retries`/`retryAttempts`; `flaky_marker` → `flaky`; Broken →
+`failed` with `rawStatus: "broken"` so re-ingest restores Broken.
+
+```bash
+vulyk export report --project DEMO --report run --format ctrf --run-id <uuid> --out run.ctrf.json
+```
+
+After ingest, open **Reports** → the run ([user guide](../user/reports.md)) for
+attempts, timeline, history, flakes, and categories.
 
 Import Gherkin `.feature` files as cases via the **gherkin** importer (Feature → suite, Background → precondition, keyword-prefixed steps). Scenario Outline `Examples` tables are skipped with a warning in preview (use datasets later).
 

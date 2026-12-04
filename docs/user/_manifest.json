@@ -6,6 +6,7 @@
   { "id": "import", "file": "import.md", "title": "Import" },
   { "id": "ai", "file": "ai.md", "title": "AI assist" },
   { "id": "runs", "file": "runs.md", "title": "Runs and executions" },
+  { "id": "reports", "file": "reports.md", "title": "Reports" },
   { "id": "cicd", "file": "cicd.md", "title": "CI/CD integration" },
   { "id": "admin", "file": "admin.md", "title": "Admin" },
   { "id": "passkeys", "file": "passkeys.md", "title": "Passkeys" },
