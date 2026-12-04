@@ -44,6 +44,7 @@ pub fn router() -> Router<AppState> {
         .route("/api/v1/auth/sso/{key}/start", get(sso_start))
         .route("/api/v1/auth/sso/callback", get(sso_callback))
         .merge(super::mfa::router())
+        .merge(super::passkeys::router())
 }
 
 #[utoipa::path(

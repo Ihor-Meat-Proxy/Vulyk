@@ -496,6 +496,16 @@ continues to write `defects.external_*` and dual-writes the link table. No new
 `.env` keys. Applied automatically by `install.sh upgrade` / Helm migrate Job.
 See [github-issues.md](../integrations/github-issues.md).
 
+### Passkeys / WebAuthn (#458)
+
+Forward migration `20261203210000_webauthn_passkeys.sql` creates
+`webauthn_credentials` and `webauthn_challenges`. No required new `.env` keys:
+RP ID / origin / name default from `VULYK_BASE_URL` and `VULYK_INSTANCE_NAME`.
+Optional overrides (`VULYK_WEBAUTHN_RP_ID`, `VULYK_WEBAUTHN_RP_ORIGIN`,
+`VULYK_WEBAUTHN_RP_NAME`) are documented in `.env.example` without `@vulyk:sync`
+so upgrade does **not** append empty keys or regenerate secrets/admin passwords.
+Passkeys sit alongside password and OIDC. See [auth-and-rbac.md](../auth-and-rbac.md).
+
 ## Web image build context
 
 The `vulyk-web` image is built from the **repository root** (`docker build -f frontend/Dockerfile .`)

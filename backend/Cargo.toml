@@ -43,6 +43,8 @@ utoipa = { version = "6", features = ["axum_extras", "chrono", "uuid"] }
 uuid = { version = "1", features = ["serde", "v4"] }
 zip = { version = "9", default-features = false, features = ["deflate"] }
 sha1 = "0.11"
+webauthn-rs = { version = "0.5", features = ["danger-allow-state-serialisation", "conditional-ui", "danger-credential-internals"] }
+webauthn-rs-proto = "0.5"
 
 [dev-dependencies]
 hex = "0.4"
@@ -53,6 +55,7 @@ sha2 = "0.11"
 sqlx = { version = "0.9", features = ["runtime-tokio", "postgres", "uuid"] }
 tower = { version = "0.5", features = ["util"] }
 uuid = "1"
+webauthn-authenticator-rs = { version = "0.5", features = ["softpasskey", "crypto"] }
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [lib]

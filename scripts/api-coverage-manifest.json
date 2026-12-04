@@ -64,6 +64,27 @@
     "POST /api/v1/auth/mfa/verify": {
       "justification": "Completes password login after MFA challenge; must be reachable without a session yet."
     },
+    "GET /api/v1/auth/passkeys": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "POST /api/v1/auth/passkeys/register/begin": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "POST /api/v1/auth/passkeys/register/finish": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "PATCH /api/v1/auth/passkeys/{id}": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "DELETE /api/v1/auth/passkeys/{id}": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
+    },
+    "POST /api/v1/auth/passkeys/authenticate/begin": {
+      "justification": "Passkey sign-in must be reachable without a session yet."
+    },
+    "POST /api/v1/auth/passkeys/authenticate/finish": {
+      "justification": "Completes passkey sign-in; must be reachable without a session yet."
+    },
     "POST /api/v1/auth/logout": {
       "justification": "Logout is idempotent and clears cookies even when the current session is absent or expired."
     },

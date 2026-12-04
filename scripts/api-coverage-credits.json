@@ -461,6 +461,72 @@
     "POST /api/v1/auth/mfa/verify|status:200": [
       "backend/tests/mfa_totp.rs::totp_enroll_then_login_requires_mfa_and_verify"
     ],
+    "GET /api/v1/auth/passkeys|status:200": [
+      "backend/tests/passkeys.rs::register_list_rename_delete_and_authenticate_with_softpasskey"
+    ],
+    "GET /api/v1/auth/passkeys|status:401": [
+      "backend/tests/api_coverage.rs::unauthenticated_sweep"
+    ],
+    "POST /api/v1/auth/passkeys/register/begin|status:200": [
+      "backend/tests/passkeys.rs::register_list_rename_delete_and_authenticate_with_softpasskey"
+    ],
+    "POST /api/v1/auth/passkeys/register/begin|status:401": [
+      "backend/tests/api_coverage.rs::unauthenticated_sweep"
+    ],
+    "POST /api/v1/auth/passkeys/register/finish|status:201": [
+      "backend/tests/passkeys.rs::register_list_rename_delete_and_authenticate_with_softpasskey"
+    ],
+    "POST /api/v1/auth/passkeys/register/finish|status:400": [
+      "backend/tests/passkeys.rs::passkey_error_paths_and_discoverable_begin"
+    ],
+    "POST /api/v1/auth/passkeys/register/finish|status:401": [
+      "backend/tests/api_coverage.rs::unauthenticated_sweep"
+    ],
+    "POST /api/v1/auth/passkeys/register/finish|status:409": [
+      "backend/tests/passkeys.rs::register_duplicate_credential_is_409"
+    ],
+    "PATCH /api/v1/auth/passkeys/{id}|status:200": [
+      "backend/tests/passkeys.rs::register_list_rename_delete_and_authenticate_with_softpasskey"
+    ],
+    "PATCH /api/v1/auth/passkeys/{id}|status:400": [
+      "backend/tests/passkeys.rs::passkey_error_paths_and_discoverable_begin"
+    ],
+    "PATCH /api/v1/auth/passkeys/{id}|status:401": [
+      "backend/tests/api_coverage.rs::unauthenticated_sweep"
+    ],
+    "PATCH /api/v1/auth/passkeys/{id}|status:404": [
+      "backend/tests/passkeys.rs::passkey_error_paths_and_discoverable_begin"
+    ],
+    "DELETE /api/v1/auth/passkeys/{id}|status:204": [
+      "backend/tests/passkeys.rs::register_list_rename_delete_and_authenticate_with_softpasskey"
+    ],
+    "DELETE /api/v1/auth/passkeys/{id}|status:401": [
+      "backend/tests/api_coverage.rs::unauthenticated_sweep"
+    ],
+    "DELETE /api/v1/auth/passkeys/{id}|status:404": [
+      "backend/tests/passkeys.rs::passkey_error_paths_and_discoverable_begin"
+    ],
+    "POST /api/v1/auth/passkeys/authenticate/begin|status:200": [
+      "backend/tests/passkeys.rs::passkey_error_paths_and_discoverable_begin"
+    ],
+    "POST /api/v1/auth/passkeys/authenticate/begin|status:401": [
+      "backend/tests/passkeys.rs::authenticate_begin_unknown_email_is_401"
+    ],
+    "POST /api/v1/auth/passkeys/authenticate/begin|status:403": [
+      "backend/tests/passkeys.rs::passkey_error_paths_and_discoverable_begin"
+    ],
+    "POST /api/v1/auth/passkeys/authenticate/finish|status:200": [
+      "backend/tests/passkeys.rs::register_list_rename_delete_and_authenticate_with_softpasskey"
+    ],
+    "POST /api/v1/auth/passkeys/authenticate/finish|status:400": [
+      "backend/tests/passkeys.rs::passkey_error_paths_and_discoverable_begin"
+    ],
+    "POST /api/v1/auth/passkeys/authenticate/finish|status:401": [
+      "backend/tests/passkeys.rs::passkey_error_paths_and_discoverable_begin"
+    ],
+    "POST /api/v1/auth/passkeys/authenticate/finish|status:403": [
+      "backend/tests/passkeys.rs::authenticate_finish_disabled_user_is_403"
+    ],
     "POST /api/v1/auth/register|status:200": [
       "backend/tests/invites_admin.rs"
     ],

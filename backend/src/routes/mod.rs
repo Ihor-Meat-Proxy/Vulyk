@@ -28,6 +28,7 @@ pub mod mfa;
 pub mod milestones;
 pub mod option_lists;
 pub mod outbound_webhooks;
+pub mod passkeys;
 pub mod plans;
 pub mod project_preferences;
 pub mod projects;

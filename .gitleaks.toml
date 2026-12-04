@@ -28,6 +28,9 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Deterministic RSA PEM fixture for offline SSO JWKS unit tests only"
-paths = ['''(^|/)backend/src/sso\.rs$''']
+description = "Deterministic RSA PEM fixtures for offline SSO/SAML unit tests only"
+paths = [
+    '''(^|/)backend/src/sso\.rs$''',
+    '''(^|/)backend/src/saml\.rs$''',
+]
 ruleIds = ["private-key"]

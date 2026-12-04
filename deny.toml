@@ -52,6 +52,8 @@ allow = [
     "BSL-1.0",
     "CDLA-Permissive-2.0",
     "AGPL-3.0-only",
+    # webauthn-rs / webauthn-rs-proto / base64urlsafedata (file-level copyleft; AGPL-ok)
+    "MPL-2.0",
 ]
 
 exceptions = []

@@ -23,6 +23,7 @@ Bearer auth accepts **JWT**, **session secrets** (`vulyk_s_…`), or **API token
 7. **Logout**: `POST /api/v1/auth/logout`.
 8. **SSO**: see [guides/sso.md](guides/sso.md). Prefer OIDC (including Entra) for enterprise IdP login; SAML SP is deferred.
 9. **MFA (TOTP)**: optional for **password** accounts — `POST /api/v1/auth/mfa/totp/setup` → confirm with a code → recovery codes once; disable with password + code. Secrets encrypted with `VULYK_SECRETS_KEY`. UI enrollment ships in a follow-up.
+10. **Passkeys (WebAuthn)**: optional alongside password and OIDC — register/list/rename/delete under `/api/v1/auth/passkeys*`; sign in with `authenticate/begin` + `authenticate/finish`. Losing a passkey does **not** lock an admin out (password/SSO remain). RP ID/origin default from `VULYK_BASE_URL` (optional `VULYK_WEBAUTHN_RP_*` overrides). Attestation `none`; UV required; synced passkeys may keep sign-count at 0.
 
 Password hashes use **Argon2id**. Session and API token secrets are stored as **SHA-256** hashes.
 
@@ -57,7 +58,10 @@ Seeded admins with `VULYK_ADMIN_MUST_CHANGE=1` (set by `install.sh` when it gene
 | `VULYK_DEFAULT_LOCALE` | `en` | Instance default locale (`en` / `uk` / `fr` / `es` / `de`); users override via globe menu (`users.locale` + `localStorage`) |
 | `VULYK_DEFAULT_TIMEZONE` | `UTC` | Default timezone |
 | `VULYK_REGISTRATION_MODE` | `disabled` | `open` \| `invite` \| `disabled` |
-| `VULYK_BASE_URL` | (empty) | Public API/UI base URL (SSO callbacks); origin also feeds CORS allowlist |
+| `VULYK_BASE_URL` | (empty) | Public API/UI base URL (SSO callbacks); origin also feeds CORS allowlist and WebAuthn RP defaults |
+| `VULYK_WEBAUTHN_RP_ID` | host of `VULYK_BASE_URL` (`localhost` for loopback) | WebAuthn relying-party ID (optional override) |
+| `VULYK_WEBAUTHN_RP_ORIGIN` | origin of `VULYK_BASE_URL` | WebAuthn expected origin (optional override) |
+| `VULYK_WEBAUTHN_RP_NAME` | `VULYK_INSTANCE_NAME` / `Vulyk` | Human-readable RP name shown by authenticators |
 | `VULYK_CORS_ORIGINS` | (unset) | Comma-separated browser origins for CORS + credentials. Local unset → `Any`; production-like always allowlists |
 | `VULYK_SETUP_TOKEN` | (unset) | Optional one-time token for headless setup |
 
