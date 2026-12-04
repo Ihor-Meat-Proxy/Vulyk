@@ -2,7 +2,7 @@ use sqlx::Row;
 use uuid::Uuid;
 
 use crate::error::AppResult;
-use crate::models::{RunItem, RunItemView, RunProgress, StatusCounts, TestRun};
+use crate::models::{RunItem, RunItemView, RunProgress, StatusCounts, TestRun, PAGE_MAX_LIMIT};
 
 pub async fn load_run(pool: &sqlx::PgPool, project_id: Uuid, run_id: Uuid) -> AppResult<TestRun> {
     let run = sqlx::query_as::<_, TestRun>(sqlx::AssertSqlSafe(format!(
@@ -315,18 +315,11 @@ const RUN_ITEM_SELECT: &str = r#"SELECT
            WHERE ri.run_id = $1
            ORDER BY ri.sort_order, tc.key"#;
 
-/// Full item list for run detail embed (progress UI). Prefer [`load_run_items_page`] for list APIs.
+/// Run-detail embed: first page of items, hard-capped at [`PAGE_MAX_LIMIT`] (#425).
+/// Full lists go through [`load_run_items_page`] / `GET .../runs/{id}/items`.
 pub async fn load_run_items(pool: &sqlx::PgPool, run_id: Uuid) -> AppResult<Vec<RunItemView>> {
-    ensure_run_items_from_results(pool, run_id).await?;
-    let items = sqlx::query(RUN_ITEM_SELECT)
-        .bind(run_id)
-        .fetch_all(pool)
-        .await?;
-    let mut out = Vec::with_capacity(items.len());
-    for row in items {
-        out.push(run_item_view_from_row(row)?);
-    }
-    Ok(out)
+    let (items, _total) = load_run_items_page(pool, run_id, PAGE_MAX_LIMIT, 0).await?;
+    Ok(items)
 }
 
 /// Paginated run items (review #15). `limit`/`offset` should already be clamped by the caller.
