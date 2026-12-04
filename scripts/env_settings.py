@@ -134,6 +134,13 @@ def random_secret() -> str:
     return secrets.token_hex(32)
 
 
+# Must match backend/src/crypto.rs SOFT_FALLBACK_SECRETS_KEY. When an older
+# install left VULYK_SECRETS_KEY unset, ciphertext used this passphrase's
+# SHA-256. Upgrade sync must write the same value (not a fresh random) so
+# decrypt keeps working; production-like boots still refuse this key.
+LEGACY_SOFT_FALLBACK_SECRETS_KEY = "vulyk-dev-secrets-key-not-for-prod"
+
+
 def sync_env(
     env_path: Path,
     example_path: Path,
@@ -148,7 +155,11 @@ def sync_env(
     for s in settings:
         if s.key in existing:
             continue
-        if s.secret and not s.default:
+        if s.key == "VULYK_SECRETS_KEY" and s.secret and not s.default:
+            # Preserve soft-fallback decryptability; never invent a new key.
+            value = LEGACY_SOFT_FALLBACK_SECRETS_KEY
+            how = "legacy-soft-fallback"
+        elif s.secret and not s.default:
             value = random_secret()
             how = "generated-secret"
         else:

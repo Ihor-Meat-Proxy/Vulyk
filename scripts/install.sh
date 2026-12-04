@@ -1213,6 +1213,15 @@ merge_env_defaults_for_upgrade() {
   log "Merging missing keys from .env.example into ${env_file} (existing values preserved)..."
   backup_env_file "${env_file}"
   sync_env_from_example "${env_file}"
+  # If the operator never had VULYK_SECRETS_KEY (historical soft-fallback),
+  # ensure the explicit legacy passphrase is present so ciphertext still
+  # decrypts. Never overwrite an existing key; never invent a random one here.
+  if ! grep -qE '^VULYK_SECRETS_KEY=.' "${env_file}"; then
+    warn "VULYK_SECRETS_KEY missing - writing legacy soft-fallback value so existing encrypted secrets keep decrypting"
+    warn "Replace with a strong unique key before production (re-enter LLM/SSO secrets after rotation; do not re-encrypt with a new key in place)"
+    printf '\n# Added by install.sh upgrade (legacy soft-fallback; rotate before production)\nVULYK_SECRETS_KEY=vulyk-dev-secrets-key-not-for-prod\n' >>"${env_file}"
+    chmod 600 "${env_file}" 2>/dev/null || true
+  fi
   local missing=0
   if ! grep -qE '^VULYK_SECRETS_KEY=.' "${env_file}"; then
     warn "CRITICAL: VULYK_SECRETS_KEY missing/empty in ${env_file} - encrypted LLM/SSO tokens will not decrypt"
