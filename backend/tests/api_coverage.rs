@@ -5739,6 +5739,20 @@ async fn authenticated_resource_crud_credits_round_two() {
             .expect("put category-rules as non-member");
         assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
         credit(op, 403);
+
+        let missing = uuid::Uuid::new_v4();
+        let resp_404 = app
+            .clone()
+            .oneshot(json_request(
+                Method::PUT,
+                format!("/api/v1/projects/{missing}/reports/category-rules"),
+                &token,
+                Some(serde_json::json!({ "rules": [] })),
+            ))
+            .await
+            .expect("put category-rules missing project");
+        assert_eq!(resp_404.status(), StatusCode::NOT_FOUND, "{op} 404");
+        credit(op, 404);
     }
 
     // CI configs / dispatches / run-in-ci 4xx docs.
