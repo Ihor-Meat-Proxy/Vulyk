@@ -55,6 +55,8 @@ pytest, Playwright, Surefire, and similar reporters are supported. Each `<testca
 
 Status mapping for CTRF: `passed`→Passed, `failed`→Failed (or Broken when `rawStatus` / extra marks an error), `skipped`/`pending`→Skipped, `other`→Unknown.
 
+Export a run back to CTRF with `GET /api/v1/projects/{id}/reports/export?format=ctrf&report=run&run_id=…` (permission `export_reports`). Final attempt status is exported; earlier attempts become `retries`/`retryAttempts`; `flaky_marker` → `flaky`; Broken → `failed` with `rawStatus: "broken"` so re-ingest restores Broken. CLI: `vulyk export report --format ctrf --report run --run-id <id> --out run.ctrf.json`.
+
 Import Gherkin `.feature` files as cases via the **gherkin** importer (Feature → suite, Background → precondition, keyword-prefixed steps). Scenario Outline `Examples` tables are skipped with a warning in preview (use datasets later).
 
 ## API

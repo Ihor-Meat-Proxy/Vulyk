@@ -307,7 +307,7 @@ pub struct ClustersReport {
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct ExportQuery {
-    /// `csv` (default) or `pdf`
+    /// `csv` (default), `pdf`, or `ctrf` (requires `report=run` + `run_id`)
     pub format: Option<String>,
     /// `dashboard` (default), `coverage`, `trends`, `flaky`, `run`, `run_results`
     pub report: Option<String>,

@@ -61,12 +61,13 @@ vulyk report --file report.xml --create-run --project-key DEMO
 
 ### `export`
 
-Writes binary API payloads to `--out` (PDF, ZIP of PDFs, or CSV/PDF reports).
+Writes binary API payloads to `--out` (PDF, ZIP of PDFs, CSV/PDF reports, or CTRF JSON).
 
 ```bash
 vulyk export case DEMO-1 --project DEMO --out case.pdf
 vulyk export cases --project DEMO --case-ids "<uuid>,<uuid>" --out cases.zip
 vulyk export report --project DEMO --report coverage --format csv --out coverage.csv
+vulyk export report --project DEMO --report run --format ctrf --run-id <uuid> --out run.ctrf.json
 ```
 
 ## Docs
