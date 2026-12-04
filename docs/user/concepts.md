@@ -80,4 +80,8 @@ Pipeline ingest can auto-create campaign, iteration, and suite when you report w
 
 ## Reports
 
-**Reports** aggregates run summaries, pass/fail trends, requirement coverage, and flaky detection, with CSV/PDF export. Deep-linkable run reports live at `/reports/runs/{id}`; coverage detail at `/reports/coverage`.
+**Reports** aggregates run summaries, pass/fail trends, requirement coverage,
+flaky detection, and rule-based failure categories, with CSV / PDF / CTRF
+export. Deep-linkable run reports live at `/reports/runs/{id}`; coverage detail
+at `/reports/coverage`. See [Reports](reports.md) for the run overview, retries,
+identity keys, and flake scoring.

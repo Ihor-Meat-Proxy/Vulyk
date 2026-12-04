@@ -1,6 +1,6 @@
 # CI integration guide
 
-Publish automated test results from **GitHub Actions**, **Forgejo / Gitea Actions**, **GitLab CI**, **Jenkins**, **Woodpecker**, **Bitbucket Pipelines**, or any pipeline that can upload **JUnit** / Playwright / pytest / Vulyk JSON into Vulyk: open a run when the pipeline starts, upload JUnit / Playwright / pytest results (by case key), and close the run when the job finishes — including on failure.
+Publish automated test results from **GitHub Actions**, **Forgejo / Gitea Actions**, **GitLab CI**, **Jenkins**, **Woodpecker**, **Bitbucket Pipelines**, or any pipeline that can upload **JUnit** / Playwright / pytest / Cucumber / **CTRF** / Vulyk JSON into Vulyk: open a run when the pipeline starts, upload results (by case key), and close the run when the job finishes — including on failure.
 
 Formats, dispatch, and **webhooks** (secrets required, fail-closed): [ingest-and-ci.md](./ingest-and-ci.md).
 Automation Git repos: [automation-repo.md](../automation-repo.md).

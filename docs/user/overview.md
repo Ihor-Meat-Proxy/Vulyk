@@ -29,7 +29,7 @@ The left sidebar sizes to its longest label (plus padding), so translations stay
 | Configurations | `/configurations` | Environment variable matrices for runs (under Runs) |
 | Executions | `/executions` | Campaigns, iterations, CI suites |
 | CI (legacy entry) | `/ci` | Same run/CI workspace as Runs CI tooling |
-| Reports | `/reports`, `/reports/runs/{id}`, `/reports/coverage` | Dashboards, run reports, coverage |
+| Reports | `/reports`, `/reports/runs/{id}`, `/reports/coverage` | Dashboards, run reports, flakes, categories, coverage ([help](reports.md)) |
 | Admin | `/admin` | Users, settings, updates, lists, LLM, … |
 | Appearance | `/appearance` | Theme, fonts, density, motion |
 | Settings | `/settings` | Profile, tokens, CI tokens, automation repos |
