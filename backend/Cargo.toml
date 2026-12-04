@@ -43,6 +43,7 @@ utoipa = { version = "6", features = ["axum_extras", "chrono", "uuid"] }
 uuid = { version = "1", features = ["serde", "v4"] }
 zip = { version = "9", default-features = false, features = ["deflate"] }
 sha1 = "0.11"
+calamine = "0.39"
 webauthn-rs = { version = "0.5", features = ["danger-allow-state-serialisation", "conditional-ui", "danger-credential-internals"] }
 webauthn-rs-proto = "0.5"
 

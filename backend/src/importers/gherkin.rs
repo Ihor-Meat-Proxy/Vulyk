@@ -186,6 +186,7 @@ fn flush_scenario(
         } else {
             Some(feature_name.to_string())
         },
+        suite_path: Vec::new(),
         steps: sc.steps,
         external_id: None,
         automation_id: None,

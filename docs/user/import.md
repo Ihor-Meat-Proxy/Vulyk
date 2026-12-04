@@ -10,7 +10,7 @@ Bring cases into a Vulyk project from other test tools or a generic CSV / Gherki
 | `gherkin` | Gherkin / Cucumber feature | feature, gherkin |
 | `xray` | Jira Xray | json, csv |
 | `zephyr` | Zephyr Scale / Squad | json |
-| `squash` | Squash TM | json, xml |
+| `squash` | Squash TM | xls, xlsx |
 | `testlink` | TestLink | xml |
 | `testrail` | TestRail | csv, xml, json, api |
 | `qase` | Qase | json |
@@ -19,7 +19,7 @@ Bring cases into a Vulyk project from other test tools or a generic CSV / Gherki
 
 The Import page loads this registry from the API (`GET /api/v1/importers`) and shows only adapters your server exposes. Each descriptor includes `accepted_extensions`, `max_bytes` (32 MiB soft ceiling, shared with large CI ingest bodies), and `multi_file` when zip / multi-file upload is supported.
 
-Native spreadsheet / XML parsers for Squash, TestRail, Zephyr, Xray, TestLink, qTest, and Qase are landing in follow-up work; today those ids still accept the formats listed above.
+Squash TM imports use the real multi-sheet XLS/XLSX export (HTML cells → Markdown, nested folders from `TC_PATH`, `TC_UUID` as external id). Native parsers for TestRail, Zephyr, Xray, TestLink, qTest, and Qase land in follow-up work.
 
 ## How import works
 

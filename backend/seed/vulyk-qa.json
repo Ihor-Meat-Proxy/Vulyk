@@ -5112,8 +5112,8 @@
                 "uk": "Squash importer."
               },
               "precondition": {
-                "en": "squash-sample.xml.",
-                "uk": "squash-sample.xml."
+                "en": "squash-sample.xlsx.",
+                "uk": "squash-sample.xlsx."
               },
               "priority": "high",
               "status": "ready",

@@ -2,6 +2,7 @@
 
 pub mod csv_generic;
 pub mod gherkin;
+pub mod html_to_md;
 pub mod kiwi;
 pub mod mapping;
 pub mod persist;

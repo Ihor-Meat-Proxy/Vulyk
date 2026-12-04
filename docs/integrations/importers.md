@@ -8,7 +8,7 @@ Pluggable `Importer` trait (`backend/src/importers`) with a static registry.
 | `gherkin` | Gherkin / Cucumber feature | feature, gherkin |
 | `xray` | Jira Xray | json, csv |
 | `zephyr` | Zephyr Scale / Squad | json |
-| `squash` | Squash TM | json, xml |
+| `squash` | Squash TM | xls, xlsx |
 | `testlink` | TestLink | xml |
 | `testrail` | TestRail | csv, xml, json, api |
 | `qase` | Qase | json |
