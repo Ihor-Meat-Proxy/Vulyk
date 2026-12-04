@@ -2327,6 +2327,71 @@ export type RunTimelineReport = {
   bars: RunTimelineBar[]
 }
 
+export type CategoryStatusCounts = {
+  total: number
+  passed: number
+  failed: number
+  broken: number
+  skipped: number
+  unknown: number
+  other: number
+}
+
+export type CategoryResultRef = {
+  result_id: string
+  run_id: string
+  case_id: string | null
+  status: string
+  message: string
+  executed_at: string
+}
+
+export type CategoryMessageNode = {
+  message: string
+  signature: string
+  counts: CategoryStatusCounts
+  results: CategoryResultRef[]
+}
+
+export type CategoryTreeNode = {
+  name: string
+  counts: CategoryStatusCounts
+  messages: CategoryMessageNode[]
+}
+
+export type CategoriesReport = {
+  project_id: string
+  run_id: string | null
+  lookback_runs: number
+  top: CategoryTreeNode[]
+  categories: CategoryTreeNode[]
+}
+
+export type FailureClusterOccurrence = {
+  result_id: string
+  run_id: string
+  case_id: string | null
+  status: string
+  message: string
+  category: string
+  executed_at: string
+}
+
+export type FailureCluster = {
+  signature: string
+  sample_message: string
+  category: string
+  size: number
+  recent: FailureClusterOccurrence[]
+}
+
+export type ClustersReport = {
+  project_id: string
+  run_id: string | null
+  lookback_runs: number
+  clusters: FailureCluster[]
+}
+
 export type RunCaseResultExpand = {
   case_id: string
   run_item_id: string | null
@@ -4342,11 +4407,23 @@ export const api = {
     if (opts.lookback_runs != null)
       qs.set('lookback_runs', String(opts.lookback_runs))
     const q = qs.toString()
-    return request<{
-      project_id: string
-      top: Array<{ name: string; counts: { total: number } }>
-      categories: Array<{ name: string; counts: { total: number } }>
-    }>(`/api/v1/projects/${projectId}/reports/categories${q ? `?${q}` : ''}`)
+    return request<CategoriesReport>(
+      `/api/v1/projects/${projectId}/reports/categories${q ? `?${q}` : ''}`,
+    )
+  },
+  getClusters: (
+    projectId: string,
+    opts: { run_id?: string; lookback_runs?: number; limit?: number } = {},
+  ) => {
+    const qs = new URLSearchParams()
+    if (opts.run_id) qs.set('run_id', opts.run_id)
+    if (opts.lookback_runs != null)
+      qs.set('lookback_runs', String(opts.lookback_runs))
+    if (opts.limit != null) qs.set('limit', String(opts.limit))
+    const q = qs.toString()
+    return request<ClustersReport>(
+      `/api/v1/projects/${projectId}/reports/clusters${q ? `?${q}` : ''}`,
+    )
   },
   getAttachmentBlob: async (projectId: string, attachmentId: string) => {
     const token = getStoredToken()

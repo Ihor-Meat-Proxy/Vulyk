@@ -7,6 +7,7 @@ import {
   type ProjectDashboard,
   type RequirementCoverageReport,
   type RunSummaryReport,
+  type CategoriesReport,
 } from '../api'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
@@ -125,6 +126,7 @@ export function Reports({ projectId }: Props) {
     null,
   )
   const [flaky, setFlaky] = useState<FlakyReport | null>(null)
+  const [categories, setCategories] = useState<CategoriesReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -153,20 +155,23 @@ export function Reports({ projectId }: Props) {
       setTrends(null)
       setCoverage(null)
       setFlaky(null)
+      setCategories(null)
       return
     }
     setBusy(true)
     try {
-      const [d, tnd, c, f] = await Promise.all([
+      const [d, tnd, c, f, cats] = await Promise.all([
         api.getDashboard(projectId),
         api.getTrends(projectId, 'run', 12),
         api.getCoverage(projectId),
         api.getFlaky(projectId),
+        api.getCategories(projectId, { lookback_runs: 20 }).catch(() => null),
       ])
       setDash(d)
       setTrends(tnd)
       setCoverage(c)
       setFlaky(f)
+      setCategories(cats)
       setError(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -431,6 +436,30 @@ export function Reports({ projectId }: Props) {
               {t('reports.exportCoverageCsv')}
             </button>
           </div>
+        </section>
+
+        <section className="panel" {...testIdProps(TestIds.reportsCategories)}>
+          <h3>{t('reports.categoriesSummary')}</h3>
+          <p className="muted">{t('reports.categoriesSummaryHelp')}</p>
+          {!categories?.top?.length && (
+            <p className="muted">{t('reports.categoriesSummaryEmpty')}</p>
+          )}
+          <ul className="report-list">
+            {(categories?.top ?? []).slice(0, 10).map((c, idx) => (
+              <li
+                key={c.name}
+                {...listItemProps(TestIds.reportsCategoriesItem, {
+                  entityId: String(idx),
+                  index: idx,
+                })}
+              >
+                <strong>{c.name}</strong>
+                <span className="muted">
+                  {c.counts.total} · {c.counts.failed}F / {c.counts.broken}B
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="panel" {...testIdProps(TestIds.reportsFlaky)}>

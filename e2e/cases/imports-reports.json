@@ -290,6 +290,31 @@
         "type:positive",
         "reports"
       ]
+    },
+    {
+      "id": "run-report-categories-filter-cluster",
+      "key": "VUE-260",
+      "title": "run report categories filter and cluster",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test run-report-categories.spec.ts -g \"run report categories filter and cluster\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "run-report-categories.spec.ts",
+      "test": "run report categories filter and cluster",
+      "external_key": "e2e:run-report-categories.spec.ts run report categories filter and cluster",
+      "automation_link": "e2e/tests/run-report-categories.spec.ts :: run report categories filter and cluster",
+      "vqa_key": "VQA-394",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "reports"
+      ]
     }
   ]
 }

@@ -20,9 +20,12 @@ import {
   type RunResultsParams,
   type CaseResultsPage,
   type PassFailTrends,
+  type CategoriesReport,
+  type ClustersReport,
 } from '../api'
 import { StatusBadge } from '../components/StatusBadge'
 import { RunReportTimeline } from '../components/RunReportTimeline'
+import { RunReportCategories } from '../components/RunReportCategories'
 import { useBackspaceNavigate } from '../hooks/useBackspaceNavigate'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
@@ -146,9 +149,11 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
     Record<string, number>
   >({})
   const [trends, setTrends] = useState<PassFailTrends | null>(null)
-  const [categoryTop, setCategoryTop] = useState<
-    Array<{ name: string; total: number }>
-  >([])
+  const [categoriesReport, setCategoriesReport] =
+    useState<CategoriesReport | null>(null)
+  const [clustersReport, setClustersReport] = useState<ClustersReport | null>(
+    null,
+  )
   const [attachmentPreview, setAttachmentPreview] = useState<{
     id: string
     url: string
@@ -249,19 +254,22 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
         )
         setGroups([])
       }
-      const [tr, cats] = await Promise.all([
+      const [tr, cats, cl] = await Promise.all([
         api.getTrends(projectId, 'run', 20).catch(() => null),
         api
           .getCategories(projectId, { run_id: runId, lookback_runs: 20 })
           .catch(() => null),
+        api
+          .getClusters(projectId, {
+            run_id: runId,
+            lookback_runs: 20,
+            limit: 50,
+          })
+          .catch(() => null),
       ])
       setTrends(tr)
-      setCategoryTop(
-        (cats?.top ?? []).map((c) => ({
-          name: c.name,
-          total: c.counts.total,
-        })),
-      )
+      setCategoriesReport(cats)
+      setClustersReport(cl)
       setError(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -791,6 +799,18 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
       </section>
 
       {runId && projectId && (
+        <RunReportCategories
+          categories={categoriesReport}
+          clusters={clustersReport}
+          busy={busy && !categoriesReport}
+          onSelectCase={(caseId) => {
+            patchParams({ group_by: null })
+            void openCaseExpand(caseId)
+          }}
+        />
+      )}
+
+      {runId && projectId && (
         <RunReportTimeline
           projectId={projectId}
           runId={runId}
@@ -871,13 +891,13 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
             </div>
             <div>
               <h4>{t('reports.graphsCategories')}</h4>
-              {!categoryTop.length && (
+              {!categoriesReport?.top?.length && (
                 <p className="muted">{t('reports.noResults')}</p>
               )}
               <ul className="graph-status-list">
-                {categoryTop.map((c) => (
+                {(categoriesReport?.top ?? []).map((c) => (
                   <li key={c.name}>
-                    {c.name}: {c.total}
+                    {c.name}: {c.counts.total}
                   </li>
                 ))}
               </ul>
@@ -1335,6 +1355,36 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                                 {(expandTab[row.case_id] ?? 'overview') ===
                                   'overview' && (
                                   <div className="expand-panels">
+                                    {(() => {
+                                      const rid = exp.result_id
+                                      if (!rid || !categoriesReport) return null
+                                      let catName: string | null = null
+                                      for (const c of categoriesReport.categories) {
+                                        for (const m of c.messages) {
+                                          if (
+                                            m.results.some(
+                                              (r) => r.result_id === rid,
+                                            )
+                                          ) {
+                                            catName = c.name
+                                            break
+                                          }
+                                        }
+                                        if (catName) break
+                                      }
+                                      if (!catName) return null
+                                      return (
+                                        <p
+                                          className="expand-category"
+                                          {...testIdProps(
+                                            TestIds.runReportExpandCategory,
+                                          )}
+                                        >
+                                          {t('reports.categoryLabel')}:{' '}
+                                          <strong>{catName}</strong>
+                                        </p>
+                                      )
+                                    })()}
                                     <div
                                       {...testIdProps(TestIds.runReportSteps)}
                                     >

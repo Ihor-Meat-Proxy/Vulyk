@@ -2377,6 +2377,92 @@ button.trend-seg.clickable:focus-visible {
   gap: 0.25rem;
 }
 
+.category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.category-chips .btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.category-tree,
+.category-messages,
+.category-results {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+}
+
+.category-node {
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.category-node-head,
+.category-message-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+}
+
+.category-messages {
+  margin-left: 0.75rem;
+}
+
+.category-results {
+  margin: 0.35rem 0 0.55rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cat-status-bar {
+  display: inline-flex;
+  width: 6.5rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg) 70%, var(--accent-soft));
+}
+
+.cat-bar-seg {
+  display: block;
+  height: 100%;
+}
+
+.cat-bar-seg.passed {
+  background: var(--status-passed-fg, #2f9e44);
+}
+
+.cat-bar-seg.failed,
+.cat-bar-seg.broken {
+  background: var(--status-failed-fg, #c92a2a);
+}
+
+.cat-bar-seg.skipped,
+.cat-bar-seg.other {
+  background: var(--status-skipped-fg, #868e96);
+}
+
+.category-cluster-panel {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--bg) 85%, var(--accent-soft));
+}
+
+.expand-category {
+  grid-column: 1 / -1;
+  margin: 0 0 0.5rem;
+}
+
 .step-section h5 {
   margin: 0.5rem 0 0.2rem;
   font-size: 0.85rem;
