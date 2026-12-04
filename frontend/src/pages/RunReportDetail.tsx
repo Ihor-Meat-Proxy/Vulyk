@@ -826,6 +826,50 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
               </ul>
             </div>
             <div>
+              <h4>{t('reports.graphsSeverity')}</h4>
+              <ul className="graph-status-list">
+                {(['critical', 'high', 'medium', 'low'] as const).map((p) => {
+                  const n = rows.filter((r) => r.priority === p).length
+                  if (!n) return null
+                  return (
+                    <li key={p}>
+                      {t(`priority.${p}`)}: {n}
+                    </li>
+                  )
+                })}
+                {!rows.some((r) =>
+                  ['critical', 'high', 'medium', 'low'].includes(r.priority),
+                ) && <li className="muted">{t('reports.noResults')}</li>}
+              </ul>
+            </div>
+            <div>
+              <h4>{t('reports.graphsDuration')}</h4>
+              <ul className="graph-status-list">
+                {(() => {
+                  const buckets = [
+                    { label: '<1s', max: 1000 },
+                    { label: '1–5s', max: 5000 },
+                    { label: '5–30s', max: 30000 },
+                    { label: '≥30s', max: Infinity },
+                  ]
+                  const counts = buckets.map(() => 0)
+                  for (const r of rows) {
+                    const ms = r.duration_ms ?? 0
+                    const idx = buckets.findIndex((b) => ms < b.max)
+                    counts[idx === -1 ? counts.length - 1 : idx] += 1
+                  }
+                  if (!rows.length) {
+                    return <li className="muted">{t('reports.noResults')}</li>
+                  }
+                  return buckets.map((b, i) => (
+                    <li key={b.label}>
+                      {b.label}: {counts[i]}
+                    </li>
+                  ))
+                })()}
+              </ul>
+            </div>
+            <div>
               <h4>{t('reports.graphsCategories')}</h4>
               {!categoryTop.length && (
                 <p className="muted">{t('reports.noResults')}</p>
@@ -847,6 +891,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                 {(trends?.points ?? []).slice(0, 20).map((p) => (
                   <li key={p.bucket + (p.run_id ?? '')}>
                     {p.run_name ?? p.bucket}: {p.pass_rate.toFixed(0)}%
+                    {p.counts.failed > 0 ? ` · ${p.counts.failed}F` : ''}
                   </li>
                 ))}
               </ul>
