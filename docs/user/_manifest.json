@@ -8,6 +8,7 @@
   { "id": "runs", "file": "runs.md", "title": "Runs and executions" },
   { "id": "cicd", "file": "cicd.md", "title": "CI/CD integration" },
   { "id": "admin", "file": "admin.md", "title": "Admin" },
+  { "id": "passkeys", "file": "passkeys.md", "title": "Passkeys" },
   { "id": "api", "file": "api.md", "title": "API tokens and OpenAPI" },
   { "id": "troubleshooting", "file": "troubleshooting.md", "title": "Troubleshooting" }
 ]
