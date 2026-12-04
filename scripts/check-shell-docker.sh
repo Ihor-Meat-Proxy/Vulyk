@@ -42,6 +42,7 @@ SCRIPTS=(
   scripts/e2e-local.sh
   scripts/check-shell-docker.sh
   scripts/check-pr-hygiene.sh
+  scripts/check-ci-job-dedupe.sh
 )
 
 # Newly added fast-gate helpers (optional until PR2/PR3 land).
@@ -131,5 +132,9 @@ hadolint \
   backend/Dockerfile \
   frontend/Dockerfile \
   deploy/updater/Dockerfile
+
+echo "==> CI job dedupe (#434)"
+chmod +x scripts/check-ci-job-dedupe.sh
+./scripts/check-ci-job-dedupe.sh
 
 echo "OK: ./scripts/check-shell-docker.sh passed"
