@@ -248,7 +248,10 @@ pub async fn login(
 ) -> AppResult<Response> {
     let email = normalize_email(&body.email)?;
     let client_ip = client_ip_from_headers(&headers_in);
-    state.login_throttle.check(&email, client_ip.as_deref())?;
+    state
+        .login_throttle
+        .check(&state.pool, &email, client_ip.as_deref())
+        .await?;
 
     let user = sqlx::query_as::<_, User>(sqlx::AssertSqlSafe(format!(
         "SELECT {USER_COLUMNS} FROM users WHERE email = $1"
@@ -264,21 +267,24 @@ pub async fn login(
     let Some(mut user) = user else {
         state
             .login_throttle
-            .record_failure(&email, client_ip.as_deref());
+            .record_failure(&state.pool, &email, client_ip.as_deref())
+            .await;
         return Err(AppError::Unauthorized("invalid email or password".into()));
     };
 
     if user.disabled_at.is_some() {
         state
             .login_throttle
-            .record_failure(&email, client_ip.as_deref());
+            .record_failure(&state.pool, &email, client_ip.as_deref())
+            .await;
         return Err(AppError::Forbidden("user account is disabled".into()));
     }
 
     if user.password_hash.is_none() {
         state
             .login_throttle
-            .record_failure(&email, client_ip.as_deref());
+            .record_failure(&state.pool, &email, client_ip.as_deref())
+            .await;
         return Err(AppError::Unauthorized(
             "password login not available".into(),
         ));
@@ -287,13 +293,15 @@ pub async fn login(
     if !password_ok {
         state
             .login_throttle
-            .record_failure(&email, client_ip.as_deref());
+            .record_failure(&state.pool, &email, client_ip.as_deref())
+            .await;
         return Err(AppError::Unauthorized("invalid email or password".into()));
     }
 
     state
         .login_throttle
-        .record_success(&email, client_ip.as_deref());
+        .record_success(&state.pool, &email, client_ip.as_deref())
+        .await;
 
     // Login never rejects by length; weak / legacy passwords force a change.
     if !state.password_policy.meets(&body.password) && !user.must_change_password {

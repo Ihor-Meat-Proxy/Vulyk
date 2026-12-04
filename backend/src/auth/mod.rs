@@ -18,7 +18,7 @@ pub use extractor::{
     AuthConfig, AuthContext, AuthUser, AuthVia, OptionalAuthUser, RequireAuth, RequireSystemAdmin,
 };
 pub use jwt::{issue_jwt, Claims};
-pub use login_throttle::LoginThrottle;
+pub use login_throttle::{LoginThrottle, LOCK_AFTER_FAILURES};
 pub use password::{
     generate_password, hash_password, hash_password_async, hash_recovery_code,
     hash_recovery_code_async, password_strength_ok, validate_password_strength, verify_password,
