@@ -151,8 +151,12 @@ test('run report categories filter and cluster', {
 
   await page.goto(`/reports/runs/${mixedRunId}`)
   await expect(page.getByTestId(TestIds.runReportCategories)).toBeVisible()
+  // Wait until chips mount (section can render before the fetch settles).
+  await expect(page.getByTestId(TestIds.runReportCategoryChip).first()).toBeVisible()
+  await expect(page.getByTestId(TestIds.runReportCategoryNode).first()).toBeVisible()
+  const chipCount = await page.getByTestId(TestIds.runReportCategoryChip).count()
   await expect(page.getByTestId(TestIds.runReportCategoryNode)).toHaveCount(
-    await page.getByTestId(TestIds.runReportCategoryChip).count().then((n) => n - 1),
+    chipCount - 1,
   )
 
   // Shadowed Assertion → CustomAssert; Broken → Test defects (default).
