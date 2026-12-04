@@ -261,7 +261,6 @@ jobs:
       - name: check-clients-generate.sh
         run: |
           chmod +x scripts/check-clients-generate.sh \
-            scripts/check-clients-drift.sh \
             scripts/generate-clients.sh \
             scripts/openapi_codegen_preprocess.py \
             scripts/clients_postprocess.py

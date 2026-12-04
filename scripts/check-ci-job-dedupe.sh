@@ -43,7 +43,21 @@ if [[ "$machete_quality" -ne 0 ]]; then
   fail=1
 fi
 
+# #435: retired alias must stay gone; canonical name is check-clients-generate.sh.
+if [[ -e scripts/check-clients-drift.sh ]]; then
+  echo "error: deprecated scripts/check-clients-drift.sh must not exist; use check-clients-generate.sh (#435)" >&2
+  fail=1
+fi
+if ! grep -q 'check-clients-generate\.sh' .github/workflows/ci-fast-gates.yml; then
+  echo "error: ci-fast-gates.yml must reference check-clients-generate.sh" >&2
+  fail=1
+fi
+if grep -q 'check-clients-drift\.sh' .github/workflows/ci-fast-gates.yml scripts/check-shell-docker.sh 2>/dev/null; then
+  echo "error: callers must not reference check-clients-drift.sh (#435)" >&2
+  fail=1
+fi
+
 if [[ "$fail" -ne 0 ]]; then
   exit 1
 fi
-echo "OK: CI job dedupe (seed/e2e-key once in ci.yml; machete only in ci-fast-gates.yml)"
+echo "OK: CI job dedupe (seed/e2e-key once in ci.yml; machete only in ci-fast-gates.yml; clients-generate canonical)"
