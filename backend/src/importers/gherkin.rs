@@ -28,18 +28,14 @@ impl Importer for GherkinImporter {
     }
 
     fn accepted_extensions(&self) -> &[&str] {
-        &["feature", "zip"]
-    }
-
-    fn multi_file(&self) -> bool {
-        true
+        &["feature"]
     }
 
     async fn preview(&self, input: ImportInput) -> AppResult<ImportPreview> {
         let (cases, warnings) = parse_feature(input.text()?)?;
         Ok(ImportPreview {
             importer_id: self.id().into(),
-            format: "feature".into(),
+            format: input.format.clone(),
             total: cases.len(),
             cases,
             warnings,
@@ -174,6 +170,11 @@ fn flush_scenario(
         }
         description.push_str(&format!("tags: {}", sc.tags.join(" ")));
     }
+    let suite_path = if feature_name.is_empty() {
+        Vec::new()
+    } else {
+        vec![feature_name.to_string()]
+    };
     cases.push(ImportCaseDraft {
         key: None,
         title: sc.title,
@@ -181,12 +182,8 @@ fn flush_scenario(
         precondition,
         priority: "medium".into(),
         status: "ready".into(),
-        suite_name: if feature_name.is_empty() {
-            None
-        } else {
-            Some(feature_name.to_string())
-        },
-        suite_path: Vec::new(),
+        suite_name: suite_path.last().cloned(),
+        suite_path,
         steps: sc.steps,
         external_id: None,
         automation_id: None,
@@ -249,11 +246,29 @@ Feature: Login
             .expect("preview");
         assert_eq!(preview.total, 2);
         assert_eq!(preview.cases[0].suite_name.as_deref(), Some("Login"));
+        assert_eq!(preview.cases[0].suite_path, vec!["Login".to_string()]);
         assert!(preview.cases[0]
             .precondition
             .contains("Given the app is running"));
         assert_eq!(preview.cases[0].steps.len(), 2);
         assert!(preview.cases[0].steps[0].action.starts_with("When "));
         assert!(!preview.warnings.is_empty());
+    }
+
+    #[tokio::test]
+    async fn previews_fixture_feature_file() {
+        let content = include_str!("../../tests/fixtures/importers/login.feature");
+        let preview = GherkinImporter
+            .preview(ImportInput {
+                format: "feature".into(),
+                bytes: content.as_bytes().to_vec(),
+                filename: Some("login.feature".into()),
+                field_mapping: FieldMapping::default(),
+                options: json!({}),
+            })
+            .await
+            .expect("preview");
+        assert!(preview.total >= 1);
+        assert_eq!(preview.cases[0].suite_path, vec!["Login".to_string()]);
     }
 }
