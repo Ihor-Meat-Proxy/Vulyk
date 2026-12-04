@@ -8656,6 +8656,65 @@
             }
           ],
           "key": "VQA-393"
+        },
+        {
+          "title": {
+            "en": "run report categories filter and cluster",
+            "uk": "run report categories filter and cluster",
+            "fr": "run report categories filter and cluster",
+            "es": "run report categories filter and cluster",
+            "de": "run report categories filter and cluster"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: run-report-categories.spec.ts",
+            "uk": "Playwright e2e coverage: run-report-categories.spec.ts",
+            "fr": "Playwright e2e coverage: run-report-categories.spec.ts",
+            "es": "Playwright e2e coverage: run-report-categories.spec.ts",
+            "de": "Playwright e2e coverage: run-report-categories.spec.ts"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "reports"
+          ],
+          "external_key": "e2e:run-report-categories.spec.ts run report categories filter and cluster",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test run-report-categories.spec.ts -g \"run report categories filter and cluster\"",
+                "uk": "Run Playwright: npx playwright test run-report-categories.spec.ts -g \"run report categories filter and cluster\"",
+                "fr": "Run Playwright: npx playwright test run-report-categories.spec.ts -g \"run report categories filter and cluster\"",
+                "es": "Run Playwright: npx playwright test run-report-categories.spec.ts -g \"run report categories filter and cluster\"",
+                "de": "Run Playwright: npx playwright test run-report-categories.spec.ts -g \"run report categories filter and cluster\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-394"
         }
       ]
     }
