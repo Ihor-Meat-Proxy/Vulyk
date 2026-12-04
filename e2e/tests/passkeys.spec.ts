@@ -37,9 +37,9 @@ test('register passkey then sign in with virtual authenticator', {
     { type: 'vulyk', description: 'VUE-256' },
   ],
 }, async ({ page }) => {
-  await enableVirtualAuthenticator(page)
-
   await loginAsAdmin(page)
+  // CDP WebAuthn after navigation so the session attaches to the app origin.
+  await enableVirtualAuthenticator(page)
 
   const settings = new SettingsPage(page)
   await settings.open()
@@ -52,14 +52,20 @@ test('register passkey then sign in with virtual authenticator', {
   await expect(nameInput).toBeVisible({ timeout: 15_000 })
   await nameInput.fill(PASSKEY_NAME)
   await page.getByTestId(TestIds.promptDialogConfirm).click()
-  await expect(page.getByTestId(TestIds.settingsPasskeyRow)).toBeVisible({
-    timeout: 30_000,
-  })
+  await expect(
+    page.getByTestId(TestIds.settingsPasskeyRow).or(
+      page.getByTestId(TestIds.settingsPasskeysError),
+    ),
+  ).toBeVisible({ timeout: 30_000 })
+  await expect(
+    page.getByTestId(TestIds.settingsPasskeysError),
+  ).toHaveCount(0)
   await expect(page.getByTestId(TestIds.settingsPasskeyName)).toHaveText(
     PASSKEY_NAME,
   )
 
   await logout(page)
+  await enableVirtualAuthenticator(page)
   await expect(page.getByTestId(TestIds.loginPasskeyButton)).toBeVisible({
     timeout: 15_000,
   })

@@ -583,8 +583,10 @@ jobs:
       VULYK_REGISTRATION_MODE: open
       VULYK_DEFAULT_LOCALE: en
       VULYK_DEFAULT_TIMEZONE: UTC
-      VULYK_BASE_URL: http://127.0.0.1:5173
-      E2E_BASE_URL: http://127.0.0.1:5173
+      # localhost (not 127.0.0.1): WebAuthn RP ID maps loopback → "localhost"
+      # and the browser origin must match that hostname for passkey e2e.
+      VULYK_BASE_URL: http://localhost:5173
+      E2E_BASE_URL: http://localhost:5173
       # Lab-only: allow API to fetch mock OIDC JWKS from http://127.0.0.1:9090
       VULYK_EGRESS_ALLOW_PRIVATE: "1"
     steps:
@@ -630,7 +632,7 @@ jobs:
       - name: Start frontend preview
         working-directory: frontend
         run: |
-          npm run preview -- --host 127.0.0.1 --port 5173 > /tmp/vulyk-web-e2e.log 2>&1 &
+          npm run preview -- --host localhost --port 5173 > /tmp/vulyk-web-e2e.log 2>&1 &
           echo $! > /tmp/vulyk-web-e2e.pid
           for i in $(seq 1 60); do
             if curl -fsS "$E2E_BASE_URL" >/dev/null; then
