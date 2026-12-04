@@ -23,7 +23,7 @@ use crate::error::{AppError, AppResult};
 pub fn enforce_upload_size(len: usize) -> AppResult<()> {
     if len > MAX_UPLOAD_BYTES {
         return Err(AppError::PayloadTooLarge(format!(
-            "import file exceeds {MAX_UPLOAD_BYTES} bytes"
+            "upload exceeds {MAX_UPLOAD_BYTES} bytes"
         )));
     }
     Ok(())

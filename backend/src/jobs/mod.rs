@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::crypto::SecretsKey;
 use crate::ingest::parse_payload_with_project;
 use crate::services::{
-    ci_dispatch_follow, ingest as ingest_svc, jobs as jobs_svc, outbound_webhooks,
+    ci_dispatch_follow, ingest as ingest_svc, job_blobs, jobs as jobs_svc, outbound_webhooks,
 };
 
 /// Default minimum seconds between stale-run expire DB sweeps (#426).
@@ -66,7 +66,12 @@ struct IngestJobPayload {
     run_id: Uuid,
     project_id: Uuid,
     format: String,
-    content: String,
+    /// Inline body for small payloads; absent when `content_blob_id` is set (#427).
+    #[serde(default)]
+    content: Option<String>,
+    /// Off-row body in `job_payload_blobs` for large ingest jobs (#427).
+    #[serde(default)]
+    content_blob_id: Option<Uuid>,
     source: String,
     #[serde(default)]
     upsert: bool,
@@ -167,17 +172,36 @@ async fn tick(pool: &PgPool, secrets: &SecretsKey, worker_id: &str) -> Result<bo
 
     heartbeat.abort();
 
-    match result {
+    let drop_blob = match result {
         Ok(value) => {
             jobs_svc::complete(pool, job.id, value)
                 .await
                 .map_err(|e| e.to_string())?;
+            true
         }
         Err(err) => {
             tracing::warn!(job_id = %job.id, error = %err, "job failed");
             jobs_svc::fail(pool, job.id, &err, true)
                 .await
                 .map_err(|e| e.to_string())?;
+            // Keep blob while the job stays pending for retry.
+            let status: Option<String> =
+                sqlx::query_scalar("SELECT status FROM jobs WHERE id = $1")
+                    .bind(job.id)
+                    .fetch_optional(pool)
+                    .await
+                    .map_err(|e| e.to_string())?;
+            status.as_deref() == Some("failed")
+        }
+    };
+    if drop_blob {
+        if let Some(blob_id) = job
+            .payload
+            .get("content_blob_id")
+            .and_then(|v| v.as_str())
+            .and_then(|s| Uuid::parse_str(s).ok())
+        {
+            let _ = job_blobs::delete_blob(pool, blob_id).await;
         }
     }
     Ok(true)
@@ -280,10 +304,17 @@ async fn handle_ingest(
 ) -> Result<serde_json::Value, String> {
     let payload: IngestJobPayload =
         serde_json::from_value(payload.clone()).map_err(|e| e.to_string())?;
+    let content = match (payload.content.as_ref(), payload.content_blob_id) {
+        (Some(c), _) if !c.is_empty() => c.clone(),
+        (_, Some(blob_id)) => job_blobs::load_blob(pool, blob_id)
+            .await
+            .map_err(|e| e.to_string())?,
+        _ => return Err("ingest job missing content / content_blob_id".into()),
+    };
     let project_key = ingest_svc::project_key(pool, payload.project_id)
         .await
         .map_err(|e| e.to_string())?;
-    let parsed = parse_payload_with_project(&payload.format, &payload.content, Some(&project_key))?;
+    let parsed = parse_payload_with_project(&payload.format, &content, Some(&project_key))?;
     let report = ingest_svc::persist_results(
         pool,
         payload.run_id,
