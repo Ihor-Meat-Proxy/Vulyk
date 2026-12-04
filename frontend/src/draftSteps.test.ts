@@ -4,6 +4,7 @@ import {
   emptyDraftStep,
   insertCallToTestStep,
   insertSharedStepLines,
+  replaceDraftStepWithShared,
   isCallToTestStep,
   isSharedStepBlockStart,
   removeCallToTestStep,
@@ -111,6 +112,26 @@ describe('draftSteps', () => {
     expect(next[2]?.action).toBe('A2')
     expect(isSharedStepBlockStart(next, 1)).toBe(true)
     expect(isSharedStepBlockStart(next, 2)).toBe(false)
+  })
+
+  it('replaces a draft step with a linked shared-step block', () => {
+    const base = [emptyDraftStep(), emptyDraftStep()]
+    base[0]!.action = 'Keep'
+    base[1]!.action = 'Promote me'
+    base[1]!.expected_result = 'Done'
+    const next = replaceDraftStepWithShared(base, 1, 'shared-new', [
+      {
+        action: 'Promote me',
+        expected_result: 'Done',
+        data: '',
+      },
+    ])
+    expect(next).toHaveLength(2)
+    expect(next[0]?.action).toBe('Keep')
+    expect(next[0]?.shared_step_id).toBeUndefined()
+    expect(next[1]?.shared_step_id).toBe('shared-new')
+    expect(next[1]?.action).toBe('Promote me')
+    expect(isSharedStepBlockStart(next, 1)).toBe(true)
   })
 
   it('removes the entire consecutive shared-step block', () => {

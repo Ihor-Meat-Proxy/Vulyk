@@ -518,6 +518,10 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-detail-step-data` | `caseDetailStepData` |
 | `case-detail-step-expected` | `caseDetailStepExpected` |
 | `case-detail-step-hint` | `caseDetailStepHint` |
+| `case-detail-save-as-shared-prompt` | `caseDetailSaveAsSharedPrompt` |
+| `case-detail-save-as-shared-accept` | `caseDetailSaveAsSharedAccept` |
+| `case-detail-save-as-shared-dismiss` | `caseDetailSaveAsSharedDismiss` |
+| `case-detail-save-as-shared-dont-show-again` | `caseDetailSaveAsSharedDontShowAgain` |
 | `case-detail-step-remove` | `caseDetailStepRemove` |
 | `case-detail-steps` | `caseDetailSteps` |
 | `case-detail-sticky-bar` | `caseDetailStickyBar` |

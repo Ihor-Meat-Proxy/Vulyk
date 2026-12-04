@@ -30,6 +30,7 @@ import { CaseKeyBadge } from '../components/CaseKeyBadge'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { CustomFieldInput } from '../components/CustomFieldInput'
 import { Dialog } from '../components/Dialog'
+import { SaveAsSharedStepPrompt } from '../components/SaveAsSharedStepPrompt'
 import { StatusBadge } from '../components/StatusBadge'
 import { useToast } from '../components/ToastProvider'
 import { useBackspaceNavigate } from '../hooks/useBackspaceNavigate'
@@ -46,11 +47,18 @@ import {
   isSharedStepBlockStart,
   removeCallToTestStep,
   removeSharedStepBlock,
+  replaceDraftStepWithShared,
   stepsForApi,
   unlinkSharedStepBlock,
   type DraftStep,
 } from '../draftSteps'
 import { casePath, isCaseUuid } from '../lib/caseUrls'
+import {
+  isSaveAsSharedPrefDismissed,
+  setSaveAsSharedPrefDismissed,
+  sharedStepNameFromAction,
+  shouldShowSaveAsSharedPrompt,
+} from '../lib/saveAsSharedPreference'
 import {
   applyUnlessCancelled,
   createStaleGuard,
@@ -191,6 +199,18 @@ export function CaseDetail({
   const execLimit = 25
   const [baseline, setBaseline] = useState('')
   const [stepHintVisible, setStepHintVisible] = useState(false)
+  const [saveAsSharedEligible, setSaveAsSharedEligible] = useState(
+    () => new Set<string>(),
+  )
+  const [saveAsSharedDismissed, setSaveAsSharedDismissed] = useState(
+    () => new Set<string>(),
+  )
+  const [saveAsSharedPrefOff, setSaveAsSharedPrefOff] = useState(
+    isSaveAsSharedPrefDismissed,
+  )
+  const [saveAsSharedBusyKey, setSaveAsSharedBusyKey] = useState<string | null>(
+    null,
+  )
   const [sharedStepNames, setSharedStepNames] = useState<
     Record<string, string>
   >({})
@@ -317,16 +337,98 @@ export function CaseDetail({
   }
 
   const addStepAt = (afterIndex?: number) => {
+    const draft = emptyDraftStep()
+    setSaveAsSharedEligible((prev) => {
+      const next = new Set(prev)
+      next.add(draft.clientKey)
+      return next
+    })
     setSteps((prev) => {
       const next = [...prev]
       const insertAt =
         afterIndex === undefined
           ? next.length
           : Math.min(afterIndex + 1, next.length)
-      next.splice(insertAt, 0, emptyDraftStep())
+      next.splice(insertAt, 0, draft)
       focusAction(insertAt)
       return next
     })
+  }
+
+  const dismissSaveAsShared = (clientKey: string) => {
+    setSaveAsSharedDismissed((prev) => {
+      const next = new Set(prev)
+      next.add(clientKey)
+      return next
+    })
+  }
+
+  const saveStepAsShared = async (index: number) => {
+    const step = steps[index]
+    const pid = detail?.case.project_id ?? projectId
+    if (!step || !pid || step.shared_step_id || step.called_case_id) return
+    if (!step.action.trim()) return
+    setSaveAsSharedBusyKey(step.clientKey)
+    try {
+      let created: Awaited<ReturnType<typeof api.createSharedStep>> | null =
+        null
+      let lastError: unknown
+      for (let attempt = 1; attempt <= 8; attempt += 1) {
+        try {
+          created = await api.createSharedStep(pid, {
+            name: sharedStepNameFromAction(step.action, attempt),
+            lines: [
+              {
+                action: step.action,
+                expected_result: step.expected_result,
+                data: step.data,
+              },
+            ],
+          })
+          break
+        } catch (err) {
+          lastError = err
+          if (!(err instanceof ApiError) || err.status !== 409) throw err
+        }
+      }
+      if (!created) throw lastError ?? new Error('createSharedStep failed')
+      const shared = created
+      rememberSharedNames([
+        {
+          id: shared.id,
+          project_id: shared.project_id,
+          name: shared.name,
+          description: shared.description,
+          created_at: shared.created_at,
+          updated_at: shared.updated_at,
+          line_count: shared.lines.length,
+          usage_count: shared.usage_count,
+        },
+      ])
+      setSteps((prev) =>
+        replaceDraftStepWithShared(
+          prev,
+          index,
+          shared.id,
+          shared.lines.map((l) => ({
+            action: l.action,
+            expected_result: l.expected_result,
+            data: l.data,
+          })),
+        ),
+      )
+      setSaveAsSharedEligible((prev) => {
+        const next = new Set(prev)
+        next.delete(step.clientKey)
+        return next
+      })
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : t('cases.saveAsSharedFailed'),
+      )
+    } finally {
+      setSaveAsSharedBusyKey(null)
+    }
   }
 
   const rememberSharedNames = (list: SharedStepSummary[]) => {
@@ -1421,7 +1523,16 @@ export function CaseDetail({
                       onClick={() => {
                         const idx = steps.length === 0 ? 0 : steps.length - 1
                         if (steps.length === 0) {
-                          setSteps([{ ...emptyDraftStep(), action: `${kw} ` }])
+                          const draft = {
+                            ...emptyDraftStep(),
+                            action: `${kw} `,
+                          }
+                          setSaveAsSharedEligible((prev) => {
+                            const next = new Set(prev)
+                            next.add(draft.clientKey)
+                            return next
+                          })
+                          setSteps([draft])
                           return
                         }
                         const next = [...steps]
@@ -1454,6 +1565,15 @@ export function CaseDetail({
                   const blockStart = isSharedStepBlockStart(steps, idx)
                   const linkedReadOnly = editing && linked
                   const canEditFields = editing && !linked && !isCall
+                  const showSaveAsShared = shouldShowSaveAsSharedPrompt({
+                    editing,
+                    eligible: saveAsSharedEligible.has(step.clientKey),
+                    linked,
+                    isCall,
+                    prefDismissed: saveAsSharedPrefOff,
+                    stepDismissed: saveAsSharedDismissed.has(step.clientKey),
+                    action: step.action,
+                  })
                   const callLabel = step.called_case_id
                     ? calledCaseLabels[step.called_case_id]
                     : undefined
@@ -1669,6 +1789,22 @@ export function CaseDetail({
                                 </span>
                               </p>
                             )}
+                          {showSaveAsShared ? (
+                            <SaveAsSharedStepPrompt
+                              busy={saveAsSharedBusyKey === step.clientKey}
+                              onAccept={() => {
+                                void saveStepAsShared(idx)
+                              }}
+                              onDismiss={() =>
+                                dismissSaveAsShared(step.clientKey)
+                              }
+                              onDontShowAgain={() => {
+                                setSaveAsSharedPrefDismissed()
+                                setSaveAsSharedPrefOff(true)
+                                dismissSaveAsShared(step.clientKey)
+                              }}
+                            />
+                          ) : null}
                         </div>
                       </div>
                     </div>

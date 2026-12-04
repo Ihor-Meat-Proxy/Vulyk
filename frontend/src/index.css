@@ -3920,6 +3920,25 @@ button.trend-seg.clickable:focus-visible {
   color: var(--ink-muted);
 }
 
+.save-as-shared-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+}
+
+.save-as-shared-prompt .linkish {
+  color: var(--ink-muted);
+  font-size: inherit;
+}
+
+.save-as-shared-prompt .linkish:hover,
+.save-as-shared-prompt .linkish:focus-visible {
+  color: var(--accent);
+}
+
 .case-deleted h2 {
   margin-top: 0;
 }
