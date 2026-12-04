@@ -1877,6 +1877,286 @@ EOF
 }
 
 # ---------------------------------------------------------------------------
+# Mode handlers (Main dispatches here; keep upgrade safeguards intact)
+# ---------------------------------------------------------------------------
+
+ensure_host_dev_toolchain() {
+    need_cmd rustc
+    need_cmd cargo
+    need_cmd node
+    need_cmd npm
+    log "rustc $(rustc --version)"
+    log "node $(node --version)"
+}
+
+cmd_check() {
+  ensure_host_dev_toolchain
+    if command -v docker >/dev/null 2>&1; then
+      log "docker $(docker --version)"
+      if docker compose version >/dev/null 2>&1; then
+        log "docker compose available"
+      elif command -v docker-compose >/dev/null 2>&1; then
+        log "docker-compose available"
+      else
+        warn "Docker Compose plugin/binary not found"
+      fi
+    else
+      log "docker not found (optional for host-only dev)"
+    fi
+    if command -v helm >/dev/null 2>&1; then
+      log "helm $(helm version --short 2>/dev/null || helm version)"
+    else
+      log "helm not found (optional; used by helm-template)"
+    fi
+    # Shell syntax self-check (works on bash 3.2+ / macOS)
+    bash -n "$0"
+    log "install.sh syntax OK"
+    log "Toolchain OK for ${OS}"
+    exit 0
+}
+
+cmd_helm_template() {
+    need_cmd helm
+    log "Rendering Helm chart..."
+    helm template vulyk deploy/helm/vulyk \
+      --set secrets.create=true \
+      --set auth.required=true \
+      --set setup.adminPassword=change-me-admin12 \
+      >/tmp/vulyk-helm-render.yaml
+    # Basic sanity: auth required + core resources present
+    grep -q 'VULYK_AUTH_REQUIRED: "true"' /tmp/vulyk-helm-render.yaml \
+      || die "Helm render missing VULYK_AUTH_REQUIRED=true"
+    grep -q 'kind: Deployment' /tmp/vulyk-helm-render.yaml \
+      || die "Helm render missing Deployments"
+    grep -q 'kind: Job' /tmp/vulyk-helm-render.yaml \
+      || die "Helm render missing Job"
+    grep -q 'component: migrate' /tmp/vulyk-helm-render.yaml \
+      || die "Helm render missing migrate Job"
+    grep -q 'migrate", "run"' /tmp/vulyk-helm-render.yaml \
+      || die "Helm render missing migrate run args"
+    grep -q 'VULYK_AUTO_MIGRATE: "false"' /tmp/vulyk-helm-render.yaml \
+      || die "Helm render missing VULYK_AUTO_MIGRATE=false"
+    grep -q 'helm.sh/resource-policy: keep' /tmp/vulyk-helm-render.yaml \
+      || die "Helm render missing PVC keep policy"
+    grep -q 'VULYK_REGISTRATION_MODE' /tmp/vulyk-helm-render.yaml \
+      || die "Helm render missing VULYK_REGISTRATION_MODE"
+    log "Helm chart rendered OK -> /tmp/vulyk-helm-render.yaml"
+    exit 0
+}
+
+cmd_perf_smoke() {
+  ensure_host_dev_toolchain
+    exec "${ROOT}/scripts/perf-smoke.sh" "${@:2}"
+}
+
+cmd_config_export() {
+    # Pass remaining args to vulyk-api config export (e.g. -o file.json --format yaml)
+    if command -v docker >/dev/null 2>&1 && docker compose ps --status running 2>/dev/null | grep -q api; then
+      exec docker compose exec -T api vulyk-api config export "${@:2}"
+    fi
+    need_cmd cargo
+    exec cargo run -p vulyk-api --quiet -- config export "${@:2}"
+}
+
+cmd_config_import() {
+    if command -v docker >/dev/null 2>&1 && docker compose ps --status running 2>/dev/null | grep -q api; then
+      exec docker compose exec -T api vulyk-api config import "${@:2}"
+    fi
+    need_cmd cargo
+    exec cargo run -p vulyk-api --quiet -- config import "${@:2}"
+}
+
+cmd_setup() {
+    # Load existing env for defaults if present
+    if [[ -f .env ]]; then
+      # shellcheck disable=SC1091
+      set -a
+      # shellcheck source=/dev/null
+      source .env
+      set +a
+      ADMIN_EMAIL="${ADMIN_EMAIL:-${VULYK_ADMIN_EMAIL:-}}"
+      ADMIN_PASSWORD="${ADMIN_PASSWORD:-${VULYK_ADMIN_PASSWORD:-}}"
+      DEFAULT_LOCALE="${DEFAULT_LOCALE:-${VULYK_DEFAULT_LOCALE:-}}"
+      DEFAULT_TIMEZONE="${DEFAULT_TIMEZONE:-${VULYK_DEFAULT_TIMEZONE:-}}"
+      REGISTRATION_MODE="${REGISTRATION_MODE:-${VULYK_REGISTRATION_MODE:-}}"
+      INSTANCE_NAME="${INSTANCE_NAME:-${VULYK_INSTANCE_NAME:-}}"
+      SEED_DEMO="${SEED_DEMO:-${VULYK_SEED_DEMO:-}}"
+      BASE_URL="${BASE_URL:-${VULYK_BASE_URL:-}}"
+    fi
+    collect_setup_options "compose"
+    write_setup_env ".env"
+    run_setup_cli
+    exit 0
+}
+
+cmd_dev() {
+  ensure_host_dev_toolchain
+    collect_setup_options "dev"
+    ensure_compose_env ".env"
+    resolve_compose
+    if [[ ${#COMPOSE[@]} -gt 0 ]]; then
+      log "Starting Postgres (dev overlay)..."
+      "${COMPOSE[@]}" -f docker-compose.dev.yml up -d
+    else
+      warn "Docker Compose not found - skipping Postgres container; install Docker or start Postgres yourself"
+    fi
+    cat <<EOF
+
+Postgres is up on localhost:5432 (user/pass/db: vulyk).
+First-run settings written to .env.
+
+In one terminal:
+  set -a && source .env && set +a
+  export DATABASE_URL=postgres://vulyk:vulyk@localhost:5432/vulyk
+  cargo run -p vulyk-api
+  # (env seeding creates admin when VULYK_ADMIN_PASSWORD is set)
+
+  # Or run the setup CLI explicitly:
+  cargo run -p vulyk-api -- setup --yes
+  # Or: ./scripts/install.sh setup --yes
+
+In another:
+  ./scripts/npm-ci-secure.sh frontend && (cd frontend && npm run dev)
+
+API docs: http://localhost:8080/api/docs
+UI:       http://localhost:5173
+EOF
+    print_setup_next_steps "dev"
+    exit 0
+}
+
+cmd_prod() {
+    if [[ -n "${RELEASE_VERSION}" ]]; then
+      apply_release_images "${RELEASE_VERSION}"
+    fi
+    collect_setup_options "prod"
+    ensure_prod_env ".env.prod"
+    if [[ -n "${RELEASE_VERSION}" ]]; then
+      persist_release_images_env ".env.prod"
+    fi
+    resolve_compose
+    [[ ${#COMPOSE[@]} -gt 0 ]] || die "Docker Compose plugin or docker-compose required"
+    # shellcheck disable=SC1091
+    set -a
+    # shellcheck source=/dev/null
+    source .env.prod
+    set +a
+    PROD_COMPOSE_FILES=(-f docker-compose.prod.yml)
+    if caddy_overlay_enabled ".env.prod" && [[ -f docker-compose.caddy.yml ]]; then
+      PROD_COMPOSE_FILES+=(-f docker-compose.caddy.yml)
+      log "Caddy TLS overlay enabled (VULYK_CADDY=1) - see docs/guides/production-hosting.md"
+    fi
+    if [[ -n "${RELEASE_VERSION}" ]]; then
+      log "Pulling and starting Vulyk production Compose (GHCR ${RELEASE_VERSION})..."
+      pull_release_images
+      verify_pulled_release_images \
+        || die "image signature verification failed (install cosign, or omit --verify-images)"
+      "${COMPOSE[@]}" "${PROD_COMPOSE_FILES[@]}" --env-file .env.prod up -d
+    else
+      log "Building and starting Vulyk production Compose..."
+      "${COMPOSE[@]}" "${PROD_COMPOSE_FILES[@]}" --env-file .env.prod up --build -d
+    fi
+    if caddy_overlay_enabled ".env.prod"; then
+      PUBLIC_URL="${VULYK_BASE_URL:-https://${VULYK_DOMAIN:-localhost}}"
+      cat <<EOF
+
+Vulyk production stack is starting (auth required, Caddy TLS).
+
+  UI:        ${PUBLIC_URL}/
+  OpenAPI:   ${PUBLIC_URL}/api/docs
+  Health:    ${PUBLIC_URL}/health
+  (local)    http://127.0.0.1:${WEB_PORT#*:}/  API http://127.0.0.1:${API_PORT#*:}/health
+
+Admin seeding: VULYK_ADMIN_* from .env.prod (registration=${REGISTRATION_MODE}, seed_demo=${SEED_DEMO}).
+If setup did not complete via env seed, run:
+  ./scripts/install.sh setup --yes
+
+Logs:  docker compose ${PROD_COMPOSE_FILES[*]} --env-file .env.prod logs -f
+Stop:  docker compose ${PROD_COMPOSE_FILES[*]} --env-file .env.prod down
+       (NEVER use down -v - that deletes Postgres volumes)
+Upgrade: ./scripts/install.sh upgrade --yes${RELEASE_VERSION:+ --version ${RELEASE_VERSION}}
+Backups: ./scripts/install.sh backup  (off-box: docs/guides/production-hosting.md)
+EOF
+    else
+      cat <<EOF
+
+Vulyk production stack is starting (auth required).
+
+  UI:        http://localhost:${WEB_PORT:-80}
+  API:       http://localhost:${API_PORT:-8080}
+  OpenAPI:   http://localhost:${API_PORT:-8080}/api/docs
+  Health:    http://localhost:${API_PORT:-8080}/health
+
+TLS front (optional): set VULYK_CADDY=1 + VULYK_DOMAIN in .env.prod
+  - see docs/guides/production-hosting.md
+
+Admin seeding: VULYK_ADMIN_* from .env.prod (registration=${REGISTRATION_MODE}, seed_demo=${SEED_DEMO}).
+If setup did not complete via env seed, run:
+  ./scripts/install.sh setup --yes
+  # or: docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm api vulyk-api setup --yes
+
+Logs:  docker compose -f docker-compose.prod.yml logs -f
+Stop:  docker compose -f docker-compose.prod.yml down
+       (NEVER use down -v - that deletes Postgres volumes)
+Upgrade: ./scripts/install.sh upgrade --yes${RELEASE_VERSION:+ --version ${RELEASE_VERSION}}
+Backups: ./scripts/install.sh backup  (see docs/guides/upgrade.md)
+EOF
+    fi
+    print_setup_next_steps "prod"
+    exit 0
+}
+
+cmd_compose() {
+  if [[ -n "${RELEASE_VERSION}" ]]; then
+    apply_release_images "${RELEASE_VERSION}"
+  fi
+  collect_setup_options "compose"
+  ensure_compose_env ".env"
+  if [[ -n "${RELEASE_VERSION}" ]]; then
+    persist_release_images_env ".env"
+  fi
+  resolve_compose
+  [[ ${#COMPOSE[@]} -gt 0 ]] || die "Docker Compose plugin or docker-compose required (first-run settings already in .env)"
+  # shellcheck disable=SC1091
+  set -a
+  # shellcheck source=/dev/null
+  source .env
+  set +a
+  if [[ -n "${RELEASE_VERSION}" ]]; then
+    log "Pulling and starting Vulyk (docker compose, GHCR ${RELEASE_VERSION})..."
+    pull_release_images
+    verify_pulled_release_images \
+      || die "image signature verification failed (install cosign, or omit --verify-images)"
+    "${COMPOSE[@]}" --env-file .env up -d
+  else
+    log "Building and starting Vulyk (docker compose)..."
+    "${COMPOSE[@]}" --env-file .env up --build -d
+  fi
+
+  cat <<EOF
+
+Vulyk is starting (dev compose - auth optional).
+
+  UI:        http://localhost:5173
+  API:       http://localhost:8080
+  OpenAPI:   http://localhost:8080/api/docs
+  Health:    http://localhost:8080/health
+
+Admin/demo seeding uses .env (VULYK_ADMIN_EMAIL=${ADMIN_EMAIL}, VULYK_SEED_DEMO=${SEED_DEMO}).
+If setup did not complete automatically (or you need to re-run first-time configuration):
+  ./scripts/install.sh setup --yes
+  # or: docker compose run --rm api vulyk-api setup --yes
+
+For production hardening: ./scripts/install.sh prod
+Upgrade: ./scripts/install.sh upgrade --yes${RELEASE_VERSION:+ --version ${RELEASE_VERSION}}
+Logs:  docker compose logs -f
+Stop:  docker compose down
+       (NEVER use down -v - that deletes the Postgres volume)
+EOF
+  print_setup_next_steps "compose"
+}
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 OS="$(detect_os)"
@@ -1907,294 +2187,47 @@ if [[ -n "${RELEASE_VERSION}" ]]; then
   RELEASE_VERSION="$(normalize_release_version "${RELEASE_VERSION}")"
 fi
 
-if [[ "${MODE}" == "backup" ]]; then
-  cmd_backup
-  exit 0
-fi
-
-if [[ "${MODE}" == "restore" ]]; then
-  cmd_restore
-  exit 0
-fi
-
-if [[ "${MODE}" == "upgrade" ]]; then
-  cmd_upgrade
-  exit 0
-fi
-
-if [[ "${MODE}" == "rollback" ]]; then
-  cmd_rollback
-  exit 0
-fi
-
-if [[ "${MODE}" == "check" || "${MODE}" == "dev" || "${MODE}" == "perf-smoke" ]]; then
-  need_cmd rustc
-  need_cmd cargo
-  need_cmd node
-  need_cmd npm
-  log "rustc $(rustc --version)"
-  log "node $(node --version)"
-fi
-
-if [[ "${MODE}" == "check" ]]; then
-  if command -v docker >/dev/null 2>&1; then
-    log "docker $(docker --version)"
-    if docker compose version >/dev/null 2>&1; then
-      log "docker compose available"
-    elif command -v docker-compose >/dev/null 2>&1; then
-      log "docker-compose available"
-    else
-      warn "Docker Compose plugin/binary not found"
-    fi
-  else
-    log "docker not found (optional for host-only dev)"
-  fi
-  if command -v helm >/dev/null 2>&1; then
-    log "helm $(helm version --short 2>/dev/null || helm version)"
-  else
-    log "helm not found (optional; used by helm-template)"
-  fi
-  # Shell syntax self-check (works on bash 3.2+ / macOS)
-  bash -n "$0"
-  log "install.sh syntax OK"
-  log "Toolchain OK for ${OS}"
-  exit 0
-fi
-
-if [[ "${MODE}" == "helm-template" ]]; then
-  need_cmd helm
-  log "Rendering Helm chart..."
-  helm template vulyk deploy/helm/vulyk \
-    --set secrets.create=true \
-    --set auth.required=true \
-    --set setup.adminPassword=change-me-admin12 \
-    >/tmp/vulyk-helm-render.yaml
-  # Basic sanity: auth required + core resources present
-  grep -q 'VULYK_AUTH_REQUIRED: "true"' /tmp/vulyk-helm-render.yaml \
-    || die "Helm render missing VULYK_AUTH_REQUIRED=true"
-  grep -q 'kind: Deployment' /tmp/vulyk-helm-render.yaml \
-    || die "Helm render missing Deployments"
-  grep -q 'kind: Job' /tmp/vulyk-helm-render.yaml \
-    || die "Helm render missing Job"
-  grep -q 'component: migrate' /tmp/vulyk-helm-render.yaml \
-    || die "Helm render missing migrate Job"
-  grep -q 'migrate", "run"' /tmp/vulyk-helm-render.yaml \
-    || die "Helm render missing migrate run args"
-  grep -q 'VULYK_AUTO_MIGRATE: "false"' /tmp/vulyk-helm-render.yaml \
-    || die "Helm render missing VULYK_AUTO_MIGRATE=false"
-  grep -q 'helm.sh/resource-policy: keep' /tmp/vulyk-helm-render.yaml \
-    || die "Helm render missing PVC keep policy"
-  grep -q 'VULYK_REGISTRATION_MODE' /tmp/vulyk-helm-render.yaml \
-    || die "Helm render missing VULYK_REGISTRATION_MODE"
-  log "Helm chart rendered OK -> /tmp/vulyk-helm-render.yaml"
-  exit 0
-fi
-
-if [[ "${MODE}" == "perf-smoke" ]]; then
-  exec "${ROOT}/scripts/perf-smoke.sh" "${@:2}"
-fi
-
-if [[ "${MODE}" == "config-export" ]]; then
-  # Pass remaining args to vulyk-api config export (e.g. -o file.json --format yaml)
-  if command -v docker >/dev/null 2>&1 && docker compose ps --status running 2>/dev/null | grep -q api; then
-    exec docker compose exec -T api vulyk-api config export "${@:2}"
-  fi
-  need_cmd cargo
-  exec cargo run -p vulyk-api --quiet -- config export "${@:2}"
-fi
-
-if [[ "${MODE}" == "config-import" ]]; then
-  if command -v docker >/dev/null 2>&1 && docker compose ps --status running 2>/dev/null | grep -q api; then
-    exec docker compose exec -T api vulyk-api config import "${@:2}"
-  fi
-  need_cmd cargo
-  exec cargo run -p vulyk-api --quiet -- config import "${@:2}"
-fi
-
-if [[ "${MODE}" == "setup" ]]; then
-  # Load existing env for defaults if present
-  if [[ -f .env ]]; then
-    # shellcheck disable=SC1091
-    set -a
-    # shellcheck source=/dev/null
-    source .env
-    set +a
-    ADMIN_EMAIL="${ADMIN_EMAIL:-${VULYK_ADMIN_EMAIL:-}}"
-    ADMIN_PASSWORD="${ADMIN_PASSWORD:-${VULYK_ADMIN_PASSWORD:-}}"
-    DEFAULT_LOCALE="${DEFAULT_LOCALE:-${VULYK_DEFAULT_LOCALE:-}}"
-    DEFAULT_TIMEZONE="${DEFAULT_TIMEZONE:-${VULYK_DEFAULT_TIMEZONE:-}}"
-    REGISTRATION_MODE="${REGISTRATION_MODE:-${VULYK_REGISTRATION_MODE:-}}"
-    INSTANCE_NAME="${INSTANCE_NAME:-${VULYK_INSTANCE_NAME:-}}"
-    SEED_DEMO="${SEED_DEMO:-${VULYK_SEED_DEMO:-}}"
-    BASE_URL="${BASE_URL:-${VULYK_BASE_URL:-}}"
-  fi
-  collect_setup_options "compose"
-  write_setup_env ".env"
-  run_setup_cli
-  exit 0
-fi
-
-if [[ "${MODE}" == "dev" ]]; then
-  collect_setup_options "dev"
-  ensure_compose_env ".env"
-  resolve_compose
-  if [[ ${#COMPOSE[@]} -gt 0 ]]; then
-    log "Starting Postgres (dev overlay)..."
-    "${COMPOSE[@]}" -f docker-compose.dev.yml up -d
-  else
-    warn "Docker Compose not found - skipping Postgres container; install Docker or start Postgres yourself"
-  fi
-  cat <<EOF
-
-Postgres is up on localhost:5432 (user/pass/db: vulyk).
-First-run settings written to .env.
-
-In one terminal:
-  set -a && source .env && set +a
-  export DATABASE_URL=postgres://vulyk:vulyk@localhost:5432/vulyk
-  cargo run -p vulyk-api
-  # (env seeding creates admin when VULYK_ADMIN_PASSWORD is set)
-
-  # Or run the setup CLI explicitly:
-  cargo run -p vulyk-api -- setup --yes
-  # Or: ./scripts/install.sh setup --yes
-
-In another:
-  ./scripts/npm-ci-secure.sh frontend && (cd frontend && npm run dev)
-
-API docs: http://localhost:8080/api/docs
-UI:       http://localhost:5173
-EOF
-  print_setup_next_steps "dev"
-  exit 0
-fi
-
-if [[ "${MODE}" == "prod" ]]; then
-  if [[ -n "${RELEASE_VERSION}" ]]; then
-    apply_release_images "${RELEASE_VERSION}"
-  fi
-  collect_setup_options "prod"
-  ensure_prod_env ".env.prod"
-  if [[ -n "${RELEASE_VERSION}" ]]; then
-    persist_release_images_env ".env.prod"
-  fi
-  resolve_compose
-  [[ ${#COMPOSE[@]} -gt 0 ]] || die "Docker Compose plugin or docker-compose required"
-  # shellcheck disable=SC1091
-  set -a
-  # shellcheck source=/dev/null
-  source .env.prod
-  set +a
-  PROD_COMPOSE_FILES=(-f docker-compose.prod.yml)
-  if caddy_overlay_enabled ".env.prod" && [[ -f docker-compose.caddy.yml ]]; then
-    PROD_COMPOSE_FILES+=(-f docker-compose.caddy.yml)
-    log "Caddy TLS overlay enabled (VULYK_CADDY=1) - see docs/guides/production-hosting.md"
-  fi
-  if [[ -n "${RELEASE_VERSION}" ]]; then
-    log "Pulling and starting Vulyk production Compose (GHCR ${RELEASE_VERSION})..."
-    pull_release_images
-    verify_pulled_release_images \
-      || die "image signature verification failed (install cosign, or omit --verify-images)"
-    "${COMPOSE[@]}" "${PROD_COMPOSE_FILES[@]}" --env-file .env.prod up -d
-  else
-    log "Building and starting Vulyk production Compose..."
-    "${COMPOSE[@]}" "${PROD_COMPOSE_FILES[@]}" --env-file .env.prod up --build -d
-  fi
-  if caddy_overlay_enabled ".env.prod"; then
-    PUBLIC_URL="${VULYK_BASE_URL:-https://${VULYK_DOMAIN:-localhost}}"
-    cat <<EOF
-
-Vulyk production stack is starting (auth required, Caddy TLS).
-
-  UI:        ${PUBLIC_URL}/
-  OpenAPI:   ${PUBLIC_URL}/api/docs
-  Health:    ${PUBLIC_URL}/health
-  (local)    http://127.0.0.1:${WEB_PORT#*:}/  API http://127.0.0.1:${API_PORT#*:}/health
-
-Admin seeding: VULYK_ADMIN_* from .env.prod (registration=${REGISTRATION_MODE}, seed_demo=${SEED_DEMO}).
-If setup did not complete via env seed, run:
-  ./scripts/install.sh setup --yes
-
-Logs:  docker compose ${PROD_COMPOSE_FILES[*]} --env-file .env.prod logs -f
-Stop:  docker compose ${PROD_COMPOSE_FILES[*]} --env-file .env.prod down
-       (NEVER use down -v - that deletes Postgres volumes)
-Upgrade: ./scripts/install.sh upgrade --yes${RELEASE_VERSION:+ --version ${RELEASE_VERSION}}
-Backups: ./scripts/install.sh backup  (off-box: docs/guides/production-hosting.md)
-EOF
-  else
-    cat <<EOF
-
-Vulyk production stack is starting (auth required).
-
-  UI:        http://localhost:${WEB_PORT:-80}
-  API:       http://localhost:${API_PORT:-8080}
-  OpenAPI:   http://localhost:${API_PORT:-8080}/api/docs
-  Health:    http://localhost:${API_PORT:-8080}/health
-
-TLS front (optional): set VULYK_CADDY=1 + VULYK_DOMAIN in .env.prod
-  - see docs/guides/production-hosting.md
-
-Admin seeding: VULYK_ADMIN_* from .env.prod (registration=${REGISTRATION_MODE}, seed_demo=${SEED_DEMO}).
-If setup did not complete via env seed, run:
-  ./scripts/install.sh setup --yes
-  # or: docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm api vulyk-api setup --yes
-
-Logs:  docker compose -f docker-compose.prod.yml logs -f
-Stop:  docker compose -f docker-compose.prod.yml down
-       (NEVER use down -v - that deletes Postgres volumes)
-Upgrade: ./scripts/install.sh upgrade --yes${RELEASE_VERSION:+ --version ${RELEASE_VERSION}}
-Backups: ./scripts/install.sh backup  (see docs/guides/upgrade.md)
-EOF
-  fi
-  print_setup_next_steps "prod"
-  exit 0
-fi
-
-# Default: compose - write .env first, then require Docker
-if [[ -n "${RELEASE_VERSION}" ]]; then
-  apply_release_images "${RELEASE_VERSION}"
-fi
-collect_setup_options "compose"
-ensure_compose_env ".env"
-if [[ -n "${RELEASE_VERSION}" ]]; then
-  persist_release_images_env ".env"
-fi
-resolve_compose
-[[ ${#COMPOSE[@]} -gt 0 ]] || die "Docker Compose plugin or docker-compose required (first-run settings already in .env)"
-# shellcheck disable=SC1091
-set -a
-# shellcheck source=/dev/null
-source .env
-set +a
-if [[ -n "${RELEASE_VERSION}" ]]; then
-  log "Pulling and starting Vulyk (docker compose, GHCR ${RELEASE_VERSION})..."
-  pull_release_images
-  verify_pulled_release_images \
-    || die "image signature verification failed (install cosign, or omit --verify-images)"
-  "${COMPOSE[@]}" --env-file .env up -d
-else
-  log "Building and starting Vulyk (docker compose)..."
-  "${COMPOSE[@]}" --env-file .env up --build -d
-fi
-
-cat <<EOF
-
-Vulyk is starting (dev compose - auth optional).
-
-  UI:        http://localhost:5173
-  API:       http://localhost:8080
-  OpenAPI:   http://localhost:8080/api/docs
-  Health:    http://localhost:8080/health
-
-Admin/demo seeding uses .env (VULYK_ADMIN_EMAIL=${ADMIN_EMAIL}, VULYK_SEED_DEMO=${SEED_DEMO}).
-If setup did not complete automatically (or you need to re-run first-time configuration):
-  ./scripts/install.sh setup --yes
-  # or: docker compose run --rm api vulyk-api setup --yes
-
-For production hardening: ./scripts/install.sh prod
-Upgrade: ./scripts/install.sh upgrade --yes${RELEASE_VERSION:+ --version ${RELEASE_VERSION}}
-Logs:  docker compose logs -f
-Stop:  docker compose down
-       (NEVER use down -v - that deletes the Postgres volume)
-EOF
-print_setup_next_steps "compose"
+case "${MODE}" in
+  backup)
+    cmd_backup
+    ;;
+  restore)
+    cmd_restore
+    ;;
+  upgrade)
+    cmd_upgrade
+    ;;
+  rollback)
+    cmd_rollback
+    ;;
+  check)
+    cmd_check
+    ;;
+  helm-template)
+    cmd_helm_template
+    ;;
+  perf-smoke)
+    cmd_perf_smoke "$@"
+    ;;
+  config-export)
+    cmd_config_export "$@"
+    ;;
+  config-import)
+    cmd_config_import "$@"
+    ;;
+  setup)
+    cmd_setup
+    ;;
+  dev)
+    cmd_dev
+    ;;
+  prod)
+    cmd_prod
+    ;;
+  compose)
+    cmd_compose
+    ;;
+  *)
+    die "internal: unhandled mode ${MODE}"
+    ;;
+esac

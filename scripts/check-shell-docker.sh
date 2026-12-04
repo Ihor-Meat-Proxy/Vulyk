@@ -34,6 +34,7 @@ SCRIPTS=(
   scripts/ci-upgrade-test.sh
   scripts/ci-env-upgrade-test.sh
   scripts/test-install-backup-capture.sh
+  scripts/check-install-mode-dispatch.sh
   scripts/check-version.sh
   scripts/check-security.sh
   scripts/check-quality.sh
