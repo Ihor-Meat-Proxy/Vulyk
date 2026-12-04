@@ -13,15 +13,16 @@ use uuid::Uuid;
 use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    ExportQuery, FlakyQuery, FlakyReport, PassFailTrends, ProjectDashboard,
-    RequirementCoverageDetail, RequirementCoverageReport, RunCaseResultExpand, RunCaseResultsPage,
-    RunGroupsQuery, RunReportDetail, RunResultGroups, RunResultsQuery, RunSummaryReport,
-    TrendsQuery,
+    CategoriesQuery, CategoriesReport, ClustersQuery, ClustersReport, ExportQuery,
+    FailureCategoryRulesReport, FlakyQuery, FlakyReport, PassFailTrends, ProjectDashboard,
+    PutFailureCategoryRules, RequirementCoverageDetail, RequirementCoverageReport,
+    RunCaseResultExpand, RunCaseResultsPage, RunGroupsQuery, RunReportDetail, RunResultGroups,
+    RunResultsQuery, RunSummaryReport, TrendsQuery,
 };
 use crate::routes::AppState;
 use crate::services::cases::ensure_project;
 use crate::services::display_ids::resolve_run_id;
-use crate::services::{reports, run_reports};
+use crate::services::{failure_categories, reports, run_reports};
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -59,6 +60,18 @@ pub fn router() -> Router<AppState> {
             get(coverage_detail),
         )
         .route("/api/v1/projects/{project_id}/reports/flaky", get(flaky))
+        .route(
+            "/api/v1/projects/{project_id}/reports/categories",
+            get(categories),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/reports/clusters",
+            get(clusters),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/reports/category-rules",
+            get(get_category_rules).put(put_category_rules),
+        )
         .route(
             "/api/v1/projects/{project_id}/reports/export",
             get(export_report),
@@ -425,6 +438,156 @@ pub async fn flaky(
             q.limit.unwrap_or(50),
         )
         .await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/reports/categories",
+    tag = "reports",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("run_id" = Option<Uuid>, Query, description = "Limit to one run"),
+        ("lookback_runs" = Option<i64>, Query, description = "Recent runs when run_id omitted (default 20, clamp 1–100)"),
+    ),
+    responses(
+        (status = 200, description = "Failure category tree", body = CategoriesReport),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn categories(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+    Query(q): Query<CategoriesQuery>,
+) -> AppResult<Json<CategoriesReport>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ViewReports,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    Ok(Json(
+        failure_categories::categories_report(&state.pool, project_id, q.run_id, q.lookback_runs)
+            .await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/reports/clusters",
+    tag = "reports",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("run_id" = Option<Uuid>, Query, description = "Limit to one run"),
+        ("lookback_runs" = Option<i64>, Query, description = "Recent runs when run_id omitted (default 20, clamp 1–100)"),
+        ("limit" = Option<i64>, Query, description = "Max clusters (default 50, clamp 1–200)"),
+    ),
+    responses(
+        (status = 200, description = "Failure clusters by normalised signature", body = ClustersReport),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn clusters(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+    Query(q): Query<ClustersQuery>,
+) -> AppResult<Json<ClustersReport>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ViewReports,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    Ok(Json(
+        failure_categories::clusters_report(
+            &state.pool,
+            project_id,
+            q.run_id,
+            q.lookback_runs,
+            q.limit,
+        )
+        .await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/projects/{project_id}/reports/category-rules",
+    tag = "reports",
+    params(("project_id" = Uuid, Path, description = "Project id")),
+    responses(
+        (status = 200, description = "Effective category rules (built-in or project)", body = FailureCategoryRulesReport),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn get_category_rules(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+) -> AppResult<Json<FailureCategoryRulesReport>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ViewReports,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    Ok(Json(
+        failure_categories::get_category_rules(&state.pool, project_id).await?,
+    ))
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/projects/{project_id}/reports/category-rules",
+    tag = "reports",
+    params(("project_id" = Uuid, Path, description = "Project id")),
+    request_body = PutFailureCategoryRules,
+    responses(
+        (status = 200, description = "Updated category rules", body = FailureCategoryRulesReport),
+        (status = 400, description = "Invalid rules"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project not found")
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn put_category_rules(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path(project_id): Path<Uuid>,
+    Json(body): Json<PutFailureCategoryRules>,
+) -> AppResult<Json<FailureCategoryRulesReport>> {
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::UpdateProject,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    Ok(Json(
+        failure_categories::put_category_rules(&state.pool, project_id, body.rules).await?,
     ))
 }
 

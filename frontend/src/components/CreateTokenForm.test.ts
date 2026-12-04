@@ -4,11 +4,14 @@ import { validateCreateTokenInput } from './CreateTokenForm'
 describe('validateCreateTokenInput (#436)', () => {
   it('requires a project and at least one permission', () => {
     expect(
-      validateCreateTokenInput({ projectId: '', permissions: ['view_project'] }),
+      validateCreateTokenInput({
+        projectId: '',
+        permissions: ['view_project'],
+      }),
     ).toBe('project')
-    expect(
-      validateCreateTokenInput({ projectId: 'p1', permissions: [] }),
-    ).toBe('permissions')
+    expect(validateCreateTokenInput({ projectId: 'p1', permissions: [] })).toBe(
+      'permissions',
+    )
     expect(
       validateCreateTokenInput({
         projectId: 'p1',

@@ -22,6 +22,7 @@ pub mod defects;
 pub mod display_ids;
 pub mod egress;
 pub mod external_links;
+pub mod failure_categories;
 pub mod ingest;
 pub mod job_blobs;
 pub mod jobs;

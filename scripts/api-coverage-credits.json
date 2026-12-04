@@ -312,6 +312,24 @@
     "GET /api/v1/projects/{project_id}/reports/flaky|status:200": [
       "backend/tests/reports_api.rs"
     ],
+    "GET /api/v1/projects/{project_id}/reports/categories|status:200": [
+      "backend/tests/failure_categories.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/reports/clusters|status:200": [
+      "backend/tests/failure_categories.rs"
+    ],
+    "GET /api/v1/projects/{project_id}/reports/category-rules|status:200": [
+      "backend/tests/failure_categories.rs"
+    ],
+    "PUT /api/v1/projects/{project_id}/reports/category-rules|status:200": [
+      "backend/tests/failure_categories.rs"
+    ],
+    "PUT /api/v1/projects/{project_id}/reports/category-rules|status:400": [
+      "backend/tests/failure_categories.rs"
+    ],
+    "PUT /api/v1/projects/{project_id}/reports/category-rules|status:404": [
+      "backend/tests/api_coverage.rs"
+    ],
     "GET /api/v1/projects/{project_id}/reports/runs/{run_id}/cases/{case_id}|status:200": [
       "backend/tests/run_report_drilldown.rs"
     ],

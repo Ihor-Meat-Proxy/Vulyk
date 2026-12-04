@@ -28,7 +28,10 @@ describe('offlineDb (IndexedDB)', () => {
   it('round-trips case cache through IndexedDB (#432)', async () => {
     const projectId = 'proj-cases'
     const caseId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
-    const payload = { case: { id: caseId, title: 'Cached' }, steps: [{ id: 1 }] }
+    const payload = {
+      case: { id: caseId, title: 'Cached' },
+      steps: [{ id: 1 }],
+    }
     expect(await getCachedCase(projectId, caseId)).toBeNull()
     await cacheCase(projectId, caseId, payload)
     expect(await getCachedCase(projectId, caseId)).toEqual(payload)

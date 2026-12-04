@@ -176,17 +176,24 @@ export function RunsPage({ projectId, suites }: Props) {
     setLoading(true)
     // #433: do not GET each group detail up front — summaries only.
     void fetchRunsPageBootstrap(projectId, ac.signal)
-      .then(({ runPage, plans: planList, configSummaries: summaries, milestones: milestoneList }) => {
-        if (ac.signal.aborted) return
-        applyRunsPage(runPage, false)
-        setPlans(planList)
-        setConfigSummaries(summaries)
-        setConfigGroups([])
-        setConfigMatrixOpen(false)
-        setSelectedConfigIds([])
-        setMilestones(milestoneList)
-        setError(null)
-      })
+      .then(
+        ({
+          runPage,
+          plans: planList,
+          configSummaries: summaries,
+          milestones: milestoneList,
+        }) => {
+          if (ac.signal.aborted) return
+          applyRunsPage(runPage, false)
+          setPlans(planList)
+          setConfigSummaries(summaries)
+          setConfigGroups([])
+          setConfigMatrixOpen(false)
+          setSelectedConfigIds([])
+          setMilestones(milestoneList)
+          setError(null)
+        },
+      )
       .catch((err: Error) => {
         if (ac.signal.aborted || isAbortError(err)) return
         setError(err.message)
@@ -492,10 +499,13 @@ export function RunsPage({ projectId, suites }: Props) {
                                     type="checkbox"
                                     checked={selectedConfigIds.includes(cfg.id)}
                                     onChange={() => toggleConfigId(cfg.id)}
-                                    {...listItemProps(TestIds.runsConfigOption, {
-                                      entityId: cfg.id,
-                                      index: cfgIndex,
-                                    })}
+                                    {...listItemProps(
+                                      TestIds.runsConfigOption,
+                                      {
+                                        entityId: cfg.id,
+                                        index: cfgIndex,
+                                      },
+                                    )}
                                   />
                                   <span>{cfg.name}</span>
                                 </label>

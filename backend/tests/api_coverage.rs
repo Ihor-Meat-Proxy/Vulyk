@@ -5682,6 +5682,18 @@ async fn authenticated_resource_crud_credits_round_two() {
             "GET /api/v1/projects/{project_id}/reports/flaky",
         ),
         (
+            format!("/api/v1/projects/{project_id}/reports/categories"),
+            "GET /api/v1/projects/{project_id}/reports/categories",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/clusters"),
+            "GET /api/v1/projects/{project_id}/reports/clusters",
+        ),
+        (
+            format!("/api/v1/projects/{project_id}/reports/category-rules"),
+            "GET /api/v1/projects/{project_id}/reports/category-rules",
+        ),
+        (
             format!("/api/v1/projects/{project_id}/reports/runs/{run_items_id}"),
             "GET /api/v1/projects/{project_id}/reports/runs/{run_id}",
         ),
@@ -5711,6 +5723,36 @@ async fn authenticated_resource_crud_credits_round_two() {
             .expect("report op as non-member");
         assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
         credit(op, 403);
+    }
+
+    {
+        let op = "PUT /api/v1/projects/{project_id}/reports/category-rules";
+        let resp = app
+            .clone()
+            .oneshot(json_request(
+                Method::PUT,
+                format!("/api/v1/projects/{project_id}/reports/category-rules"),
+                &member_token,
+                Some(serde_json::json!({ "rules": [] })),
+            ))
+            .await
+            .expect("put category-rules as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+
+        let missing = uuid::Uuid::new_v4();
+        let resp_404 = app
+            .clone()
+            .oneshot(json_request(
+                Method::PUT,
+                format!("/api/v1/projects/{missing}/reports/category-rules"),
+                &token,
+                Some(serde_json::json!({ "rules": [] })),
+            ))
+            .await
+            .expect("put category-rules missing project");
+        assert_eq!(resp_404.status(), StatusCode::NOT_FOUND, "{op} 404");
+        credit(op, 404);
     }
 
     // CI configs / dispatches / run-in-ci 4xx docs.
