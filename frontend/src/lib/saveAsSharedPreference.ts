@@ -38,10 +38,7 @@ export function shouldShowSaveAsSharedPrompt(opts: {
 }
 
 /** Derive a shared-step name from the action; `attempt` > 1 appends a suffix. */
-export function sharedStepNameFromAction(
-  action: string,
-  attempt = 1,
-): string {
+export function sharedStepNameFromAction(action: string, attempt = 1): string {
   const base =
     action.trim().split(/\r?\n/)[0]?.trim().slice(0, 80) || 'Shared step'
   if (attempt <= 1) return base

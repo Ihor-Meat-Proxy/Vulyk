@@ -202,9 +202,9 @@ export function CaseDetail({
   const [saveAsSharedEligible, setSaveAsSharedEligible] = useState(
     () => new Set<string>(),
   )
-  const [saveAsSharedDismissed, setSaveAsSharedDismissed] = useState(
-    () => new Set<string>(),
-  )
+  const [saveAsSharedDismissed, setSaveAsSharedDismissed] = useState<
+    Record<string, true>
+  >({})
   const [saveAsSharedPrefOff, setSaveAsSharedPrefOff] = useState(
     isSaveAsSharedPrefDismissed,
   )
@@ -356,9 +356,11 @@ export function CaseDetail({
   }
 
   const dismissSaveAsShared = (clientKey: string) => {
-    setSaveAsSharedDismissed((prev) => {
+    setSaveAsSharedDismissed((prev) => ({ ...prev, [clientKey]: true }))
+    setSaveAsSharedEligible((prev) => {
+      if (!prev.has(clientKey)) return prev
       const next = new Set(prev)
-      next.add(clientKey)
+      next.delete(clientKey)
       return next
     })
   }
@@ -423,9 +425,7 @@ export function CaseDetail({
         return next
       })
     } catch (err) {
-      toast(
-        err instanceof Error ? err.message : t('cases.saveAsSharedFailed'),
-      )
+      toast(err instanceof Error ? err.message : t('cases.saveAsSharedFailed'))
     } finally {
       setSaveAsSharedBusyKey(null)
     }
@@ -1571,7 +1571,9 @@ export function CaseDetail({
                     linked,
                     isCall,
                     prefDismissed: saveAsSharedPrefOff,
-                    stepDismissed: saveAsSharedDismissed.has(step.clientKey),
+                    stepDismissed: Boolean(
+                      saveAsSharedDismissed[step.clientKey],
+                    ),
                     action: step.action,
                   })
                   const callLabel = step.called_case_id

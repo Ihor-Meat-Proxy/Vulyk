@@ -47,6 +47,16 @@ async function openEditor(page: import('@playwright/test').Page) {
   await expect(page.getByTestId(TestIds.caseDetailStickyBar)).toBeVisible()
 }
 
+async function addStepWithAction(
+  page: import('@playwright/test').Page,
+  action: string,
+) {
+  await page.getByTestId(TestIds.caseDetailAddStepButton).click()
+  const last = page.getByTestId(TestIds.caseDetailStep).last()
+  await last.getByTestId(TestIds.caseDetailStepAction).fill(action)
+  return last
+}
+
 test('save as shared step: accept, dismiss, and don’t-show-again', {
   tag: ['@VQA-391', '@VUE-257'],
   annotation: [
@@ -57,49 +67,30 @@ test('save as shared step: accept, dismiss, and don’t-show-again', {
   await openEditor(page)
 
   // Accept: new step → prompt → save as shared → linked block
-  await page.getByTestId(TestIds.caseDetailAddStepButton).click()
-  const steps = page.getByTestId(TestIds.caseDetailStep)
-  await steps
-    .last()
-    .getByTestId(TestIds.caseDetailStepAction)
-    .fill(`Promote me ${projectKey}`)
+  await addStepWithAction(page, `Promote me ${projectKey}`)
   const prompt = page.getByTestId(TestIds.caseDetailSaveAsSharedPrompt)
   await expect(prompt).toBeVisible()
-  await prompt.getByTestId(TestIds.caseDetailSaveAsSharedAccept).click()
+  await page.getByTestId(TestIds.caseDetailSaveAsSharedAccept).click()
   await expect(page.getByTestId(TestIds.caseDetailSharedStepBlock)).toBeVisible({
     timeout: 20_000,
   })
   await expect(prompt).toHaveCount(0)
 
   // Dismiss: another new step → dismiss hides for that step only
-  await page.getByTestId(TestIds.caseDetailAddStepButton).click()
-  await steps
-    .last()
-    .getByTestId(TestIds.caseDetailStepAction)
-    .fill(`Dismiss me ${projectKey}`)
+  await addStepWithAction(page, `Dismiss me ${projectKey}`)
   await expect(prompt).toBeVisible()
-  await prompt.getByTestId(TestIds.caseDetailSaveAsSharedDismiss).click()
+  await page.getByTestId(TestIds.caseDetailSaveAsSharedDismiss).click()
   await expect(prompt).toHaveCount(0)
 
   // Don’t show again on a fresh step
-  await page.getByTestId(TestIds.caseDetailAddStepButton).click()
-  await steps
-    .last()
-    .getByTestId(TestIds.caseDetailStepAction)
-    .fill(`Dont show ${projectKey}`)
+  await addStepWithAction(page, `Dont show ${projectKey}`)
   await expect(prompt).toBeVisible()
-  await prompt.getByTestId(TestIds.caseDetailSaveAsSharedDontShowAgain).click()
+  await page.getByTestId(TestIds.caseDetailSaveAsSharedDontShowAgain).click()
   await expect(prompt).toHaveCount(0)
 
   // Preference sticks for the next new step in this session
-  await page.getByTestId(TestIds.caseDetailAddStepButton).click()
-  await steps
-    .last()
-    .getByTestId(TestIds.caseDetailStepAction)
-    .fill(`Still hidden ${projectKey}`)
-  await expect(
-    page.getByTestId(TestIds.caseDetailSaveAsSharedPrompt),
-  ).toHaveCount(0)
+  await addStepWithAction(page, `Still hidden ${projectKey}`)
+  await expect(prompt).toHaveCount(0)
 
   // And after leaving / re-entering edit (localStorage)
   await page.reload()
@@ -109,12 +100,7 @@ test('save as shared step: accept, dismiss, and don’t-show-again', {
   await cases.search(caseTitle)
   await cases.openCaseByTitle(caseTitle)
   await page.getByTestId(TestIds.caseDetailEditButton).click()
-  await page.getByTestId(TestIds.caseDetailAddStepButton).click()
-  await page
-    .getByTestId(TestIds.caseDetailStep)
-    .last()
-    .getByTestId(TestIds.caseDetailStepAction)
-    .fill(`After reload ${projectKey}`)
+  await addStepWithAction(page, `After reload ${projectKey}`)
   await expect(
     page.getByTestId(TestIds.caseDetailSaveAsSharedPrompt),
   ).toHaveCount(0)

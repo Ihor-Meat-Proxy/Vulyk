@@ -56,12 +56,12 @@ describe('saveAsSharedPreference', () => {
     expect(shouldShowSaveAsSharedPrompt({ ...base, eligible: false })).toBe(
       false,
     )
-    expect(
-      shouldShowSaveAsSharedPrompt({ ...base, prefDismissed: true }),
-    ).toBe(false)
-    expect(
-      shouldShowSaveAsSharedPrompt({ ...base, stepDismissed: true }),
-    ).toBe(false)
+    expect(shouldShowSaveAsSharedPrompt({ ...base, prefDismissed: true })).toBe(
+      false,
+    )
+    expect(shouldShowSaveAsSharedPrompt({ ...base, stepDismissed: true })).toBe(
+      false,
+    )
     expect(shouldShowSaveAsSharedPrompt({ ...base, editing: false })).toBe(
       false,
     )
