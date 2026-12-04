@@ -8358,6 +8358,66 @@
             }
           ],
           "key": "VQA-388"
+        },
+        {
+          "title": {
+            "en": "sidebar width fits longest nav label without clipping",
+            "uk": "sidebar width fits longest nav label without clipping",
+            "fr": "sidebar width fits longest nav label without clipping",
+            "es": "sidebar width fits longest nav label without clipping",
+            "de": "sidebar width fits longest nav label without clipping"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: sidebar-width.spec.ts — sidebar width fits longest nav label without clipping",
+            "uk": "Покриття Playwright e2e: sidebar-width.spec.ts — sidebar width fits longest nav label without clipping",
+            "fr": "Playwright e2e coverage: sidebar-width.spec.ts — sidebar width fits longest nav label without clipping",
+            "es": "Playwright e2e coverage: sidebar-width.spec.ts — sidebar width fits longest nav label without clipping",
+            "de": "Playwright e2e coverage: sidebar-width.spec.ts — sidebar width fits longest nav label without clipping"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "medium",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "navigation",
+            "layout"
+          ],
+          "external_key": "e2e:sidebar-width.spec.ts sidebar width fits longest nav label without clipping",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test sidebar-width.spec.ts -g \"sidebar width fits longest nav label without clipping\"",
+                "uk": "Run Playwright: npx playwright test sidebar-width.spec.ts -g \"sidebar width fits longest nav label without clipping\"",
+                "fr": "Run Playwright: npx playwright test sidebar-width.spec.ts -g \"sidebar width fits longest nav label without clipping\"",
+                "es": "Run Playwright: npx playwright test sidebar-width.spec.ts -g \"sidebar width fits longest nav label without clipping\"",
+                "de": "Run Playwright: npx playwright test sidebar-width.spec.ts -g \"sidebar width fits longest nav label without clipping\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-389"
         }
       ]
     }

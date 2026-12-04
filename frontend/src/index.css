@@ -50,7 +50,11 @@
   --code-bg: #24292f;
   --code-ink: #e6edf3;
   --surface-input: #efe6d6;
-  --sidebar-width: 260px;
+  /* Content-sized sidebar (longest label + padding), capped for long locales.
+     Do not store fit-content() in a custom property — browsers drop the
+     grid-template-columns declaration and the shell collapses to one column. */
+  --sidebar-min-width: 8.5rem;
+  --sidebar-max-width: 18rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -93,7 +97,8 @@
   --space-4: 0.7rem;
   --control-pad-y: 0.3rem;
   --control-pad-x: 0.5rem;
-  --sidebar-width: 220px;
+  --sidebar-min-width: 7.5rem;
+  --sidebar-max-width: 16rem;
 }
 
 [data-density='comfortable'] {
@@ -188,7 +193,7 @@ select {
 
 .app-shell {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-columns: max-content 1fr;
   min-height: 100vh;
 }
 
@@ -199,6 +204,10 @@ select {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  min-width: var(--sidebar-min-width);
+  max-width: var(--sidebar-max-width);
+  width: max-content;
+  box-sizing: border-box;
 }
 
 .brand {
@@ -282,6 +291,7 @@ select {
   padding: 0.55rem 0.7rem;
   border-radius: 0.45rem;
   color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 .nav a.active,
@@ -3862,8 +3872,10 @@ button.trend-seg.clickable:focus-visible {
 }
 
 @media (min-width: 901px) {
+  /* Sidebar width is content-based; keep the sticky bar full-bleed so it
+     stays aligned without a fixed pixel offset. */
   .app-shell:not(.drawer-open) .case-edit-sticky {
-    left: var(--sidebar-width, 15.5rem);
+    left: 0;
   }
 }
 
