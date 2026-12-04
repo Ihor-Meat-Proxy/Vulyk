@@ -8,7 +8,7 @@ use uuid::Uuid;
 use crate::error::{AppError, AppResult};
 use crate::models::{
     normalize_result_status, CaseResultsPage, CaseResultsSummary, ResultStep, TestResult,
-    TestResultHistoryItem,
+    TestResultHistoryItem, PAGE_MAX_LIMIT,
 };
 
 pub const RESULT_COLS: &str = "id, run_id, case_id, run_item_id, status, message, source, external_id, duration_ms, raw, assignee, elapsed_ms, executed_by, case_version, executed_at, created_at, dataset_row_id, dataset_values, configuration_id, configuration_values";
@@ -187,6 +187,7 @@ pub async fn list_run_item_history(
     run_item_id: Uuid,
     include_steps: bool,
 ) -> AppResult<Vec<TestResultHistoryItem>> {
+    // Cap timeline size; clients can filter further if needed (#425).
     let rows = sqlx::query(
         r#"SELECT
              tr.id, tr.run_id, tr.case_id, tr.run_item_id, tr.status, tr.message, tr.source,
@@ -204,29 +205,32 @@ pub async fn list_run_item_history(
            LEFT JOIN test_runs r ON r.id = tr.run_id
            LEFT JOIN users u ON u.id = tr.executed_by
            WHERE tr.run_item_id = $1
-           ORDER BY tr.executed_at ASC, tr.created_at ASC"#,
+           ORDER BY tr.executed_at ASC, tr.created_at ASC
+           LIMIT $2"#,
     )
     .bind(run_item_id)
+    .bind(PAGE_MAX_LIMIT)
     .fetch_all(pool)
     .await?;
 
     let mut items = Vec::with_capacity(rows.len());
     for row in rows {
-        let result = map_result_row(&row)?;
-        let steps = if include_steps {
-            load_result_steps(pool, result.id).await?
-        } else {
-            Vec::new()
-        };
         items.push(TestResultHistoryItem {
-            result,
+            result: map_result_row(&row)?,
             run_name: row.try_get("run_name")?,
             executed_by_name: row.try_get("executed_by_name")?,
             executed_by_email: row.try_get("executed_by_email")?,
             attachment_count: row.try_get("attachment_count")?,
             defect_count: row.try_get("defect_count")?,
-            steps,
+            steps: Vec::new(),
         });
+    }
+    if include_steps && !items.is_empty() {
+        let result_ids: Vec<Uuid> = items.iter().map(|i| i.result.id).collect();
+        let mut steps_by_result = load_result_steps_batch(pool, &result_ids).await?;
+        for item in &mut items {
+            item.steps = steps_by_result.remove(&item.result.id).unwrap_or_default();
+        }
     }
     Ok(items)
 }
@@ -236,6 +240,7 @@ pub async fn list_run_results_history(
     run_id: Uuid,
     case_id: Option<Uuid>,
 ) -> AppResult<Vec<TestResultHistoryItem>> {
+    // Cap unbounded run-level history (#425); use case_id filter for narrow views.
     let rows = sqlx::query(
         r#"SELECT
              tr.id, tr.run_id, tr.case_id, tr.run_item_id, tr.status, tr.message, tr.source,
@@ -254,10 +259,12 @@ pub async fn list_run_results_history(
            LEFT JOIN users u ON u.id = tr.executed_by
            WHERE tr.run_id = $1
              AND ($2::uuid IS NULL OR tr.case_id = $2)
-           ORDER BY tr.executed_at ASC, tr.created_at ASC"#,
+           ORDER BY tr.executed_at ASC, tr.created_at ASC
+           LIMIT $3"#,
     )
     .bind(run_id)
     .bind(case_id)
+    .bind(PAGE_MAX_LIMIT)
     .fetch_all(pool)
     .await?;
 
@@ -310,6 +317,32 @@ pub async fn load_result_steps(pool: &sqlx::PgPool, result_id: Uuid) -> AppResul
     .bind(result_id)
     .fetch_all(pool)
     .await?)
+}
+
+/// Load steps for many results in one query (avoids per-row round trips on history).
+async fn load_result_steps_batch(
+    pool: &sqlx::PgPool,
+    result_ids: &[Uuid],
+) -> AppResult<std::collections::HashMap<Uuid, Vec<ResultStep>>> {
+    if result_ids.is_empty() {
+        return Ok(std::collections::HashMap::new());
+    }
+    let steps = sqlx::query_as::<_, ResultStep>(
+        r#"SELECT id, result_id, step_id, position, action, expected_result,
+                  status, actual_result, comment
+           FROM result_steps
+           WHERE result_id = ANY($1)
+           ORDER BY result_id, position"#,
+    )
+    .bind(result_ids)
+    .fetch_all(pool)
+    .await?;
+    let mut map: std::collections::HashMap<Uuid, Vec<ResultStep>> =
+        std::collections::HashMap::new();
+    for step in steps {
+        map.entry(step.result_id).or_default().push(step);
+    }
+    Ok(map)
 }
 
 /// Refresh denormalized `test_cases.last_run_status` / `last_run_at` from the

@@ -3114,6 +3114,281 @@
         }
       }
     },
+    "/api/v1/auth/passkeys": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "List passkeys",
+        "operationId": "list_passkeys",
+        "responses": {
+          "200": {
+            "description": "Passkeys for current user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PasskeyPublic"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/passkeys/authenticate/begin": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Authenticate begin",
+        "operationId": "authenticate_begin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAuthenticateBeginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Authentication challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyCeremonyBeginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkeys/authenticate/finish": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Authenticate finish",
+        "operationId": "authenticate_finish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAuthenticateFinishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkeys/register/begin": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register begin",
+        "operationId": "register_begin",
+        "responses": {
+          "200": {
+            "description": "Registration challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyCeremonyBeginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/passkeys/register/finish": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register finish",
+        "operationId": "register_finish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRegisterFinishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Passkey registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyPublic"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/ProblemConflict"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/passkeys/{id}": {
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Delete passkey",
+        "operationId": "delete_passkey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Passkey id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Rename passkey",
+        "operationId": "rename_passkey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Passkey id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRenameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Renamed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyPublic"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/auth/register": {
       "post": {
         "tags": [
@@ -18358,6 +18633,24 @@
             "type": "string",
             "format": "uuid"
           },
+          "kind": {
+            "type": "string",
+            "description": "Typed attachment kind: `screenshot` | `video` | `trace` | `log` | `other` (#316)."
+          },
+          "owner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "owner_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional finer owner: `result` | `attempt` | `step` | `fixture`."
+          },
           "project_id": {
             "type": "string",
             "format": "uuid"
@@ -22148,6 +22441,26 @@
           },
           "filename": {
             "type": "string"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional kind; inferred from filename/content_type when omitted."
+          },
+          "owner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "owner_type": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -23248,6 +23561,62 @@
           },
           "sync_run_item": {
             "type": "boolean"
+          }
+        }
+      },
+      "CreateResultAttempt": {
+        "type": "object",
+        "description": "Input for inserting an attempt (ingest / tests).",
+        "required": [
+          "attempt_index",
+          "status"
+        ],
+        "properties": {
+          "attempt_index": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "thread": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trace": {
+            "type": "string"
           }
         }
       },
@@ -28454,6 +28823,136 @@
           }
         }
       },
+      "PasskeyAuthenticateBeginRequest": {
+        "type": "object",
+        "properties": {
+          "conditional": {
+            "type": "boolean",
+            "description": "When true, set `mediation: \"conditional\"` for autofill UI."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When set, return allowCredentials for that user's passkeys (YubiKey\nnon-discoverable). When omitted, start a discoverable ceremony."
+          }
+        }
+      },
+      "PasskeyAuthenticateFinishRequest": {
+        "type": "object",
+        "required": [
+          "challenge_id",
+          "credential"
+        ],
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "credential": {
+            "type": "object",
+            "description": "Browser assertion response (base64url fields)."
+          }
+        }
+      },
+      "PasskeyCeremonyBeginResponse": {
+        "type": "object",
+        "required": [
+          "challenge_id",
+          "options"
+        ],
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "options": {
+            "description": "WebAuthn `CredentialCreationOptions` / `CredentialRequestOptions`\n(`{ \"publicKey\": … }`, optional `mediation`)."
+          }
+        }
+      },
+      "PasskeyPublic": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "transports",
+          "backup_eligible",
+          "backup_state",
+          "sign_count",
+          "created_at"
+        ],
+        "properties": {
+          "backup_eligible": {
+            "type": "boolean"
+          },
+          "backup_state": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sign_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "transports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PasskeyRegisterFinishRequest": {
+        "type": "object",
+        "required": [
+          "challenge_id",
+          "credential",
+          "name"
+        ],
+        "properties": {
+          "challenge_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "credential": {
+            "type": "object",
+            "description": "Browser attestation response (base64url fields)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Friendly name shown in account settings."
+          }
+        }
+      },
+      "PasskeyRenameRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "PasswordPolicyPublic": {
         "type": "object",
         "required": [
@@ -29665,6 +30164,196 @@
           }
         }
       },
+      "ResultAttempt": {
+        "type": "object",
+        "required": [
+          "id",
+          "result_id",
+          "attempt_index",
+          "status",
+          "message",
+          "trace",
+          "created_at"
+        ],
+        "properties": {
+          "attempt_index": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "thread": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trace": {
+            "type": "string"
+          }
+        }
+      },
+      "ResultAttemptDetail": {
+        "type": "object",
+        "description": "Public expand payload: attempts ordered by index, with nested steps.",
+        "required": [
+          "attempt",
+          "steps"
+        ],
+        "properties": {
+          "attempt": {
+            "$ref": "#/components/schemas/ResultAttempt"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultAttemptStep"
+            }
+          }
+        }
+      },
+      "ResultAttemptStep": {
+        "type": "object",
+        "required": [
+          "id",
+          "attempt_id",
+          "position",
+          "name",
+          "status",
+          "message",
+          "trace",
+          "parameters",
+          "kind",
+          "created_at"
+        ],
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`step` | `setup` | `teardown`"
+          },
+          "message": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "trace": {
+            "type": "string"
+          }
+        }
+      },
+      "ResultParameter": {
+        "type": "object",
+        "description": "One parameter of a result identity (name/value; excluded params skip the key).",
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "excluded": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
       "ResultStep": {
         "type": "object",
         "required": [
@@ -29915,6 +30604,13 @@
           "comment_history"
         ],
         "properties": {
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultAttemptDetail"
+            },
+            "description": "In-run attempts ordered by index (#316). Empty when no result row exists."
+          },
           "case_id": {
             "type": "string",
             "format": "uuid"
@@ -30519,6 +31215,10 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "Typed kind: screenshot | video | trace | log | other (#316)."
           },
           "size_bytes": {
             "type": "integer",
@@ -32194,7 +32894,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RunItemView"
-            }
+            },
+            "description": "Embedded preview of run items (capped at page max / 500). Use\n`GET .../runs/{id}/items` for full pagination; `progress.total` is authoritative."
           },
           "progress": {
             "$ref": "#/components/schemas/RunProgress"

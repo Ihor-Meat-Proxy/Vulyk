@@ -110,6 +110,8 @@ pub struct RunProgress {
 pub struct TestRunDetail {
     pub run: TestRun,
     pub progress: RunProgress,
+    /// Embedded preview of run items (capped at page max / 500). Use
+    /// `GET .../runs/{id}/items` for full pagination; `progress.total` is authoritative.
     pub items: Vec<RunItemView>,
 }
 
