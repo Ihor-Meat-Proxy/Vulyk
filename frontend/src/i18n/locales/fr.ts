@@ -1199,6 +1199,8 @@ const fr: Dict = {
   'runs.configuration': "Configuration",
   'runs.colConfiguration': "Configuration",
   'runs.configurationsHelp': "Sélectionnez éventuellement des configurations dans un ou plusieurs groupes. Le produit cartésien devient les cellules de matrice de cette exécution.",
+  'runs.configurationsShow': "Sélectionner les configurations",
+  'runs.configurationsLoading': "Chargement des configurations…",
   'runs.matrixPreview': "Aperçu de la matrice : {count} combinaison(s) de configuration × chaque expansion de cas/jeu de données.",
   'runs.filterConfiguration': "Filtrer par configuration",
   'runs.filterConfigurationAll': "Toutes les configurations",

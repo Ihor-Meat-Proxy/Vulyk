@@ -606,6 +606,7 @@ export const TestIds = {
   defectsDialogError: 'defects-dialog-error',
   executionFileDefectButton: 'execution-file-defect-button',
   runsConfigPicker: 'runs-config-picker',
+  runsConfigMatrixToggle: 'runs-config-matrix-toggle',
   runsConfigGroup: 'runs-config-group',
   runsConfigOption: 'runs-config-option',
   runsConfigMatrixPreview: 'runs-config-matrix-preview',

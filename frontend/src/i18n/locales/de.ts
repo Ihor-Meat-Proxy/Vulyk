@@ -1199,6 +1199,8 @@ const de: Dict = {
   'runs.configuration': "Konfiguration",
   'runs.colConfiguration': "Konfiguration",
   'runs.configurationsHelp': "Optional Konfigurationen aus einer oder mehreren Gruppen auswählen. Das kartesische Produkt wird zu Matrixzellen dieses Laufs.",
+  'runs.configurationsShow': "Konfigurationen auswählen",
+  'runs.configurationsLoading': "Konfigurationen werden geladen…",
   'runs.matrixPreview': "Matrixvorschau: {count} Konfigurationskombination(en) × jede Fall-/Datensatzerweiterung.",
   'runs.filterConfiguration': "Nach Konfiguration filtern",
   'runs.filterConfigurationAll': "Alle Konfigurationen",
