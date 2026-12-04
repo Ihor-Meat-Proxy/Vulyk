@@ -13603,6 +13603,255 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/reports/categories": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Categories",
+        "operationId": "categories",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "description": "Limit to one run",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lookback_runs",
+            "in": "query",
+            "description": "Recent runs when run_id omitted (default 20, clamp 1–100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Failure category tree",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriesReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/reports/category-rules": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get category rules",
+        "operationId": "get_category_rules",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Effective category rules (built-in or project)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureCategoryRulesReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Put category rules",
+        "operationId": "put_category_rules",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutFailureCategoryRules"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated category rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureCategoryRulesReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/reports/clusters": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Clusters",
+        "operationId": "clusters",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "description": "Limit to one run",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lookback_runs",
+            "in": "query",
+            "description": "Recent runs when run_id omitted (default 20, clamp 1–100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Max clusters (default 50, clamp 1–200)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Failure clusters by normalised signature",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClustersReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/reports/coverage": {
       "get": {
         "tags": [
@@ -20371,6 +20620,191 @@
           }
         }
       },
+      "CategoriesQuery": {
+        "type": "object",
+        "properties": {
+          "lookback_runs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "CategoriesReport": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "lookback_runs",
+          "top",
+          "categories"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTreeNode"
+            }
+          },
+          "lookback_runs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryTreeNode"
+            },
+            "description": "Top categories by total count (≤10) for overview widgets."
+          }
+        }
+      },
+      "CategoryMessageNode": {
+        "type": "object",
+        "required": [
+          "message",
+          "signature",
+          "counts",
+          "results"
+        ],
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/CategoryStatusCounts"
+          },
+          "message": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryResultRef"
+            }
+          },
+          "signature": {
+            "type": "string"
+          }
+        }
+      },
+      "CategoryResultRef": {
+        "type": "object",
+        "required": [
+          "result_id",
+          "run_id",
+          "status",
+          "message",
+          "executed_at"
+        ],
+        "properties": {
+          "case_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "CategoryStatusCounts": {
+        "type": "object",
+        "required": [
+          "total",
+          "passed",
+          "failed",
+          "broken",
+          "skipped",
+          "unknown",
+          "other"
+        ],
+        "properties": {
+          "broken": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "other": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "passed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unknown": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CategoryTreeNode": {
+        "type": "object",
+        "required": [
+          "name",
+          "counts",
+          "messages"
+        ],
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/CategoryStatusCounts"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryMessageNode"
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "ChangePasswordRequest": {
         "type": "object",
         "required": [
@@ -20934,6 +21368,63 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "ClustersQuery": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "lookback_runs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ClustersReport": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "lookback_runs",
+          "clusters"
+        ],
+        "properties": {
+          "clusters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FailureCluster"
+            }
+          },
+          "lookback_runs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -24925,6 +25416,146 @@
               "null"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "FailureCategoryRule": {
+        "type": "object",
+        "description": "One ordered failure-category rule (#320). Empty arrays / nulls mean \"any\".",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "flaky": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "`true` / `false` require matching `flaky_marker`; omit / null = any."
+          },
+          "matchedStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty = any status. Canonical PascalCase preferred (`Failed`, `Broken`, …)."
+          },
+          "messageRegex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "traceRegex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FailureCategoryRulesReport": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "using_builtin",
+          "rules"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FailureCategoryRule"
+            }
+          },
+          "using_builtin": {
+            "type": "boolean",
+            "description": "True when `projects.category_rules` is empty and built-ins are in effect."
+          }
+        }
+      },
+      "FailureCluster": {
+        "type": "object",
+        "required": [
+          "signature",
+          "sample_message",
+          "category",
+          "size",
+          "recent"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FailureClusterOccurrence"
+            }
+          },
+          "sample_message": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "FailureClusterOccurrence": {
+        "type": "object",
+        "required": [
+          "result_id",
+          "run_id",
+          "status",
+          "message",
+          "category",
+          "executed_at"
+        ],
+        "properties": {
+          "case_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string"
+          },
+          "executed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
           }
         }
       },
@@ -29772,6 +30403,20 @@
           },
           "requires_api_key": {
             "type": "boolean"
+          }
+        }
+      },
+      "PutFailureCategoryRules": {
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FailureCategoryRule"
+            }
           }
         }
       },

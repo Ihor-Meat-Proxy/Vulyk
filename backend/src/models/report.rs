@@ -186,6 +186,125 @@ pub struct FlakyQuery {
     pub limit: Option<i64>,
 }
 
+/// One ordered failure-category rule (#320). Empty arrays / nulls mean "any".
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct FailureCategoryRule {
+    pub name: String,
+    /// Empty = any status. Canonical PascalCase preferred (`Failed`, `Broken`, …).
+    #[serde(default)]
+    pub matched_statuses: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub message_regex: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trace_regex: Option<String>,
+    /// `true` / `false` require matching `flaky_marker`; omit / null = any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flaky: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct FailureCategoryRulesReport {
+    pub project_id: Uuid,
+    /// True when `projects.category_rules` is empty and built-ins are in effect.
+    pub using_builtin: bool,
+    pub rules: Vec<FailureCategoryRule>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PutFailureCategoryRules {
+    pub rules: Vec<FailureCategoryRule>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct CategoriesQuery {
+    pub run_id: Option<Uuid>,
+    pub lookback_runs: Option<i64>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ClustersQuery {
+    pub run_id: Option<Uuid>,
+    pub lookback_runs: Option<i64>,
+    pub limit: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, Default)]
+pub struct CategoryStatusCounts {
+    pub total: i64,
+    pub passed: i64,
+    pub failed: i64,
+    pub broken: i64,
+    pub skipped: i64,
+    pub unknown: i64,
+    pub other: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct CategoryResultRef {
+    pub result_id: Uuid,
+    pub run_id: Uuid,
+    pub case_id: Option<Uuid>,
+    pub status: String,
+    pub message: String,
+    pub executed_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct CategoryMessageNode {
+    pub message: String,
+    pub signature: String,
+    pub counts: CategoryStatusCounts,
+    pub results: Vec<CategoryResultRef>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct CategoryTreeNode {
+    pub name: String,
+    pub counts: CategoryStatusCounts,
+    pub messages: Vec<CategoryMessageNode>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct CategoriesReport {
+    pub project_id: Uuid,
+    pub run_id: Option<Uuid>,
+    pub lookback_runs: i64,
+    /// Top categories by total count (≤10) for overview widgets.
+    pub top: Vec<CategoryTreeNode>,
+    pub categories: Vec<CategoryTreeNode>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct FailureClusterOccurrence {
+    pub result_id: Uuid,
+    pub run_id: Uuid,
+    pub case_id: Option<Uuid>,
+    pub status: String,
+    pub message: String,
+    pub category: String,
+    pub executed_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct FailureCluster {
+    pub signature: String,
+    pub sample_message: String,
+    pub category: String,
+    pub size: i64,
+    pub recent: Vec<FailureClusterOccurrence>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct ClustersReport {
+    pub project_id: Uuid,
+    pub run_id: Option<Uuid>,
+    pub lookback_runs: i64,
+    pub clusters: Vec<FailureCluster>,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct ExportQuery {
     /// `csv` (default) or `pdf`
