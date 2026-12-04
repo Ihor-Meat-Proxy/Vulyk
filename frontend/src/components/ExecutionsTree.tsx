@@ -57,7 +57,7 @@ function TreeNode({
     >
       <div
         className={`exec-tree-row${selected ? ' active' : ''}`}
-        style={{ paddingLeft: `${0.4 + depth * 0.85}rem` }}
+        style={{ paddingLeft: `${0.45 + depth}rem` }}
       >
         {isCampaign ? (
           <button
@@ -81,12 +81,18 @@ function TreeNode({
           }}
           {...listChildProps(TestIds.executionNode, 'label')}
         >
-          <span className="exec-tree-name">{node.name}</span>
+          <span className="exec-tree-name" title={node.name}>
+            {node.name}
+          </span>
           {node.reference ? (
-            <span className="muted exec-tree-ref">{node.reference}</span>
+            <span className="muted exec-tree-ref" title={node.reference}>
+              {node.reference}
+            </span>
           ) : null}
           {isIteration && node.status ? (
-            <StatusBadge status={node.status} />
+            <span className="exec-tree-status">
+              <StatusBadge status={node.status} />
+            </span>
           ) : null}
         </button>
         {isCampaign && canManage && onRequestCreateIteration ? (

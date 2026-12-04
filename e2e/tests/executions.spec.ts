@@ -126,6 +126,78 @@ test('executions tree, dashboard, suites drawer', {
   await executions.openFirstSuiteDetails()
 })
 
+test(
+  'executions campaigns tree keeps long names on one line with tooltip',
+  {
+    tag: ['@VQA-388', '@VUE-254'],
+    annotation: [
+      { type: 'vulyk', description: 'VQA-388' },
+      { type: 'vulyk', description: 'VUE-254' },
+    ],
+  },
+  async ({ page, request }) => {
+    const longName =
+      'Very Long Campaign Name That Should Ellipsize In The Tree Column'
+    const campaign = await request.post(
+      `${API_URL}/api/v1/projects/${projectId}/campaigns`,
+      {
+        headers: { Authorization: `Bearer ${adminToken}` },
+        data: { name: longName },
+      },
+    )
+    expect(campaign.ok()).toBeTruthy()
+    const campaignBody = await campaign.json()
+    const iteration = await request.post(
+      `${API_URL}/api/v1/projects/${projectId}/campaigns/${campaignBody.id}/iterations`,
+      {
+        headers: { Authorization: `Bearer ${adminToken}` },
+        data: {
+          name: 'Layout check iteration',
+          reference: 'Layout',
+          mode: 'automated',
+          cadence: 'daily',
+          case_ids: [],
+        },
+      },
+    )
+    expect(iteration.ok()).toBeTruthy()
+
+    await loginAsAdmin(page)
+    await dismissPwaToasts(page)
+    const select = page.locator('.project-select')
+    await expect
+      .poll(async () => select.locator('option').count())
+      .toBeGreaterThan(0)
+    const options = await select.locator('option').allTextContents()
+    const idx = options.findIndex((o) => o.includes(projectKey))
+    if (idx >= 0) await select.selectOption({ index: idx })
+
+    const executions = new ExecutionsPage(page)
+    await executions.open()
+
+    for (const width of [1440, 1280, 390] as const) {
+      await page.setViewportSize({
+        width,
+        height: width === 390 ? 844 : 900,
+      })
+      const tree = page.getByTestId(TestIds.executionsTree)
+      await expect(tree).toBeVisible()
+      const name = tree.locator('.exec-tree-name', { hasText: longName })
+      await expect(name).toBeVisible()
+      await expect(name).toHaveAttribute('title', longName)
+      const box = await name.boundingBox()
+      expect(box).toBeTruthy()
+      // Single-line row: name height stays near one line of text.
+      expect(box!.height).toBeLessThanOrEqual(28)
+      if (width >= 1280) {
+        const treeBox = await tree.boundingBox()
+        expect(treeBox).toBeTruthy()
+        expect(treeBox!.width).toBeGreaterThanOrEqual(240)
+      }
+    }
+  },
+)
+
 test('case executions tab shows history sparkline', {
   tag: ['@VQA-262', '@VUE-37'], annotation: [{ type: 'vulyk', description: 'VQA-262' }, { type: 'vulyk', description: 'VUE-37' }],
 }, async ({ page, request }) => {

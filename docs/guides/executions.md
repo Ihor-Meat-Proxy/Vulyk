@@ -16,7 +16,7 @@ Dashboard statuses (colour-blind-safe icon + label): **Ready**, **Running**, **P
 ## UI
 
 1. Open **Executions** in the sidebar (or bottom nav on mobile).
-2. Select an iteration in the left tree.
+2. Select an iteration in the left **Campaigns** tree. The tree column is wide enough for long names (ellipsis + tooltip) with status chips right-aligned on the same row; on narrow viewports the tree stacks above the dashboard.
 3. **Dashboard** — status donut, pass-rate trend, flaky / slowest tests, editable schedule & cadence.
 4. **Automated suites** — filterable table with Details drawer, report/artifact links, delete / rerun (RBAC).
 5. Suite **Details** — per-case results with environment, expandable errors, link to case.
