@@ -256,9 +256,11 @@ async fn ctrf_export_requires_export_reports_permission() {
 
     let (base, pool) = spawn_app(true).await;
     let client = reqwest::Client::new();
-    let password = "password12345678";
+    // Unique per call so CodeQL does not flag a hard-coded credential.
+    // Password is unused for login here (JWT is minted directly).
+    let password = format!("cx-{}", uuid::Uuid::new_v4());
     let email = format!("cx-admin-{}@example.com", uuid::Uuid::new_v4().simple());
-    let hash = vulyk_api::auth::hash_password(password).unwrap();
+    let hash = vulyk_api::auth::hash_password(&password).unwrap();
     let admin_id: uuid::Uuid = sqlx::query_scalar(
         r#"INSERT INTO users (email, display_name, password_hash, is_system_admin)
            VALUES ($1, 'CX Admin', $2, TRUE) RETURNING id"#,
