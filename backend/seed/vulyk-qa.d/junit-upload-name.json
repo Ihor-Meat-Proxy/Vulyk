@@ -1,0 +1,77 @@
+{
+  "feature": "junit-upload-name",
+  "suites": [
+    {
+      "name": {
+        "en": "JUnit upload name (F-SR14)",
+        "uk": "JUnit upload name (F-SR14)",
+        "fr": "JUnit upload name (F-SR14)",
+        "es": "JUnit upload name (F-SR14)",
+        "de": "JUnit upload name (F-SR14)"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-425",
+          "title": {
+            "en": "JUnit results upload control has visible label and accessible name",
+            "uk": "JUnit results upload control has visible label and accessible name",
+            "fr": "JUnit results upload control has visible label and accessible name",
+            "es": "JUnit results upload control has visible label and accessible name",
+            "de": "JUnit results upload control has visible label and accessible name"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: junit-upload-name.spec.ts — JUnit results upload control has visible label and accessible name",
+            "uk": "Покриття Playwright e2e: junit-upload-name.spec.ts — JUnit results upload control has visible label and accessible name",
+            "fr": "Playwright e2e coverage: junit-upload-name.spec.ts — JUnit results upload control has visible label and accessible name",
+            "es": "Playwright e2e coverage: junit-upload-name.spec.ts — JUnit results upload control has visible label and accessible name",
+            "de": "Playwright e2e coverage: junit-upload-name.spec.ts — JUnit results upload control has visible label and accessible name"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:junit-upload-name.spec.ts JUnit results upload control has visible label and accessible name",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test junit-upload-name.spec.ts -g \"JUnit results upload control has visible label and accessible name\"",
+                "uk": "Run npx playwright test junit-upload-name.spec.ts -g \"JUnit results upload control has visible label and accessible name\"",
+                "fr": "Run npx playwright test junit-upload-name.spec.ts -g \"JUnit results upload control has visible label and accessible name\"",
+                "es": "Run npx playwright test junit-upload-name.spec.ts -g \"JUnit results upload control has visible label and accessible name\"",
+                "de": "Run npx playwright test junit-upload-name.spec.ts -g \"JUnit results upload control has visible label and accessible name\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

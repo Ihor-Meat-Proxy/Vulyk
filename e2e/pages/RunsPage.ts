@@ -43,7 +43,7 @@ export class RunsPage {
     await this.open()
     await this.page.getByLabel('Upload target run').selectOption({ label: runName })
     await this.page
-      .getByLabel('JUnit XML file')
+      .getByTestId(TestIds.runsUploadFileInput)
       .setInputFiles(path.resolve(filePath))
     await expect(this.page.getByText(/Ingested \d+ results/i)).toBeVisible({
       timeout: 30_000,

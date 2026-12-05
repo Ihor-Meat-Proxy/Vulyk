@@ -772,6 +772,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "junit-upload-name-junit-results-upload-control-has-visible-label-and-accessible-name",
+      "key": "VUE-291",
+      "title": "JUnit results upload control has visible label and accessible name",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test junit-upload-name.spec.ts -g \"JUnit results upload control has visible label and accessible name\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "junit-upload-name.spec.ts",
+      "test": "JUnit results upload control has visible label and accessible name",
+      "external_key": "e2e:junit-upload-name.spec.ts JUnit results upload control has visible label and accessible name",
+      "automation_link": "e2e/tests/junit-upload-name.spec.ts :: JUnit results upload control has visible label and accessible name",
+      "vqa_key": "VQA-425",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
