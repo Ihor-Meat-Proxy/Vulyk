@@ -75,8 +75,8 @@ export default function App() {
   )
   const needsMfaEnrollment = Boolean(
     status?.authenticated &&
-      status.mfa_enrollment_required &&
-      !user?.must_change_password,
+    status.mfa_enrollment_required &&
+    !user?.must_change_password,
   )
 
   // Auto-seed uses the active UI locale (user → localStorage → instance default → en).
