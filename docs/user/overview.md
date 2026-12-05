@@ -6,7 +6,7 @@ Vulyk is a self-hosted **test management system** (TMS) for manual and automated
 
 - Organise **projects**, **folders**, and **test cases** with auto-allocated keys, tags, and custom fields
 - Link **requirements** to cases and review **coverage** under Reports
-- Create **runs**, record step results and attachments, and browse **Executions** (campaigns → iterations → automated suites)
+- Create **runs**, record step results and attachments, and browse **Cycles** (campaigns → iterations → runs)
 - Connect **CI** reporters (JUnit, Playwright, pytest, Vulyk JSON) and **automation Git repositories**
 - Use optional **AI** assist to generate cases or automation stubs and to chat over the project suite (when an admin configures a provider)
 - Administer users, appearance, languages, content backups, and in-app or CLI upgrades
@@ -18,7 +18,7 @@ The left sidebar sizes to its longest label (plus padding), so translations stay
 | Area | Route | Purpose |
 |------|-------|---------|
 | Cases | `/` | Folder tree + case list; tabs for Shared steps and Datasets |
-| Case detail | `/cases/{KEY}` | Edit case, history, executions, PDF |
+| Case detail | `/cases/{KEY}` | Edit case, history, results, PDF |
 | Shared steps | `/shared-steps` | Reusable step blocks (under Cases) |
 | Datasets | `/datasets` | Parameter matrices for cases/runs (under Cases) |
 | Requirements | `/requirements` | Requirements list and custom fields |
@@ -27,7 +27,7 @@ The left sidebar sizes to its longest label (plus padding), so translations stay
 | Chat | `/chat` | AI Q&A and propose/create drafts |
 | Runs | `/runs`, `/runs/{id}` | Plans, runs, manual execution; tab for Configurations |
 | Configurations | `/configurations` | Environment variable matrices for runs (under Runs) |
-| Executions | `/executions` | Campaigns, iterations, CI suites |
+| Cycles | `/executions` | Campaigns, iterations, runs |
 | CI (legacy entry) | `/ci` | Same run/CI workspace as Runs CI tooling |
 | Reports | `/reports`, `/reports/runs/{id}`, `/reports/coverage` | Dashboards, run reports, flakes, categories, coverage ([help](reports.md)) |
 | Admin | `/admin` | Users, settings, updates, lists, LLM, … |

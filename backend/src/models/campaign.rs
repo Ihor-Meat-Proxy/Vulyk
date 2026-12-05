@@ -343,7 +343,7 @@ pub struct PipelineIngestRequest {
     pub iteration: Option<String>,
     pub iteration_reference: Option<String>,
     pub cadence: Option<String>,
-    /// Display name for the automated suite / run.
+    /// Display name for the run (iteration-linked).
     pub run_name: Option<String>,
     /// CI bot / token / actor name shown in the suites table.
     pub created_by_name: Option<String>,
