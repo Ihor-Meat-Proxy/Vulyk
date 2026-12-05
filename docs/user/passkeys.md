@@ -1,6 +1,6 @@
 # Passkeys (WebAuthn)
 
-Passwordless sign-in with a device passkey or security key. Passkeys work **alongside** your password and any SSO (OIDC) providers — they do not replace them.
+Passwordless sign-in with a device passkey or security key. Passkeys work **alongside** your password, [TOTP MFA](mfa.md), and any SSO (OIDC/SAML) providers — they do not replace them.
 
 Losing or deleting a passkey does **not** lock an admin out. You can still sign in with password or SSO, then register a new passkey under **Settings**.
 

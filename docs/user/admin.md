@@ -10,9 +10,9 @@ Visibility depends on role. System admins see the full set; project admins see a
 |-----|------------------|---------|
 | Users | System admin | Create/disable users, reset passwords |
 | Invites | System admin | Create/list/revoke registration invites (token shown once; copy link) |
-| Settings | System admin | Instance name, locale, registration mode, sample data |
+| Settings | System admin | Instance name, locale, registration mode, MFA-required roles, sample data |
 | Updates | System admin | Check GitHub Releases, apply/rollback (Compose sidecar) |
-| SSO | System admin | OAuth2/OIDC providers |
+| SSO | System admin | OAuth2/OIDC and SAML 2.0 SP providers (Configure form) |
 | Backups | System admin | Content backup destinations, policies, run/restore |
 | Lists | System admin | Option lists for custom fields |
 | Custom fields | System admin | Field definitions and scopes |
@@ -39,7 +39,7 @@ Visibility depends on role. System admins see the full set; project admins see a
 | Developer | View, execute/upload, trigger CI, LLM assist (no case create) |
 | Viewer | View project and reports/export only |
 
-Registration modes: `open`, `invite`, or `disabled` (production default). For **invite** mode, create one-time tokens under **Admin → Invites** (email must match at register; optional intended project role + expiry). SSO providers (Google, Microsoft Entra, GitHub, GitLab, Nextcloud, generic OIDC) are configured under **SSO**; callback URL is `{VULYK_BASE_URL}/api/v1/auth/sso/callback`.
+Registration modes: `open`, `invite`, or `disabled` (production default). For **invite** mode, create one-time tokens under **Admin → Invites** (email must match at register; optional intended project role + expiry). SSO providers (Google, Microsoft Entra, GitHub, GitLab, Nextcloud, generic OIDC, **SAML**) are configured under **SSO → Configure**; OIDC callback is `{VULYK_BASE_URL}/api/v1/auth/sso/callback`, SAML ACS is `{VULYK_BASE_URL}/api/v1/auth/sso/saml/acs`. See [SSO guide](../guides/sso.md). Optional `jit_project_id` on a provider upserts project membership from IdP groups on each login.
 
 ## Instance settings and sample data
 
@@ -47,6 +47,7 @@ Under **Admin → Settings**:
 
 - Instance display name, default locale (`en` / `uk` / `fr` / `es` / `de`), timezone, registration mode
 - Default theme for new users
+- **Require MFA for roles** — check system admin and/or project roles that must enroll TOTP before using the app (see [MFA](mfa.md)); empty = off
 - **Sample data** — list installed sample projects, **Remove sample data** (confirm; only `is_sample` rows), **Re-seed sample data**
 
 ## Appearance, fonts, and themes

@@ -10,6 +10,7 @@
   { "id": "cicd", "file": "cicd.md", "title": "CI/CD integration" },
   { "id": "admin", "file": "admin.md", "title": "Admin" },
   { "id": "passkeys", "file": "passkeys.md", "title": "Passkeys" },
+  { "id": "mfa", "file": "mfa.md", "title": "Authenticator MFA" },
   { "id": "api", "file": "api.md", "title": "API tokens and OpenAPI" },
   { "id": "troubleshooting", "file": "troubleshooting.md", "title": "Troubleshooting" }
 ]
