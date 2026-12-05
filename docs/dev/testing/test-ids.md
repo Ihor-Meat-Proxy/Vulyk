@@ -597,6 +597,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-list-folders-toggle` | `caseListFoldersToggle` |
 | `case-list-generate-button` | `caseListGenerateButton` |
 | `case-list-head` | `caseListHead` |
+| `case-list-link-first-page-only` | `caseListLinkFirstPageOnly` |
 | `case-list-load-more-button` | `caseListLoadMoreButton` |
 | `case-list-loading` | `caseListLoading` |
 | `case-list-mark-ready-button` | `caseListMarkReadyButton` |

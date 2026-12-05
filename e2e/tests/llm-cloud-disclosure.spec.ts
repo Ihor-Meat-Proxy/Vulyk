@@ -29,10 +29,10 @@ async function openChat(page: import('@playwright/test').Page) {
 test(
   'cloud LLM disclosure shows for cloud provider and hides for mock',
   {
-    tag: ['@VQA-423', '@VUE-283'],
+    tag: ['@VQA-423', '@VUE-290'],
     annotation: [
       { type: 'vulyk', description: 'VQA-423' },
-      { type: 'vulyk', description: 'VUE-283' },
+      { type: 'vulyk', description: 'VUE-290' },
     ],
   },
   async ({ page, request }) => {

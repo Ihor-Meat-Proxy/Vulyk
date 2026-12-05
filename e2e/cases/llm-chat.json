@@ -198,30 +198,55 @@
       ]
     },
     {
-      "id": "llm-cloud-disclosure-cloud-llm-disclosure-shows-for-cloud-provider-and-hides-for-mock",
-      "key": "VUE-283",
-      "title": "cloud LLM disclosure shows for cloud provider and hides for mock",
+      "id": "chat-multiline-composer-chat-composer-shift-enter-inserts-newline-enter-sends",
+      "key": "VUE-288",
+      "title": "chat composer Shift+Enter inserts newline; Enter sends",
       "type": "positive",
       "priority": "high",
-      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; configure mock then cloud LLM without vendor calls.",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
       "steps": [
         {
-          "action": "Run Playwright: npx playwright test llm-cloud-disclosure.spec.ts -g \"cloud LLM disclosure shows for cloud provider and hides for mock\"",
-          "expected": "Test passes; reporter posts result by VUE case key when configured."
+          "action": "Run Playwright: npx playwright test chat-multiline-composer.spec.ts -g \"chat composer Shift+Enter inserts newline; Enter sends\"",
+          "expected": "Composer is a labelled textarea; Shift+Enter keeps a newline; Enter clears the field and posts the multi-line user turn."
+        }
+      ],
+      "spec": "chat-multiline-composer.spec.ts",
+      "test": "chat composer Shift+Enter inserts newline; Enter sends",
+      "external_key": "e2e:chat-multiline-composer.spec.ts chat composer Shift+Enter inserts newline; Enter sends",
+      "automation_link": "e2e/tests/chat-multiline-composer.spec.ts :: chat composer Shift+Enter inserts newline; Enter sends",
+      "vqa_key": "VQA-418",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "chat"
+      ]
+    },
+    {
+      "id": "llm-cloud-disclosure-cloud-llm-surfaces-show-data-sharing-notice",
+      "key": "VUE-290",
+      "title": "cloud LLM surfaces show data-sharing notice",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; mock LLM.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test llm-cloud-disclosure.spec.ts",
+          "expected": "Generate/Chat/Review show cloud data-sharing disclosure when cloud provider selected."
         }
       ],
       "spec": "llm-cloud-disclosure.spec.ts",
-      "test": "cloud LLM disclosure shows for cloud provider and hides for mock",
-      "external_key": "e2e:llm-cloud-disclosure.spec.ts cloud LLM disclosure shows for cloud provider and hides for mock",
-      "automation_link": "e2e/tests/llm-cloud-disclosure.spec.ts :: cloud LLM disclosure shows for cloud provider and hides for mock",
+      "test": "cloud LLM surfaces show data-sharing notice",
+      "external_key": "e2e:llm-cloud-disclosure.spec.ts cloud LLM surfaces show data-sharing notice",
+      "automation_link": "e2e/tests/llm-cloud-disclosure.spec.ts :: cloud LLM surfaces show data-sharing notice",
       "vqa_key": "VQA-423",
       "tags": [
         "e2e",
         "playwright",
         "type:positive",
         "ai",
-        "llm",
-        "privacy"
+        "llm"
       ]
     }
   ]

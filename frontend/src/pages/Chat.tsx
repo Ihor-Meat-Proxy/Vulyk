@@ -1,4 +1,12 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+import {
+  FormEvent,
+  KeyboardEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   api,
   type ChatPlacement,
@@ -69,6 +77,7 @@ export function Chat({ projectId }: Props) {
   const canManageReqs = can('manage_requirements')
 
   const [question, setQuestion] = useState('')
+  const composerRef = useRef<HTMLTextAreaElement>(null)
   const [turns, setTurns] = useState<Turn[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -87,6 +96,14 @@ export function Chat({ projectId }: Props) {
     model: string
   } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+
+  // Auto-grow composer; cap height so long drafts scroll inside the field.
+  useLayoutEffect(() => {
+    const el = composerRef.current
+    if (!el) return
+    el.style.height = '0px'
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`
+  }, [question])
 
   useEffect(() => {
     if (!projectId) return
@@ -699,9 +716,19 @@ export function Chat({ projectId }: Props) {
       )}
 
       <form className="chat-compose" onSubmit={(e) => void onAsk(e)}>
-        <input
+        <textarea
+          ref={composerRef}
+          rows={1}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
+          onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement>) => {
+            if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) {
+              return
+            }
+            e.preventDefault()
+            if (busy || !question.trim()) return
+            e.currentTarget.form?.requestSubmit()
+          }}
           placeholder={t('chat.placeholder')}
           disabled={busy}
           aria-label={t('chat.placeholder')}

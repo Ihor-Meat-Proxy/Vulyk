@@ -39,7 +39,7 @@
     {
       "name": "LLM & chat",
       "file": "llm-chat.json",
-      "count": 9
+      "count": 10
     },
     {
       "name": "Meta",
@@ -54,7 +54,7 @@
     {
       "name": "Projects & cases",
       "file": "projects-cases.json",
-      "count": 32
+      "count": 33
     },
     {
       "name": "PWA & a11y",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "generated": "2026-11-15T17:55:00.000Z",
-  "case_count": 195
+  "case_count": 197,
+  "generated": "2026-11-15T17:55:00.000Z"
 }
