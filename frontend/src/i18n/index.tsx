@@ -15,10 +15,17 @@ import en from './locales/en'
 import es from './locales/es'
 import fr from './locales/fr'
 import uk from './locales/uk'
+import { formatMessage } from './plural'
 import { intlLocale, normalizeLocale, type Locale, type Dict } from './types'
 
 export type { Locale, Dict, LocaleMeta } from './types'
 export { LOCALES, LOCALE_CODES, normalizeLocale, intlLocale } from './types'
+export {
+  formatMessage,
+  pluralCountFromVars,
+  selectPluralCategory,
+  resolveMessageKey,
+} from './plural'
 
 const STORAGE_KEY = 'vulyk.locale'
 
@@ -101,13 +108,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t = useCallback(
     (key: string, vars?: Record<string, string | number>) => {
       const dict = dictionaries[locale] ?? dictionaries.en
-      let text = dict[key] ?? dictionaries.en[key] ?? key
-      if (vars) {
-        for (const [k, v] of Object.entries(vars)) {
-          text = text.replaceAll(`{${k}}`, String(v))
-        }
-      }
-      return text
+      const en = dictionaries.en
+      return formatMessage(
+        (k) => dict[k] ?? en[k],
+        (k) => k in dict || k in en,
+        intlLocale(locale),
+        key,
+        vars,
+      )
     },
     [locale],
   )
