@@ -87,11 +87,7 @@ function cfFiltersFromParams(params: URLSearchParams): Record<string, string> {
   return out
 }
 
-export function CaseList({
-  projectId,
-  suites,
-  onSuitesChanged,
-}: Props) {
+export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
   const { t, formatNumber, formatDate, locale } = useI18n()
   const { user, status: authStatus } = useAuth()
   const navigate = useNavigate()
@@ -112,16 +108,19 @@ export function CaseList({
   )
   const [folderBusy, setFolderBusy] = useState(false)
 
-  const patchParams = useCallback((patch: Record<string, string | null>) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
-      for (const [k, v] of Object.entries(patch)) {
-        if (v == null || v === '') next.delete(k)
-        else next.set(k, v)
-      }
-      return next
-    })
-  }, [setSearchParams])
+  const patchParams = useCallback(
+    (patch: Record<string, string | null>) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev)
+        for (const [k, v] of Object.entries(patch)) {
+          if (v == null || v === '') next.delete(k)
+          else next.set(k, v)
+        }
+        return next
+      })
+    },
+    [setSearchParams],
+  )
 
   const query = searchParams.get('q') ?? ''
   const tag = searchParams.get('tag') ?? ''
@@ -987,9 +986,7 @@ export function CaseList({
           <select
             className="filter-input"
             value={automatedFilter}
-            onChange={(e) =>
-              patchParams({ automated: e.target.value || null })
-            }
+            onChange={(e) => patchParams({ automated: e.target.value || null })}
             aria-label={t('cases.automatedFilter')}
             {...testIdProps(TestIds.caseListAutomatedFilter)}
           >
