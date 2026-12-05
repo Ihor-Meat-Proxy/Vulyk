@@ -1,0 +1,10 @@
+{
+  "$comment": "UI wall-clock budgets for ~12k-case PERF seed (F-J3 / #546). baseline_ms from Mode C follow-up @ f5f4ef0; budget_ms ≈ 2× with CI headroom. Raise only after measuring and fixing regressions.",
+  "seed_cases": 12000,
+  "fail_results": 5000,
+  "metrics": {
+    "cases_list_open_ms": { "baseline_ms": 726, "budget_ms": 1500 },
+    "cases_filter_ms": { "baseline_ms": 847, "budget_ms": 1800 },
+    "run_report_5k_fail_ms": { "baseline_ms": 1247, "budget_ms": 2800 }
+  }
+}
