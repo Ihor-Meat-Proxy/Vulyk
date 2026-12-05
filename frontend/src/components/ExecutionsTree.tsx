@@ -64,10 +64,15 @@ function TreeNode({
             type="button"
             className="exec-tree-toggle"
             aria-expanded={open}
+            aria-label={
+              open
+                ? t('executions.collapseCampaign', { name: node.name })
+                : t('executions.expandCampaign', { name: node.name })
+            }
             onClick={() => setOpen((v) => !v)}
             {...listChildProps(TestIds.executionNode, 'toggle')}
           >
-            {open ? '▾' : '▸'}
+            <span aria-hidden="true">{open ? '▾' : '▸'}</span>
           </button>
         ) : (
           <span className="exec-tree-spacer" aria-hidden />
@@ -100,10 +105,11 @@ function TreeNode({
             type="button"
             className="btn secondary exec-tree-add"
             title={t('executions.newIteration')}
+            aria-label={t('executions.addIterationAria', { name: node.name })}
             onClick={() => onRequestCreateIteration(node)}
             {...listChildProps(TestIds.executionNode, 'add-iteration')}
           >
-            +
+            <span aria-hidden="true">+</span>
           </button>
         ) : null}
       </div>

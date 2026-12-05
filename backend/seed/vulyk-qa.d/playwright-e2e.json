@@ -10081,6 +10081,65 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "Executions tree symbol buttons have accessible names",
+            "uk": "Executions tree symbol buttons have accessible names",
+            "fr": "Executions tree symbol buttons have accessible names",
+            "es": "Executions tree symbol buttons have accessible names",
+            "de": "Executions tree symbol buttons have accessible names"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:executions-button-names.spec.ts Executions tree symbol buttons have accessible names",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test executions-button-names.spec.ts -g \"Executions tree symbol buttons have accessible names\"",
+                "uk": "Run Playwright: npx playwright test executions-button-names.spec.ts -g \"Executions tree symbol buttons have accessible names\"",
+                "fr": "Run Playwright: npx playwright test executions-button-names.spec.ts -g \"Executions tree symbol buttons have accessible names\"",
+                "es": "Run Playwright: npx playwright test executions-button-names.spec.ts -g \"Executions tree symbol buttons have accessible names\"",
+                "de": "Run Playwright: npx playwright test executions-button-names.spec.ts -g \"Executions tree symbol buttons have accessible names\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-419",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }

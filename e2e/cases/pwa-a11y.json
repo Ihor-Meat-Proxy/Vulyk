@@ -622,6 +622,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "executions-button-names-executions-tree-symbol-buttons-have-accessible-names",
+      "key": "VUE-285",
+      "title": "Executions tree symbol buttons have accessible names",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test executions-button-names.spec.ts -g \"Executions tree symbol buttons have accessible names\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "executions-button-names.spec.ts",
+      "test": "Executions tree symbol buttons have accessible names",
+      "external_key": "e2e:executions-button-names.spec.ts Executions tree symbol buttons have accessible names",
+      "automation_link": "e2e/tests/executions-button-names.spec.ts :: Executions tree symbol buttons have accessible names",
+      "vqa_key": "VQA-419",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
