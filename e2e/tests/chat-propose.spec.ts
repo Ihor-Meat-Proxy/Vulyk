@@ -88,7 +88,7 @@ test('chat propose preview, change folder, confirm create', {
 })
 
 test('chat proposal card shows placement reason once', {
-  tag: ['@VQA-425', '@VUE-285'], annotation: [{ type: 'vulyk', description: 'VQA-425' }, { type: 'vulyk', description: 'VUE-285' }],
+  tag: ['@VQA-401', '@VUE-278'], annotation: [{ type: 'vulyk', description: 'VQA-401' }, { type: 'vulyk', description: 'VUE-278' }],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
   const key = uniqueKey('CP')

@@ -199,7 +199,7 @@
     },
     {
       "id": "chat-propose-chat-proposal-card-shows-placement-reason-once",
-      "key": "VUE-285",
+      "key": "VUE-278",
       "title": "chat proposal card shows placement reason once",
       "type": "positive",
       "priority": "high",
@@ -214,7 +214,7 @@
       "test": "chat proposal card shows placement reason once",
       "external_key": "e2e:chat-propose.spec.ts chat proposal card shows placement reason once",
       "automation_link": "e2e/tests/chat-propose.spec.ts :: chat proposal card shows placement reason once",
-      "vqa_key": "VQA-425",
+      "vqa_key": "VQA-401",
       "tags": [
         "e2e",
         "playwright",
