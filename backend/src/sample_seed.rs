@@ -250,6 +250,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "page-h1",
         include_str!("../seed/vulyk-qa.d/page-h1.json"),
     ),
+    (
+        "folder-tree-action-names",
+        include_str!("../seed/vulyk-qa.d/folder-tree-action-names.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
