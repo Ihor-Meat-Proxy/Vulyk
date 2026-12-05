@@ -133,7 +133,8 @@ export const THEME_TOKENS: Record<ThemeId, ThemeTokens> = {
     bgElevated: '#24201B',
     ink: '#E8E0D4',
     inkMuted: '#A89F90',
-    line: '#3A342C',
+    // ≥3:1 vs bg / bgElevated / mixed panes (WCAG non-text); was #3A342C ≈1.3:1
+    line: '#7A6F5C',
     accent: '#D4B56A',
     accentSoft: '#3A3020',
     accentOn: '#1A1714',

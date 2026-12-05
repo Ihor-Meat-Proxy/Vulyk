@@ -397,6 +397,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "dark-theme-separators-dark-theme-case-list-and-run-detail-separators-meet-non-text-contrast",
+      "key": "VUE-276",
+      "title": "dark theme case list and run detail separators meet non-text contrast",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test dark-theme-separators.spec.ts -g \"dark theme case list and run detail separators meet non-text contrast\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "dark-theme-separators.spec.ts",
+      "test": "dark theme case list and run detail separators meet non-text contrast",
+      "external_key": "e2e:dark-theme-separators.spec.ts dark theme case list and run detail separators meet non-text contrast",
+      "automation_link": "e2e/tests/dark-theme-separators.spec.ts :: dark theme case list and run detail separators meet non-text contrast",
+      "vqa_key": "VQA-410",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
