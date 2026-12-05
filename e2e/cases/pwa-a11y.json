@@ -272,6 +272,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "forced-colors-active-nav-forced-colors-dark-active-nav-distinct-and-case-keys-look-like-links",
+      "key": "VUE-271",
+      "title": "forced-colors dark: active nav distinct and case keys look like links",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test forced-colors-active-nav.spec.ts -g \"forced-colors dark: active nav distinct and case keys look like links\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "forced-colors-active-nav.spec.ts",
+      "test": "forced-colors dark: active nav distinct and case keys look like links",
+      "external_key": "e2e:forced-colors-active-nav.spec.ts forced-colors dark: active nav distinct and case keys look like links",
+      "automation_link": "e2e/tests/forced-colors-active-nav.spec.ts :: forced-colors dark: active nav distinct and case keys look like links",
+      "vqa_key": "VQA-405",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

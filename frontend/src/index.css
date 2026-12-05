@@ -188,6 +188,28 @@
     border-color: ButtonText;
   }
 
+  /* Active nav: Highlight + underline so dark FC schemes stay distinct. */
+  .nav a.active,
+  .nav a[aria-current='page'],
+  .bottom-nav a.active,
+  .bottom-nav a[aria-current='page'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    text-decoration: underline;
+    border: 2px solid ButtonText;
+  }
+
+  /* Case keys / in-list links remain recognisable as links. */
+  a[data-testid='case-row-key'],
+  .case-col-title a,
+  .data-table a,
+  .table a {
+    color: LinkText;
+    text-decoration: underline;
+  }
+
+
 
 }
 

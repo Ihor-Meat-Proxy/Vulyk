@@ -106,6 +106,9 @@ export function Layout({ projects, project, onSelectProject }: Props) {
             className={() =>
               isCasesSectionPath(location.pathname) ? 'active' : undefined
             }
+            aria-current={
+              isCasesSectionPath(location.pathname) ? 'page' : undefined
+            }
             {...testIdProps(TestIds.navLinkCases)}
           >
             {t('nav.cases')}
@@ -187,6 +190,9 @@ export function Layout({ projects, project, onSelectProject }: Props) {
             onClick={() => setDrawerOpen(false)}
             className={() =>
               isRunsSectionPath(location.pathname) ? 'active' : undefined
+            }
+            aria-current={
+              isRunsSectionPath(location.pathname) ? 'page' : undefined
             }
             {...testIdProps(TestIds.navLinkRuns)}
           >
