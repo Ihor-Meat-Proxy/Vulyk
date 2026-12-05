@@ -432,6 +432,8 @@ const de: Dict = {
   'cases.markReady': "Als bereit markieren",
   'cases.newTitle': "Titel des neuen Falls",
   'cases.search': "Fälle suchen (FTS)…",
+  'cases.filters': "Filter",
+  'cases.filtersActive': "Filter ({count})",
   'cases.selected': "ausgewählt",
   'cases.sortBy': "Sortieren nach {column}",
   'cases.statusFilter': "Statusfilter",

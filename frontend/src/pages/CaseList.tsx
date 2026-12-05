@@ -164,11 +164,25 @@ export function CaseList({
   const [cfFilters, setCfFilters] = useState<Record<string, string>>({})
   const [bulkFieldId, setBulkFieldId] = useState('')
   const [bulkFieldValue, setBulkFieldValue] = useState('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   const filterFields = useMemo(
     () => customFields.filter((f) => f.show_in_filters),
     [customFields],
   )
+
+  const activeFilterCount = useMemo(() => {
+    let n = 0
+    if (query.trim()) n += 1
+    if (tag.trim()) n += 1
+    if (status) n += 1
+    if (automatedFilter) n += 1
+    for (const raw of Object.values(cfFilters)) {
+      if (raw.trim()) n += 1
+    }
+    if (suiteId != null && directOnly) n += 1
+    return n
+  }, [query, tag, status, automatedFilter, cfFilters, suiteId, directOnly])
 
   const cfQuery = useMemo(() => {
     const out: Record<string, unknown> = {}
@@ -907,118 +921,151 @@ export function CaseList({
             </button>
           </div>
         )}
-        <div className="toolbar">
-          <input
-            className="search-input"
-            placeholder={t('cases.search')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={t('cases.search')}
-            {...testIdProps(TestIds.caseListSearchInput)}
-          />
-          <input
-            className="filter-input"
-            placeholder={t('cases.tag')}
-            value={tag}
-            onChange={(e) => setTag(e.target.value)}
-            {...testIdProps(TestIds.caseListTagInput)}
-          />
-          <select
-            className="filter-input"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            aria-label={t('cases.statusFilter')}
-            {...testIdProps(TestIds.caseListStatusFilter)}
+        <div className="toolbar case-list-filter-toolbar">
+          <button
+            type="button"
+            className="btn secondary case-list-filters-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="case-list-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+            {...testIdProps(TestIds.caseListFiltersToggle)}
           >
-            <option value="">{t('cases.allStatuses')}</option>
-            <option value="draft">{t('status.draft')}</option>
-            <option value="ready">{t('status.ready')}</option>
-            <option value="deprecated">{t('status.deprecated')}</option>
-          </select>
-          <select
-            className="filter-input"
-            value={automatedFilter}
-            onChange={(e) => setAutomatedFilter(e.target.value)}
-            aria-label={t('cases.automatedFilter')}
-            {...testIdProps(TestIds.caseListAutomatedFilter)}
+            {activeFilterCount > 0
+              ? t('cases.filtersActive', { count: activeFilterCount })
+              : t('cases.filters')}
+            <span
+              className="case-list-filters-count"
+              {...testIdProps(TestIds.caseListFiltersCount)}
+            >
+              {activeFilterCount > 0 ? String(activeFilterCount) : ''}
+            </span>
+          </button>
+          <div
+            id="case-list-filters"
+            className={`case-list-filters${filtersOpen ? ' is-open' : ''}`}
+            {...testIdProps(TestIds.caseListFiltersPanel)}
           >
-            <option value="">{t('cases.allAutomated')}</option>
-            <option value="true">{t('cases.automatedYes')}</option>
-            <option value="false">{t('cases.automatedNo')}</option>
-          </select>
-          {filterFields.map((f, index) =>
-            f.field_type === 'checkbox' ? (
-              <select
-                key={f.id}
-                className="filter-input"
-                value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
-                aria-label={f.name}
-                {...listItemProps(TestIds.caseListCustomFieldFilter, {
-                  entityId: f.id,
-                  index,
-                })}
-              >
-                <option value="">{f.name}</option>
-                <option value="true">{t('common.yes')}</option>
-                <option value="false">{t('common.no')}</option>
-              </select>
-            ) : f.field_type === 'dropdown' && Array.isArray(f.options) ? (
-              <select
-                key={f.id}
-                className="filter-input"
-                value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
-                aria-label={f.name}
-                {...listItemProps(TestIds.caseListCustomFieldFilter, {
-                  entityId: f.id,
-                  index,
-                })}
-              >
-                <option value="">{f.name}</option>
-                {(f.options as { label?: string; value?: string }[]).map(
-                  (o, i) => {
-                    const val = String(o.value ?? o.label ?? '')
-                    return (
-                      <option key={`${val}-${i}`} value={val}>
-                        {o.label ?? val}
-                      </option>
-                    )
-                  },
-                )}
-              </select>
-            ) : (
-              <input
-                key={f.id}
-                className="filter-input"
-                placeholder={f.name}
-                value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
-                aria-label={f.name}
-                {...listItemProps(TestIds.caseListCustomFieldFilter, {
-                  entityId: f.id,
-                  index,
-                })}
-              />
-            ),
-          )}
-          {suiteId != null && (
-            <label className="direct-only-toggle">
-              <input
-                type="checkbox"
-                checked={directOnly}
-                onChange={(e) => setDirectOnly(e.target.checked)}
-                {...testIdProps(TestIds.caseListDirectOnlyCheckbox)}
-              />
-              {t('folders.directOnly')}
-            </label>
-          )}
+            <input
+              className="search-input"
+              placeholder={t('cases.search')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label={t('cases.search')}
+              {...testIdProps(TestIds.caseListSearchInput)}
+            />
+            <input
+              className="filter-input"
+              placeholder={t('cases.tag')}
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              {...testIdProps(TestIds.caseListTagInput)}
+            />
+            <select
+              className="filter-input"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              aria-label={t('cases.statusFilter')}
+              {...testIdProps(TestIds.caseListStatusFilter)}
+            >
+              <option value="">{t('cases.allStatuses')}</option>
+              <option value="draft">{t('status.draft')}</option>
+              <option value="ready">{t('status.ready')}</option>
+              <option value="deprecated">{t('status.deprecated')}</option>
+            </select>
+            <select
+              className="filter-input"
+              value={automatedFilter}
+              onChange={(e) => setAutomatedFilter(e.target.value)}
+              aria-label={t('cases.automatedFilter')}
+              {...testIdProps(TestIds.caseListAutomatedFilter)}
+            >
+              <option value="">{t('cases.allAutomated')}</option>
+              <option value="true">{t('cases.automatedYes')}</option>
+              <option value="false">{t('cases.automatedNo')}</option>
+            </select>
+            {filterFields.map((f, index) =>
+              f.field_type === 'checkbox' ? (
+                <select
+                  key={f.id}
+                  className="filter-input"
+                  value={cfFilters[f.id] ?? ''}
+                  onChange={(e) =>
+                    setCfFilters((prev) => ({
+                      ...prev,
+                      [f.id]: e.target.value,
+                    }))
+                  }
+                  aria-label={f.name}
+                  {...listItemProps(TestIds.caseListCustomFieldFilter, {
+                    entityId: f.id,
+                    index,
+                  })}
+                >
+                  <option value="">{f.name}</option>
+                  <option value="true">{t('common.yes')}</option>
+                  <option value="false">{t('common.no')}</option>
+                </select>
+              ) : f.field_type === 'dropdown' && Array.isArray(f.options) ? (
+                <select
+                  key={f.id}
+                  className="filter-input"
+                  value={cfFilters[f.id] ?? ''}
+                  onChange={(e) =>
+                    setCfFilters((prev) => ({
+                      ...prev,
+                      [f.id]: e.target.value,
+                    }))
+                  }
+                  aria-label={f.name}
+                  {...listItemProps(TestIds.caseListCustomFieldFilter, {
+                    entityId: f.id,
+                    index,
+                  })}
+                >
+                  <option value="">{f.name}</option>
+                  {(f.options as { label?: string; value?: string }[]).map(
+                    (o, i) => {
+                      const val = String(o.value ?? o.label ?? '')
+                      return (
+                        <option key={`${val}-${i}`} value={val}>
+                          {o.label ?? val}
+                        </option>
+                      )
+                    },
+                  )}
+                </select>
+              ) : (
+                <input
+                  key={f.id}
+                  className="filter-input"
+                  placeholder={f.name}
+                  value={cfFilters[f.id] ?? ''}
+                  onChange={(e) =>
+                    setCfFilters((prev) => ({
+                      ...prev,
+                      [f.id]: e.target.value,
+                    }))
+                  }
+                  aria-label={f.name}
+                  {...listItemProps(TestIds.caseListCustomFieldFilter, {
+                    entityId: f.id,
+                    index,
+                  })}
+                />
+              ),
+            )}
+            {suiteId != null && (
+              <label className="direct-only-toggle">
+                <input
+                  type="checkbox"
+                  checked={directOnly}
+                  onChange={(e) => setDirectOnly(e.target.checked)}
+                  {...testIdProps(TestIds.caseListDirectOnlyCheckbox)}
+                />
+                {t('folders.directOnly')}
+              </label>
+            )}
+          </div>
           <CaseListColumnSettings
             config={columnConfig}
             registry={registry}

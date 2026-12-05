@@ -2878,7 +2878,16 @@ button.trend-seg.clickable:focus-visible {
 
 .folders-drawer-bar,
 .case-tree-drawer-header,
-.case-tree-backdrop {
+.case-tree-backdrop,
+.case-list-filters-toggle {
+  display: none;
+}
+
+.case-list-filters {
+  display: contents;
+}
+
+.case-list-filters-count:empty {
   display: none;
 }
 
@@ -3398,6 +3407,38 @@ button.trend-seg.clickable:focus-visible {
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
+  }
+
+  .case-list-filter-toolbar {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .case-list-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+  }
+
+  .case-list-filters {
+    display: none;
+    width: 100%;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .case-list-filters.is-open {
+    display: flex;
+  }
+
+  .case-list-filters .search-input,
+  .case-list-filters .filter-input,
+  .case-list-filters .direct-only-toggle {
+    flex: 1 1 100%;
+    min-width: 0;
   }
 
   .case-tree-drawer-header {

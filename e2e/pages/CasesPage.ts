@@ -25,19 +25,46 @@ export class CasesPage {
   }
 
   async search(query: string) {
+    await this.openFiltersIfCollapsed();
     await this.page.getByTestId(TestIds.caseListSearchInput).fill(query);
   }
 
-  async filterStatus(status: string) {
-    await this.page
-      .getByTestId(TestIds.caseListStatusFilter)
-      .selectOption(status);
-  }
-
   async filterAutomated(value: "" | "true" | "false") {
+    await this.openFiltersIfCollapsed();
     await this.page
       .getByTestId(TestIds.caseListAutomatedFilter)
       .selectOption(value);
+  }
+
+  filtersToggle() {
+    return this.page.getByTestId(TestIds.caseListFiltersToggle);
+  }
+
+  filtersPanel() {
+    return this.page.getByTestId(TestIds.caseListFiltersPanel);
+  }
+
+  filtersCount() {
+    return this.page.getByTestId(TestIds.caseListFiltersCount);
+  }
+
+  /** On mobile, open the Filters disclosure when collapsed. */
+  async openFiltersIfCollapsed() {
+    const toggle = this.filtersToggle();
+    if (await toggle.isVisible()) {
+      const expanded = await toggle.getAttribute("aria-expanded");
+      if (expanded !== "true") {
+        await toggle.click();
+      }
+      await expect(this.filtersPanel()).toBeVisible();
+    }
+  }
+
+  async filterStatus(status: string) {
+    await this.openFiltersIfCollapsed();
+    await this.page
+      .getByTestId(TestIds.caseListStatusFilter)
+      .selectOption(status);
   }
 
   async selectCase(key: string) {
