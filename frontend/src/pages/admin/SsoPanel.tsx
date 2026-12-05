@@ -80,7 +80,8 @@ export function SsoPanel({ providers, onChanged, onError }: Props) {
   const [saving, setSaving] = useState(false)
 
   const isSaml = selected?.provider_key === 'saml'
-  const publicOrigin = typeof window !== 'undefined' ? window.location.origin : ''
+  const publicOrigin =
+    typeof window !== 'undefined' ? window.location.origin : ''
 
   useEffect(() => {
     if (!selected) return

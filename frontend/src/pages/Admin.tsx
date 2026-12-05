@@ -2253,4 +2253,3 @@ function SampleDataPanel({
     </section>
   )
 }
-
