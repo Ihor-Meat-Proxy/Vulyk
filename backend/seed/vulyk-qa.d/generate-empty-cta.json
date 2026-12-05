@@ -1,0 +1,78 @@
+{
+  "feature": "generate-empty-cta",
+  "suites": [
+    {
+      "name": {
+        "en": "Generate empty CTA",
+        "uk": "Generate empty CTA",
+        "fr": "Generate empty CTA",
+        "es": "Generate empty CTA",
+        "de": "Generate empty CTA"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Generate automation empty state CTA focuses case picker",
+            "uk": "Generate automation empty state CTA focuses case picker",
+            "fr": "Generate automation empty state CTA focuses case picker",
+            "es": "Generate automation empty state CTA focuses case picker",
+            "de": "Generate automation empty state CTA focuses case picker"
+          },
+          "description": {
+            "en": "Empty-state CTA on Generate automation focuses the case picker search (keyboard accessible).",
+            "uk": "CTA порожнього стану на Generate automation фокусує пошук у case picker (доступно з клавіатури).",
+            "fr": "Le CTA d’état vide sur Generate automation met le focus sur la recherche du case picker (clavier).",
+            "es": "El CTA de estado vacío en Generate automation enfoca la búsqueda del case picker (teclado).",
+            "de": "Leerer-Zustand-CTA auf Generate automation fokussiert die Case-Picker-Suche (Tastatur)."
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "ai",
+            "generate",
+            "a11y"
+          ],
+          "external_key": "e2e:generate-automation.spec.ts Generate automation empty state CTA focuses case picker",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test generate-automation.spec.ts -g \"Generate automation empty state CTA focuses case picker\"",
+                "uk": "Run Playwright: npx playwright test generate-automation.spec.ts -g \"Generate automation empty state CTA focuses case picker\"",
+                "fr": "Run Playwright: npx playwright test generate-automation.spec.ts -g \"Generate automation empty state CTA focuses case picker\"",
+                "es": "Run Playwright: npx playwright test generate-automation.spec.ts -g \"Generate automation empty state CTA focuses case picker\"",
+                "de": "Run Playwright: npx playwright test generate-automation.spec.ts -g \"Generate automation empty state CTA focuses case picker\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-429",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        }
+      ]
+    }
+  ]
+}

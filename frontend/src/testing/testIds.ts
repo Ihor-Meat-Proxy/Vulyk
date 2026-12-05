@@ -1280,6 +1280,7 @@ export const TestIds = {
   casePickerSearchInput: 'case-picker-search-input',
   casePickerItem: 'case-picker-item',
   casePickerEmpty: 'case-picker-empty',
+  casePickerEmptyCta: 'case-picker-empty-cta',
   casePickerFolder: 'case-picker-folder',
   casePickerChip: 'case-picker-chip',
   casePickerChips: 'case-picker-chips',
