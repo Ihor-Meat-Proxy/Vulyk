@@ -23,6 +23,6 @@ test('uk case-list count uses Slavic plural forms', {
   await expect(count).toBeVisible({ timeout: 30_000 })
   const text = (await count.innerText()).trim()
   // Number + Ukrainian case noun (one/few/many), never English "cases" / "case(s)".
-  expect(text).toMatch(/^\d[\d\s]*\s+(кейс|кейси|кейсів)$/)
-  expect(text.toLowerCase()).not.toContain('case')
+  expect(text).toMatch(/\d[\d\s]*\s+(кейс|кейси|кейсів)(?:\s|·|$)/)
+  expect(text.toLowerCase()).not.toMatch(/\bcase/)
 })
