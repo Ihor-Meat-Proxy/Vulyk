@@ -979,6 +979,21 @@ export type SlowTestSummary = {
   status: string
 }
 
+export type PlannedVsExecutedCase = {
+  case_id: string
+  case_key: string
+  case_title: string
+}
+
+export type PlannedVsExecuted = {
+  planned_count: number
+  executed_count: number
+  planned_not_executed_count: number
+  executed_not_planned_count: number
+  planned_not_executed: PlannedVsExecutedCase[]
+  executed_not_planned: PlannedVsExecutedCase[]
+}
+
 export type IterationDashboard = {
   iteration: Iteration
   campaign_name: string
@@ -987,6 +1002,7 @@ export type IterationDashboard = {
   pass_rate_trend: PassRatePoint[]
   flaky_tests: FlakyTestSummary[]
   slowest_tests: SlowTestSummary[]
+  planned_vs_executed: PlannedVsExecuted
 }
 
 export type ExecutionsTreeNode = {

@@ -1,0 +1,107 @@
+{
+  "feature": "planned-vs-executed",
+  "suites": [
+    {
+      "name": {
+        "en": "Planned vs executed",
+        "uk": "План і виконання",
+        "fr": "Planifié vs exécuté",
+        "es": "Planificado vs ejecutado",
+        "de": "Geplant vs. ausgeführt"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "Iteration dashboard lists planned cases missing from runs",
+            "uk": "Дашборд ітерації показує заплановані кейси без запусків",
+            "fr": "Le tableau de bord d'itération liste les cas planifiés absents des exécutions",
+            "es": "El panel de iteración lista casos planificados ausentes en ejecuciones",
+            "de": "Iterations-Dashboard listet geplante Fälle ohne Läufe"
+          },
+          "description": {
+            "en": "Planned iteration_items with no results under the iteration appear as planned-not-executed.",
+            "uk": "Заплановані iteration_items без результатів у ітерації показуються як незавершені.",
+            "fr": "Les éléments planifiés sans résultat sous l'itération apparaissent comme non exécutés.",
+            "es": "Los elementos planificados sin resultados en la iteración aparecen como no ejecutados.",
+            "de": "Geplante iteration_items ohne Ergebnisse in der Iteration erscheinen als nicht ausgeführt."
+          },
+          "precondition": {
+            "en": "Iteration has planned cases; at least one has no result in any linked run.",
+            "uk": "Ітерація має заплановані кейси; принаймні один без результату в linked runs.",
+            "fr": "L'itération a des cas planifiés ; au moins un sans résultat dans les exécutions liées.",
+            "es": "La iteración tiene casos planificados; al menos uno sin resultado en ejecuciones vinculadas.",
+            "de": "Iteration hat geplante Fälle; mindestens einer ohne Ergebnis in verknüpften Läufen."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["iteration", "planned-vs-executed", "dashboard"],
+          "steps": [
+            {
+              "action": {
+                "en": "Open an iteration dashboard with plan/run drift",
+                "uk": "Відкрити дашборд ітерації з розбіжністю плану/запусків",
+                "fr": "Ouvrir un tableau de bord d'itération avec écart plan/exécutions",
+                "es": "Abrir el panel de iteración con desfase plan/ejecución",
+                "de": "Iterations-Dashboard mit Plan/Lauf-Abweichung öffnen"
+              },
+              "expected_result": {
+                "en": "Planned-not-executed list shows the missing case key",
+                "uk": "Список «заплановано, не виконано» містить ключ кейсу",
+                "fr": "La liste planifié-non-exécuté montre la clé du cas",
+                "es": "La lista planificado-no-ejecutado muestra la clave del caso",
+                "de": "Liste „geplant, nicht ausgeführt“ zeigt den Fall-Schlüssel"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Iteration dashboard lists run cases outside the plan",
+            "uk": "Дашборд ітерації показує кейси запусків поза планом",
+            "fr": "Le tableau de bord d'itération liste les cas hors plan",
+            "es": "El panel de iteración lista casos fuera del plan",
+            "de": "Iterations-Dashboard listet Lauf-Fälle außerhalb des Plans"
+          },
+          "description": {
+            "en": "Cases with results in iteration runs that are not in iteration_items appear as executed-not-planned.",
+            "uk": "Кейси з результатами в запусках ітерації, яких немає в iteration_items, показуються як поза планом.",
+            "fr": "Les cas avec résultats dans les exécutions d'itération absents de iteration_items apparaissent hors plan.",
+            "es": "Los casos con resultados en ejecuciones de la iteración ausentes de iteration_items aparecen fuera del plan.",
+            "de": "Fälle mit Ergebnissen in Iterations-Läufen, die nicht in iteration_items sind, erscheinen außerhalb des Plans."
+          },
+          "precondition": {
+            "en": "A run under the iteration includes a case not listed in the iteration plan.",
+            "uk": "Запуск під ітерацією містить кейс, якого немає в плані ітерації.",
+            "fr": "Une exécution sous l'itération inclut un cas absent du plan d'itération.",
+            "es": "Una ejecución de la iteración incluye un caso ausente del plan.",
+            "de": "Ein Lauf unter der Iteration enthält einen Fall, der nicht im Plan steht."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["iteration", "planned-vs-executed", "dashboard"],
+          "steps": [
+            {
+              "action": {
+                "en": "Open the same iteration dashboard",
+                "uk": "Відкрити той самий дашборд ітерації",
+                "fr": "Ouvrir le même tableau de bord d'itération",
+                "es": "Abrir el mismo panel de iteración",
+                "de": "Dasselbe Iterations-Dashboard öffnen"
+              },
+              "expected_result": {
+                "en": "Executed-not-planned list shows the unplanned case key",
+                "uk": "Список «виконано поза планом» містить ключ кейсу",
+                "fr": "La liste exécuté-hors-plan montre la clé du cas",
+                "es": "La lista ejecutado-fuera-del-plan muestra la clave del caso",
+                "de": "Liste „ausgeführt, nicht im Plan“ zeigt den Fall-Schlüssel"
+              },
+              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
