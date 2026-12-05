@@ -1188,6 +1188,8 @@ const en: Dict = {
   'reports.subtitle': "Run summaries, pass/fail trends, requirement coverage, and flaky detection.",
   'reports.title': "Reports",
   'reports.trends': "Pass / fail trends",
+  'reports.trendsTable': "Trend data",
+  'reports.colRun': "Run",
   'reports.uncovered': "Uncovered",
   'runs.loadMore': "Load more",
   'status.blocked': "Blocked",
