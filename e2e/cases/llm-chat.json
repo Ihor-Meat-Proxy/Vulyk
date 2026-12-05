@@ -196,6 +196,32 @@
         "ai",
         "review"
       ]
+    },
+    {
+      "id": "chat-propose-chat-qa-shows-suite-names-with-links-not-raw-uuids",
+      "key": "VUE-282",
+      "title": "chat Q&A shows suite names with links, not raw UUIDs",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test chat-propose.spec.ts -g \"chat Q&A shows suite names with links, not raw UUIDs\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "chat-propose.spec.ts",
+      "test": "chat Q&A shows suite names with links, not raw UUIDs",
+      "external_key": "e2e:chat-propose.spec.ts chat Q&A shows suite names with links, not raw UUIDs",
+      "automation_link": "e2e/tests/chat-propose.spec.ts :: chat Q&A shows suite names with links, not raw UUIDs",
+      "vqa_key": "VQA-422",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "chat"
+      ]
     }
   ]
 }

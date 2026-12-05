@@ -624,9 +624,12 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `change-password-subtitle` | `changePasswordSubtitle` |
 | `chat-apply-button` | `chatApplyButton` |
 | `chat-dismiss-button` | `chatDismissButton` |
+| `chat-debug-body` | `chatDebugBody` |
+| `chat-debug-toggle` | `chatDebugToggle` |
 | `chat-draft-case` | `chatDraftCase` |
 | `chat-draft-requirement` | `chatDraftRequirement` |
 | `chat-empty` | `chatEmpty` |
+| `chat-entity-link` | `chatEntityLink` |
 | `chat-error` | `chatError` |
 | `chat-folder-select` | `chatFolderSelect` |
 | `chat-input` | `chatInput` |

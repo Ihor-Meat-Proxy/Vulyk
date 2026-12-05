@@ -282,6 +282,13 @@
       "source": "playwright-e2e"
     },
     {
+      "file": "chat-propose.spec.ts",
+      "title": "chat Q&A shows suite names with links, not raw UUIDs",
+      "key": "VQA-422",
+      "external_key": "e2e:chat-propose.spec.ts chat Q&A shows suite names with links, not raw UUIDs",
+      "source": "playwright-e2e"
+    },
+    {
       "file": "ci-reporter-dx.spec.ts",
       "title": "dry-run helper logs open/start/results/close without POSTing",
       "key": "VQA-363",

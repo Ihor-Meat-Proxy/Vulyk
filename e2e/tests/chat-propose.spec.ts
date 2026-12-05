@@ -131,3 +131,56 @@ test('chat clarify when folder is ambiguous', {
   )
   await expect(page.getByRole('region', { name: /Proposed creation|Пропоноване створення/i })).toHaveCount(0)
 })
+
+test('chat Q&A shows suite names with links, not raw UUIDs', {
+  tag: ['@VQA-422', '@VUE-282'],
+  annotation: [
+    { type: 'vulyk', description: 'VQA-422' },
+    { type: 'vulyk', description: 'VUE-282' },
+  ],
+}, async ({ page, request }) => {
+  const admin = await ensureAdminSession(request)
+  const key = uniqueKey('CN')
+  const project = await createProject(request, admin.token, {
+    key,
+    name: `Chat Names ${key}`,
+  })
+  await createSuite(request, admin.token, project.id, 'Auth Flows')
+
+  await request.post(`${API_URL}/api/v1/projects/${project.id}/llm/configs`, {
+    headers: { Authorization: `Bearer ${admin.token}` },
+    data: {
+      provider: 'mock',
+      name: `Mock ${key}`,
+      model: 'mock-1',
+      is_default: true,
+    },
+  })
+
+  await loginAsAdmin(page)
+  const select = page.locator('.project-select')
+  await expect.poll(async () => select.locator('option').count()).toBeGreaterThan(0)
+  const options = await select.locator('option').allTextContents()
+  const idx = options.findIndex((o) => o.includes(key))
+  if (idx >= 0) await select.selectOption({ index: idx })
+
+  await page
+    .getByTestId(TestIds.primaryNav)
+    .getByRole('link', { name: /^Chat$|Чат/i })
+    .click()
+
+  await page.getByTestId(TestIds.chatInput).fill('Which suites cover login?')
+  await page.getByTestId(TestIds.chatSendButton).click()
+
+  const bubble = page.locator('.chat-bubble.assistant').last()
+  await expect(bubble).toContainText('Auth Flows', { timeout: 20_000 })
+  await expect(bubble).not.toContainText('parent=null')
+  const link = bubble.getByTestId(TestIds.chatEntityLink).filter({
+    hasText: 'Auth Flows',
+  })
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href', /\?suite=/)
+
+  await page.getByTestId(TestIds.chatDebugToggle).click()
+  await expect(page.getByTestId(TestIds.chatDebugBody)).toContainText(/id=/)
+})

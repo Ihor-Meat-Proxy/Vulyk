@@ -752,6 +752,9 @@ export const TestIds = {
   chatError: 'chat-error',
   chatEmpty: 'chat-empty',
   chatLoading: 'chat-loading',
+  chatEntityLink: 'chat-entity-link',
+  chatDebugToggle: 'chat-debug-toggle',
+  chatDebugBody: 'chat-debug-body',
 
   // —— Reports ——
   reportsPage: 'reports-page',

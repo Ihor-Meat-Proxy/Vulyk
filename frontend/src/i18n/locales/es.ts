@@ -545,6 +545,7 @@ const es: Dict = {
   'chat.subtitle': "Pregunte sobre la cobertura o pida al modelo que redacte casos y requisitos. Nada se guarda hasta que confirme la ubicación.",
   'chat.thinking': "Pensando…",
   'chat.title': "Chatear con sus pruebas",
+  'chat.debugIds': "Mostrar id internos",
   'chat.you': "Usted",
   'common.cancel': "Cancelar",
   'common.confirm': "Confirmar",
