@@ -697,6 +697,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "folder-tree-action-names-folder-tree-action-names-include-folder-treeitem-level-and-selected",
+      "key": "VUE-288",
+      "title": "folder tree action names include folder; treeitem level and selected",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test folder-tree-action-names.spec.ts -g \"folder tree action names include folder; treeitem level and selected\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "folder-tree-action-names.spec.ts",
+      "test": "folder tree action names include folder; treeitem level and selected",
+      "external_key": "e2e:folder-tree-action-names.spec.ts folder tree action names include folder; treeitem level and selected",
+      "automation_link": "e2e/tests/folder-tree-action-names.spec.ts :: folder tree action names include folder; treeitem level and selected",
+      "vqa_key": "VQA-422",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

@@ -1,0 +1,77 @@
+{
+  "feature": "folder-tree-action-names",
+  "suites": [
+    {
+      "name": {
+        "en": "Folder tree action names (F-SR11)",
+        "uk": "Folder tree action names (F-SR11)",
+        "fr": "Folder tree action names (F-SR11)",
+        "es": "Folder tree action names (F-SR11)",
+        "de": "Folder tree action names (F-SR11)"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-422",
+          "title": {
+            "en": "folder tree action names include folder; treeitem level and selected",
+            "uk": "folder tree action names include folder; treeitem level and selected",
+            "fr": "folder tree action names include folder; treeitem level and selected",
+            "es": "folder tree action names include folder; treeitem level and selected",
+            "de": "folder tree action names include folder; treeitem level and selected"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: folder-tree-action-names.spec.ts — folder tree action names include folder; treeitem level and selected",
+            "uk": "Покриття Playwright e2e: folder-tree-action-names.spec.ts — folder tree action names include folder; treeitem level and selected",
+            "fr": "Playwright e2e coverage: folder-tree-action-names.spec.ts — folder tree action names include folder; treeitem level and selected",
+            "es": "Playwright e2e coverage: folder-tree-action-names.spec.ts — folder tree action names include folder; treeitem level and selected",
+            "de": "Playwright e2e coverage: folder-tree-action-names.spec.ts — folder tree action names include folder; treeitem level and selected"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:folder-tree-action-names.spec.ts folder tree action names include folder; treeitem level and selected",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test folder-tree-action-names.spec.ts -g \"folder tree action names include folder; treeitem level and selected\"",
+                "uk": "Run npx playwright test folder-tree-action-names.spec.ts -g \"folder tree action names include folder; treeitem level and selected\"",
+                "fr": "Run npx playwright test folder-tree-action-names.spec.ts -g \"folder tree action names include folder; treeitem level and selected\"",
+                "es": "Run npx playwright test folder-tree-action-names.spec.ts -g \"folder tree action names include folder; treeitem level and selected\"",
+                "de": "Run npx playwright test folder-tree-action-names.spec.ts -g \"folder tree action names include folder; treeitem level and selected\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
