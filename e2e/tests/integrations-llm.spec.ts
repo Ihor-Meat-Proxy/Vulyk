@@ -75,10 +75,8 @@ test('CI trigger config page', {
   const idx = options.findIndex((o) => o.includes(key))
   if (idx >= 0) await select.selectOption({ index: idx })
 
-  await page
-    .getByTestId(TestIds.primaryNav)
-    .getByRole('link', { name: /^CI$/i })
-    .click()
+  // Accessible name is nav.ciAria ("Continuous integration"), not the visible "CI".
+  await page.getByTestId(TestIds.navLinkCi).click()
   await expect(page.getByRole('heading', { name: 'CI triggers' })).toBeVisible()
   await expect(page.getByLabel('CI provider')).toBeVisible()
   await expect(page.getByLabel('CI config name')).toBeVisible()
