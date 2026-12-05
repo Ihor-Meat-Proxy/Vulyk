@@ -379,6 +379,7 @@ export const TestIds = {
   runDetailLiveBadge: 'run-detail-live-badge',
   runDetailCases: 'run-detail-cases',
   runDetailCaseRow: 'run-detail-case-row',
+  runDetailCasePriority: 'run-detail-case-priority',
   runDetailAddCasesButton: 'run-detail-add-cases-button',
   runDetailError: 'run-detail-error',
   /** Human-readable run display id chip (e.g. VQA-R-42). */

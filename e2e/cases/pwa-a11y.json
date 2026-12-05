@@ -497,6 +497,56 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "forced-colors-priority-status-forced-colors-light-cases-list-run-detail-priority-status",
+      "key": "VUE-280",
+      "title": "forced-colors light: cases list + run detail priority/status",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors light: cases list + run detail priority/status\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "forced-colors-priority-status.spec.ts",
+      "test": "forced-colors light: cases list + run detail priority/status",
+      "external_key": "e2e:forced-colors-priority-status.spec.ts forced-colors light: cases list + run detail priority/status",
+      "automation_link": "e2e/tests/forced-colors-priority-status.spec.ts :: forced-colors light: cases list + run detail priority/status",
+      "vqa_key": "VQA-414",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
+    },
+    {
+      "id": "forced-colors-priority-status-forced-colors-dark-cases-list-run-detail-priority-status",
+      "key": "VUE-281",
+      "title": "forced-colors dark: cases list + run detail priority/status",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors dark: cases list + run detail priority/status\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "forced-colors-priority-status.spec.ts",
+      "test": "forced-colors dark: cases list + run detail priority/status",
+      "external_key": "e2e:forced-colors-priority-status.spec.ts forced-colors dark: cases list + run detail priority/status",
+      "automation_link": "e2e/tests/forced-colors-priority-status.spec.ts :: forced-colors dark: cases list + run detail priority/status",
+      "vqa_key": "VQA-415",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

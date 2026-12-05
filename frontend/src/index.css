@@ -156,10 +156,63 @@
     --sample-badge-bg: Canvas;
   }
 
+  /* Status: outline + icon/label (never fill colour alone). */
   .status-pill,
   .status-btn {
     forced-color-adjust: none;
     border: 1px solid ButtonBorder;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .status-pill .status-icon,
+  .status-btn .status-icon,
+  .status-pill .case-status-icon,
+  .case-status-icon,
+  .status-label {
+    color: CanvasText;
+    fill: CanvasText;
+    stroke: CanvasText;
+  }
+
+  /* Priority: system-colour bar + hatch so levels stay distinct without hue. */
+  .priority-bar {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .priority-bar.priority-critical,
+  .priority-label.priority-critical .priority-bar {
+    background: repeating-linear-gradient(
+      -45deg,
+      CanvasText 0 2px,
+      Canvas 2px 4px
+    );
+  }
+
+  .priority-bar.priority-high,
+  .priority-label.priority-high .priority-bar {
+    background: repeating-linear-gradient(
+      45deg,
+      CanvasText 0 2px,
+      Canvas 2px 5px
+    );
+  }
+
+  .priority-bar.priority-medium,
+  .priority-label.priority-medium .priority-bar {
+    background: CanvasText;
+  }
+
+  .priority-bar.priority-low,
+  .priority-label.priority-low .priority-bar {
+    background: Canvas;
+    border-style: dashed;
+  }
+
+  .priority-label {
+    color: CanvasText;
   }
 
   .sample-badge {
