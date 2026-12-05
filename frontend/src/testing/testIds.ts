@@ -897,6 +897,8 @@ export const TestIds = {
   appearanceFontSizeItem: 'appearance-font-size-item',
   appearanceDensitySelect: 'appearance-density-select',
   appearanceReducedMotionCheckbox: 'appearance-reduced-motion-checkbox',
+  appearanceCharacterKeyShortcutsCheckbox:
+    'appearance-character-key-shortcuts-checkbox',
   appearanceSaveButton: 'appearance-save-button',
 
   // —— Status badge (interactive) ——

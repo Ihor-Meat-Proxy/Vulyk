@@ -79,7 +79,7 @@
     {
       "name": "Settings",
       "file": "settings.json",
-      "count": 17
+      "count": 18
     },
     {
       "name": "Shell",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 175,
+  "case_count": 176,
   "generated": "2026-11-15T17:55:00.000Z"
 }

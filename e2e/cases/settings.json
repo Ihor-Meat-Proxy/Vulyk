@@ -408,6 +408,31 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "shortcut-prefs-character-key-shortcuts-preference-can-be-disabled-and-persists",
+      "key": "VUE-280",
+      "title": "character-key shortcuts preference can be disabled and persists",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test shortcut-prefs.spec.ts -g \"character-key shortcuts preference can be disabled and persists\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "shortcut-prefs.spec.ts",
+      "test": "character-key shortcuts preference can be disabled and persists",
+      "external_key": "e2e:shortcut-prefs.spec.ts character-key shortcuts preference can be disabled and persists",
+      "automation_link": "e2e/tests/shortcut-prefs.spec.ts :: character-key shortcuts preference can be disabled and persists",
+      "vqa_key": "VQA-414",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
