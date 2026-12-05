@@ -172,6 +172,32 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "offline-conflict-ux-conflict-toast-names-the-case-and-exposes-resolve-actions",
+      "key": "VUE-273",
+      "title": "conflict toast names the case and exposes resolve actions",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test offline-conflict-ux.spec.ts -g \"conflict toast names the case and exposes resolve actions\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "offline-conflict-ux.spec.ts",
+      "test": "conflict toast names the case and exposes resolve actions",
+      "external_key": "e2e:offline-conflict-ux.spec.ts conflict toast names the case and exposes resolve actions",
+      "automation_link": "e2e/tests/offline-conflict-ux.spec.ts :: conflict toast names the case and exposes resolve actions",
+      "vqa_key": "VQA-407",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "pwa",
+        "offline"
+      ]
     }
   ]
 }
