@@ -590,7 +590,7 @@
       "test": "forced-colors: case list and table row rules stay visible",
       "external_key": "e2e:forced-colors-table-rules.spec.ts forced-colors: case list and table row rules stay visible",
       "automation_link": "e2e/tests/forced-colors-table-rules.spec.ts :: forced-colors: case list and table row rules stay visible",
-      "vqa_key": "VQA-418",
+      "vqa_key": "VQA-420",
       "tags": [
         "e2e",
         "playwright",
