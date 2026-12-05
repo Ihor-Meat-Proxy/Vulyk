@@ -9076,6 +9076,896 @@
         },
         {
           "title": {
+            "en": "sample badge has no color-contrast violations on cases and run detail",
+            "uk": "sample badge has no color-contrast violations on cases and run detail",
+            "fr": "sample badge has no color-contrast violations on cases and run detail",
+            "es": "sample badge has no color-contrast violations on cases and run detail",
+            "de": "sample badge has no color-contrast violations on cases and run detail"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "contrast"
+          ],
+          "external_key": "e2e:sample-badge-contrast.spec.ts sample badge has no color-contrast violations on cases and run detail",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"sample badge has no color-contrast violations on cases and run detail\"",
+                "uk": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"sample badge has no color-contrast violations on cases and run detail\"",
+                "fr": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"sample badge has no color-contrast violations on cases and run detail\"",
+                "es": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"sample badge has no color-contrast violations on cases and run detail\"",
+                "de": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"sample badge has no color-contrast violations on cases and run detail\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-401",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "login axe has no color-contrast regressions after sample badge token change",
+            "uk": "login axe has no color-contrast regressions after sample badge token change",
+            "fr": "login axe has no color-contrast regressions after sample badge token change",
+            "es": "login axe has no color-contrast regressions after sample badge token change",
+            "de": "login axe has no color-contrast regressions after sample badge token change"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "contrast"
+          ],
+          "external_key": "e2e:sample-badge-contrast.spec.ts login axe has no color-contrast regressions after sample badge token change",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"login axe has no color-contrast regressions after sample badge token change\"",
+                "uk": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"login axe has no color-contrast regressions after sample badge token change\"",
+                "fr": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"login axe has no color-contrast regressions after sample badge token change\"",
+                "es": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"login axe has no color-contrast regressions after sample badge token change\"",
+                "de": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"login axe has no color-contrast regressions after sample badge token change\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-402",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "skip to content is first focusable and lands in main",
+            "uk": "skip to content is first focusable and lands in main",
+            "fr": "skip to content is first focusable and lands in main",
+            "es": "skip to content is first focusable and lands in main",
+            "de": "skip to content is first focusable and lands in main"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:skip-to-content.spec.ts skip to content is first focusable and lands in main",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test skip-to-content.spec.ts -g \"skip to content is first focusable and lands in main\"",
+                "uk": "Run Playwright: npx playwright test skip-to-content.spec.ts -g \"skip to content is first focusable and lands in main\"",
+                "fr": "Run Playwright: npx playwright test skip-to-content.spec.ts -g \"skip to content is first focusable and lands in main\"",
+                "es": "Run Playwright: npx playwright test skip-to-content.spec.ts -g \"skip to content is first focusable and lands in main\"",
+                "de": "Run Playwright: npx playwright test skip-to-content.spec.ts -g \"skip to content is first focusable and lands in main\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-403",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "login and register screens each expose exactly one h1",
+            "uk": "login and register screens each expose exactly one h1",
+            "fr": "login and register screens each expose exactly one h1",
+            "es": "login and register screens each expose exactly one h1",
+            "de": "login and register screens each expose exactly one h1"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "login"
+          ],
+          "external_key": "e2e:login-heading.spec.ts login and register screens each expose exactly one h1",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test login-heading.spec.ts -g \"login and register screens each expose exactly one h1\"",
+                "uk": "Run Playwright: npx playwright test login-heading.spec.ts -g \"login and register screens each expose exactly one h1\"",
+                "fr": "Run Playwright: npx playwright test login-heading.spec.ts -g \"login and register screens each expose exactly one h1\"",
+                "es": "Run Playwright: npx playwright test login-heading.spec.ts -g \"login and register screens each expose exactly one h1\"",
+                "de": "Run Playwright: npx playwright test login-heading.spec.ts -g \"login and register screens each expose exactly one h1\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-404",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "fresh login email is not aria-invalid before input",
+            "uk": "fresh login email is not aria-invalid before input",
+            "fr": "fresh login email is not aria-invalid before input",
+            "es": "fresh login email is not aria-invalid before input",
+            "de": "fresh login email is not aria-invalid before input"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "login"
+          ],
+          "external_key": "e2e:login-validation-a11y.spec.ts fresh login email is not aria-invalid before input",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+                "uk": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+                "fr": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+                "es": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+                "de": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-405",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "wrong password and throttled login announce in-app alerts",
+            "uk": "wrong password and throttled login announce in-app alerts",
+            "fr": "wrong password and throttled login announce in-app alerts",
+            "es": "wrong password and throttled login announce in-app alerts",
+            "de": "wrong password and throttled login announce in-app alerts"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "login"
+          ],
+          "external_key": "e2e:login-validation-a11y.spec.ts wrong password and throttled login announce in-app alerts",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+                "uk": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+                "fr": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+                "es": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+                "de": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-406",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "Case detail dataset select has an accessible name",
+            "uk": "Case detail dataset select has an accessible name",
+            "fr": "Case detail dataset select has an accessible name",
+            "es": "Case detail dataset select has an accessible name",
+            "de": "Case detail dataset select has an accessible name"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:a11y-pass.spec.ts Case detail dataset select has an accessible name",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test a11y-pass.spec.ts -g \"Case detail dataset select has an accessible name\"",
+                "uk": "Run Playwright: npx playwright test a11y-pass.spec.ts -g \"Case detail dataset select has an accessible name\"",
+                "fr": "Run Playwright: npx playwright test a11y-pass.spec.ts -g \"Case detail dataset select has an accessible name\"",
+                "es": "Run Playwright: npx playwright test a11y-pass.spec.ts -g \"Case detail dataset select has an accessible name\"",
+                "de": "Run Playwright: npx playwright test a11y-pass.spec.ts -g \"Case detail dataset select has an accessible name\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-407",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "run detail progress track has no aria-prohibited-attr",
+            "uk": "run detail progress track has no aria-prohibited-attr",
+            "fr": "run detail progress track has no aria-prohibited-attr",
+            "es": "run detail progress track has no aria-prohibited-attr",
+            "de": "run detail progress track has no aria-prohibited-attr"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:progress-track-aria.spec.ts run detail progress track has no aria-prohibited-attr",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test progress-track-aria.spec.ts -g \"run detail progress track has no aria-prohibited-attr\"",
+                "uk": "Run Playwright: npx playwright test progress-track-aria.spec.ts -g \"run detail progress track has no aria-prohibited-attr\"",
+                "fr": "Run Playwright: npx playwright test progress-track-aria.spec.ts -g \"run detail progress track has no aria-prohibited-attr\"",
+                "es": "Run Playwright: npx playwright test progress-track-aria.spec.ts -g \"run detail progress track has no aria-prohibited-attr\"",
+                "de": "Run Playwright: npx playwright test progress-track-aria.spec.ts -g \"run detail progress track has no aria-prohibited-attr\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-408",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "dark theme case list and run detail separators meet non-text contrast",
+            "uk": "dark theme case list and run detail separators meet non-text contrast",
+            "fr": "dark theme case list and run detail separators meet non-text contrast",
+            "es": "dark theme case list and run detail separators meet non-text contrast",
+            "de": "dark theme case list and run detail separators meet non-text contrast"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:dark-theme-separators.spec.ts dark theme case list and run detail separators meet non-text contrast",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test dark-theme-separators.spec.ts -g \"dark theme case list and run detail separators meet non-text contrast\"",
+                "uk": "Run Playwright: npx playwright test dark-theme-separators.spec.ts -g \"dark theme case list and run detail separators meet non-text contrast\"",
+                "fr": "Run Playwright: npx playwright test dark-theme-separators.spec.ts -g \"dark theme case list and run detail separators meet non-text contrast\"",
+                "es": "Run Playwright: npx playwright test dark-theme-separators.spec.ts -g \"dark theme case list and run detail separators meet non-text contrast\"",
+                "de": "Run Playwright: npx playwright test dark-theme-separators.spec.ts -g \"dark theme case list and run detail separators meet non-text contrast\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-410",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "demo user on /import sees required role and docs link",
+            "uk": "demo user on /import sees required role and docs link",
+            "fr": "demo user on /import sees required role and docs link",
+            "es": "demo user on /import sees required role and docs link",
+            "de": "demo user on /import sees required role and docs link"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:import-permission-empty.spec.ts demo user on /import sees required role and docs link",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test import-permission-empty.spec.ts -g \"demo user on /import sees required role and docs link\"",
+                "uk": "Run Playwright: npx playwright test import-permission-empty.spec.ts -g \"demo user on /import sees required role and docs link\"",
+                "fr": "Run Playwright: npx playwright test import-permission-empty.spec.ts -g \"demo user on /import sees required role and docs link\"",
+                "es": "Run Playwright: npx playwright test import-permission-empty.spec.ts -g \"demo user on /import sees required role and docs link\"",
+                "de": "Run Playwright: npx playwright test import-permission-empty.spec.ts -g \"demo user on /import sees required role and docs link\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-412",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "document titles are contextual on login, cases, case detail, run, reports",
+            "uk": "document titles are contextual on login, cases, case detail, run, reports",
+            "fr": "document titles are contextual on login, cases, case detail, run, reports",
+            "es": "document titles are contextual on login, cases, case detail, run, reports",
+            "de": "document titles are contextual on login, cases, case detail, run, reports"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:document-title.spec.ts document titles are contextual on login, cases, case detail, run, reports",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+                "uk": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+                "fr": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+                "es": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+                "de": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-413",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "reports trends expose a data table matching the series",
+            "uk": "reports trends expose a data table matching the series",
+            "fr": "reports trends expose a data table matching the series",
+            "es": "reports trends expose a data table matching the series",
+            "de": "reports trends expose a data table matching the series"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:reports-trends-table.spec.ts reports trends expose a data table matching the series",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test reports-trends-table.spec.ts -g \"reports trends expose a data table matching the series\"",
+                "uk": "Run Playwright: npx playwright test reports-trends-table.spec.ts -g \"reports trends expose a data table matching the series\"",
+                "fr": "Run Playwright: npx playwright test reports-trends-table.spec.ts -g \"reports trends expose a data table matching the series\"",
+                "es": "Run Playwright: npx playwright test reports-trends-table.spec.ts -g \"reports trends expose a data table matching the series\"",
+                "de": "Run Playwright: npx playwright test reports-trends-table.spec.ts -g \"reports trends expose a data table matching the series\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-414",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "forced-colors light: cases list + run detail priority/status",
+            "uk": "forced-colors light: cases list + run detail priority/status",
+            "fr": "forced-colors light: cases list + run detail priority/status",
+            "es": "forced-colors light: cases list + run detail priority/status",
+            "de": "forced-colors light: cases list + run detail priority/status"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:forced-colors-priority-status.spec.ts forced-colors light: cases list + run detail priority/status",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors light: cases list + run detail priority/status\"",
+                "uk": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors light: cases list + run detail priority/status\"",
+                "fr": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors light: cases list + run detail priority/status\"",
+                "es": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors light: cases list + run detail priority/status\"",
+                "de": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors light: cases list + run detail priority/status\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-415",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "forced-colors dark: cases list + run detail priority/status",
+            "uk": "forced-colors dark: cases list + run detail priority/status",
+            "fr": "forced-colors dark: cases list + run detail priority/status",
+            "es": "forced-colors dark: cases list + run detail priority/status",
+            "de": "forced-colors dark: cases list + run detail priority/status"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:forced-colors-priority-status.spec.ts forced-colors dark: cases list + run detail priority/status",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors dark: cases list + run detail priority/status\"",
+                "uk": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors dark: cases list + run detail priority/status\"",
+                "fr": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors dark: cases list + run detail priority/status\"",
+                "es": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors dark: cases list + run detail priority/status\"",
+                "de": "Run Playwright: npx playwright test forced-colors-priority-status.spec.ts -g \"forced-colors dark: cases list + run detail priority/status\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-416",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "folder tree APG keyboard expand collapse and parent child focus",
+            "uk": "folder tree APG keyboard expand collapse and parent child focus",
+            "fr": "folder tree APG keyboard expand collapse and parent child focus",
+            "es": "folder tree APG keyboard expand collapse and parent child focus",
+            "de": "folder tree APG keyboard expand collapse and parent child focus"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:folder-tree-apg.spec.ts folder tree APG keyboard expand collapse and parent child focus",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\"",
+                "uk": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\"",
+                "fr": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\"",
+                "es": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\"",
+                "de": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-417",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
             "en": "chat composer Shift+Enter inserts newline; Enter sends",
             "uk": "chat composer Shift+Enter inserts newline; Enter sends",
             "fr": "chat composer Shift+Enter inserts newline; Enter sends",
@@ -9124,7 +10014,7 @@
               }
             }
           ],
-          "key": "VQA-401",
+          "key": "VQA-418",
           "precondition": {
             "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
             "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
