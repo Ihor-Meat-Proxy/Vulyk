@@ -1,4 +1,11 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   api,
@@ -123,6 +130,38 @@ export function Generate({ projectId }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [persistedDraftCount, setPersistedDraftCount] = useState(0)
+  const [resultsFocusToken, setResultsFocusToken] = useState(0)
+  const [resultsTarget, setResultsTarget] = useState<
+    'cases' | 'diff' | 'code' | null
+  >(null)
+  const casesResultsRef = useRef<HTMLDivElement>(null)
+  const diffResultsRef = useRef<HTMLDivElement>(null)
+  const codeResultsRef = useRef<HTMLDivElement>(null)
+
+  const revealResults = useCallback((target: 'cases' | 'diff' | 'code') => {
+    setResultsTarget(target)
+    setResultsFocusToken((n) => n + 1)
+  }, [])
+
+  useEffect(() => {
+    if (!resultsFocusToken || !resultsTarget) return
+    const el =
+      resultsTarget === 'cases'
+        ? casesResultsRef.current
+        : resultsTarget === 'diff'
+          ? diffResultsRef.current
+          : codeResultsRef.current
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    el.focus({ preventScroll: true })
+  }, [resultsFocusToken, resultsTarget])
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
 
   const refreshDocumentsAndPresets = async (pid: string) => {
     const [docs, presetList] = await Promise.all([
@@ -563,6 +602,7 @@ export function Generate({ projectId }: Props) {
           persisted: String(res.persisted.length),
         }),
       )
+      revealResults('cases')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -660,6 +700,7 @@ export function Generate({ projectId }: Props) {
           sha: res.head_sha ? res.head_sha.slice(0, 8) : '—',
         }),
       )
+      revealResults('diff')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -692,6 +733,7 @@ export function Generate({ projectId }: Props) {
           model: res.model,
         }),
       )
+      revealResults('code')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -751,23 +793,71 @@ export function Generate({ projectId }: Props) {
         showProvider={canManageLlm}
       />
 
-      {error && (
-        <p className="error" {...testIdProps(TestIds.generateError)}>
-          {error}
-        </p>
-      )}
-      {notice && <p className="notice">{notice}</p>}
-      {persistedDraftCount > 0 && (
-        <p className="notice">
-          <Link to="/review" {...testIdProps(TestIds.generateReviewQueueLink)}>
-            {t('generate.reviewDraftsLink', {
-              count: String(persistedDraftCount),
-            })}
-          </Link>
-        </p>
-      )}
+      <div
+        className="generate-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        {...testIdProps(TestIds.generateStatus)}
+      >
+        {busy && <p className="muted">{t('generate.busy')}</p>}
+        {error && (
+          <p className="error" {...testIdProps(TestIds.generateError)}>
+            {error}
+          </p>
+        )}
+        {notice && !error && (
+          <p className="notice" {...testIdProps(TestIds.generateNotice)}>
+            {notice}
+          </p>
+        )}
+        {persistedDraftCount > 0 && (
+          <p className="notice">
+            <Link
+              to="/review"
+              {...testIdProps(TestIds.generateReviewQueueLink)}
+            >
+              {t('generate.reviewDraftsLink', {
+                count: String(persistedDraftCount),
+              })}
+            </Link>
+          </p>
+        )}
+      </div>
+
+      <nav
+        className="generate-section-nav"
+        aria-label={t('generate.sectionNav')}
+        {...testIdProps(TestIds.generateSectionNav)}
+      >
+        <button
+          type="button"
+          className="btn secondary tiny"
+          onClick={() => scrollToSection('generate-section-context')}
+          {...testIdProps(TestIds.generateSectionNavContext)}
+        >
+          {t('generate.casesFromRequirements')}
+        </button>
+        <button
+          type="button"
+          className="btn secondary tiny"
+          onClick={() => scrollToSection('generate-section-diff')}
+          {...testIdProps(TestIds.generateSectionNavDiff)}
+        >
+          {t('generate.casesFromDiff')}
+        </button>
+        <button
+          type="button"
+          className="btn secondary tiny"
+          onClick={() => scrollToSection('generate-section-code')}
+          {...testIdProps(TestIds.generateSectionNavCode)}
+        >
+          {t('generate.automationCode')}
+        </button>
+      </nav>
 
       <section
+        id="generate-section-context"
         className="admin-section"
         {...testIdProps(TestIds.generateContextSection)}
       >
@@ -1175,17 +1265,27 @@ export function Generate({ projectId }: Props) {
           )}
         </form>
         {drafts.length > 0 && (
-          <ul className="plain-list">
-            {drafts.map((d) => (
-              <li key={d.key}>
-                <strong>{d.key}</strong> — {d.title}
-              </li>
-            ))}
-          </ul>
+          <div
+            ref={casesResultsRef}
+            className="generate-results"
+            tabIndex={-1}
+            aria-label={t('generate.resultsHeading')}
+            {...testIdProps(TestIds.generateCasesResults)}
+          >
+            <h4>{t('generate.resultsHeading')}</h4>
+            <ul className="plain-list">
+              {drafts.map((d) => (
+                <li key={d.key}>
+                  <strong>{d.key}</strong> — {d.title}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
 
       <section
+        id="generate-section-diff"
         className="admin-section"
         {...testIdProps(TestIds.generateDiffSection)}
       >
@@ -1348,17 +1448,26 @@ export function Generate({ projectId }: Props) {
           </form>
         )}
         {diffDrafts.length > 0 && (
-          <ul className="plain-list">
-            {diffDrafts.map((d) => (
-              <li key={d.key}>
-                <strong>{d.key}</strong> — {d.title}
-              </li>
-            ))}
-          </ul>
+          <div
+            ref={diffResultsRef}
+            className="generate-results"
+            tabIndex={-1}
+            aria-label={t('generate.resultsHeading')}
+            {...testIdProps(TestIds.generateDiffResults)}
+          >
+            <h4>{t('generate.resultsHeading')}</h4>
+            <ul className="plain-list">
+              {diffDrafts.map((d) => (
+                <li key={d.key}>
+                  <strong>{d.key}</strong> — {d.title}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
 
-      <section className="admin-section">
+      <section id="generate-section-code" className="admin-section">
         <h3>{t('generate.automationCode')}</h3>
         <form className="stack-form" onSubmit={(e) => void onGenerateCode(e)}>
           <label className="field">
@@ -1453,7 +1562,10 @@ export function Generate({ projectId }: Props) {
 
         {code && (
           <div
-            className="generated-code"
+            ref={codeResultsRef}
+            className="generated-code generate-results"
+            tabIndex={-1}
+            aria-label={t('generate.resultsHeading')}
             {...testIdProps(TestIds.generateOutput)}
           >
             <div className="generated-code-actions">
