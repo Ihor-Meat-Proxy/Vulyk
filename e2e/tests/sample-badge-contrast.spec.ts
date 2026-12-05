@@ -30,29 +30,18 @@ async function selectSampleProject(page: Page) {
 }
 
 async function setTheme(page: Page, theme: (typeof THEMES)[number]) {
-  await page.evaluate((t) => {
-    const key = 'vulyk.appearance'
-    const prev = (() => {
-      try {
-        return JSON.parse(localStorage.getItem(key) || '{}') as Record<
-          string,
-          unknown
-        >
-      } catch {
-        return {}
-      }
-    })()
-    localStorage.setItem(key, JSON.stringify({ ...prev, theme: t }))
-    document.documentElement.dataset.themeChoice = t
-    document.documentElement.dataset.theme = t
-  }, theme)
   await page.goto('/appearance')
-  await expect(page.locator('html')).toHaveAttribute('data-theme-choice', theme, {
-    timeout: 10_000,
+  await expect(page.getByTestId(TestIds.appearancePage)).toBeVisible({
+    timeout: 20_000,
   })
   const themeSelect = page.locator('.appearance-page select').first()
   await themeSelect.selectOption(theme)
-  await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+  await expect(page.locator('html')).toHaveAttribute('data-theme-choice', theme, {
+    timeout: 10_000,
+  })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme, {
+    timeout: 10_000,
+  })
 }
 
 async function expectSampleBadgeContrastClean(page: Page, label: string) {
