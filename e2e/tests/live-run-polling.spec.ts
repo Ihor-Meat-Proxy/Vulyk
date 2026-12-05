@@ -155,3 +155,80 @@ test('runs list polls live status badges', {
     timeout: 8_000,
   })
 })
+
+test('paused live run buffers new results until apply', {
+  tag: ['@VQA-421', '@VUE-287'],
+  annotation: [
+    { type: 'vulyk', description: 'VQA-421' },
+    { type: 'vulyk', description: 'VUE-287' },
+  ],
+}, async ({ page, request }) => {
+  const runName = `Pause buffer ${projectKey}`
+  const created = await createRun(request, adminToken, projectId, {
+    name: runName,
+    start: true,
+    include_all_cases: true,
+  })
+  const runId = created.run.id
+
+  const detail = await apiJson<{
+    progress: { completed: number; total: number }
+    items: Array<{ item: { id: string; status: string }; case_key: string }>
+  }>(request, 'GET', `/api/v1/projects/${projectId}/runs/${runId}`, {
+    token: adminToken,
+  })
+  const item =
+    detail.items.find((i) => i.case_key === caseKey) ?? detail.items[0]
+  expect(item).toBeTruthy()
+
+  await selectProject(page)
+  await page.goto(`/runs/${runId}`)
+  await expect(page.getByTestId(TestIds.runDetailPanel)).toBeVisible({
+    timeout: 30_000,
+  })
+
+  const liveBadge = page.getByTestId(TestIds.runDetailLiveBadge)
+  await expect(liveBadge).toBeVisible()
+  await expect(liveBadge).toHaveAttribute('data-live-state', 'live')
+  await expect(page.getByTestId(TestIds.runDetailProgress)).toContainText(
+    /0\/\d+/i,
+  )
+
+  const pauseBtn = page.getByTestId(TestIds.runDetailPauseUpdates)
+  await expect(pauseBtn).toBeVisible()
+  await pauseBtn.click()
+  await expect(liveBadge).toHaveAttribute('data-live-state', 'paused')
+  await expect(pauseBtn).toHaveAttribute('aria-pressed', 'true')
+
+  await apiJson(
+    request,
+    'POST',
+    `/api/v1/projects/${projectId}/runs/${runId}/results/execute`,
+    {
+      token: adminToken,
+      data: {
+        run_item_id: item.item.id,
+        case_id: caseId,
+        status: 'Passed',
+        message: 'buffered-while-paused',
+        steps: [],
+      },
+    },
+  )
+
+  const applyBtn = page.getByTestId(TestIds.runDetailApplyUpdates)
+  await expect(applyBtn).toBeVisible({ timeout: 8_000 })
+  // View must stay frozen while pause/buffer is active.
+  await expect(page.getByTestId(TestIds.runDetailProgress)).toContainText(
+    /0\/\d+/i,
+  )
+  await expect(liveBadge).toHaveAttribute('data-live-state', 'paused')
+
+  await applyBtn.click()
+  await expect(page.getByTestId(TestIds.runDetailProgress)).toContainText(
+    /1\/\d+/i,
+    { timeout: 5_000 },
+  )
+  await expect(liveBadge).toHaveAttribute('data-live-state', 'paused')
+  await expect(applyBtn).toHaveCount(0)
+})

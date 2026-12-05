@@ -10,7 +10,7 @@ import {
   type Page,
 } from '@playwright/test'
 import { TestIds } from '../../frontend/src/testing/testIds'
-import { createCase, createProject } from '../fixtures/api'
+import { createCase, createProject, createRun } from '../fixtures/api'
 import { ensureAdminSession, loginAsAdmin } from '../fixtures/auth'
 import { uniqueKey } from '../fixtures/env'
 
@@ -97,6 +97,12 @@ async function runForcedColorsTableRules(
   await createCase(request, admin.token, project.id, {
     title: `Table rules ${key}`,
   })
+  // runs-list table only mounts when the project has at least one run
+  await createRun(request, admin.token, project.id, {
+    name: `Rules run ${key}`,
+    start: true,
+    include_all_cases: true,
+  })
 
   await page.emulateMedia({ forcedColors: 'active', colorScheme: 'light' })
   await loginAsAdmin(page)
@@ -124,10 +130,10 @@ async function runForcedColorsTableRules(
 test(
   'forced-colors: case list and table row rules stay visible',
   {
-    tag: ['@VQA-403', '@VUE-269'],
+    tag: ['@VQA-423', '@VUE-284'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-403' },
-      { type: 'vulyk', description: 'VUE-269' },
+      { type: 'vulyk', description: 'VQA-423' },
+      { type: 'vulyk', description: 'VUE-284' },
     ],
   },
   async ({ page, request }) => {

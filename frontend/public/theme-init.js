@@ -38,7 +38,7 @@
         muted: '#A89F90',
         accent: '#D4B56A',
         elev: '#24201B',
-        line: '#3A342C',
+        line: '#7A6F5C',
         on: '#1A1714',
         themeColor: '#1A1714',
         scheme: 'dark',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { can } from './permissions'
+import { can, minimumRoleFor } from './permissions'
 
 describe('permissions.can', () => {
   it('allows project perms in open mode (null actor)', () => {
@@ -42,5 +42,18 @@ describe('permissions.can', () => {
     expect(can({ role: 'admin' }, 'delete_project')).toBe(true)
     expect(can({ role: 'admin' }, 'manage_users')).toBe(false)
     expect(can({ isAdmin: true }, 'manage_plans')).toBe(true)
+  })
+})
+
+describe('permissions.minimumRoleFor', () => {
+  it('returns the least-privileged role that has the permission', () => {
+    expect(minimumRoleFor('import_cases')).toBe('test_architect')
+    expect(minimumRoleFor('llm_assist')).toBe('developer')
+    expect(minimumRoleFor('view_project')).toBe('viewer')
+    expect(minimumRoleFor('manage_ci_config')).toBe('test_automation_engineer')
+  })
+
+  it('returns null for system-only permissions', () => {
+    expect(minimumRoleFor('manage_users')).toBeNull()
   })
 })
