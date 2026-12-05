@@ -447,6 +447,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
     )
   }, [flakyReport, runId, rows])
 
+  // shortcut: filters the current results page only, add a server flaky= query when runs exceed PAGE_SIZE
   const visibleRows = useMemo(() => {
     if (!flakyOnly) return rows
     return rows.filter((r) => flakyByCaseId.has(r.case_id))
