@@ -49,6 +49,27 @@ export class CasesPage {
 
   async bulkMarkReady() {
     await this.page.getByTestId(TestIds.caseListMarkReadyButton).click();
+    await this.page.getByTestId(TestIds.confirmDialogConfirm).click();
+  }
+
+  async bulkDeprecate() {
+    await this.page.getByTestId(TestIds.caseListDeprecateButton).click();
+  }
+
+  bulkConfirmDialog() {
+    return this.page.getByRole("dialog");
+  }
+
+  async confirmBulk() {
+    await this.page.getByTestId(TestIds.confirmDialogConfirm).click();
+  }
+
+  appToasts() {
+    return this.page.getByTestId(TestIds.appToasts);
+  }
+
+  appToast() {
+    return this.page.getByTestId(TestIds.appToast);
   }
 
   columnsButton() {

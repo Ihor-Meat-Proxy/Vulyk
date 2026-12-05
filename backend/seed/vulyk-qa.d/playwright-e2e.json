@@ -9073,6 +9073,67 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "bulk update shows preview, confirm, and count toast",
+            "uk": "bulk update shows preview, confirm, and count toast",
+            "fr": "bulk update shows preview, confirm, and count toast",
+            "es": "bulk update shows preview, confirm, and count toast",
+            "de": "bulk update shows preview, confirm, and count toast"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "cases",
+            "bulk",
+            "ux"
+          ],
+          "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, confirm, and count toast",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, confirm, and count toast\"",
+                "uk": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, confirm, and count toast\"",
+                "fr": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, confirm, and count toast\"",
+                "es": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, confirm, and count toast\"",
+                "de": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, confirm, and count toast\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-406",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }
