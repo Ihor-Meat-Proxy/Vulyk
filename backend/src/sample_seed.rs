@@ -231,6 +231,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/ai-review-queue-ui.json"),
     ),
     (
+        "warn-duplicate-drafts",
+        include_str!("../seed/vulyk-qa.d/warn-duplicate-drafts.json"),
+    ),
+    (
         "milestones-ui",
         include_str!("../seed/vulyk-qa.d/milestones-ui.json"),
     ),

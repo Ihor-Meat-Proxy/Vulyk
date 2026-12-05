@@ -459,6 +459,7 @@ pub async fn generate_cases(
 
     let drafts = parse_case_drafts(&resp.text, project_id, &state.pool).await?;
     let mut persisted = Vec::new();
+    let mut similar_warnings = Vec::new();
     if body.persist {
         let attr = crate::services::case_generation::GenerationAttribution::requirements(
             &resp.provider,
@@ -466,6 +467,30 @@ pub async fn generate_cases(
             resolved.config_id,
         );
         for draft in &drafts {
+            let neighbors = crate::services::case_generation::find_similar_neighbors_for_text(
+                &state.pool,
+                project_id,
+                &draft.title,
+                &draft.description,
+                None,
+                Some(1),
+                None,
+            )
+            .await?;
+            if let Some(hit) = neighbors.into_iter().find(|n| n.duplicate_warning) {
+                let skipped = body.skip_similar;
+                similar_warnings.push(crate::models::GenerateSimilarWarning {
+                    draft_title: draft.title.clone(),
+                    neighbor_case_id: hit.case.id,
+                    neighbor_key: hit.case.key.clone(),
+                    neighbor_title: hit.case.title.clone(),
+                    score: hit.score,
+                    skipped,
+                });
+                if skipped {
+                    continue;
+                }
+            }
             let create = CreateCase {
                 key: None,
                 title: draft.title.clone(),
@@ -491,6 +516,30 @@ pub async fn generate_cases(
             detail.generation = Some(generation);
             persisted.push(detail);
         }
+    } else {
+        // Preview path: still surface near-duplicates so the UI can warn.
+        for draft in &drafts {
+            let neighbors = crate::services::case_generation::find_similar_neighbors_for_text(
+                &state.pool,
+                project_id,
+                &draft.title,
+                &draft.description,
+                None,
+                Some(1),
+                None,
+            )
+            .await?;
+            if let Some(hit) = neighbors.into_iter().find(|n| n.duplicate_warning) {
+                similar_warnings.push(crate::models::GenerateSimilarWarning {
+                    draft_title: draft.title.clone(),
+                    neighbor_case_id: hit.case.id,
+                    neighbor_key: hit.case.key.clone(),
+                    neighbor_title: hit.case.title.clone(),
+                    score: hit.score,
+                    skipped: false,
+                });
+            }
+        }
     }
 
     Ok(Json(GenerateCasesResponse {
@@ -498,6 +547,7 @@ pub async fn generate_cases(
         model: resp.model,
         drafts,
         persisted,
+        similar_warnings,
     }))
 }
 

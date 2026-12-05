@@ -22,6 +22,14 @@ export class GeneratePage {
     await this.page.getByTestId(TestIds.generateSubmitButton).click()
   }
 
+  skipSimilarCheckbox() {
+    return this.page.getByTestId(TestIds.generateSkipSimilarCheckbox)
+  }
+
+  similarWarning() {
+    return this.page.getByTestId(TestIds.generateSimilarWarning)
+  }
+
   async previewContextBudget() {
     await this.page.getByTestId(TestIds.generateContextPreviewButton).click()
     await expect(

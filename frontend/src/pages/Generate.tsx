@@ -7,6 +7,7 @@ import {
   type DiffFileEntry,
   type DiffPreviewResponse,
   type GeneratedCaseDraft,
+  type GenerateSimilarWarning,
   type LlmConfig,
   type LlmContextPreset,
   type LlmContextPreviewItem,
@@ -119,6 +120,10 @@ export function Generate({ projectId }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [persistedDraftCount, setPersistedDraftCount] = useState(0)
+  const [skipSimilar, setSkipSimilar] = useState(true)
+  const [similarWarnings, setSimilarWarnings] = useState<
+    GenerateSimilarWarning[]
+  >([])
 
   const refreshDocumentsAndPresets = async (pid: string) => {
     const [docs, presetList] = await Promise.all([
@@ -542,22 +547,35 @@ export function Generate({ projectId }: Props) {
     setBusy(true)
     setError(null)
     setNotice(null)
+    setSimilarWarnings([])
     try {
       const res = await api.generateCases(projectId, {
         ...selection,
         count: 3,
         persist: true,
+        skip_similar: skipSimilar,
         config_id: caseConfigId || undefined,
       })
       setDrafts(res.drafts)
       setPersistedDraftCount(res.persisted.length)
+      const warnings = res.similar_warnings ?? []
+      setSimilarWarnings(warnings)
+      const skipped = warnings.filter((w) => w.skipped).length
       setNotice(
-        t('generate.casesNotice', {
-          count: String(res.drafts.length),
-          provider: res.provider,
-          model: res.model,
-          persisted: String(res.persisted.length),
-        }),
+        skipped > 0
+          ? t('generate.casesNoticeWithSkip', {
+              count: String(res.drafts.length),
+              provider: res.provider,
+              model: res.model,
+              persisted: String(res.persisted.length),
+              skipped: String(skipped),
+            })
+          : t('generate.casesNotice', {
+              count: String(res.drafts.length),
+              provider: res.provider,
+              model: res.model,
+              persisted: String(res.persisted.length),
+            }),
       )
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -734,6 +752,36 @@ export function Generate({ projectId }: Props) {
         </p>
       )}
       {notice && <p className="notice">{notice}</p>}
+      {similarWarnings.length > 0 && (
+        <div
+          className="notice"
+          role="status"
+          {...testIdProps(TestIds.generateSimilarWarning)}
+        >
+          <p>{t('generate.similarWarning')}</p>
+          <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.25rem' }}>
+            {similarWarnings.map((w, index) => (
+              <li
+                key={`${w.neighbor_case_id}-${index}`}
+                {...listItemProps(TestIds.generateSimilarWarningItem, {
+                  entityId: w.neighbor_case_id,
+                  index,
+                })}
+              >
+                {t('generate.similarWarningItem', {
+                  draft: w.draft_title,
+                  key: w.neighbor_key,
+                  title: w.neighbor_title,
+                  score: w.score.toFixed(2),
+                  action: w.skipped
+                    ? t('generate.similarSkipped')
+                    : t('generate.similarCreated'),
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {persistedDraftCount > 0 && (
         <p className="notice">
           <Link to="/review" {...testIdProps(TestIds.generateReviewQueueLink)}>
@@ -1077,6 +1125,16 @@ export function Generate({ projectId }: Props) {
               }}
               {...testIdProps(TestIds.generateContextTokenBudget)}
             />
+          </label>
+
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={skipSimilar}
+              onChange={(e) => setSkipSimilar(e.target.checked)}
+              {...testIdProps(TestIds.generateSkipSimilarCheckbox)}
+            />
+            <span>{t('generate.skipSimilar')}</span>
           </label>
 
           <div className="form-row">

@@ -147,6 +147,10 @@ pub struct GenerateCasesRequest {
     /// When true, persist generated drafts as cases (still reviewable).
     #[serde(default)]
     pub persist: bool,
+    /// When true with persist, skip drafts that are highly similar to an existing
+    /// case/draft (same threshold as review Similar / `duplicate_warning`).
+    #[serde(default)]
+    pub skip_similar: bool,
     pub config_id: Option<Uuid>,
 }
 
@@ -268,12 +272,28 @@ pub struct GeneratedCaseDraft {
     pub steps: Vec<crate::models::CreateStep>,
 }
 
+/// Near-duplicate hit found while generating cases (#624).
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct GenerateSimilarWarning {
+    pub draft_title: String,
+    pub neighbor_case_id: Uuid,
+    pub neighbor_key: String,
+    pub neighbor_title: String,
+    /// Combined similarity in `[0, 1]` (higher = closer).
+    pub score: f64,
+    /// True when this draft was not persisted because `skip_similar` was set.
+    pub skipped: bool,
+}
+
 #[derive(Debug, Serialize, ToSchema)]
 pub struct GenerateCasesResponse {
     pub provider: String,
     pub model: String,
     pub drafts: Vec<GeneratedCaseDraft>,
     pub persisted: Vec<crate::models::TestCaseDetail>,
+    /// Drafts that matched an existing case/draft above the duplicate threshold.
+    #[serde(default)]
+    pub similar_warnings: Vec<GenerateSimilarWarning>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

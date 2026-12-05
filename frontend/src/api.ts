@@ -1661,6 +1661,15 @@ export type GeneratedCaseDraft = {
   priority: string
 }
 
+export type GenerateSimilarWarning = {
+  draft_title: string
+  neighbor_case_id: string
+  neighbor_key: string
+  neighbor_title: string
+  score: number
+  skipped: boolean
+}
+
 export type RemotePullRequest = {
   number: number
   title: string
@@ -3973,6 +3982,7 @@ export const api = {
       token_budget?: number | null
       count?: number
       persist?: boolean
+      skip_similar?: boolean
       suite_id?: string
       config_id?: string
     },
@@ -3982,6 +3992,7 @@ export const api = {
       model: string
       drafts: GeneratedCaseDraft[]
       persisted: TestCaseDetail[]
+      similar_warnings: GenerateSimilarWarning[]
     }>(`/api/v1/projects/${projectId}/llm/generate-cases`, {
       method: 'POST',
       body: JSON.stringify(body),
