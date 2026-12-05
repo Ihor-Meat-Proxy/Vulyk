@@ -727,8 +727,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
     }
   }
 
-  const onMfaDisable = async (e: FormEvent) => {
-    e.preventDefault()
+  const onMfaDisable = async () => {
     setMfaBusy(true)
     setMfaError(null)
     try {
@@ -741,6 +740,25 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
       setMfaDisableCode('')
       setMfaRecoveryCodes(null)
       setMessage(t('settings.mfaDisabledToast'))
+    } catch (err) {
+      setMfaError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setMfaBusy(false)
+    }
+  }
+
+  const onMfaRegenerateRecovery = async () => {
+    setMfaBusy(true)
+    setMfaError(null)
+    try {
+      const res = await api.mfaTotpRecoveryRegenerate({
+        password: mfaDisablePassword,
+        code: mfaDisableCode.trim(),
+      })
+      setMfaRecoveryCodes(res.recovery_codes)
+      setMfaDisablePassword('')
+      setMfaDisableCode('')
+      setMessage(t('settings.mfaRecoveryRegeneratedToast'))
     } catch (err) {
       setMfaError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -1411,7 +1429,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
           </form>
         ) : null}
         {mfaEnabled ? (
-          <form className="stack-form" onSubmit={(e) => void onMfaDisable(e)}>
+          <div className="stack-form">
             <label className="field">
               <span>{t('settings.mfaDisablePassword')}</span>
               <input
@@ -1435,17 +1453,31 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
                 {...testIdProps(TestIds.settingsMfaDisableCodeInput)}
               />
             </label>
-            <button
-              type="submit"
-              className="btn secondary"
-              disabled={
-                mfaBusy || !mfaDisablePassword || !mfaDisableCode.trim()
-              }
-              {...testIdProps(TestIds.settingsMfaDisableButton)}
-            >
-              {t('settings.mfaDisable')}
-            </button>
-          </form>
+            <div className="row gap">
+              <button
+                type="button"
+                className="btn secondary"
+                disabled={
+                  mfaBusy || !mfaDisablePassword || !mfaDisableCode.trim()
+                }
+                onClick={() => void onMfaRegenerateRecovery()}
+                {...testIdProps(TestIds.settingsMfaRegenerateRecoveryButton)}
+              >
+                {t('settings.mfaRegenerateRecovery')}
+              </button>
+              <button
+                type="button"
+                className="btn secondary"
+                disabled={
+                  mfaBusy || !mfaDisablePassword || !mfaDisableCode.trim()
+                }
+                onClick={() => void onMfaDisable()}
+                {...testIdProps(TestIds.settingsMfaDisableButton)}
+              >
+                {t('settings.mfaDisable')}
+              </button>
+            </div>
+          </div>
         ) : null}
       </section>
 

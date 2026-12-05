@@ -3045,6 +3045,48 @@
         ]
       }
     },
+    "/api/v1/auth/mfa/totp/recovery/regenerate": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Totp recovery regenerate",
+        "operationId": "totp_recovery_regenerate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaTotpRecoveryRegenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "New recovery codes (shown once)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaTotpConfirmResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/auth/mfa/totp/setup": {
       "post": {
         "tags": [
@@ -14070,7 +14112,7 @@
           {
             "name": "format",
             "in": "query",
-            "description": "csv or pdf",
+            "description": "csv, pdf, or ctrf",
             "required": false,
             "schema": {
               "type": "string"
@@ -14079,7 +14121,7 @@
           {
             "name": "report",
             "in": "query",
-            "description": "dashboard|coverage|trends|flaky|run|run_results",
+            "description": "dashboard|coverage|trends|flaky|run|run_results (ctrf requires report=run)",
             "required": false,
             "schema": {
               "type": "string"
@@ -14088,7 +14130,7 @@
           {
             "name": "run_id",
             "in": "query",
-            "description": "Required when report=run or run_results",
+            "description": "Required when report=run or run_results, or format=ctrf",
             "required": false,
             "schema": {
               "type": "string",
@@ -14102,6 +14144,12 @@
           },
           "400": {
             "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
           }
         },
         "security": [
@@ -25525,7 +25573,7 @@
               "string",
               "null"
             ],
-            "description": "`csv` (default) or `pdf`"
+            "description": "`csv` (default), `pdf`, or `ctrf` (requires `report=run` + `run_id`)"
           },
           "priority": {
             "type": [
@@ -26498,6 +26546,13 @@
               "type": "string"
             },
             "description": "Nested folder segments (preferred over flat `suite_name` when non-empty)."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tag names to create/attach on persist (importers that carry tags)."
           },
           "title": {
             "type": "string"
@@ -28052,6 +28107,22 @@
         "properties": {
           "code": {
             "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "MfaTotpRecoveryRegenerateRequest": {
+        "type": "object",
+        "required": [
+          "password",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Current authenticator code or an unused recovery code."
           },
           "password": {
             "type": "string"

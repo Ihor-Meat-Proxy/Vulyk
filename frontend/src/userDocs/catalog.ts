@@ -10,6 +10,7 @@ import reportsMd from '../../../docs/user/reports.md?raw'
 import cicdMd from '../../../docs/user/cicd.md?raw'
 import adminMd from '../../../docs/user/admin.md?raw'
 import passkeysMd from '../../../docs/user/passkeys.md?raw'
+import mfaMd from '../../../docs/user/mfa.md?raw'
 import apiMd from '../../../docs/user/api.md?raw'
 import troubleshootingMd from '../../../docs/user/troubleshooting.md?raw'
 
@@ -41,6 +42,7 @@ const rawByFile: Record<string, string> = {
   'cicd.md': cicdMd,
   'admin.md': adminMd,
   'passkeys.md': passkeysMd,
+  'mfa.md': mfaMd,
   'api.md': apiMd,
   'troubleshooting.md': troubleshootingMd,
 }

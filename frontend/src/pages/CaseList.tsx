@@ -499,9 +499,16 @@ export function CaseList({
 
   const bumpTree = () => setTreeReloadToken((n) => n + 1)
 
-  const reloadList = async () => {
+  const reloadList = async (opts?: { suiteId?: string | null }) => {
     if (!projectId) return
-    const page = await api.listCases(projectId, listParams(0))
+    // Optional suiteId override: after deleting the selected folder, React
+    // state may still hold the old id until the next render.
+    const sid = opts && 'suiteId' in opts ? opts.suiteId : suiteId
+    const page = await api.listCases(projectId, {
+      ...listParams(0),
+      suiteId: sid,
+      directOnly: sid != null && directOnly ? true : undefined,
+    })
     setOffset(0)
     setCases(page.items)
     setTotal(page.total)
@@ -637,9 +644,10 @@ export function CaseList({
     setFolderBusy(true)
     try {
       await api.deleteSuite(projectId, suite.id, onNonempty)
-      if (suiteId === suite.id) selectSuite(null)
+      const clearingSelection = suiteId === suite.id
+      if (clearingSelection) selectSuite(null)
       onSuitesChanged()
-      await reloadList()
+      await reloadList(clearingSelection ? { suiteId: null } : undefined)
       setDeleteFolderTarget(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))

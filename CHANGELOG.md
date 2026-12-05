@@ -17,10 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Optional TOTP MFA** — password accounts can enroll TOTP (`/api/v1/auth/mfa/totp/*`),
-  receive recovery codes, and complete login via `202` + `POST /api/v1/auth/mfa/verify`.
-  Secrets encrypted with `VULYK_SECRETS_KEY`. Migration
-  `20261201091400_user_mfa_totp.sql`. Settings enroll/disable + login challenge UI;
-  SAML SP still deferred (Part of #250).
+  receive recovery codes, regenerate them, and complete login via `202` +
+  `POST /api/v1/auth/mfa/verify`. Secrets encrypted with `VULYK_SECRETS_KEY`.
+  Migration `20261201091400_user_mfa_totp.sql`. Settings enroll/disable + login
+  challenge UI; additive to passkeys (Closes #250).
+
+- **SAML 2.0 SP** — ACS/metadata/start, env sync (`VULYK_SSO_SAML_*`), Admin → SSO
+  IdP configure form (including SAML cert fields), and SSO group→role JIT membership
+  (Part of #250).
 
 - **Production VPS TLS overlay (Caddy)** — optional `docker-compose.caddy.yml` +
   `deploy/caddy/Caddyfile` (Let's Encrypt), `VULYK_CADDY` / `VULYK_DOMAIN` /

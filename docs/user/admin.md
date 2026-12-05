@@ -12,7 +12,7 @@ Visibility depends on role. System admins see the full set; project admins see a
 | Invites | System admin | Create/list/revoke registration invites (token shown once; copy link) |
 | Settings | System admin | Instance name, locale, registration mode, sample data |
 | Updates | System admin | Check GitHub Releases, apply/rollback (Compose sidecar) |
-| SSO | System admin | OAuth2/OIDC providers |
+| SSO | System admin | OAuth2/OIDC and SAML SP providers |
 | Backups | System admin | Content backup destinations, policies, run/restore |
 | Lists | System admin | Option lists for custom fields |
 | Custom fields | System admin | Field definitions and scopes |

@@ -935,6 +935,8 @@ export const TestIds = {
   settingsMfaConfirmCodeInput: 'settings-mfa-confirm-code-input',
   settingsMfaConfirmButton: 'settings-mfa-confirm-button',
   settingsMfaRecoveryCodes: 'settings-mfa-recovery-codes',
+  settingsMfaRegenerateRecoveryButton:
+    'settings-mfa-regenerate-recovery-button',
   settingsMfaDisablePasswordInput: 'settings-mfa-disable-password-input',
   settingsMfaDisableCodeInput: 'settings-mfa-disable-code-input',
   settingsMfaDisableButton: 'settings-mfa-disable-button',
