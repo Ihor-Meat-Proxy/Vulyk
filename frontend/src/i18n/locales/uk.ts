@@ -1188,6 +1188,8 @@ const uk: Dict = {
   'reports.subtitle': "Підсумки прогонів, тренди pass/fail, покриття вимог і виявлення flaky.",
   'reports.title': "Звіти",
   'reports.trends': "Тренди pass / fail",
+  'reports.trendsTable': "Дані трендів",
+  'reports.colRun': "Прогін",
   'reports.uncovered': "Непокрито",
   'runs.loadMore': "Завантажити ще",
   'status.blocked': "Заблоковано",

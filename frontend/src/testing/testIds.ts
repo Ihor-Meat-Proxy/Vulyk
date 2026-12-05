@@ -789,6 +789,8 @@ export const TestIds = {
   reportsTrendSegPassed: 'reports-trend-seg-passed',
   reportsTrendSegFailed: 'reports-trend-seg-failed',
   reportsTrendSegOther: 'reports-trend-seg-other',
+  /** Tabular alternative for trend bars (WCAG charts). */
+  reportsTrendsTable: 'reports-trends-table',
   reportsCoveragePreview: 'reports-coverage-preview',
   reportsCoverageDrilldown: 'reports-coverage-drilldown',
   reportsFlaky: 'reports-flaky',

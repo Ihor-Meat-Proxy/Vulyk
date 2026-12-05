@@ -1080,6 +1080,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `reports-trend-seg-other` | `reportsTrendSegOther` |
 | `reports-trend-seg-passed` | `reportsTrendSegPassed` |
 | `reports-trends` | `reportsTrends` |
+| `reports-trends-table` | `reportsTrendsTable` |
 | `req-folder-all` | `reqFolderAll` |
 | `req-folder-node` | `reqFolderNode` |
 | `req-folder-node-add-child` | `reqFolderNodeAddChild` |

@@ -472,6 +472,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "reports-trends-table-reports-trends-expose-a-data-table-matching-the-series",
+      "key": "VUE-279",
+      "title": "reports trends expose a data table matching the series",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test reports-trends-table.spec.ts -g \"reports trends expose a data table matching the series\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "reports-trends-table.spec.ts",
+      "test": "reports trends expose a data table matching the series",
+      "external_key": "e2e:reports-trends-table.spec.ts reports trends expose a data table matching the series",
+      "automation_link": "e2e/tests/reports-trends-table.spec.ts :: reports trends expose a data table matching the series",
+      "vqa_key": "VQA-413",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

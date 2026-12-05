@@ -1188,6 +1188,8 @@ const fr: Dict = {
   'reports.subtitle': "Résumés d’exécutions, tendances, couverture des exigences et détection flaky.",
   'reports.title': "Rapports",
   'reports.trends': "Tendances réussite / échec",
+  'reports.trendsTable': "Données de tendance",
+  'reports.colRun': "Exécution",
   'reports.uncovered': "Non couvertes",
   'runs.loadMore': "Charger plus",
   'status.blocked': "Bloqué",

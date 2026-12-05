@@ -1188,6 +1188,8 @@ const de: Dict = {
   'reports.subtitle': "Laufzusammenfassungen, Pass/Fail-Trends, Anforderungsabdeckung und Flaky-Erkennung.",
   'reports.title': "Berichte",
   'reports.trends': "Pass-/Fail-Trends",
+  'reports.trendsTable': "Trenddaten",
+  'reports.colRun': "Lauf",
   'reports.uncovered': "Nicht abgedeckt",
   'runs.loadMore': "Mehr laden",
   'status.blocked': "Blockiert",

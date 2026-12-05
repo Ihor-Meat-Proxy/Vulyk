@@ -396,6 +396,34 @@ export function Reports({ projectId }: Props) {
               </li>
             ))}
           </ul>
+          {trends?.points.length ? (
+            <table
+              className="data-table"
+              {...testIdProps(TestIds.reportsTrendsTable)}
+            >
+              <caption className="sr-only">{t('reports.trendsTable')}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{t('reports.colRun')}</th>
+                  <th scope="col">{t('reports.passRate')}</th>
+                  <th scope="col">{t('status.passed')}</th>
+                  <th scope="col">{t('status.failed')}</th>
+                  <th scope="col">{t('reports.other')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trends.points.map((p, idx) => (
+                  <tr key={`trend-row-${p.bucket}-${p.run_id ?? idx}`}>
+                    <th scope="row">{p.run_name ?? p.bucket}</th>
+                    <td>{pct(p.pass_rate)}</td>
+                    <td>{p.counts.passed}</td>
+                    <td>{p.counts.failed + p.counts.error}</td>
+                    <td>{p.counts.skipped + p.counts.blocked}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
           <button
             type="button"
             className="btn secondary"
