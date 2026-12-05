@@ -823,6 +823,8 @@ const uk: Dict = {
   'docs.toc': "Зміст",
   'docs.empty': "Сторінку документації не знайдено.",
   'docs.detailedGuide': "Докладний посібник",
+  'llm.cloudDisclosure': "Хмарний LLM: у запити можуть входити текст кейсів, вимоги, документи, вкладення та інший вибраний контекст.",
+  'llm.cloudDisclosureProvider': "Провайдер: {provider}.",
   'nav.import': "Імпорт",
   'nav.locale': "Мова",
   'nav.menu': "Меню",

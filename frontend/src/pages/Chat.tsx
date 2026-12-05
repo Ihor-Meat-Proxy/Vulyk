@@ -12,8 +12,10 @@ import {
   type Suite,
 } from '../api'
 import { DocsLink } from '../components/DocsLink'
+import { LlmCloudDisclosure } from '../components/LlmCloudDisclosure'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
+import { resolveLlmConfig } from '../llm/providers'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
 
 type Props = {
@@ -61,6 +63,7 @@ export function Chat({ projectId }: Props) {
   const { t } = useI18n()
   const { can } = useProjectPermissions(projectId)
   const canLlm = can('llm_assist')
+  const canManageLlm = can('manage_llm_config')
   const canCreateCases = can('create_edit_cases')
   const canManageReqs = can('manage_requirements')
 
@@ -331,6 +334,8 @@ export function Chat({ projectId }: Props) {
   }
 
   const folderOptions = forRequirements ? reqFolders : suites
+  const activeProvider =
+    resolveLlmConfig(configs, projectId, configId)?.provider ?? null
 
   return (
     <div className="chat-page" {...testIdProps(TestIds.chatPage)}>
@@ -340,6 +345,11 @@ export function Chat({ projectId }: Props) {
           {t('chat.subtitle')} <DocsLink to="/docs/ai" testIdSuffix="chat" />
         </p>
       </header>
+
+      <LlmCloudDisclosure
+        provider={activeProvider}
+        showProvider={canManageLlm}
+      />
 
       <label className="field chat-model">
         <span>{t('generate.model')}</span>
