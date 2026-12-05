@@ -322,6 +322,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "a11y-pass-case-detail-dataset-select-has-an-accessible-name",
+      "key": "VUE-273",
+      "title": "Case detail dataset select has an accessible name",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test a11y-pass.spec.ts -g \"Case detail dataset select has an accessible name\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "a11y-pass.spec.ts",
+      "test": "Case detail dataset select has an accessible name",
+      "external_key": "e2e:a11y-pass.spec.ts Case detail dataset select has an accessible name",
+      "automation_link": "e2e/tests/a11y-pass.spec.ts :: Case detail dataset select has an accessible name",
+      "vqa_key": "VQA-407",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
