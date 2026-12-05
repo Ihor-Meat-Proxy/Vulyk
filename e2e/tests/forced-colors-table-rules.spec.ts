@@ -130,9 +130,9 @@ async function runForcedColorsTableRules(
 test(
   'forced-colors: case list and table row rules stay visible',
   {
-    tag: ['@VQA-420', '@VUE-284'],
+    tag: ['@VQA-423', '@VUE-284'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-420' },
+      { type: 'vulyk', description: 'VQA-423' },
       { type: 'vulyk', description: 'VUE-284' },
     ],
   },
