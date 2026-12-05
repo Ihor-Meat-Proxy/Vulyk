@@ -131,6 +131,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/playwright-e2e.json"),
     ),
     (
+        "case-conflict-compare",
+        include_str!("../seed/vulyk-qa.d/case-conflict-compare.json"),
+    ),
+    (
         "api-docs-self-hosted",
         include_str!("../seed/vulyk-qa.d/api-docs-self-hosted.json"),
     ),
