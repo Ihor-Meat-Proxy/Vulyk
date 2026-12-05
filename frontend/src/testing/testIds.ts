@@ -49,6 +49,11 @@ export const TestIds = {
   docsArticle: 'docs-article',
   /** Prefix for page-specific guide links: `docs-guide-link-<suffix>`. */
   docsGuideLink: 'docs-guide-link',
+  /** Shared permission-denied empty state (role + ask-admin + optional docs). */
+  permissionEmptyState: 'permission-empty-state',
+  permissionEmptyMessage: 'permission-empty-message',
+  permissionEmptyRole: 'permission-empty-role',
+  permissionEmptyAskAdmin: 'permission-empty-ask-admin',
   navDrawer: 'nav-drawer',
   navDrawerClose: 'nav-drawer-close',
   navDrawerBackdrop: 'nav-drawer-backdrop',

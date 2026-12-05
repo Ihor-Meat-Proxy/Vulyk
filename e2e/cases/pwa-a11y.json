@@ -422,6 +422,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "import-permission-empty-demo-user-on-import-sees-required-role-and-docs-link",
+      "key": "VUE-277",
+      "title": "demo user on /import sees required role and docs link",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test import-permission-empty.spec.ts -g \"demo user on /import sees required role and docs link\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "import-permission-empty.spec.ts",
+      "test": "demo user on /import sees required role and docs link",
+      "external_key": "e2e:import-permission-empty.spec.ts demo user on /import sees required role and docs link",
+      "automation_link": "e2e/tests/import-permission-empty.spec.ts :: demo user on /import sees required role and docs link",
+      "vqa_key": "VQA-411",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

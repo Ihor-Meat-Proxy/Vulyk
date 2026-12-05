@@ -1554,6 +1554,8 @@ const de: Dict = {
   'import.andSuites': "und {count} Suites",
   'import.skipped': "· {count} übersprungen",
   'import.noPermission': "Sie haben keine Berechtigung, Fälle zu importieren.",
+  'permission.requiresRole': "Erfordert die Rolle {role}",
+  'permission.askAdmin': "Bitten Sie einen Projekt-Admin, diese Rolle zuzuweisen.",
   'pwa.offline': "Offline — zwischengespeicherte Fälle/Läufe werden angezeigt, sofern verfügbar.",
   'pwa.queued': "{count} Ergebnis(se) in der Warteschlange",
   'pwa.syncing': "— synchronisiere…",

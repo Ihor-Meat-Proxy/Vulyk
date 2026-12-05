@@ -973,6 +973,10 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `not-found-page` | `notFoundPage` |
 | `not-found-title` | `notFoundTitle` |
 | `password-requirements` | `passwordRequirements` |
+| `permission-empty-ask-admin` | `permissionEmptyAskAdmin` |
+| `permission-empty-message` | `permissionEmptyMessage` |
+| `permission-empty-role` | `permissionEmptyRole` |
+| `permission-empty-state` | `permissionEmptyState` |
 | `primary-nav` | `primaryNav` |
 | `prompt-dialog-cancel` | `promptDialogCancel` |
 | `prompt-dialog-confirm` | `promptDialogConfirm` |
