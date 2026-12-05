@@ -58,6 +58,7 @@ test('document titles are contextual on login, cases, case detail, run, reports'
     start: true,
     include_all_cases: true,
   })
+  const runTitle = run.run.display_id || run.run.name
 
   await loginAsAdmin(page)
   await selectProject(page, key)
@@ -74,7 +75,9 @@ test('document titles are contextual on login, cases, case detail, run, reports'
   await expect(page).toHaveTitle(/Vulyk/)
 
   await page.goto(`/runs/${run.run.id}`)
-  await expect(page).toHaveTitle(new RegExp(`Run ${key}`))
+  await expect(page).toHaveTitle(
+    new RegExp(runTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+  )
   await expect(page).toHaveTitle(/Vulyk/)
 
   await page.goto('/reports')

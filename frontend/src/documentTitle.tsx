@@ -51,7 +51,10 @@ function pageLabelForPath(
   if (matchPath('/reports/runs/:runId', pathname)) return t('nav.reports')
   if (matchPath('/reports/coverage', pathname)) return t('nav.reports')
   if (matchPath('/reports', pathname)) return t('nav.reports')
-  if (matchPath('/executions/*', pathname) || matchPath('/executions', pathname))
+  if (
+    matchPath('/executions/*', pathname) ||
+    matchPath('/executions', pathname)
+  )
     return t('nav.executions')
   if (matchPath('/requirements', pathname)) return t('nav.requirements')
   if (matchPath('/shared-steps', pathname)) return t('nav.sharedSteps')
@@ -95,10 +98,7 @@ export function DocumentTitleProvider({
   const { t, locale } = useI18n()
   const location = useLocation()
   const [entityLabel, setEntityLabel] = useState<string | null>(null)
-  const ctx = useMemo(
-    () => ({ entityLabel, setEntityLabel }),
-    [entityLabel],
-  )
+  const ctx = useMemo(() => ({ entityLabel, setEntityLabel }), [entityLabel])
 
   useEffect(() => {
     if (authPageLabel) {
@@ -106,19 +106,8 @@ export function DocumentTitleProvider({
       return
     }
     const page = pageLabelForPath(location.pathname, t)
-    document.title = formatDocumentTitle(
-      entityLabel,
-      page,
-      projectName,
-    )
-  }, [
-    authPageLabel,
-    entityLabel,
-    locale,
-    location.pathname,
-    projectName,
-    t,
-  ])
+    document.title = formatDocumentTitle(entityLabel, page, projectName)
+  }, [authPageLabel, entityLabel, locale, location.pathname, projectName, t])
 
   return (
     <DocumentTitleEntityContext.Provider value={ctx}>

@@ -30,6 +30,18 @@ function parseCssColor(input: string): [number, number, number] | null {
   if (rgb) {
     return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
   }
+  // Chrome may serialize custom props / color-mix as color(srgb r g b / a)
+  const srgb =
+    /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*[\d.]+)?\s*\)$/i.exec(
+      s,
+    )
+  if (srgb) {
+    return [
+      Math.round(Number(srgb[1]) * 255),
+      Math.round(Number(srgb[2]) * 255),
+      Math.round(Number(srgb[3]) * 255),
+    ]
+  }
   return null
 }
 

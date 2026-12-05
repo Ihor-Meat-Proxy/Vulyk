@@ -13,7 +13,9 @@ describe('formatDocumentTitle', () => {
   })
 
   it('skips empty parts and does not duplicate brand', () => {
-    expect(formatDocumentTitle('Sign in', null, 'Vulyk')).toBe('Sign in · Vulyk')
+    expect(formatDocumentTitle('Sign in', null, 'Vulyk')).toBe(
+      'Sign in · Vulyk',
+    )
     expect(formatDocumentTitle()).toBe('Vulyk')
   })
 })

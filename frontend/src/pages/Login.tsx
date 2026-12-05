@@ -246,12 +246,11 @@ export function Login() {
     }
   }
 
-  const emailError =
-    !email.trim()
-      ? t('login.emailRequired')
-      : !isValidEmail(email)
-        ? t('login.emailInvalid')
-        : null
+  const emailError = !email.trim()
+    ? t('login.emailRequired')
+    : !isValidEmail(email)
+      ? t('login.emailInvalid')
+      : null
   const passwordError = !password ? t('login.passwordRequired') : null
   const displayNameError =
     (isBootstrap || showRegister) && !displayName.trim()
@@ -264,8 +263,7 @@ export function Login() {
   const mfaCodeError =
     mfaChallenge != null && !mfaCode.trim() ? t('login.mfaCodeRequired') : null
 
-  const showEmailInvalid =
-    (attempted || blurred.email) && Boolean(emailError)
+  const showEmailInvalid = (attempted || blurred.email) && Boolean(emailError)
   const showPasswordInvalid =
     (attempted || blurred.password) && Boolean(passwordError)
   const showDisplayNameInvalid =

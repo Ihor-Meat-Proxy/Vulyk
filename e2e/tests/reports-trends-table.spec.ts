@@ -40,12 +40,19 @@ test('reports trends expose a data table matching the series', {
   })
 
   await loginAsAdmin(page)
+  const select = page.getByTestId(TestIds.headerProjectSelect)
+  await expect.poll(async () => select.locator('option').count()).toBeGreaterThan(0)
+  const options = await select.locator('option').allTextContents()
+  const idx = options.findIndex((o) => o.includes(key))
+  expect(idx, `project ${key} in switcher`).toBeGreaterThanOrEqual(0)
+  await select.selectOption({ index: idx })
+
   const reports = new ReportsPage(page)
   await reports.open()
   await reports.expectKpis()
 
   const table = page.getByTestId(TestIds.reportsTrendsTable)
-  await expect(table).toBeVisible()
+  await expect(table).toBeVisible({ timeout: 20_000 })
   await expect(table).not.toHaveAttribute('aria-hidden', 'true')
   await expect(table.getByRole('row', { name: new RegExp(runName) })).toBeVisible()
 

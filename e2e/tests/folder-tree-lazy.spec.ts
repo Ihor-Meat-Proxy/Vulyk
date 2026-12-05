@@ -181,7 +181,14 @@ test.describe("folder tree lazy load + numeric sort", () => {
       await expect.poll(async () => treeCases.count()).toBe(201);
 
       // Selecting the leaf filters the right-hand list to 220 (not a capped handful).
-      await cases.selectFolder(/Leaf-0-0/);
+      // Click the name control inside the treeitem (not the whole item — it includes cases).
+      await cases
+        .folderTree()
+        .locator(
+          `[data-testid="${TestIds.folderNode}"][data-entity-id="${leaf.id}"]`,
+        )
+        .getByTestId(TestIds.folderNodeName)
+        .click();
       await expect(cases.caseCount()).toContainText("220", { timeout: 20_000 });
     },
   );

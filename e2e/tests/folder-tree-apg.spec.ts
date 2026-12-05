@@ -106,9 +106,10 @@ test(
     await childItem.getByTestId(TestIds.folderNodeTwistie).click();
     const caseRow = treeRegion.getByTestId(TestIds.folderCaseItem).first();
     await expect(caseRow).toBeVisible({ timeout: 15_000 });
+    // Move control is display:none on desktop (mobile-only); still in the tree.
     await expect(
       caseRow.getByTestId(`${TestIds.folderCaseItem}-move`),
-    ).toBeVisible();
+    ).toBeAttached();
 
     const axe = await new AxeBuilder({ page })
       .include(`[data-testid="${TestIds.caseListPanel}"]`)
