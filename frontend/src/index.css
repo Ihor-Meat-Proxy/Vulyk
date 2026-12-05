@@ -1388,6 +1388,11 @@ input[type='radio'] {
   margin-top: 0.75rem;
 }
 
+.pager-link-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;
