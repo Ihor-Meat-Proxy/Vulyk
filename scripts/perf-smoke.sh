@@ -133,7 +133,8 @@ if curl -fsS -o /dev/null -w '' "${AUTH_HEADER[@]}" \
   measure "search-endpoint" "${API_URL}/api/v1/projects/${PROJECT_ID}/cases/search?q=Perf%20case%2050000&limit=25"
 fi
 
-python3 - "${LIST_MS}" "${SEARCH_MS}" "${LIST_BUDGET_MS}" "${SEARCH_BUDGET_MS}" <<'PY'
+API_BUDGET_OK=0
+if ! python3 - "${LIST_MS}" "${SEARCH_MS}" "${LIST_BUDGET_MS}" "${SEARCH_BUDGET_MS}" <<'PY'
 import sys
 list_ms, search_ms, list_budget, search_budget = map(float, sys.argv[1:])
 ok = True
@@ -149,3 +150,20 @@ else:
     print(f"PASS search latency {search_ms:.1f}ms <= {search_budget:.0f}ms", flush=True)
 sys.exit(0 if ok else 1)
 PY
+then
+  API_BUDGET_OK=1
+fi
+
+# UI wall-clock budgets (F-J3): contract always; compare when PERF_UI_TIMINGS_JSON is set.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+UI_BUDGET_OK=0
+if [[ -x "${ROOT}/scripts/check-ui-perf-budgets.sh" ]]; then
+  log "UI perf budgets (see scripts/ui-perf-budgets.json)"
+  if ! "${ROOT}/scripts/check-ui-perf-budgets.sh"; then
+    UI_BUDGET_OK=1
+  fi
+fi
+
+if (( API_BUDGET_OK != 0 || UI_BUDGET_OK != 0 )); then
+  exit 1
+fi

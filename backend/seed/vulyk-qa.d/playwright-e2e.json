@@ -9073,6 +9073,56 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "UI perf budgets contract and optional 12k measurement",
+            "uk": "UI perf budgets contract and optional 12k measurement",
+            "fr": "UI perf budgets contract and optional 12k measurement",
+            "es": "UI perf budgets contract and optional 12k measurement",
+            "de": "UI perf budgets contract and optional 12k measurement"
+          },
+          "priority": "medium",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:positive"
+          ],
+          "external_key": "e2e:ui-perf-budgets.spec.ts UI perf budget contract is recorded",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test ui-perf-budgets.spec.ts",
+                "uk": "Run Playwright: npx playwright test ui-perf-budgets.spec.ts",
+                "fr": "Run Playwright: npx playwright test ui-perf-budgets.spec.ts",
+                "es": "Run Playwright: npx playwright test ui-perf-budgets.spec.ts",
+                "de": "Run Playwright: npx playwright test ui-perf-budgets.spec.ts"
+              },
+              "expected_result": {
+                "en": "Budget contract test passes; with PERF_UI_BUDGET=1 timings stay under scripts/ui-perf-budgets.json.",
+                "uk": "Budget contract test passes; with PERF_UI_BUDGET=1 timings stay under scripts/ui-perf-budgets.json.",
+                "fr": "Budget contract test passes; with PERF_UI_BUDGET=1 timings stay under scripts/ui-perf-budgets.json.",
+                "es": "Budget contract test passes; with PERF_UI_BUDGET=1 timings stay under scripts/ui-perf-budgets.json.",
+                "de": "Budget contract test passes; with PERF_UI_BUDGET=1 timings stay under scripts/ui-perf-budgets.json."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-401",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1. Full timing needs PERF_UI_BUDGET=1 and DATABASE_URL.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }

@@ -435,6 +435,7 @@ jobs:
         run: |
           bash -n scripts/install.sh
           bash -n scripts/perf-smoke.sh
+          bash -n scripts/check-ui-perf-budgets.sh
           bash -n scripts/vulyk-upload.sh
           bash -n scripts/test-vulyk-upload.sh
           bash -n scripts/check-migrations.sh
@@ -456,7 +457,8 @@ jobs:
           bash -n scripts/e2e-local.sh
           bash -n scripts/githooks/pre-commit
           bash -n scripts/githooks/pre-push
-          shellcheck -x scripts/install.sh scripts/perf-smoke.sh scripts/vulyk-upload.sh \
+          ./scripts/check-ui-perf-budgets.sh
+          shellcheck -x scripts/install.sh scripts/perf-smoke.sh scripts/check-ui-perf-budgets.sh scripts/vulyk-upload.sh \
             scripts/test-vulyk-upload.sh \
             scripts/check-migrations.sh scripts/lint-migrations-squawk.sh \
             scripts/test-migration-lint.sh scripts/ci-migrations-verify.sh \
@@ -506,6 +508,7 @@ jobs:
           bash --version
           bash -n scripts/install.sh
           bash -n scripts/perf-smoke.sh
+          bash -n scripts/check-ui-perf-budgets.sh
           bash -n scripts/vulyk-upload.sh
           bash -n scripts/test-vulyk-upload.sh
           bash -n scripts/check-migrations.sh
@@ -527,6 +530,7 @@ jobs:
           bash -n scripts/e2e-local.sh
           python3 -m py_compile scripts/env_settings.py
           ./scripts/check-version.sh
+          ./scripts/check-ui-perf-budgets.sh
           chmod +x scripts/test-install-backup-capture.sh scripts/check-install-mode-dispatch.sh \
             scripts/test-vulyk-upload.sh scripts/test-migration-lint.sh
           ./scripts/test-vulyk-upload.sh
@@ -645,12 +649,35 @@ jobs:
       - name: Run Playwright
         working-directory: e2e
         run: npx playwright test
+      - name: UI perf budgets (advisory, ~12k seed)
+        # Soft gate: browser timing variance must not block merges (same class as Lighthouse).
+        continue-on-error: true
+        working-directory: e2e
+        env:
+          PERF_UI_BUDGET: "1"
+          PERF_UI_TIMINGS_JSON: /tmp/vulyk-ui-perf-timings.json
+        run: |
+          chmod +x ../scripts/check-ui-perf-budgets.sh
+          ../scripts/check-ui-perf-budgets.sh
+          npx playwright test ui-perf-budgets.spec.ts -g "timings stay within budgets"
+          ../scripts/check-ui-perf-budgets.sh
+          if [ -f /tmp/vulyk-ui-perf-timings.json ]; then
+            echo "Measured UI timings:"
+            cat /tmp/vulyk-ui-perf-timings.json
+          fi
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: e2e/playwright-report
+          if-no-files-found: ignore
+      - name: Upload UI perf timings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-perf-timings
+          path: /tmp/vulyk-ui-perf-timings.json
           if-no-files-found: ignore
       - name: Stop services
         if: always()

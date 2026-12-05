@@ -21,6 +21,7 @@ need_cmd python3 "python3"
 SCRIPTS=(
   scripts/install.sh
   scripts/perf-smoke.sh
+  scripts/check-ui-perf-budgets.sh
   scripts/vulyk-upload.sh
   scripts/test-vulyk-upload.sh
   scripts/check-migrations.sh
