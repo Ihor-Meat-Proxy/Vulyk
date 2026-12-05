@@ -305,6 +305,25 @@ pub struct ClustersReport {
     pub clusters: Vec<FailureCluster>,
 }
 
+/// Bulk-apply a failure category to every result in a run that shares a signature (#525).
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ClassifyBySignatureRequest {
+    /// Normalised signature (same as clusters / group_by=error_signature `key`).
+    pub signature: String,
+    /// Category label to store as a per-result override.
+    pub category: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct ClassifyBySignatureResponse {
+    pub signature: String,
+    pub category: String,
+    pub matched: i64,
+    pub updated: i64,
+    pub unchanged: i64,
+    pub result_ids: Vec<Uuid>,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct ExportQuery {
     /// `csv` (default), `pdf`, or `ctrf` (requires `report=run` + `run_id`)
