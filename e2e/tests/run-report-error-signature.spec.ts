@@ -147,7 +147,9 @@ test('run report groups by error signature and bulk classifies', {
   await page.getByTestId(TestIds.confirmDialogConfirm).click()
 
   await expect(
-    page.getByTestId(TestIds.runReportCategories).getByText(target),
+    page
+      .getByTestId(TestIds.runReportCategoryChip)
+      .filter({ hasText: `${target} (` }),
   ).toBeVisible({ timeout: 30_000 })
 
   await page.goto('/runs')

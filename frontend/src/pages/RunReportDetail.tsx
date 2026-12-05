@@ -998,6 +998,10 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                             type="button"
                             className="linkish"
                             onClick={() => void openCaseExpand(m.case_id)}
+                            {...listChildProps(
+                              TestIds.reportsRunGroupMember,
+                              'link',
+                            )}
                           >
                             {m.case_key}
                           </button>{' '}
