@@ -1471,6 +1471,7 @@ const de: Dict = {
   'runs.loading': "Lauf wird geladen…",
   'runs.notFound': "Lauf nicht gefunden.",
   'runs.selectCase': "Fall auswählen, um Schritt für Schritt auszuführen.",
+  'runs.resultShortcutTitle': "{status} (Taste {key})",
   'runs.backToQueue': "← Warteschlange",
   'runs.stepOf': "Schritt {n} von {total}",
   'runs.stepStatus': "Status von Schritt {n}",
