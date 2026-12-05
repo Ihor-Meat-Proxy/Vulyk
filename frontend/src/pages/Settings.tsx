@@ -137,6 +137,8 @@ function formatRepoStatus(
 type SettingsProps = {
   /** Active project from the shell selector — preferred default for CI tokens. */
   activeProjectId?: string | null
+  /** When role policy requires TOTP, only the MFA enroll panel is shown. */
+  forceMfaEnrollment?: boolean
 }
 
 function ciTokenEnvBlock(
@@ -163,7 +165,10 @@ function ciTokenEnvBlock(
   return lines.join('\n')
 }
 
-export function Settings({ activeProjectId = null }: SettingsProps) {
+export function Settings({
+  activeProjectId = null,
+  forceMfaEnrollment = false,
+}: SettingsProps) {
   const {
     user,
     status,
@@ -715,6 +720,7 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
     try {
       const res = await api.mfaTotpConfirm({ code: mfaConfirmCode.trim() })
       setMfaRecoveryCodes(res.recovery_codes)
+      await refreshStatus()
       setMfaSetupSecret(null)
       setMfaSetupOtpauth(null)
       setMfaConfirmCode('')
@@ -1094,6 +1100,108 @@ export function Settings({ activeProjectId = null }: SettingsProps) {
       projectId: ciProjectId || undefined,
       caseKeyPrefix: selected?.case_key_prefix || selected?.key || undefined,
     })
+  }
+
+  if (forceMfaEnrollment) {
+    return (
+      <div className="settings-page" {...testIdProps(TestIds.settingsPage)}>
+        <header>
+          <h2>{t('settings.mfa')}</h2>
+          <p className="muted">{t('settings.mfaRequiredSubtitle')}</p>
+        </header>
+        {message && (
+          <p className="ok" role="status">
+            {message}
+          </p>
+        )}
+        <section
+          className="panel stack-form"
+          {...testIdProps(TestIds.settingsMfaSection)}
+        >
+          <p
+            className="error"
+            role="status"
+            {...testIdProps(TestIds.settingsMfaRequiredBanner)}
+          >
+            {t('settings.mfaRequiredBanner')}
+          </p>
+          <p className="muted">{t('settings.mfaHint')}</p>
+          <p className="muted" {...testIdProps(TestIds.settingsMfaStatus)}>
+            {mfaEnabled ? t('settings.mfaEnabled') : t('settings.mfaDisabled')}
+          </p>
+          {mfaError ? (
+            <p className="error" {...testIdProps(TestIds.settingsMfaError)}>
+              {mfaError}
+            </p>
+          ) : null}
+          {mfaRecoveryCodes ? (
+            <div {...testIdProps(TestIds.settingsMfaRecoveryCodes)}>
+              <p>
+                <strong>{t('settings.mfaRecoveryTitle')}</strong>
+              </p>
+              <ul className="plain-list">
+                {mfaRecoveryCodes.map((code) => (
+                  <li key={code}>
+                    <code>{code}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {!mfaEnabled && !mfaSetupSecret ? (
+            <button
+              type="button"
+              className="btn"
+              disabled={mfaBusy}
+              onClick={() => void onMfaSetup()}
+              {...testIdProps(TestIds.settingsMfaEnableButton)}
+            >
+              {t('settings.mfaEnable')}
+            </button>
+          ) : null}
+          {mfaSetupSecret ? (
+            <form className="stack-form" onSubmit={(e) => void onMfaConfirm(e)}>
+              <label className="field">
+                <span>{t('settings.mfaSecretLabel')}</span>
+                <code {...testIdProps(TestIds.settingsMfaSecret)}>
+                  {mfaSetupSecret}
+                </code>
+              </label>
+              <label className="field">
+                <span>{t('settings.mfaOtpauthLabel')}</span>
+                <code
+                  style={{ wordBreak: 'break-all', fontSize: '0.85em' }}
+                  {...testIdProps(TestIds.settingsMfaOtpauth)}
+                >
+                  {mfaSetupOtpauth}
+                </code>
+              </label>
+              <label className="field">
+                <span>{t('settings.mfaConfirmCode')}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={mfaConfirmCode}
+                  onChange={(e) => setMfaConfirmCode(e.target.value)}
+                  required
+                  spellCheck={false}
+                  {...testIdProps(TestIds.settingsMfaConfirmCodeInput)}
+                />
+              </label>
+              <button
+                type="submit"
+                className="btn"
+                disabled={mfaBusy || !mfaConfirmCode.trim()}
+                {...testIdProps(TestIds.settingsMfaConfirmButton)}
+              >
+                {t('settings.mfaConfirm')}
+              </button>
+            </form>
+          ) : null}
+        </section>
+      </div>
+    )
   }
 
   return (

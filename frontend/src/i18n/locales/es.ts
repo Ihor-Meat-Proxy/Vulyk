@@ -938,6 +938,8 @@ const es: Dict = {
   'settings.password': "Contraseña",
   'settings.mfa': "Aplicación de autenticación (TOTP)",
   'settings.mfaHint': "Segundo factor opcional para el inicio de sesión con contraseña. Funciona junto con las claves de acceso. Las cuentas SSO usan el IdP.",
+  'settings.mfaRequiredBanner': "Su rol requiere MFA con autenticador. Regístrelo para continuar.",
+  'settings.mfaRequiredSubtitle': "Registre TOTP antes de usar el resto de la aplicación.",
   'settings.mfaEnabled': "La MFA con autenticador está activada.",
   'settings.mfaDisabled': "La MFA con autenticador está desactivada.",
   'settings.mfaEnable': "Configurar autenticador",
@@ -1594,6 +1596,9 @@ const es: Dict = {
   'admin.noLogYet': "(aún no hay registro)",
   'admin.loadingSettings': "Cargando ajustes…",
   'admin.defaultProjectRole': "Rol de proyecto predeterminado",
+  'admin.mfaRequiredRoles': "Exigir MFA (TOTP) por roles",
+  'admin.mfaRequiredRolesHelp': "Los usuarios con cualquiera de los roles seleccionados deben registrar un autenticador antes de usar la app. Los tokens API personales no se restringen.",
+  'admin.mfaRoleSystemAdmin': "Administrador del sistema",
   'admin.ciPrivateUrls': "URL de CI privadas / HTTP",
   'admin.ciAllowPrivateUrls': "Permitir http y hosts de CI en red privada",
   'admin.ciAllowPrivateUrlsWarning':

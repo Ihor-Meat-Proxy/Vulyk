@@ -19218,6 +19218,10 @@
           "instance_name": {
             "type": "string"
           },
+          "mfa_enrollment_required": {
+            "type": "boolean",
+            "description": "True when instance policy requires TOTP for this user's roles and they have not enrolled."
+          },
           "password_policy": {
             "$ref": "#/components/schemas/PasswordPolicyPublic",
             "description": "Shared password policy so the UI never drifts from server-side rules."
@@ -27036,6 +27040,13 @@
           },
           "instance_name": {
             "type": "string"
+          },
+          "mfa_required_roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Project role keys (`admin`, `viewer`, …) and/or `system_admin` that must\nenroll TOTP MFA before using the app (password/session JWT). Empty = off."
           },
           "registration_mode": {
             "$ref": "#/components/schemas/RegistrationMode"
@@ -34989,6 +35000,15 @@
               "string",
               "null"
             ]
+          },
+          "mfa_required_roles": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "registration_mode": {
             "oneOf": [

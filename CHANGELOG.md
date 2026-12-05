@@ -16,15 +16,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Optional TOTP MFA** — password accounts can enroll TOTP (`/api/v1/auth/mfa/totp/*`),
-  receive recovery codes, regenerate them, and complete login via `202` +
-  `POST /api/v1/auth/mfa/verify`. Secrets encrypted with `VULYK_SECRETS_KEY`.
-  Migration `20261201091400_user_mfa_totp.sql`. Settings enroll/disable + login
-  challenge UI; additive to passkeys (Closes #250).
+- **SAML 2.0 SP + SSO admin config** — SP-initiated login (`/api/v1/auth/sso/saml/start`),
+  ACS HTTP-POST, SP metadata XML; Admin → SSO Configure for OIDC/SAML IdP fields
+  (entity IDs, ACS/metadata URLs, PEM cert, attribute map, group→role JSON,
+  optional `jit_project_id` membership upsert). Guide: `docs/guides/sso.md` (Closes #250).
 
-- **SAML 2.0 SP** — ACS/metadata/start, env sync (`VULYK_SSO_SAML_*`), Admin → SSO
-  IdP configure form (including SAML cert fields), and SSO group→role JIT membership
-  (Part of #250).
+- **TOTP MFA (optional + enforce-per-role)** — password accounts enroll TOTP
+  (`/api/v1/auth/mfa/totp/*`), recovery codes (including
+  `POST /api/v1/auth/mfa/totp/recovery/regenerate`), login via `202` +
+  `POST /api/v1/auth/mfa/verify`. Secrets encrypted with `VULYK_SECRETS_KEY`.
+  Migration `20261201091400_user_mfa_totp.sql`. Admins set `mfa_required_roles`
+  (system admin + project roles) under Admin → Settings; gated users must enroll
+  before using the app (API/CI tokens exempt). Settings enroll/disable/regenerate +
+  login challenge UI; in-app help `docs/user/mfa.md` (Part of #250).
 
 - **Production VPS TLS overlay (Caddy)** — optional `docker-compose.caddy.yml` +
   `deploy/caddy/Caddyfile` (Let's Encrypt), `VULYK_CADDY` / `VULYK_DOMAIN` /

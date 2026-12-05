@@ -939,6 +939,8 @@ const en: Dict = {
   'settings.passwordLink': "Change password",
   'settings.mfa': "Authenticator app (TOTP)",
   'settings.mfaHint': "Optional second factor for password sign-in. Works alongside passkeys. SSO accounts use the IdP instead.",
+  'settings.mfaRequiredBanner': "Your role requires authenticator MFA. Enroll to continue.",
+  'settings.mfaRequiredSubtitle': "Enroll TOTP before using the rest of the app.",
   'settings.mfaEnabled': "Authenticator MFA is enabled.",
   'settings.mfaDisabled': "Authenticator MFA is off.",
   'settings.mfaEnable': "Set up authenticator",
@@ -1594,6 +1596,9 @@ const en: Dict = {
   'admin.noLogYet': "(no log yet)",
   'admin.loadingSettings': "Loading settings…",
   'admin.defaultProjectRole': "Default project role",
+  'admin.mfaRequiredRoles': "Require MFA (TOTP) for roles",
+  'admin.mfaRequiredRolesHelp': "Users with any selected role must enroll an authenticator before using the app. Personal API tokens are not gated.",
+  'admin.mfaRoleSystemAdmin': "System admin",
   'admin.ciPrivateUrls': "CI private / HTTP URLs",
   'admin.ciAllowPrivateUrls': "Allow http and private-network CI hosts",
   'admin.ciAllowPrivateUrlsWarning':

@@ -13,7 +13,7 @@ In-app help pages for the Vulyk test management system. Open topics in order, or
 9. [CI/CD integration](cicd.md) — tokens, reporters, GitHub/GitLab/Jenkins examples ([framework samples](../guides/framework-examples.md))
 10. [Admin](admin.md) — users, appearance, updates, backups, upgrade
 11. [Passkeys](passkeys.md) — WebAuthn register/sign-in (Proton Pass, Bitwarden, Apple, YubiKey, RP ID)
-12. [Authenticator MFA](mfa.md) — TOTP enroll, recovery codes, regenerate (alongside passkeys)
+12. [Authenticator MFA](mfa.md) — TOTP enroll, recovery codes, regenerate, require-by-role
 13. [API tokens and OpenAPI](api.md) — tokens and `/api/docs`
 14. [Troubleshooting](troubleshooting.md) — session, rate limits, FAQ
 

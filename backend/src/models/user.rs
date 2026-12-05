@@ -129,6 +129,9 @@ pub struct AuthStatus {
     pub sso_providers: Vec<SsoProviderPublic>,
     /// Shared password policy so the UI never drifts from server-side rules.
     pub password_policy: crate::auth::PasswordPolicyPublic,
+    /// True when instance policy requires TOTP for this user's roles and they have not enrolled.
+    #[serde(default)]
+    pub mfa_enrollment_required: bool,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]

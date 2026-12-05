@@ -938,6 +938,8 @@ const uk: Dict = {
   'settings.password': "Пароль",
   'settings.mfa': "Додаток-автентифікатор (TOTP)",
   'settings.mfaHint': "Необовʼязковий другий фактор для входу з паролем. Працює разом із ключами доступу. Облікові записи SSO використовують IdP.",
+  'settings.mfaRequiredBanner': "Ваша роль вимагає MFA з автентифікатором. Увімкніть його, щоб продовжити.",
+  'settings.mfaRequiredSubtitle': "Увімкніть TOTP перед використанням решти застосунку.",
   'settings.mfaEnabled': "MFA через автентифікатор увімкнено.",
   'settings.mfaDisabled': "MFA через автентифікатор вимкнено.",
   'settings.mfaEnable': "Налаштувати автентифікатор",
@@ -1594,6 +1596,9 @@ const uk: Dict = {
   'admin.noLogYet': "(журналу ще немає)",
   'admin.loadingSettings': "Завантаження налаштувань…",
   'admin.defaultProjectRole': "Типова роль у проєкті",
+  'admin.mfaRequiredRoles': "Вимагати MFA (TOTP) для ролей",
+  'admin.mfaRequiredRolesHelp': "Користувачі з будь-якою вибраною роллю мають увімкнути автентифікатор перед роботою в застосунку. Особисті API-токени не обмежуються.",
+  'admin.mfaRoleSystemAdmin': "Системний адміністратор",
   'admin.ciPrivateUrls': "Приватні / HTTP URL для CI",
   'admin.ciAllowPrivateUrls': "Дозволити http і приватні CI-хости",
   'admin.ciAllowPrivateUrlsWarning':

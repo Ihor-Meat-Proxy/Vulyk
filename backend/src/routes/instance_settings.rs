@@ -32,6 +32,7 @@ pub struct UpdateInstanceSettings {
     pub allowed_email_domains: Option<Vec<String>>,
     pub ci_allow_private_urls: Option<bool>,
     pub ci_url_allowlist: Option<Vec<String>>,
+    pub mfa_required_roles: Option<Vec<String>>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -122,6 +123,10 @@ pub async fn put_settings(
             .collect();
         changed.insert("ci_url_allowlist".into(), serde_json::json!(true));
     }
+    if let Some(v) = body.mfa_required_roles {
+        current.mfa_required_roles = normalize_mfa_required_roles(v)?;
+        changed.insert("mfa_required_roles".into(), serde_json::json!(true));
+    }
     // Never allow clearing setup_completed via this endpoint.
     settings::save_settings(&state.pool, &current).await?;
     audit::record_audit(
@@ -147,4 +152,49 @@ pub async fn get_role_matrix() -> AppResult<Json<RoleMatrixResponse>> {
     Ok(Json(RoleMatrixResponse {
         roles: role_matrix(),
     }))
+}
+
+fn normalize_mfa_required_roles(raw: Vec<String>) -> AppResult<Vec<String>> {
+    let mut out = Vec::new();
+    for entry in raw {
+        let key = entry.trim().to_ascii_lowercase();
+        if key.is_empty() {
+            continue;
+        }
+        if key == "system_admin" {
+            out.push(key);
+            continue;
+        }
+        if key.parse::<crate::auth::ProjectRole>().is_err() {
+            return Err(crate::error::AppError::BadRequest(format!(
+                "invalid mfa_required_roles entry: {entry}"
+            )));
+        }
+        out.push(key);
+    }
+    out.sort();
+    out.dedup();
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_mfa_required_roles;
+
+    #[test]
+    fn accepts_roles_and_system_admin() {
+        let roles = normalize_mfa_required_roles(vec![
+            " Admin ".into(),
+            "system_admin".into(),
+            "viewer".into(),
+            "admin".into(),
+        ])
+        .expect("ok");
+        assert_eq!(roles, vec!["admin", "system_admin", "viewer"]);
+    }
+
+    #[test]
+    fn rejects_unknown_role() {
+        assert!(normalize_mfa_required_roles(vec!["nope".into()]).is_err());
+    }
 }
