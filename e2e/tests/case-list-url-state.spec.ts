@@ -100,7 +100,7 @@ test('case-list filters, sort, and suite restore from URL', {
 
   await cases.search('UrlMatch')
   await cases.filterStatus('ready')
-  await cases.sortByColumn(/title/i)
+  await cases.sortByColumn('title')
 
   await expect
     .poll(() => {

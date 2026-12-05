@@ -97,9 +97,11 @@ export class CasesPage {
       .click();
   }
 
-  async sortByColumn(label: RegExp | string) {
+  async sortByColumn(columnId: string) {
     await this.caseListHead()
-      .getByRole("button", { name: new RegExp(String(label), "i") })
+      .locator(
+        `[data-testid="${TestIds.caseListColSort}"][data-entity-key="${columnId}"]`,
+      )
       .click();
   }
 
