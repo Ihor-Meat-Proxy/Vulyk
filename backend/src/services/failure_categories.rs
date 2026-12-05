@@ -515,12 +515,7 @@ pub async fn classify_by_signature(
             continue;
         }
         matched_ids.push(row.result_id);
-        if row
-            .current_override
-            .as_deref()
-            .map(str::trim)
-            == Some(category)
-        {
+        if row.current_override.as_deref().map(str::trim) == Some(category) {
             unchanged += 1;
         } else {
             to_write.push(row.result_id);
