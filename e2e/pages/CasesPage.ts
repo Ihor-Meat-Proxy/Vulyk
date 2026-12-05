@@ -103,6 +103,16 @@ export class CasesPage {
       .click();
   }
 
+  columnHeaderByTestId(testId: string) {
+    return this.caseListHead().getByTestId(testId);
+  }
+
+  sortButton(columnId: string) {
+    return this.caseListHead().locator(
+      `[data-testid="${TestIds.caseListColSort}"][data-entity-key="${columnId}"]`,
+    );
+  }
+
   async exportSelectedPdf() {
     const downloadPromise = this.page.waitForEvent("download");
     await this.page.getByTestId(TestIds.caseListExportPdf).click();
