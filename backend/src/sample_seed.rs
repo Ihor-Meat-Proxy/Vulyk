@@ -258,6 +258,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "case-picker-label-name",
         include_str!("../seed/vulyk-qa.d/case-picker-label-name.json"),
     ),
+    (
+        "generate-results-focus",
+        include_str!("../seed/vulyk-qa.d/generate-results-focus.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
