@@ -141,6 +141,52 @@ test('Cases page bulk action opens Generate with selection', {
   })
 })
 
+test('Generate automation empty state CTA focuses case picker', {
+  tag: ['@VQA-429', '@VUE-289'],
+  annotation: [
+    { type: 'vulyk', description: 'VQA-429' },
+    { type: 'vulyk', description: 'VUE-289' },
+  ],
+}, async ({ page, request }) => {
+  const admin = await ensureAdminSession(request)
+  const key = uniqueKey('GEC')
+  const project = await createProject(request, admin.token, {
+    key,
+    name: `Generate Empty CTA ${key}`,
+  })
+  const suite = await createSuite(request, admin.token, project.id, 'Smoke')
+  await createCase(request, admin.token, project.id, {
+    title: `Picker case ${key}`,
+    suite_id: suite.id,
+  })
+
+  await loginAsAdmin(page)
+  const select = page.locator('.project-select')
+  await expect.poll(async () => select.locator('option').count()).toBeGreaterThan(0)
+  const options = await select.locator('option').allTextContents()
+  const idx = options.findIndex((o) => o.includes(key))
+  if (idx >= 0) await select.selectOption({ index: idx })
+
+  const gen = new GeneratePage(page)
+  await gen.open()
+
+  const picker = page.getByTestId(TestIds.casePicker)
+  await expect(picker).toBeVisible({ timeout: 20_000 })
+  const emptyCta = picker.getByTestId(TestIds.casePickerEmptyCta)
+  await expect(emptyCta).toBeVisible()
+  await expect(emptyCta).toBeEnabled()
+
+  await emptyCta.focus()
+  await expect(emptyCta).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId(TestIds.casePickerSearchInput)).toBeFocused()
+
+  // Click path also focuses the search field.
+  await page.getByTestId(TestIds.generateFrameworkSelect).focus()
+  await emptyCta.click()
+  await expect(page.getByTestId(TestIds.casePickerSearchInput)).toBeFocused()
+})
+
 test('Admin Integrations shows Automation repo controls', {
   tag: ['@VQA-269', '@VUE-43'], annotation: [{ type: 'vulyk', description: 'VQA-269' }, { type: 'vulyk', description: 'VUE-43' }],
 }, async ({

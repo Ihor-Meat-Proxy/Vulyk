@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type Suite, type TestCase } from '../api'
 import { useI18n } from '../i18n'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
@@ -26,6 +26,7 @@ type PickerTestIds = {
   list: string
   item: string
   empty: string
+  emptyCta: string
 }
 
 function buildTree(suites: Suite[]): SuiteNode[] {
@@ -55,6 +56,7 @@ function pickerTestIds(rootTestId: string): PickerTestIds {
       list: TestIds.casePickerList,
       item: TestIds.casePickerItem,
       empty: TestIds.casePickerEmpty,
+      emptyCta: TestIds.casePickerEmptyCta,
     }
   }
   return {
@@ -68,6 +70,7 @@ function pickerTestIds(rootTestId: string): PickerTestIds {
     list: `${rootTestId}-list`,
     item: `${rootTestId}-item`,
     empty: `${rootTestId}-empty`,
+    emptyCta: `${rootTestId}-empty-cta`,
   }
 }
 
@@ -82,6 +85,7 @@ export function CasePicker({
 }: Props) {
   const { t } = useI18n()
   const ids = useMemo(() => pickerTestIds(rootTestId), [rootTestId])
+  const searchRef = useRef<HTMLInputElement>(null)
   const [suites, setSuites] = useState<Suite[]>([])
   const [cases, setCases] = useState<TestCase[]>([])
   const [caseTotal, setCaseTotal] = useState(0)
@@ -89,6 +93,13 @@ export function CasePicker({
   const [activeSuite, setActiveSuite] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+
+  const focusCasePicker = () => {
+    const el = searchRef.current
+    if (!el) return
+    el.scrollIntoView({ block: 'nearest' })
+    el.focus()
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -221,7 +232,17 @@ export function CasePicker({
         {...testIdProps(ids.chips)}
       >
         {chips.length === 0 ? (
-          <span className="muted">{t('generate.noCasesSelected')}</span>
+          <>
+            <span className="muted">{t('generate.noCasesSelected')}</span>
+            <button
+              type="button"
+              className="btn secondary tiny"
+              onClick={focusCasePicker}
+              {...testIdProps(ids.emptyCta)}
+            >
+              {t('generate.selectCasesCta')}
+            </button>
+          </>
         ) : (
           chips.map((c, index) => {
             const chipLabel = c.key || c.title
@@ -250,6 +271,7 @@ export function CasePicker({
       <label className="field">
         <span>{t('generate.searchCases')}</span>
         <input
+          ref={searchRef}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('generate.searchCasesPlaceholder')}

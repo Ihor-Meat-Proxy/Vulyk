@@ -732,6 +732,7 @@ const uk: Dict = {
   'generate.modelAutomation': "Модель для автоматизації",
   'generate.needCases': "Оберіть хоча б один тест-кейс",
   'generate.noCasesSelected': "Кейси не обрані",
+  'generate.selectCasesCta': "Обрати кейси",
   'generate.noPermission': "Немає дозволу на LLM-асистент.",
   'generate.pickCases': "Тест-кейси",
   'generate.requirements': "Вимоги",

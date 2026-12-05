@@ -732,6 +732,7 @@ const es: Dict = {
   'generate.modelAutomation': "Modelo de automatización",
   'generate.needCases': "Seleccione al menos un caso de prueba",
   'generate.noCasesSelected': "Ningún caso seleccionado",
+  'generate.selectCasesCta': "Seleccionar casos",
   'generate.noPermission': "No tiene permiso para usar la asistencia LLM.",
   'generate.pickCases': "Casos de prueba",
   'generate.requirements': "Requisitos",

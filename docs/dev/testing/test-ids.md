@@ -587,6 +587,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-picker-chip` | `casePickerChip` |
 | `case-picker-chips` | `casePickerChips` |
 | `case-picker-empty` | `casePickerEmpty` |
+| `case-picker-empty-cta` | `casePickerEmptyCta` |
 | `case-picker-folder` | `casePickerFolder` |
 | `case-picker-folders` | `casePickerFolders` |
 | `case-picker-item` | `casePickerItem` |
