@@ -1454,6 +1454,7 @@ const en: Dict = {
   'runs.colCase': "Case",
   'runs.colAssignee': "Assignee",
   'runs.back': "← Runs",
+  'runs.statusShortcutTitle': "{status} ({key})",
   'runs.abandon': "Abandon run",
   'runs.abandonConfirm': "Mark this in-progress run as cancelled? This cannot be undone.",
   'runs.abandoned': "Run abandoned.",

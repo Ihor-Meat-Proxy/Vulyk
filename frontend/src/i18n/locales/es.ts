@@ -1454,6 +1454,7 @@ const es: Dict = {
   'runs.colCase': "Caso",
   'runs.colAssignee': "Asignado",
   'runs.back': "← Ejecuciones",
+  'runs.statusShortcutTitle': "{status} ({key})",
   'runs.abandon': "Abandonar ejecución",
   'runs.abandonConfirm': "¿Marcar esta ejecución en curso como cancelada? Esta acción no se puede deshacer.",
   'runs.abandoned': "Ejecución abandonada.",

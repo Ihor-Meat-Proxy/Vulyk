@@ -1454,6 +1454,7 @@ const uk: Dict = {
   'runs.colCase': "Кейс",
   'runs.colAssignee': "Виконавець",
   'runs.back': "← Прогони",
+  'runs.statusShortcutTitle': "{status} ({key})",
   'runs.abandon': "Покинути прогін",
   'runs.abandonConfirm': "Позначити цей прогін як скасований? Цю дію не можна скасувати.",
   'runs.abandoned': "Прогін покинуто.",

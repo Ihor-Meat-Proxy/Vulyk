@@ -1454,6 +1454,7 @@ const fr: Dict = {
   'runs.colCase': "Cas",
   'runs.colAssignee': "Assigné",
   'runs.back': "← Exécutions",
+  'runs.statusShortcutTitle': "{status} ({key})",
   'runs.abandon': "Abandonner l'exécution",
   'runs.abandonConfirm': "Marquer cette exécution en cours comme annulée ? Cette action est irréversible.",
   'runs.abandoned': "Exécution abandonnée.",

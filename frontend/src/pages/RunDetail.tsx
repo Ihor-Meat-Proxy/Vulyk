@@ -13,6 +13,10 @@ import {
   summarizeDatasetValues,
   type DatasetRowLabelInfo,
 } from '../lib/datasetRowLabels'
+import {
+  RESULT_SHORTCUT_KEY_BY_STATUS,
+  shouldHandleResultShortcut,
+} from '../lib/resultShortcuts'
 import { resolveRunConfigurationLabels } from '../lib/runConfigurationLabels'
 import { CiPipelineLink } from '../components/CiRunBadges'
 import {
@@ -103,6 +107,9 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   /** Skip poll apply while a local save is in flight (avoids clobbering edits). */
   const savingRef = useRef(false)
   savingRef.current = saving
+  const submitStatusRef = useRef<(status: string) => Promise<void>>(
+    async () => {},
+  )
 
   const reload = async (guard?: StaleGuard) => {
     if (!projectId || !runId) return
@@ -335,6 +342,22 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
       setSaving(false)
     }
   }
+  submitStatusRef.current = submitStatus
+
+  // P/F/B/S record result while a case is open (not in inputs; pref-disableable).
+  useEffect(() => {
+    if (!active) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      const status = shouldHandleResultShortcut(e, {
+        saving: savingRef.current,
+      })
+      if (!status) return
+      e.preventDefault()
+      void submitStatusRef.current(status)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [active])
 
   const abandonRun = async () => {
     if (!projectId || !runId || !detail) return
@@ -861,6 +884,10 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                     status={s}
                     className="thumb-btn"
                     disabled={saving}
+                    title={t('runs.statusShortcutTitle', {
+                      status: statusLabel(t, s),
+                      key: RESULT_SHORTCUT_KEY_BY_STATUS[s],
+                    })}
                     onClick={() => void submitStatus(s)}
                     {...testIdProps(STATUS_ACTION_IDS[s])}
                   />

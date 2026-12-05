@@ -78,6 +78,8 @@ type ButtonProps = {
   disabled?: boolean
   onClick?: () => void
   className?: string
+  /** Tooltip / accessible hint (e.g. shortcut key until ? cheat sheet lands). */
+  title?: string
   'data-testid'?: string
 }
 
@@ -86,6 +88,7 @@ export function StatusActionButton({
   disabled,
   onClick,
   className,
+  title,
   'data-testid': dataTestId,
 }: ButtonProps) {
   const { t } = useI18n()
@@ -99,6 +102,7 @@ export function StatusActionButton({
       className={`btn status-btn ${statusClass(status)} thumb-btn${className ? ` ${className}` : ''}`}
       disabled={disabled}
       onClick={onClick}
+      title={title}
       data-status={status}
       {...(dataTestId
         ? testIdProps(dataTestId)
