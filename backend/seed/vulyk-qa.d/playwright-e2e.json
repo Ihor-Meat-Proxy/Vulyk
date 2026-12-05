@@ -9904,6 +9904,65 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "folder tree APG keyboard expand collapse and parent child focus",
+            "uk": "folder tree APG keyboard expand collapse and parent child focus",
+            "fr": "folder tree APG keyboard expand collapse and parent child focus",
+            "es": "folder tree APG keyboard expand collapse and parent child focus",
+            "de": "folder tree APG keyboard expand collapse and parent child focus"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:folder-tree-apg.spec.ts folder tree APG keyboard expand collapse and parent child focus",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\"",
+                "uk": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\"",
+                "fr": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\"",
+                "es": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\"",
+                "de": "Run Playwright: npx playwright test folder-tree-apg.spec.ts -g \"folder tree APG keyboard expand collapse and parent child focus\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-416",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }
