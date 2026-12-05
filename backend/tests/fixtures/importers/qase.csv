@@ -1,0 +1,5 @@
+ID,Title,Suite,Description,Preconditions,Priority,Status,Steps Actions,Steps Expected Result
+1,Open login page,Auth/Login,Navigate to login,Browser open,high,actual,"Open /login
+See form","Form visible
+Fields ready"
+2,Submit credentials,Auth/Login,Valid user can enter,On login page,medium,actual,Click Sign in,Dashboard loads

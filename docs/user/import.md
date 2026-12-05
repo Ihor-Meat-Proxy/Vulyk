@@ -9,17 +9,17 @@ Bring cases into a Vulyk project from other test tools or a generic CSV / Gherki
 | `csv` | Generic CSV | csv | Column mapping |
 | `gherkin` | Gherkin / Cucumber feature | feature, gherkin | One `.feature` file → scenarios |
 | `xray` | Jira Xray | csv, json | Prefer CSV export; JSON is API-shaped paste |
-| `zephyr` | Zephyr Scale / Squad | json | API-shaped JSON paste |
+| `zephyr` | Zephyr Scale / Squad | csv, json | Prefer CSV export; JSON is API-shaped paste |
 | `squash` | Squash TM | xls, xlsx | Real multi-sheet workbook |
 | `testlink` | TestLink | xml | Nested suites → folders; HTML → Markdown |
 | `testrail` | TestRail | csv, xml, json, api | Prefer CSV export; JSON/API is paste |
-| `qase` | Qase | json | API-shaped JSON paste |
-| `qtest` | qTest | json | API-shaped JSON paste |
+| `qase` | Qase | csv, json | Prefer CSV export; JSON is API-shaped paste |
+| `qtest` | qTest | csv, json | Prefer CSV export; JSON is API-shaped paste |
 | `kiwi` | Kiwi TCMS | json | API JSON (intentional) |
 
 The Import page loads this registry from the API (`GET /api/v1/importers`) and shows only adapters your server exposes. Each descriptor includes `accepted_extensions` and `max_bytes` (32 MiB soft ceiling, shared with large CI ingest bodies).
 
-**File exports:** Squash XLS/XLSX (HTML→Markdown, nested `TC_PATH` folders), TestLink XML (nested `<testsuite>`), TestRail CSV (`section` path + steps), Generic CSV, Gherkin `.feature`, and Xray CSV. Fixtures under `backend/tests/fixtures/importers/` are synthetic only.
+**File exports:** Squash XLS/XLSX (HTML→Markdown, nested `TC_PATH` folders), TestLink XML (nested `<testsuite>`), TestRail / Xray / Zephyr / Qase / qTest CSV (folder paths + multiline steps), Generic CSV, and Gherkin `.feature`. Kiwi stays API JSON. Fixtures under `backend/tests/fixtures/importers/` are synthetic only.
 
 ## How import works
 

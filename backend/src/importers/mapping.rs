@@ -147,3 +147,60 @@ pub fn normalize_priority(raw: &str) -> String {
         _ => "medium".into(),
     }
 }
+
+/// First matching string field from a JSON object row (CSV cell maps).
+pub fn get_str_field<'a>(row: &'a Value, keys: &[&str]) -> Option<&'a str> {
+    let obj = row.as_object()?;
+    for key in keys {
+        if let Some(Value::String(s)) = obj.get(*key) {
+            let t = s.trim();
+            if !t.is_empty() {
+                return Some(t);
+            }
+        }
+    }
+    None
+}
+
+/// Split suite / folder paths (`A > B`, `A/B`, `A\\B`).
+pub fn split_folder_path(raw: &str) -> Vec<String> {
+    let delim = if raw.contains('>') {
+        ">"
+    } else if raw.contains('/') {
+        "/"
+    } else if raw.contains('\\') {
+        "\\"
+    } else {
+        return vec![raw.trim().to_string()];
+    };
+    raw.split(delim)
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+/// Pair multiline action / expected columns into steps (common TMS CSV export shape).
+pub fn steps_from_multiline(action: &str, expected: &str) -> Vec<ImportStepDraft> {
+    let actions: Vec<&str> = action
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    let expecteds: Vec<&str> = expected
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    if actions.is_empty() && expecteds.is_empty() {
+        return Vec::new();
+    }
+    let n = actions.len().max(expecteds.len()).max(1);
+    (0..n)
+        .map(|i| ImportStepDraft {
+            action: actions.get(i).copied().unwrap_or("").to_string(),
+            expected_result: expecteds.get(i).copied().unwrap_or("").to_string(),
+            data: String::new(),
+        })
+        .filter(|s| !s.action.is_empty() || !s.expected_result.is_empty())
+        .collect()
+}

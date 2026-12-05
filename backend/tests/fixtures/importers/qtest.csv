@@ -1,0 +1,5 @@
+pid,name,description,precondition,priority,status,module,test_step,expected_result
+TC-1,Open login page,Navigate to login,Browser open,high,Ready,Auth/Login,"Open /login
+See form","Form visible
+Fields ready"
+TC-2,Submit credentials,Valid user can enter,On login page,medium,Ready,Auth/Login,Click Sign in,Dashboard loads

@@ -112,8 +112,8 @@ pub fn default_mapping_for(importer_id: &str) -> FieldMapping {
             precondition: "precondition".into(),
             priority: "priority".into(),
             status: "status".into(),
-            suite: "labels".into(),
-            steps: "steps".into(),
+            suite: "folder".into(),
+            steps: "action".into(),
             ..FieldMapping::default()
         },
         "zephyr" => FieldMapping {
@@ -124,7 +124,29 @@ pub fn default_mapping_for(importer_id: &str) -> FieldMapping {
             priority: "priority".into(),
             status: "status".into(),
             suite: "folder".into(),
-            steps: "testScript".into(),
+            steps: "step".into(),
+            ..FieldMapping::default()
+        },
+        "qase" => FieldMapping {
+            title: "title".into(),
+            key: "id".into(),
+            description: "description".into(),
+            precondition: "preconditions".into(),
+            priority: "priority".into(),
+            status: "status".into(),
+            suite: "suite".into(),
+            steps: "steps actions".into(),
+            ..FieldMapping::default()
+        },
+        "qtest" => FieldMapping {
+            title: "name".into(),
+            key: "pid".into(),
+            description: "description".into(),
+            precondition: "precondition".into(),
+            priority: "priority".into(),
+            status: "status".into(),
+            suite: "module".into(),
+            steps: "test_step".into(),
             ..FieldMapping::default()
         },
         "testrail" => FieldMapping {

@@ -7,12 +7,12 @@ Pluggable `Importer` trait (`backend/src/importers`) with a static registry.
 | `csv` | Generic CSV | csv | Column mapping |
 | `gherkin` | Gherkin / Cucumber feature | feature, gherkin | Single `.feature` file |
 | `xray` | Jira Xray | csv, json | Prefer CSV; JSON is API-shaped paste |
-| `zephyr` | Zephyr Scale / Squad | json | API-shaped JSON paste |
+| `zephyr` | Zephyr Scale / Squad | csv, json | Prefer CSV; JSON is API-shaped paste |
 | `squash` | Squash TM | xls, xlsx | Real multi-sheet workbook |
 | `testlink` | TestLink | xml | Nested suites; HTML → Markdown |
 | `testrail` | TestRail | csv, xml, json, api | Prefer CSV export |
-| `qase` | Qase | json | API-shaped JSON paste |
-| `qtest` | qTest | json | API-shaped JSON paste |
+| `qase` | Qase | csv, json | Prefer CSV; JSON is API-shaped paste |
+| `qtest` | qTest | csv, json | Prefer CSV; JSON is API-shaped paste |
 | `kiwi` | Kiwi TCMS | json | API JSON (intentional) |
 
 `GET /api/v1/importers` also returns `accepted_extensions`, `max_bytes` (32 MiB), `multi_file`, and optional `sample_url`. Preview/import accept **JSON** (paste / CLI) or **`multipart/form-data`** (`file` plus `importer_id`). Fixtures under `backend/tests/fixtures/importers/` are synthetic only.

@@ -1,0 +1,5 @@
+Key,Name,Folder,Priority,Status,Objective,Precondition,Step,Expected Result,Test Data
+PROJ-T1,Open login page,Auth > Login,High,Draft,User reaches login,Browser open,"Open /login
+Enter username","Login form visible
+Username accepted",demo
+PROJ-T2,Submit credentials,Auth > Login,Medium,Draft,Valid user signs in,On login page,Click Sign in,Dashboard loads,
