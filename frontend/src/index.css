@@ -13,6 +13,8 @@
   --warn: #9a6700;
   --danger: #b42318;
   --focus-ring: #7a5c18;
+  --sample-badge-fg: #5c3d00;
+  --sample-badge-bg: #f3e4c0;
   --theme-color: #7a5c18;
   /* Honeycomb mark fills (see VulykLogo). */
   --brand-honey-1: #e3bb72;
@@ -150,10 +152,17 @@
     --status-ready-fg: LinkText;
     --status-running-fg: LinkText;
     --status-untestable-fg: GrayText;
+    --sample-badge-fg: CanvasText;
+    --sample-badge-bg: Canvas;
   }
 
   .status-pill,
   .status-btn {
+    forced-color-adjust: none;
+    border: 1px solid ButtonBorder;
+  }
+
+  .sample-badge {
     forced-color-adjust: none;
     border: 1px solid ButtonBorder;
   }
@@ -1533,9 +1542,9 @@ input[type='radio'] {
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  background: color-mix(in srgb, var(--warn) 18%, var(--bg-elevated));
-  color: var(--warn);
-  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  background: var(--sample-badge-bg);
+  color: var(--sample-badge-fg);
+  border: 1px solid color-mix(in srgb, var(--sample-badge-fg) 45%, transparent);
   vertical-align: middle;
 }
 
