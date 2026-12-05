@@ -148,6 +148,7 @@ export const TestIds = {
   caseListError: 'case-list-error',
   caseListNewTitleInput: 'case-list-new-title-input',
   caseListNewCaseButton: 'case-list-new-case-button',
+  caseListFilters: 'case-list-filters',
   caseListSearchInput: 'case-list-search-input',
   caseListTagInput: 'case-list-tag-input',
   caseListStatusFilter: 'case-list-status-filter',
