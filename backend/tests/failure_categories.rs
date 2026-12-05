@@ -302,4 +302,65 @@ async fn categories_and_clusters_classify_and_group() {
         .await
         .unwrap();
     assert_eq!(bad.status(), reqwest::StatusCode::BAD_REQUEST);
+
+    // #525: bulk classify by signature overrides both twin NullPointer results.
+    let twin_sig = twin["signature"].as_str().unwrap();
+    let classify: Value = client
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/reports/runs/{run_id}/classify-by-signature"
+        ))
+        .json(&serde_json::json!({
+            "signature": twin_sig,
+            "category": "Known flake"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(classify["matched"].as_i64(), Some(2));
+    assert_eq!(classify["updated"].as_i64(), Some(2));
+
+    let cats3: Value = client
+        .get(format!(
+            "{base}/api/v1/projects/{project_id}/reports/categories?run_id={run_id}"
+        ))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let names3: Vec<&str> = cats3["categories"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["name"].as_str().unwrap())
+        .collect();
+    assert!(names3.contains(&"Known flake"), "{names3:?}");
+    let known = cats3["categories"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["name"] == "Known flake")
+        .unwrap();
+    assert_eq!(known["counts"]["total"].as_i64(), Some(2));
+
+    let bad_classify = client
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/reports/runs/{run_id}/classify-by-signature"
+        ))
+        .json(&serde_json::json!({
+            "signature": "",
+            "category": "x"
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_classify.status(), reqwest::StatusCode::BAD_REQUEST);
 }
