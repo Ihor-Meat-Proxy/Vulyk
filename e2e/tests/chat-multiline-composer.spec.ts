@@ -7,10 +7,10 @@ import { TestIds } from '../../frontend/src/testing/testIds'
 test.describe.configure({ mode: 'serial' })
 
 test('chat composer Shift+Enter inserts newline; Enter sends', {
-  tag: ['@VQA-426', '@VUE-286'],
+  tag: ['@VQA-401', '@VUE-278'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-426' },
-    { type: 'vulyk', description: 'VUE-286' },
+    { type: 'vulyk', description: 'VQA-401' },
+    { type: 'vulyk', description: 'VUE-278' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
