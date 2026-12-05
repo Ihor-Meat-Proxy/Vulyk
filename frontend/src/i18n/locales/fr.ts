@@ -1471,6 +1471,7 @@ const fr: Dict = {
   'runs.loading': "Chargement de l'exécution…",
   'runs.notFound': "Exécution introuvable.",
   'runs.selectCase': "Sélectionnez un cas à exécuter étape par étape.",
+  'runs.resultShortcutTitle': "{status} (touche {key})",
   'runs.backToQueue': "← File",
   'runs.stepOf': "Étape {n} sur {total}",
   'runs.stepStatus': "Statut de l’étape {n}",
