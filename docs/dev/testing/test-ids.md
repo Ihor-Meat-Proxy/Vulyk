@@ -1344,10 +1344,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `settings-mfa-error` | `settingsMfaError` |
 | `settings-mfa-otpauth` | `settingsMfaOtpauth` |
 | `settings-mfa-recovery-codes` | `settingsMfaRecoveryCodes` |
-<<<<<<< HEAD
-=======
 | `settings-mfa-regenerate-recovery-button` | `settingsMfaRegenerateRecoveryButton` |
->>>>>>> origin/main
 | `settings-mfa-required-banner` | `settingsMfaRequiredBanner` |
 | `settings-mfa-secret` | `settingsMfaSecret` |
 | `settings-mfa-section` | `settingsMfaSection` |
