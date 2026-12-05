@@ -2152,10 +2152,12 @@ a.kpi-link:focus-visible {
 
 .trend-bar {
   display: flex;
-  height: 0.45rem;
+  /* 24×24 CSS px hit area for clickable segments (WCAG 2.5.8); bar stays a short strip. */
+  height: 1.5rem;
   border-radius: 999px;
   overflow: hidden;
   background: color-mix(in srgb, var(--line) 70%, transparent);
+  align-items: stretch;
 }
 
 .trend-seg.passed {
@@ -2189,7 +2191,8 @@ button.trend-seg {
   padding: 0;
   margin: 0;
   cursor: pointer;
-  min-width: 0;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
 }
 
 button.trend-seg.clickable:hover,
@@ -2281,7 +2284,12 @@ button.trend-seg.clickable:focus-visible {
   background: transparent;
   cursor: pointer;
   color: var(--ink-muted);
-  padding: 0 0.2rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
 }
 
 .run-results-table tr.expand-row td {
