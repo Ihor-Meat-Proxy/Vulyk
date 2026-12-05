@@ -59,7 +59,7 @@
     {
       "name": "PWA & a11y",
       "file": "pwa-a11y.json",
-      "count": 30
+      "count": 31
     },
     {
       "name": "RBAC",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 198,
+  "case_count": 199,
   "generated": "2026-11-15T17:55:00.000Z"
 }

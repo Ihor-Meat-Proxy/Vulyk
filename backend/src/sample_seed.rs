@@ -258,6 +258,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "case-heading-copy-buttons",
         include_str!("../seed/vulyk-qa.d/case-heading-copy-buttons.json"),
     ),
+    (
+        "sidebar-landmark-label",
+        include_str!("../seed/vulyk-qa.d/sidebar-landmark-label.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

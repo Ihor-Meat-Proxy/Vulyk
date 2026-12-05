@@ -1,0 +1,77 @@
+{
+  "feature": "sidebar-landmark-label",
+  "suites": [
+    {
+      "name": {
+        "en": "Sidebar landmark label (F-SR13)",
+        "uk": "Sidebar landmark label (F-SR13)",
+        "fr": "Sidebar landmark label (F-SR13)",
+        "es": "Sidebar landmark label (F-SR13)",
+        "de": "Sidebar landmark label (F-SR13)"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-424",
+          "title": {
+            "en": "sidebar landmark has explicit main navigation label",
+            "uk": "sidebar landmark has explicit main navigation label",
+            "fr": "sidebar landmark has explicit main navigation label",
+            "es": "sidebar landmark has explicit main navigation label",
+            "de": "sidebar landmark has explicit main navigation label"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: sidebar-landmark-label.spec.ts — sidebar landmark has explicit main navigation label",
+            "uk": "Покриття Playwright e2e: sidebar-landmark-label.spec.ts — sidebar landmark has explicit main navigation label",
+            "fr": "Playwright e2e coverage: sidebar-landmark-label.spec.ts — sidebar landmark has explicit main navigation label",
+            "es": "Playwright e2e coverage: sidebar-landmark-label.spec.ts — sidebar landmark has explicit main navigation label",
+            "de": "Playwright e2e coverage: sidebar-landmark-label.spec.ts — sidebar landmark has explicit main navigation label"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:sidebar-landmark-label.spec.ts sidebar landmark has explicit main navigation label",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test sidebar-landmark-label.spec.ts -g \"sidebar landmark has explicit main navigation label\"",
+                "uk": "Run npx playwright test sidebar-landmark-label.spec.ts -g \"sidebar landmark has explicit main navigation label\"",
+                "fr": "Run npx playwright test sidebar-landmark-label.spec.ts -g \"sidebar landmark has explicit main navigation label\"",
+                "es": "Run npx playwright test sidebar-landmark-label.spec.ts -g \"sidebar landmark has explicit main navigation label\"",
+                "de": "Run npx playwright test sidebar-landmark-label.spec.ts -g \"sidebar landmark has explicit main navigation label\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
