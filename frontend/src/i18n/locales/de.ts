@@ -606,6 +606,17 @@ const de: Dict = {
   'executions.passRate': "Erfolgsrate",
   'executions.passRateTrend': "Erfolgsrate im Trend",
   'executions.path': "Pfad",
+  'executions.plannedNotExecuted': "Geplant, nicht ausgeführt",
+  'executions.plannedNotExecutedEmpty':
+    "Jeder geplante Fall erscheint in einem Lauf.",
+  'executions.plannedVsExecuted': "Geplant vs. ausgeführt",
+  'executions.plannedVsExecutedSummary':
+    "{planned} geplant · {executed} in Läufen ausgeführt",
+  'executions.executedNotPlanned': "Ausgeführt, nicht im Plan",
+  'executions.executedNotPlannedEmpty':
+    "Keine Lauf-Fälle außerhalb des Plans.",
+  'executions.runsManualHint':
+    "Läufe in dieser Iteration können automatisiert oder manuell sein.",
   'executions.planType': "Plantyp",
   'executions.report': "Bericht",
   'executions.requirements': "Anforderungen",

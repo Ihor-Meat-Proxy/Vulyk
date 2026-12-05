@@ -9073,6 +9073,66 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "iteration dashboard shows planned vs executed drift",
+            "uk": "iteration dashboard shows planned vs executed drift",
+            "fr": "iteration dashboard shows planned vs executed drift",
+            "es": "iteration dashboard shows planned vs executed drift",
+            "de": "iteration dashboard shows planned vs executed drift"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: executions.spec.ts — iteration dashboard shows planned vs executed drift",
+            "uk": "Покриття Playwright e2e: executions.spec.ts — iteration dashboard shows planned vs executed drift",
+            "fr": "Playwright e2e coverage: executions.spec.ts — iteration dashboard shows planned vs executed drift",
+            "es": "Playwright e2e coverage: executions.spec.ts — iteration dashboard shows planned vs executed drift",
+            "de": "Playwright e2e coverage: executions.spec.ts — iteration dashboard shows planned vs executed drift"
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "executions",
+            "iteration"
+          ],
+          "external_key": "e2e:executions.spec.ts iteration dashboard shows planned vs executed drift",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\"",
+                "uk": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\"",
+                "fr": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\"",
+                "es": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\"",
+                "de": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-401",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }

@@ -606,6 +606,17 @@ const es: Dict = {
   'executions.passRate': "Tasa de acierto",
   'executions.passRateTrend': "Tendencia de tasa de acierto",
   'executions.path': "Ruta",
+  'executions.plannedNotExecuted': "Planificados, sin ejecutar",
+  'executions.plannedNotExecutedEmpty':
+    "Todos los casos planificados aparecen en una ejecución.",
+  'executions.plannedVsExecuted': "Planificado vs ejecutado",
+  'executions.plannedVsExecutedSummary':
+    "{planned} planificados · {executed} ejecutados en ejecuciones",
+  'executions.executedNotPlanned': "Ejecutados fuera del plan",
+  'executions.executedNotPlannedEmpty':
+    "No hay casos fuera del plan en las ejecuciones.",
+  'executions.runsManualHint':
+    "Las ejecuciones de esta iteración pueden ser automáticas o manuales.",
   'executions.planType': "Tipo de plan",
   'executions.report': "Informe",
   'executions.requirements': "Requisitos",

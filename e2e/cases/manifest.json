@@ -14,7 +14,7 @@
     {
       "name": "Auth",
       "file": "auth.json",
-      "count": 18
+      "count": 19
     },
     {
       "name": "Automation & CI",
@@ -29,7 +29,7 @@
     {
       "name": "Executions",
       "file": "executions.json",
-      "count": 7
+      "count": 8
     },
     {
       "name": "Imports & reports",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 175,
+  "case_count": 176,
   "generated": "2026-11-15T17:55:00.000Z"
 }
