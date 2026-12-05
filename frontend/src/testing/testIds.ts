@@ -176,6 +176,7 @@ export const TestIds = {
   caseListExportPdf: 'case-list-export-pdf',
   caseListClearSelectionButton: 'case-list-clear-selection-button',
   caseListLoadMoreButton: 'case-list-load-more-button',
+  caseListLinkFirstPageOnly: 'case-list-link-first-page-only',
   caseListFoldersToggle: 'case-list-folders-toggle',
   caseListFoldersDrawer: 'case-list-folders-drawer',
   caseListFoldersDrawerClose: 'case-list-folders-drawer-close',
