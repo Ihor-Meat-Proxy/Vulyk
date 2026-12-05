@@ -247,6 +247,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "login-heading-login-and-register-screens-each-expose-exactly-one-h1",
+      "key": "VUE-270",
+      "title": "login and register screens each expose exactly one h1",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test login-heading.spec.ts -g \"login and register screens each expose exactly one h1\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "login-heading.spec.ts",
+      "test": "login and register screens each expose exactly one h1",
+      "external_key": "e2e:login-heading.spec.ts login and register screens each expose exactly one h1",
+      "automation_link": "e2e/tests/login-heading.spec.ts :: login and register screens each expose exactly one h1",
+      "vqa_key": "VQA-404",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

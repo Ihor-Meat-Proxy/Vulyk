@@ -290,7 +290,7 @@ export function Login() {
       >
         <div className="brand">
           <VulykLogo />
-          <span className="brand-tag" {...testIdProps(TestIds.loginBrandTag)}>
+          <h1 className="brand-tag" {...testIdProps(TestIds.loginBrandTag)}>
             {mfaChallenge
               ? t('login.mfaTitle')
               : isBootstrap
@@ -298,7 +298,7 @@ export function Login() {
                 : showRegister
                   ? t('login.registerTitle')
                   : t('login.title')}
-          </span>
+          </h1>
         </div>
         <p className="muted">
           {mfaChallenge
