@@ -94,6 +94,32 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "de-fr-toolbar-layout-de-fr-cases-list-and-run-detail-toolbars-fit-without-overflow",
+      "key": "VUE-272",
+      "title": "de/fr cases-list and run-detail toolbars fit without overflow",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test de-fr-toolbar-layout.spec.ts -g \"de/fr cases-list and run-detail toolbars fit without overflow\"",
+          "expected": "In de and fr at 1280 and 375, body has no horizontal overflow and primary case/run action buttons are not clipped."
+        }
+      ],
+      "spec": "de-fr-toolbar-layout.spec.ts",
+      "test": "de/fr cases-list and run-detail toolbars fit without overflow",
+      "external_key": "e2e:de-fr-toolbar-layout.spec.ts de/fr cases-list and run-detail toolbars fit without overflow",
+      "automation_link": "e2e/tests/de-fr-toolbar-layout.spec.ts :: de/fr cases-list and run-detail toolbars fit without overflow",
+      "vqa_key": "VQA-406",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "i18n",
+        "layout"
+      ]
     }
   ]
 }

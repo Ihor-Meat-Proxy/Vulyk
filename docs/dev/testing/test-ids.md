@@ -565,6 +565,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-list-empty` | `caseListEmpty` |
 | `case-list-error` | `caseListError` |
 | `case-list-export-pdf` | `caseListExportPdf` |
+| `case-list-filter-toolbar` | `caseListFilterToolbar` |
 | `case-list-folders-backdrop` | `caseListFoldersBackdrop` |
 | `case-list-folders-drawer` | `caseListFoldersDrawer` |
 | `case-list-folders-drawer-close` | `caseListFoldersDrawerClose` |
@@ -774,6 +775,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `execution-prev-button` | `executionPrevButton` |
 | `execution-result-open-link` | `executionResultOpenLink` |
 | `execution-skip-button` | `executionSkipButton` |
+| `execution-status-actions` | `executionStatusActions` |
 | `execution-step-status-select` | `executionStepStatusSelect` |
 | `execution-suite-link` | `executionSuiteLink` |
 | `executions-empty` | `executionsEmpty` |
@@ -1138,6 +1140,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `run-detail-dataset-row` | `runDetailDatasetRow` |
 | `run-detail-error` | `runDetailError` |
 | `run-detail-live-badge` | `runDetailLiveBadge` |
+| `run-detail-meta-row` | `runDetailMetaRow` |
 | `run-detail-panel` | `runDetailPanel` |
 | `run-detail-progress` | `runDetailProgress` |
 | `run-detail-start-button` | `runDetailStartButton` |

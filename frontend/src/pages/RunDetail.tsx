@@ -459,7 +459,10 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
             </span>
           </p>
         ) : null}
-        <div className="meta-row">
+        <div
+          className="meta-row run-detail-meta"
+          {...testIdProps(TestIds.runDetailMetaRow)}
+        >
           <StatusBadge status={run.status} testId="run-detail-status-badge" />
           {isLive && (
             <span
@@ -481,7 +484,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
           {canAbandon && isAbandonableStatus(run.status) && (
             <button
               type="button"
-              className="btn secondary"
+              className="btn secondary run-detail-primary-action"
               disabled={abandoning}
               onClick={() => void abandonRun()}
               {...testIdProps(TestIds.runDetailAbandonButton)}
@@ -853,6 +856,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
               className="exec-actions exec-actions-thumb"
               role="group"
               aria-label={t('a11y.resultStatus')}
+              {...testIdProps(TestIds.executionStatusActions)}
             >
               {(['Passed', 'Failed', 'Blocked', 'Skipped'] as const).map(
                 (s) => (

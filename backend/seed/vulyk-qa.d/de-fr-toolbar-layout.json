@@ -1,0 +1,77 @@
+{
+  "feature": "de-fr-toolbar-layout",
+  "suites": [
+    {
+      "name": {
+        "en": "Dense locale toolbars",
+        "uk": "Щільні панелі локалей",
+        "fr": "Barres d’outils locales denses",
+        "es": "Barras densas por locale",
+        "de": "Dichte Locale-Toolbars"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-406",
+          "title": {
+            "en": "de/fr cases-list and run-detail toolbars fit without overflow",
+            "uk": "de/fr cases-list and run-detail toolbars fit without overflow",
+            "fr": "de/fr cases-list and run-detail toolbars fit without overflow",
+            "es": "de/fr cases-list and run-detail toolbars fit without overflow",
+            "de": "de/fr cases-list and run-detail toolbars fit without overflow"
+          },
+          "description": {
+            "en": "Playwright e2e: in de and fr at 1280px and 375px, cases-list tabs/filters and run-detail primary actions do not overflow or clip.",
+            "uk": "Playwright e2e: in de and fr at 1280px and 375px, cases-list tabs/filters and run-detail primary actions do not overflow or clip.",
+            "fr": "Playwright e2e: in de and fr at 1280px and 375px, cases-list tabs/filters and run-detail primary actions do not overflow or clip.",
+            "es": "Playwright e2e: in de and fr at 1280px and 375px, cases-list tabs/filters and run-detail primary actions do not overflow or clip.",
+            "de": "Playwright e2e: in de and fr at 1280px and 375px, cases-list tabs/filters and run-detail primary actions do not overflow or clip."
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "i18n",
+            "layout"
+          ],
+          "external_key": "e2e:de-fr-toolbar-layout.spec.ts de/fr cases-list and run-detail toolbars fit without overflow",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test de-fr-toolbar-layout.spec.ts -g \"de/fr cases-list and run-detail toolbars fit without overflow\"",
+                "uk": "Run Playwright: npx playwright test de-fr-toolbar-layout.spec.ts -g \"de/fr cases-list and run-detail toolbars fit without overflow\"",
+                "fr": "Run Playwright: npx playwright test de-fr-toolbar-layout.spec.ts -g \"de/fr cases-list and run-detail toolbars fit without overflow\"",
+                "es": "Run Playwright: npx playwright test de-fr-toolbar-layout.spec.ts -g \"de/fr cases-list and run-detail toolbars fit without overflow\"",
+                "de": "Run Playwright: npx playwright test de-fr-toolbar-layout.spec.ts -g \"de/fr cases-list and run-detail toolbars fit without overflow\""
+              },
+              "expected_result": {
+                "en": "No body horizontal overflow; primary case create and run status buttons are fully visible.",
+                "uk": "No body horizontal overflow; primary case create and run status buttons are fully visible.",
+                "fr": "No body horizontal overflow; primary case create and run status buttons are fully visible.",
+                "es": "No body horizontal overflow; primary case create and run status buttons are fully visible.",
+                "de": "No body horizontal overflow; primary case create and run status buttons are fully visible."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
