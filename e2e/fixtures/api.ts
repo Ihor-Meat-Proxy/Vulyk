@@ -177,12 +177,12 @@ export async function createRun(
   projectId: string,
   body: Record<string, unknown>,
 ) {
-  return apiJson<{ run: { id: string; name: string; status: string } }>(
-    request,
-    'POST',
-    `/api/v1/projects/${projectId}/runs`,
-    { token, data: body },
-  )
+  return apiJson<{
+    run: { id: string; name: string; status: string; display_id?: string }
+  }>(request, 'POST', `/api/v1/projects/${projectId}/runs`, {
+    token,
+    data: body,
+  })
 }
 
 export async function createPlan(

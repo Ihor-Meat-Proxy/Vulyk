@@ -20,6 +20,9 @@ export type ThemeTokens = {
   warn: string
   danger: string
   focusRing: string
+  /** SAMPLE / demo badge — dedicated pair (≥4.5:1); do not reuse warn */
+  sampleBadgeFg: string
+  sampleBadgeBg: string
   /** PWA / browser chrome */
   themeColor: string
   /** Status: Passed — bluish green */
@@ -89,6 +92,8 @@ export const THEME_TOKENS: Record<ThemeId, ThemeTokens> = {
     warn: '#9A6700',
     danger: '#B42318',
     focusRing: '#7A5C18',
+    sampleBadgeFg: '#5C3D00',
+    sampleBadgeBg: '#F3E4C0',
     themeColor: '#7A5C18',
     // Pass stays muted sage — distinct from honey accentSoft.
     statusPassedFg: '#006B4F',
@@ -128,13 +133,16 @@ export const THEME_TOKENS: Record<ThemeId, ThemeTokens> = {
     bgElevated: '#24201B',
     ink: '#E8E0D4',
     inkMuted: '#A89F90',
-    line: '#3A342C',
+    // ≥3:1 vs bg / bgElevated / mixed panes (WCAG non-text); was #3A342C ≈1.3:1
+    line: '#7A6F5C',
     accent: '#D4B56A',
     accentSoft: '#3A3020',
     accentOn: '#1A1714',
     warn: '#D4A017',
     danger: '#E07070',
     focusRing: '#D4B56A',
+    sampleBadgeFg: '#F5D889',
+    sampleBadgeBg: '#3A2E14',
     themeColor: '#1A1714',
     statusPassedFg: '#6FD6B0',
     statusPassedBg: '#1A332B',
@@ -179,6 +187,8 @@ export const THEME_TOKENS: Record<ThemeId, ThemeTokens> = {
     warn: '#FFD100',
     danger: '#FF6B4A',
     focusRing: '#FFFF00',
+    sampleBadgeFg: '#000000',
+    sampleBadgeBg: '#FFD100',
     themeColor: '#000000',
     statusPassedFg: '#00FFC8',
     statusPassedBg: '#002820',
@@ -223,6 +233,8 @@ export const THEME_TOKENS: Record<ThemeId, ThemeTokens> = {
     warn: '#D4A04A',
     danger: '#D07050',
     focusRing: '#C4893A',
+    sampleBadgeFg: '#F0D090',
+    sampleBadgeBg: '#3A2A14',
     themeColor: '#1A1612',
     statusPassedFg: '#7BC4A0',
     statusPassedBg: '#1E2E26',
@@ -267,6 +279,7 @@ export const CONTRAST_PAIRS: Array<{
   { fg: 'inkMuted', bg: 'bg', label: 'muted text' },
   { fg: 'ink', bg: 'bgElevated', label: 'elevated body' },
   { fg: 'accentOn', bg: 'accent', label: 'accent button' },
+  { fg: 'sampleBadgeFg', bg: 'sampleBadgeBg', label: 'sample badge' },
   { fg: 'statusPassedFg', bg: 'statusPassedBg', label: 'passed badge' },
   { fg: 'statusFailedFg', bg: 'statusFailedBg', label: 'failed badge' },
   { fg: 'statusBlockedFg', bg: 'statusBlockedBg', label: 'blocked badge' },
@@ -363,6 +376,8 @@ export function tokensToCssVars(tokens: ThemeTokens): Record<string, string> {
     '--warn': tokens.warn,
     '--danger': tokens.danger,
     '--focus-ring': tokens.focusRing,
+    '--sample-badge-fg': tokens.sampleBadgeFg,
+    '--sample-badge-bg': tokens.sampleBadgeBg,
     '--theme-color': tokens.themeColor,
     '--status-passed-fg': tokens.statusPassedFg,
     '--status-passed-bg': tokens.statusPassedBg,

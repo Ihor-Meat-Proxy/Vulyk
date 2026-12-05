@@ -107,10 +107,10 @@ async function expectNoSeriousAxe(page: Page, label: string) {
 }
 
 test('run report groups by error signature and bulk classifies', {
-  tag: ['@VQA-401', '@VUE-267'],
+  tag: ['@VQA-424', '@VUE-291'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-401' },
-    { type: 'vulyk', description: 'VUE-267' },
+    { type: 'vulyk', description: 'VQA-424' },
+    { type: 'vulyk', description: 'VUE-291' },
   ],
 }, async ({ page }) => {
   await loginAsAdmin(page)
