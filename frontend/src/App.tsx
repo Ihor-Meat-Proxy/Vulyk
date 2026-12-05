@@ -233,9 +233,7 @@ export default function App() {
                 }}
                 onBackToList={(suiteId) => {
                   navigate(
-                    suiteId
-                      ? `/?suite=${encodeURIComponent(suiteId)}`
-                      : '/',
+                    suiteId ? `/?suite=${encodeURIComponent(suiteId)}` : '/',
                   )
                 }}
               />
