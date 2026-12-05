@@ -56,7 +56,7 @@ path-scoped CSP (`script-src 'self'`, `connect-src 'self'`,
 | LLM generate | `config_id` optional; generate-cases accepts context selection (`case_ids` / repo paths / `document_ids` / `token_budget`); `…/llm/context-preview` + `…/llm/context-presets`; generate-code returns `context_files` from the automation repo index; `…/llm/review-queue` (+ `/bulk`) and `…/cases/{id}/similar` for AI draft triage (#246) |
 | Project documents | `/api/v1/projects/{id}/documents` — text/markdown MVP for LLM context (not attachments) |
 | Plans / runs / results | `/api/v1/projects/{id}/plans`, `/runs` — run path params accept **UUID, `display_id` (`PREFIX-R-n`), or URL `slug`**; responses include `display_id`, `slug`, `seq_number` |
-| Executions (campaigns / iterations / suites) | `/api/v1/projects/{id}/executions/tree`, `/campaigns`, `/iterations`, `/suites-runs` — campaign/iteration path params accept **UUID or `display_id`** (`PREFIX-C-n` / `PREFIX-IT-n`); see [guides/executions.md](guides/executions.md) |
+| Cycles (campaigns / iterations / runs; API `/executions/…`) | `/api/v1/projects/{id}/executions/tree`, `/campaigns`, `/iterations`, `/suites-runs` — campaign/iteration path params accept **UUID or `display_id`** (`PREFIX-C-n` / `PREFIX-IT-n`); see [guides/executions.md](guides/executions.md) |
 | Ingest | `POST /api/v1/projects/{id}/ingest` (pipeline), `POST /api/v1/runs/{id}/ingest` (`junit` / `vulyk_json` / `playwright_json` / `pytest_json` / `cucumber_json` / `ctrf`; `{id}` = UUID\|display_id\|slug), `…/results:bulk` |
 | Reports | `/api/v1/projects/{id}/reports/*` |
 | Requirements / ALM | `/requirements`, `/integrations`, `/defects` |

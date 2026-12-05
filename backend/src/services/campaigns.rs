@@ -1215,7 +1215,7 @@ pub async fn case_execution_history(
     })
 }
 
-/// Seed helper: create a realistic historical automated suite under an iteration.
+/// Seed helper: create a realistic historical run under an iteration.
 ///
 /// When `status_override` is set it is used as the run status (e.g. `in_progress`,
 /// `cancelled`). Otherwise status is derived from case results (`failed` / `completed`).

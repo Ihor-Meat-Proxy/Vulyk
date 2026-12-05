@@ -1,4 +1,4 @@
-//! Campaigns / iterations / automated suites HTTP surface.
+//! Campaigns / iterations / runs (Cycles UI) HTTP surface.
 
 use axum::{
     extract::{DefaultBodyLimit, Path, Query, State},
@@ -622,7 +622,7 @@ pub async fn list_iteration_items(
     params(
         ("project_id" = Uuid, Path),
         ("iteration_id" = String, Path, description = "Iteration UUID or display_id"),
-        ("status" = Option<String>, Query, description = "Filter by suite status"),
+        ("status" = Option<String>, Query, description = "Filter by run status"),
         ("created_by" = Option<String>, Query, description = "Filter by creator"),
         ("q" = Option<String>, Query, description = "Search text"),
         ("limit" = Option<i64>, Query, description = "Page size (default 25, max 200)"),
@@ -793,8 +793,8 @@ pub async fn delete_suite_run(
     tag = "executions",
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
     responses(
-        (status = 200, description = "Rerun stub / new suite shell", body = AutomatedSuite),
-        (status = 400, description = "Run is not an automated suite"),
+        (status = 200, description = "Rerun stub / new run shell", body = AutomatedSuite),
+        (status = 400, description = "Run is not linked to an iteration"),
         (status = 401, description = "Unauthorized"),
         (status = 403, description = "Forbidden"),
         (status = 404, description = "Project or run not found")
@@ -819,7 +819,7 @@ pub async fn rerun_suite(
     let run = crate::services::runs::load_run(&state.pool, project_id, run_id).await?;
     let iteration_id = run
         .iteration_id
-        .ok_or_else(|| AppError::BadRequest("run is not an automated suite".into()))?;
+        .ok_or_else(|| AppError::BadRequest("run is not linked to an iteration".into()))?;
     let created_by = auth
         .as_ref()
         .map(|a| a.user.display_name.clone())

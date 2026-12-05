@@ -8,7 +8,7 @@ from [docs/user/](user/). Start with [user/INDEX.md](user/INDEX.md) or:
 | Overview & first steps | [user/overview.md](user/overview.md) |
 | Concepts | [user/concepts.md](user/concepts.md) |
 | Cases & folders | [user/cases.md](user/cases.md) |
-| Runs & executions | [user/runs.md](user/runs.md) |
+| Runs & cycles | [user/runs.md](user/runs.md) |
 | CI/CD | [user/cicd.md](user/cicd.md) |
 | Admin (appearance, updates, backups) | [user/admin.md](user/admin.md) |
 | Troubleshooting | [user/troubleshooting.md](user/troubleshooting.md) |

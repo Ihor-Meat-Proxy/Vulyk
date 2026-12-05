@@ -106,7 +106,7 @@ use crate::sso::{SsoProviderAdmin, UpdateSsoProviderRequest};
     info(
         title = "Vulyk API",
         version = env!("CARGO_PKG_VERSION"),
-        description = "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, automation executions (campaigns/iterations/pipeline ingest), ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.",
+        description = "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, cycles / campaigns / iterations / pipeline ingest, ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.",
         license(name = "AGPL-3.0")
     ),
     paths(
