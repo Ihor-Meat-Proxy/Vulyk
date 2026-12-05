@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "VQA-420",
+          "key": "VQA-422",
           "title": {
             "en": "Generate scrolls to and focuses results after mock LLM drafts",
             "uk": "Generate scrolls to and focuses results after mock LLM drafts",

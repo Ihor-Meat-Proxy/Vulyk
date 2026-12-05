@@ -198,8 +198,34 @@
       ]
     },
     {
+      "id": "chat-multiline-composer-chat-composer-shift-enter-inserts-newline-enter-sends",
+      "key": "VUE-288",
+      "title": "chat composer Shift+Enter inserts newline; Enter sends",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test chat-multiline-composer.spec.ts -g \"chat composer Shift+Enter inserts newline; Enter sends\"",
+          "expected": "Composer is a labelled textarea; Shift+Enter keeps a newline; Enter clears the field and posts the multi-line user turn."
+        }
+      ],
+      "spec": "chat-multiline-composer.spec.ts",
+      "test": "chat composer Shift+Enter inserts newline; Enter sends",
+      "external_key": "e2e:chat-multiline-composer.spec.ts chat composer Shift+Enter inserts newline; Enter sends",
+      "automation_link": "e2e/tests/chat-multiline-composer.spec.ts :: chat composer Shift+Enter inserts newline; Enter sends",
+      "vqa_key": "VQA-418",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "chat"
+      ]
+    },
+    {
       "id": "generate-results-focus-generate-scrolls-to-and-focuses-results-after-mock-llm-drafts",
-      "key": "VUE-286",
+      "key": "VUE-290",
       "title": "Generate scrolls to and focuses results after mock LLM drafts",
       "type": "positive",
       "priority": "high",
@@ -214,14 +240,13 @@
       "test": "Generate scrolls to and focuses results after mock LLM drafts",
       "external_key": "e2e:generate-results-focus.spec.ts Generate scrolls to and focuses results after mock LLM drafts",
       "automation_link": "e2e/tests/generate-results-focus.spec.ts :: Generate scrolls to and focuses results after mock LLM drafts",
-      "vqa_key": "VQA-420",
+      "vqa_key": "VQA-422",
       "tags": [
         "e2e",
         "playwright",
         "type:positive",
         "ai",
-        "generate",
-        "a11y"
+        "generate"
       ]
     }
   ]
