@@ -721,6 +721,7 @@ pub async fn handle_callback(
 
     let identity = fetch_identity(&provider, &endpoints, access_token, &token_json).await?;
     let user = link_or_provision(pool, &provider, &identity).await?;
+    apply_jit_membership(pool, &provider, user.id, &identity.groups).await?;
     Ok((user, oauth.redirect_to))
 }
 
@@ -1134,7 +1135,7 @@ pub fn verify_id_token_with_jwks(
     Ok(Value::Object(map))
 }
 
-fn role_from_groups(provider: &SsoProvider, groups: &[String]) -> ProjectRole {
+pub(crate) fn role_from_groups(provider: &SsoProvider, groups: &[String]) -> ProjectRole {
     if let Some(map) = provider.group_role_mapping.as_object() {
         for g in groups {
             if let Some(role_val) = map.get(g).and_then(|v| v.as_str()) {
@@ -1145,6 +1146,59 @@ fn role_from_groups(provider: &SsoProvider, groups: &[String]) -> ProjectRole {
         }
     }
     provider.default_role
+}
+
+/// Optional `extra_config.jit_project_id` → upsert membership with mapped role.
+pub(crate) async fn apply_jit_membership(
+    pool: &PgPool,
+    provider: &SsoProvider,
+    user_id: Uuid,
+    groups: &[String],
+) -> AppResult<()> {
+    let Some(project_id) = provider
+        .extra_config
+        .get("jit_project_id")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .and_then(|s| Uuid::parse_str(s).ok())
+    else {
+        return Ok(());
+    };
+
+    let exists: Option<Uuid> = sqlx::query_scalar("SELECT id FROM projects WHERE id = $1")
+        .bind(project_id)
+        .fetch_optional(pool)
+        .await?;
+    if exists.is_none() {
+        tracing::warn!(
+            %project_id,
+            provider = %provider.provider_key,
+            "SSO jit_project_id does not match a project; skipping membership"
+        );
+        return Ok(());
+    }
+
+    let role = role_from_groups(provider, groups);
+    sqlx::query(
+        r#"INSERT INTO memberships (project_id, user_id, role)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (project_id, user_id)
+           DO UPDATE SET role = EXCLUDED.role, updated_at = NOW()"#,
+    )
+    .bind(project_id)
+    .bind(user_id)
+    .bind(role)
+    .execute(pool)
+    .await?;
+    tracing::debug!(
+        %project_id,
+        %user_id,
+        %role,
+        provider = %provider.provider_key,
+        "SSO JIT membership upserted"
+    );
+    Ok(())
 }
 
 /// Link SSO identity to an existing user or JIT-provision (OAuth / SAML).
@@ -1232,9 +1286,6 @@ pub(crate) async fn link_or_provision(
     // Random unusable local password that still meets the shared policy.
     let random_pw = generate_password(&PasswordPolicy::global());
     let password_hash = hash_password_async(random_pw).await?;
-    // default_role / group_role_mapping applied when assigning project memberships later.
-    let _assigned_role = role_from_groups(provider, &identity.groups);
-    tracing::debug!(role = %_assigned_role, "SSO JIT default role resolved");
 
     let user = sqlx::query_as::<_, User>(sqlx::AssertSqlSafe(format!(
         r#"INSERT INTO users (
@@ -1450,5 +1501,49 @@ wYG+c7K7/htjCR51VklL2VJ1Nf4nRe2GzmqzAs9q3M5cnSjgI1Y=
         let err = verify_id_token_with_jwks(&token, &test_jwks(), Some(ISS), AUD)
             .expect_err("hmac rejected");
         assert!(format!("{err:?}").contains("unsupported id_token alg"));
+    }
+
+    fn mapping_provider(mapping: Value, default: ProjectRole) -> SsoProvider {
+        SsoProvider {
+            id: Uuid::nil(),
+            provider_key: "oidc".into(),
+            display_name: "OIDC".into(),
+            enabled: true,
+            issuer_url: None,
+            authorization_endpoint: None,
+            token_endpoint: None,
+            userinfo_endpoint: None,
+            jwks_uri: None,
+            client_id: "client".into(),
+            client_secret_ciphertext: None,
+            client_secret_nonce: None,
+            scopes: "openid".into(),
+            extra_config: json!({}),
+            default_role: default,
+            group_role_mapping: mapping,
+            allowed_email_domains: vec![],
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn role_from_groups_uses_first_matching_group() {
+        let provider = mapping_provider(
+            json!({"qa": "test_architect", "devs": "developer"}),
+            ProjectRole::Viewer,
+        );
+        assert_eq!(
+            role_from_groups(&provider, &["devs".into(), "qa".into()]),
+            ProjectRole::Developer
+        );
+        assert_eq!(
+            role_from_groups(&provider, &["qa".into()]),
+            ProjectRole::TestArchitect
+        );
+        assert_eq!(
+            role_from_groups(&provider, &["unknown".into()]),
+            ProjectRole::Viewer
+        );
     }
 }

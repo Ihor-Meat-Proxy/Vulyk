@@ -452,6 +452,7 @@ pub async fn handle_acs(
 
     let sso_identity = map_identity(&identity, &decoded.xml, provider)?;
     let user = sso::link_or_provision(pool, provider, &sso_identity).await?;
+    sso::apply_jit_membership(pool, provider, user.id, &sso_identity.groups).await?;
     Ok((user, row.1))
 }
 
