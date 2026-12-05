@@ -715,9 +715,6 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                         ? 'row-active'
                         : undefined
                     }
-                    aria-current={
-                      active?.item.item.id === row.item.id ? 'true' : undefined
-                    }
                     onClick={() => void openItem(row.item.id)}
                     {...listItemProps(TestIds.runDetailCaseRow, {
                       entityId: row.item.id,
