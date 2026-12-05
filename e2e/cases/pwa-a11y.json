@@ -372,6 +372,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "target-size-24px-report-segments-and-mobile-run-row-expand-meet-24px-target-size",
+      "key": "VUE-275",
+      "title": "report segments and mobile run-row expand meet 24px target-size",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test target-size-24px.spec.ts -g \"report segments and mobile run-row expand meet 24px target-size\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "target-size-24px.spec.ts",
+      "test": "report segments and mobile run-row expand meet 24px target-size",
+      "external_key": "e2e:target-size-24px.spec.ts report segments and mobile run-row expand meet 24px target-size",
+      "automation_link": "e2e/tests/target-size-24px.spec.ts :: report segments and mobile run-row expand meet 24px target-size",
+      "vqa_key": "VQA-409",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
