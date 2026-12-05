@@ -1,7 +1,8 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { Project } from '../api'
 import { useAuth } from '../auth'
+import { shouldOpenCommandPalette } from '../commandPalette'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
 import { isCasesSectionPath, isRunsSectionPath } from '../lib/sectionNav'
@@ -9,6 +10,10 @@ import { shouldOpenShortcutCheatSheet } from '../shortcutCheatSheet'
 import { TestIds, testIdProps } from '../testing'
 import { AppVersion } from './AppVersion'
 import { BottomNav } from './BottomNav'
+import {
+  CommandPalette,
+  type CommandPaletteItem,
+} from './CommandPalette'
 import { LanguageMenu } from './LanguageMenu'
 import { PwaToasts } from './PwaToasts'
 import { SampleBadge } from './SampleBadge'
@@ -34,6 +39,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const drawerTitleId = useId()
 
   useEffect(() => {
@@ -51,6 +57,12 @@ export function Layout({ projects, project, onSelectProject }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (shouldOpenCommandPalette(e)) {
+        e.preventDefault()
+        setCheatSheetOpen(false)
+        setPaletteOpen(true)
+        return
+      }
       if (!shouldOpenShortcutCheatSheet(e)) return
       e.preventDefault()
       setCheatSheetOpen(true)
@@ -68,6 +80,65 @@ export function Layout({ projects, project, onSelectProject }: Props) {
     can('manage_memberships') ||
     can('manage_api_tokens') ||
     can('manage_llm_config')
+  const showReports = can('view_reports')
+
+  const paletteItems = useMemo((): CommandPaletteItem[] => {
+    const items: CommandPaletteItem[] = [
+      { id: 'cases', label: t('nav.cases'), path: '/' },
+      { id: 'runs', label: t('nav.runs'), path: '/runs' },
+      { id: 'executions', label: t('nav.executions'), path: '/executions' },
+    ]
+    if (can('manage_requirements') || can('view_project')) {
+      items.push({
+        id: 'requirements',
+        label: t('nav.requirements'),
+        path: '/requirements',
+      })
+    }
+    if (can('create_edit_cases') || can('view_project')) {
+      items.push(
+        { id: 'milestones', label: t('nav.milestones'), path: '/milestones' },
+        { id: 'defects', label: t('nav.defects'), path: '/defects' },
+        { id: 'tags', label: t('nav.tags'), path: '/tags' },
+      )
+    }
+    if (showImport) {
+      items.push({ id: 'import', label: t('nav.import'), path: '/import' })
+    }
+    if (showGenerate) {
+      items.push(
+        { id: 'generate', label: t('nav.generate'), path: '/generate' },
+        { id: 'review', label: t('nav.review'), path: '/review' },
+      )
+    }
+    if (showChat) {
+      items.push({ id: 'chat', label: t('nav.chat'), path: '/chat' })
+    }
+    if (showCi) {
+      items.push({ id: 'ci', label: t('nav.ci'), path: '/ci' })
+    }
+    if (showReports) {
+      items.push({ id: 'reports', label: t('nav.reports'), path: '/reports' })
+    }
+    items.push(
+      { id: 'settings', label: t('nav.mySettings'), path: '/settings' },
+      { id: 'appearance', label: t('nav.appearance'), path: '/appearance' },
+      { id: 'docs', label: t('nav.docs'), path: '/docs' },
+    )
+    if (showAdmin) {
+      items.push({ id: 'admin', label: t('nav.admin'), path: '/admin' })
+    }
+    return items
+  }, [
+    t,
+    can,
+    showImport,
+    showGenerate,
+    showChat,
+    showCi,
+    showReports,
+    showAdmin,
+  ])
 
   return (
     <div
@@ -78,6 +149,11 @@ export function Layout({ projects, project, onSelectProject }: Props) {
       <ShortcutCheatSheet
         open={cheatSheetOpen}
         onClose={() => setCheatSheetOpen(false)}
+      />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={paletteItems}
       />
 
       {drawerOpen && (
@@ -225,7 +301,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
               {t('nav.ci')}
             </NavLink>
           ) : null}
-          {can('view_reports') ? (
+          {showReports ? (
             <NavLink
               to="/reports"
               onClick={() => setDrawerOpen(false)}
@@ -302,7 +378,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
         <main className="content">
           <Outlet />
         </main>
-        <BottomNav showReports={can('view_reports')} />
+        <BottomNav showReports={showReports} />
       </div>
     </div>
   )

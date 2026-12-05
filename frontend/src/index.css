@@ -4075,6 +4075,65 @@ button.trend-seg.clickable:focus-visible {
   font-size: 0.92rem;
 }
 
+.command-palette.app-dialog-panel {
+  width: min(28rem, 100%);
+}
+
+.command-palette-search-label {
+  display: block;
+  margin-bottom: 0.65rem;
+}
+
+.command-palette-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.command-palette-search:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.command-palette-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(18rem, 50vh);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.command-palette-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 0.35rem;
+  padding: 0.5rem 0.65rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.command-palette-item.active,
+.command-palette-item:hover {
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated));
+}
+
+.command-palette-empty {
+  padding: 0.65rem 0.35rem;
+  font-size: 0.9rem;
+}
+
 .case-key-badge-wrap {
   display: inline-flex;
   align-items: center;
