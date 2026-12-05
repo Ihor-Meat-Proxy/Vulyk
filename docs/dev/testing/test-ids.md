@@ -627,6 +627,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `chat-draft-case` | `chatDraftCase` |
 | `chat-draft-requirement` | `chatDraftRequirement` |
 | `chat-empty` | `chatEmpty` |
+| `chat-confirm-prompt` | `chatConfirmPrompt` |
 | `chat-error` | `chatError` |
 | `chat-folder-select` | `chatFolderSelect` |
 | `chat-input` | `chatInput` |
@@ -636,6 +637,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `chat-model-select` | `chatModelSelect` |
 | `chat-new-folder-input` | `chatNewFolderInput` |
 | `chat-page` | `chatPage` |
+| `chat-placement-reason` | `chatPlacementReason` |
 | `chat-project-select` | `chatProjectSelect` |
 | `chat-proposal` | `chatProposal` |
 | `chat-propose-button` | `chatProposeButton` |

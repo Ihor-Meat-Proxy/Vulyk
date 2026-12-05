@@ -87,6 +87,72 @@ test('chat propose preview, change folder, confirm create', {
   })
 })
 
+test('chat proposal card shows placement reason once', {
+  tag: ['@VQA-425', '@VUE-285'], annotation: [{ type: 'vulyk', description: 'VQA-425' }, { type: 'vulyk', description: 'VUE-285' }],
+}, async ({ page, request }) => {
+  const admin = await ensureAdminSession(request)
+  const key = uniqueKey('CP')
+  const project = await createProject(request, admin.token, {
+    key,
+    name: `Chat Placement ${key}`,
+  })
+  await createSuite(request, admin.token, project.id, 'Auth')
+
+  const cfg = await request.post(
+    `${API_URL}/api/v1/projects/${project.id}/llm/configs`,
+    {
+      headers: { Authorization: `Bearer ${admin.token}` },
+      data: {
+        provider: 'mock',
+        name: `Mock ${key}`,
+        model: 'mock-1',
+        is_default: true,
+      },
+    },
+  )
+  expect(cfg.ok()).toBeTruthy()
+
+  await loginAsAdmin(page)
+  const select = page.locator('.project-select')
+  await expect.poll(async () => select.locator('option').count()).toBeGreaterThan(0)
+  const options = await select.locator('option').allTextContents()
+  const idx = options.findIndex((o) => o.includes(key))
+  if (idx >= 0) await select.selectOption({ index: idx })
+
+  await page
+    .getByTestId(TestIds.primaryNav)
+    .getByRole('link', { name: /^Chat$|Чат/i })
+    .click()
+
+  await page
+    .getByPlaceholder(/Ask about this project|Запитайте про тести/i)
+    .fill('Create a test case for password reset via email')
+  await page.getByRole('button', { name: /^Ask$|^Запитати$/i }).click()
+
+  const card = page.getByTestId(TestIds.chatProposal)
+  await expect(card).toBeVisible({ timeout: 20_000 })
+
+  const confirm = card.getByTestId(TestIds.chatConfirmPrompt)
+  const reason = card.getByTestId(TestIds.chatPlacementReason)
+  await expect(confirm).toBeVisible()
+  await expect(reason).toBeVisible()
+
+  const confirmText = (await confirm.innerText()).trim()
+  const reasonText = (await reason.innerText()).trim()
+  expect(reasonText.length).toBeGreaterThan(0)
+  expect(confirmText).toMatch(/right project and folder|правильний проєкт/i)
+  expect(confirmText).not.toContain(reasonText)
+  await expect(card.getByText(reasonText, { exact: true })).toHaveCount(1)
+
+  // Aria snapshot freezes distinct confirm vs placement copy (reason once).
+  await expect(confirm).toMatchAriaSnapshot(`
+    - paragraph: /Is this the right project and folder\\? Proposed path:/
+  `)
+  await expect(reason).toMatchAriaSnapshot(`
+    - paragraph: Closest match is project root until a suite is chosen.
+  `)
+})
+
 test('chat clarify when folder is ambiguous', {
   tag: ['@VQA-251', '@VUE-26'], annotation: [{ type: 'vulyk', description: 'VQA-251' }, { type: 'vulyk', description: 'VUE-26' }],
 }, async ({ page, request }) => {

@@ -218,15 +218,15 @@ fn truncate_title(message: &str, fallback: &str) -> String {
 }
 
 fn confirm_prompt(p: &ChatProposal) -> String {
+    // Keep placement.reason out of this string — the UI shows it once under the card.
     format!(
-        "Is this the right project and folder? Proposed path: {}{}. {}",
+        "Is this the right project and folder? Proposed path: {}{}.",
         p.placement.folder_path,
         p.placement
             .new_folder_name
             .as_ref()
             .map(|n| format!(" → new «{n}»"))
             .unwrap_or_default(),
-        p.placement.reason
     )
 }
 

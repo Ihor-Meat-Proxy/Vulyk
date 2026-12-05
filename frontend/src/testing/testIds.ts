@@ -744,6 +744,8 @@ export const TestIds = {
   chatDismissButton: 'chat-dismiss-button',
   chatModelSelect: 'chat-model-select',
   chatProposal: 'chat-proposal',
+  chatConfirmPrompt: 'chat-confirm-prompt',
+  chatPlacementReason: 'chat-placement-reason',
   chatProjectSelect: 'chat-project-select',
   chatFolderSelect: 'chat-folder-select',
   chatNewFolderInput: 'chat-new-folder-input',

@@ -396,8 +396,15 @@ export function Chat({ projectId }: Props) {
           {...testIdProps(TestIds.chatProposal)}
         >
           <h3>{t('chat.proposalTitle')}</h3>
-          <p className="muted">{confirmPrompt}</p>
-          <p className="chat-placement-reason">{proposal.placement.reason}</p>
+          <p className="muted" {...testIdProps(TestIds.chatConfirmPrompt)}>
+            {confirmPrompt}
+          </p>
+          <p
+            className="chat-placement-reason"
+            {...testIdProps(TestIds.chatPlacementReason)}
+          >
+            {proposal.placement.reason}
+          </p>
 
           <div className="chat-proposal-grid">
             <label className="field">

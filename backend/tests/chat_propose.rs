@@ -118,10 +118,15 @@ async fn chat_propose_cases_then_confirm_persists_with_auto_key() {
     assert_eq!(proposed["provider"], "mock");
     assert_eq!(proposed["kind"], "propose_cases");
     assert!(!proposed["proposal"]["cases"].as_array().unwrap().is_empty());
-    assert!(proposed["confirmation_prompt"]
+    let confirm = proposed["confirmation_prompt"].as_str().unwrap();
+    let reason = proposed["proposal"]["placement"]["reason"]
         .as_str()
-        .unwrap()
-        .contains("right project and folder"));
+        .unwrap();
+    assert!(confirm.contains("right project and folder"));
+    assert!(
+        !confirm.contains(reason),
+        "confirmation_prompt must not repeat placement.reason: {confirm}"
+    );
 
     // Nothing persisted yet.
     let before: Value = client
