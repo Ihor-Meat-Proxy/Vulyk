@@ -37,6 +37,7 @@ import {
   FolderDeleteDialog,
   type FolderDeleteStrategy,
 } from '../components/FolderDeleteDialog'
+import { useToast } from '../components/ToastProvider'
 import { VirtualList } from '../components/VirtualList'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
@@ -102,6 +103,7 @@ export function CaseList({
   const [exporting, setExporting] = useState(false)
   const { confirmAsync, confirmDialog } = useConfirmDialog()
   const { promptAsync, promptDialog } = usePromptDialog()
+  const { toast } = useToast()
   const [deleteFolderTarget, setDeleteFolderTarget] = useState<Suite | null>(
     null,
   )
@@ -561,13 +563,64 @@ export function CaseList({
 
   const bulkStatus = async (nextStatus: string) => {
     if (!projectId || selected.size === 0) return
-    await api.bulkCases(projectId, {
-      action: 'set_status',
-      case_ids: [...selected],
-      status: nextStatus,
+    const count = selected.size
+    const caseIds = [...selected]
+    const previousByStatus = new Map<string, string[]>()
+    for (const id of caseIds) {
+      const prev = cases.find((c) => c.id === id)?.status ?? 'draft'
+      const group = previousByStatus.get(prev) ?? []
+      group.push(id)
+      previousByStatus.set(prev, group)
+    }
+    const statusLabel = enumLabel(t, 'status', nextStatus)
+    const destructive = nextStatus === 'deprecated'
+    const ok = await confirmAsync({
+      title: destructive ? t('cases.deprecate') : t('cases.markReady'),
+      message: destructive
+        ? t('cases.bulkConfirmStatusPreview', {
+            count,
+            status: statusLabel,
+          })
+        : t('cases.bulkConfirmStatus', { count, status: statusLabel }),
+      confirmLabel: destructive ? t('cases.deprecate') : t('cases.markReady'),
+      variant: destructive ? 'danger' : 'default',
     })
-    setSelected(new Set())
-    await reloadList()
+    if (!ok) return
+    try {
+      const res = await api.bulkCases(projectId, {
+        action: 'set_status',
+        case_ids: caseIds,
+        status: nextStatus,
+      })
+      const pid = projectId
+      toast(t('cases.bulkUpdated', { count: res.affected }), {
+        actionLabel: t('common.undo'),
+        durationMs: 8000,
+        onAction: () => {
+          void (async () => {
+            try {
+              let restored = 0
+              for (const [status, ids] of previousByStatus) {
+                const undoRes = await api.bulkCases(pid, {
+                  action: 'set_status',
+                  case_ids: ids,
+                  status,
+                })
+                restored += undoRes.affected
+              }
+              toast(t('cases.bulkUndone', { count: restored }))
+              await reloadList()
+            } catch (err) {
+              setError(err instanceof Error ? err.message : String(err))
+            }
+          })()
+        },
+      })
+      setSelected(new Set())
+      await reloadList()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
   }
 
   const bulkCustomField = async () => {
@@ -575,8 +628,10 @@ export function CaseList({
     const field = customFields.find((f) => f.id === bulkFieldId)
     if (!field) return
     let value: unknown = bulkFieldValue
+    let valueLabel = bulkFieldValue
     if (field.field_type === 'checkbox') {
       value = bulkFieldValue === 'true'
+      valueLabel = bulkFieldValue === 'true' ? t('common.yes') : t('common.no')
     } else if (field.field_type === 'number') {
       value = bulkFieldValue === '' ? null : Number(bulkFieldValue)
     } else if (field.field_type === 'multi_select') {
@@ -585,11 +640,63 @@ export function CaseList({
         .map((s) => s.trim())
         .filter(Boolean)
     }
+    const count = selected.size
+    const caseIds = [...selected]
+    const fieldId = bulkFieldId
+    // Group identical prior values so undo needs few bulk calls.
+    const previousByValue = new Map<string, { value: unknown; ids: string[] }>()
+    for (const id of caseIds) {
+      const row = cases.find((c) => c.id === id)
+      const prev =
+        row?.custom_fields?.find((cf) => cf.field_id === fieldId)?.value ?? null
+      const key = JSON.stringify(prev)
+      const group = previousByValue.get(key) ?? { value: prev, ids: [] }
+      group.ids.push(id)
+      previousByValue.set(key, group)
+    }
+    const ok = await confirmAsync({
+      title: t('cases.bulkApply'),
+      message: t('cases.bulkConfirmCustomField', {
+        count,
+        field: field.name,
+        value: valueLabel || '—',
+      }),
+    })
+    if (!ok) return
     try {
-      await api.bulkCases(projectId, {
+      const res = await api.bulkCases(projectId, {
         action: 'set_custom_fields',
-        case_ids: [...selected],
-        custom_field_values: [{ field_id: bulkFieldId, value }],
+        case_ids: caseIds,
+        custom_field_values: [{ field_id: fieldId, value }],
+      })
+      const pid = projectId
+      toast(t('cases.bulkUpdated', { count: res.affected }), {
+        actionLabel: t('common.undo'),
+        durationMs: 8000,
+        onAction: () => {
+          void (async () => {
+            try {
+              let restored = 0
+              for (const {
+                value: prevValue,
+                ids,
+              } of previousByValue.values()) {
+                const undoRes = await api.bulkCases(pid, {
+                  action: 'set_custom_fields',
+                  case_ids: ids,
+                  custom_field_values: [
+                    { field_id: fieldId, value: prevValue },
+                  ],
+                })
+                restored += undoRes.affected
+              }
+              toast(t('cases.bulkUndone', { count: restored }))
+              await reloadList()
+            } catch (err) {
+              setError(err instanceof Error ? err.message : String(err))
+            }
+          })()
+        },
       })
       setSelected(new Set())
       setBulkFieldValue('')
