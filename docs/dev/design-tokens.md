@@ -74,10 +74,11 @@ Honeycomb cell fills are CSS vars `--brand-honey-1`…`--brand-honey-5`. `high_c
 
 ## User & instance preferences
 
-- **User appearance:** gear → **Appearance**, or `PATCH /api/v1/auth/me` with `preferences: { theme, font_size, font_family, density, reduced_motion }` (stored in `users.preferences` JSONB). `font_family` is one of `inter` (default), `ibm_plex_sans`, `noto_sans`, `source_sans_3`.
+- **User appearance:** gear → **Appearance**, or `PATCH /api/v1/auth/me` with `preferences: { theme, font_size, font_family, density, reduced_motion, character_key_shortcuts }` (stored in `users.preferences` JSONB). `font_family` is one of `inter` (default), `ibm_plex_sans`, `noto_sans`, `source_sans_3`. `character_key_shortcuts` (default `true`) enables P/F/B/S result shortcuts once #516/#528 land (WCAG SC 2.1.4).
 - **User locale:** globe menu or gear → **My settings**; `PATCH /api/v1/auth/me` with `locale` (`en` / `uk` / `fr` / `es` / `de`). Anonymous sessions keep `localStorage['vulyk.locale']`.
 - **Instance defaults:** gear → **Admin settings** → default theme / locale (`system_settings`); also on `GET /api/v1/auth/status` as `default_theme` / `default_locale`.
 - **Local appearance:** `localStorage['vulyk.appearance']` for pre-login and instant apply. Upgrades that only change palette tokens leave this key untouched.
+- **Result shortcuts:** `localStorage['vulyk.resultShortcuts']` mirrors enable/disable (+ optional remap map). Helper: `frontend/src/resultShortcuts.ts` (`shouldHandleResultShortcut` for #516/#528). Signed-in enable flag also syncs via `character_key_shortcuts`.
 - **Reduced motion:** user override or `prefers-reduced-motion: reduce` → `data-reduced-motion="true"`.
 
 Missing UI translation keys fall back to English, then to the key string. Seeded sample content uses bilingual fields with English fallback for `fr` / `es` / `de` when those locale strings are empty.
