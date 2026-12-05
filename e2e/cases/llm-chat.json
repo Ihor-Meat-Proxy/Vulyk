@@ -196,6 +196,32 @@
         "ai",
         "review"
       ]
+    },
+    {
+      "id": "chat-propose-chat-proposal-card-shows-placement-reason-once",
+      "key": "VUE-278",
+      "title": "chat proposal card shows placement reason once",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test chat-propose.spec.ts -g \"chat proposal card shows placement reason once\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "chat-propose.spec.ts",
+      "test": "chat proposal card shows placement reason once",
+      "external_key": "e2e:chat-propose.spec.ts chat proposal card shows placement reason once",
+      "automation_link": "e2e/tests/chat-propose.spec.ts :: chat proposal card shows placement reason once",
+      "vqa_key": "VQA-401",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "chat"
+      ]
     }
   ]
 }
