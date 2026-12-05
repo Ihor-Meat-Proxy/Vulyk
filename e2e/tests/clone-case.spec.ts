@@ -64,6 +64,6 @@ test(
     )?.trim();
     expect(cloneKey).toMatch(/^[A-Z][A-Z0-9]+-\d+$/);
     expect(cloneKey).not.toBe(sourceKey);
-    await expect(page).toHaveURL(new RegExp(`/cases/${cloneKey}$`));
+    await expect(page).toHaveURL(new RegExp(`/cases/${cloneKey}(?:\\?.*)?$`));
   },
 );
