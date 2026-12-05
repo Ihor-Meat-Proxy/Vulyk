@@ -1,0 +1,69 @@
+{
+  "feature": "llm-cloud-disclosure",
+  "suites": [
+    {
+      "name": {
+        "en": "LLM cloud disclosure",
+        "uk": "Розкриття даних хмарного LLM",
+        "fr": "Divulgation LLM cloud",
+        "es": "Divulgación LLM en la nube",
+        "de": "Cloud-LLM-Offenlegung"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-423",
+          "title": {
+            "en": "Cloud LLM disclosure on Generate, Chat, and Review",
+            "uk": "Розкриття хмарного LLM на Generate, Chat і Review",
+            "fr": "Divulgation LLM cloud sur Generate, Chat et Review",
+            "es": "Divulgación LLM en la nube en Generate, Chat y Review",
+            "de": "Cloud-LLM-Hinweis auf Generate, Chat und Review"
+          },
+          "description": {
+            "en": "When the active LLM provider is a cloud vendor (not mock/local), Generate, Chat, and Review show a persistent disclosure of what data may be sent, with a docs link; admins see the provider id. Mock shows no banner.",
+            "uk": "Якщо активний LLM-провайдер хмарний (не mock/local), Generate, Chat і Review показують постійне розкриття того, які дані можуть бути надіслані, з посиланням на docs; адміни бачать id провайдера. Для mock банер відсутній.",
+            "fr": "When the active LLM provider is a cloud vendor (not mock/local), Generate, Chat, and Review show a persistent disclosure of what data may be sent, with a docs link; admins see the provider id. Mock shows no banner.",
+            "es": "When the active LLM provider is a cloud vendor (not mock/local), Generate, Chat, and Review show a persistent disclosure of what data may be sent, with a docs link; admins see the provider id. Mock shows no banner.",
+            "de": "When the active LLM provider is a cloud vendor (not mock/local), Generate, Chat, and Review show a persistent disclosure of what data may be sent, with a docs link; admins see the provider id. Mock shows no banner."
+          },
+          "precondition": {
+            "en": "Isolated e2e stack; admin session; configure mock then a cloud provider (e.g. openrouter) without calling the vendor.",
+            "uk": "Ізольований e2e стек; сесія admin; спочатку mock, потім хмарний провайдер (напр. openrouter) без виклику вендора.",
+            "fr": "Isolated e2e stack; admin session; configure mock then a cloud provider (e.g. openrouter) without calling the vendor.",
+            "es": "Isolated e2e stack; admin session; configure mock then a cloud provider (e.g. openrouter) without calling the vendor.",
+            "de": "Isolated e2e stack; admin session; configure mock then a cloud provider (e.g. openrouter) without calling the vendor."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["ai", "llm", "privacy", "e2e", "playwright"],
+          "external_key": "e2e:llm-cloud-disclosure.spec.ts cloud LLM disclosure shows for cloud provider and hides for mock",
+          "steps": [
+            {
+              "action": {
+                "en": "With a project mock LLM default, open Generate, Chat, and Review",
+                "uk": "З mock LLM за замовчуванням відкрити Generate, Chat і Review"
+              },
+              "expected_result": {
+                "en": "Cloud disclosure banner is not shown",
+                "uk": "Банер розкриття хмарних даних не показується"
+              },
+              "data": { "en": "", "uk": "" }
+            },
+            {
+              "action": {
+                "en": "Save an openrouter (or other cloud) config as default without invoking generate/ask; reopen the three pages as admin",
+                "uk": "Зберегти openrouter (або інший хмарний) конфіг як default без generate/ask; знову відкрити три сторінки як admin"
+              },
+              "expected_result": {
+                "en": "Disclosure is visible on each page with docs link; admin sees provider id",
+                "uk": "Розкриття видиме на кожній сторінці з посиланням на docs; admin бачить id провайдера"
+              },
+              "data": { "en": "", "uk": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

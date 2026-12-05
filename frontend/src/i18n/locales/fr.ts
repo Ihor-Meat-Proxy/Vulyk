@@ -823,6 +823,8 @@ const fr: Dict = {
   'docs.toc': "Table des matières",
   'docs.empty': "Page de documentation introuvable.",
   'docs.detailedGuide': "Guide détaillé",
+  'llm.cloudDisclosure': "LLM cloud : les invites peuvent inclure le texte des cas, exigences, documents, pièces jointes et autre contexte sélectionné.",
+  'llm.cloudDisclosureProvider': "Fournisseur utilisé : {provider}.",
   'nav.import': "Importer",
   'nav.locale': "Langue",
   'nav.menu': "Menu",

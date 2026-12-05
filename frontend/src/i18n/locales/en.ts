@@ -823,6 +823,8 @@ const en: Dict = {
   'docs.toc': "Table of contents",
   'docs.empty': "No documentation page found.",
   'docs.detailedGuide': "Detailed guide",
+  'llm.cloudDisclosure': "Cloud LLM: prompts may include case text, requirements, documents, attachments, and other selected context.",
+  'llm.cloudDisclosureProvider': "Provider in use: {provider}.",
   'nav.import': "Import",
   'nav.locale': "Language",
   'nav.menu': "Menu",

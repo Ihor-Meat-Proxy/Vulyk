@@ -823,6 +823,8 @@ const es: Dict = {
   'docs.toc': "Tabla de contenidos",
   'docs.empty': "No se encontró la página de documentación.",
   'docs.detailedGuide': "Guía detallada",
+  'llm.cloudDisclosure': "LLM en la nube: las solicitudes pueden incluir texto de casos, requisitos, documentos, adjuntos y otro contexto seleccionado.",
+  'llm.cloudDisclosureProvider': "Proveedor en uso: {provider}.",
   'nav.import': "Importar",
   'nav.locale': "Idioma",
   'nav.menu': "Menú",

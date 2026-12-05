@@ -196,6 +196,33 @@
         "ai",
         "review"
       ]
+    },
+    {
+      "id": "llm-cloud-disclosure-cloud-llm-disclosure-shows-for-cloud-provider-and-hides-for-mock",
+      "key": "VUE-283",
+      "title": "cloud LLM disclosure shows for cloud provider and hides for mock",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; configure mock then cloud LLM without vendor calls.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test llm-cloud-disclosure.spec.ts -g \"cloud LLM disclosure shows for cloud provider and hides for mock\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "llm-cloud-disclosure.spec.ts",
+      "test": "cloud LLM disclosure shows for cloud provider and hides for mock",
+      "external_key": "e2e:llm-cloud-disclosure.spec.ts cloud LLM disclosure shows for cloud provider and hides for mock",
+      "automation_link": "e2e/tests/llm-cloud-disclosure.spec.ts :: cloud LLM disclosure shows for cloud provider and hides for mock",
+      "vqa_key": "VQA-423",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "llm",
+        "privacy"
+      ]
     }
   ]
 }

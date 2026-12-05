@@ -707,6 +707,10 @@ export const TestIds = {
   generatePresetDeleteButton: 'generate-preset-delete-button',
   generateReviewQueueLink: 'generate-review-queue-link',
 
+  // —— LLM cloud disclosure (#630) ——
+  llmCloudDisclosure: 'llm-cloud-disclosure',
+  llmCloudDisclosureProvider: 'llm-cloud-disclosure-provider',
+
   // —— Review queue ——
   reviewQueuePage: 'review-queue-page',
   reviewQueueSourceFilter: 'review-queue-source-filter',

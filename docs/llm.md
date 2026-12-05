@@ -67,6 +67,8 @@ Configured providers are never silently replaced by mock. If a real provider cal
 
 Mark a config **Global (all projects)** in Admin → LLM providers to share one default across projects.
 
+When the resolved provider is a hosted cloud vendor (anything other than `mock` / `ollama` / `openai_compatible`), the Generate, Chat, and Review UIs show a persistent disclosure of what context may leave the instance (case text, requirements, documents, attachments, etc.), linking to [user/ai.md](./user/ai.md). Admins with `manage_llm_config` also see the provider id.
+
 ## Generate page
 
 - **Model** dropdown on “Cases from requirements”, “Cases from a PR or branch diff”, and “Automation code” (default preselected).
