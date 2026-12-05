@@ -1273,8 +1273,9 @@ input[type='radio'] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
-  flex: 1 1 auto;
+  /* Keep a sliver for the ellipsis so the flex item does not collapse to 0. */
+  min-width: 1.5ch;
+  flex: 1 1 0%;
 }
 
 .case-title-mid-tail {

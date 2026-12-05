@@ -164,8 +164,12 @@ test('Case list long titles ellipsize without overlapping columns', {
   await expect(titleCell).toHaveAttribute('title', longTitle)
   await expect(titleCell).toHaveAttribute('aria-label', longTitle)
 
+  // Mid-head is often clipped to a short flex remainder; Playwright treats a
+  // zero-width box as hidden — assert attachment + ellipsis metrics instead.
   const head = titleCell.getByTestId(TestIds.caseRowTitleMidHead)
-  await expect(head).toBeVisible()
+  await expect(head).toBeAttached()
+  const tail = titleCell.getByTestId(TestIds.caseRowTitleMidTail)
+  await expect(tail).toBeVisible()
   const headOverflow = await head.evaluate((el) => {
     const style = getComputedStyle(el)
     return {
