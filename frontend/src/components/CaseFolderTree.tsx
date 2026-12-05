@@ -411,7 +411,9 @@ export function CaseFolderTree({
           e.stopPropagation()
           setFocusedId(node.id)
         }}
-        onClick={() => {
+        onClick={(e) => {
+          // Nested treeitems: stop bubble or parent onClick re-selects ancestor.
+          e.stopPropagation()
           setFocusedId(node.id)
           onSelectSuite(node.id)
         }}
@@ -564,7 +566,8 @@ export function CaseFolderTree({
             e.stopPropagation()
             setFocusedId(ALL_CASES_KEY)
           }}
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation()
             setFocusedId(ALL_CASES_KEY)
             onSelectSuite(null)
           }}
@@ -593,7 +596,8 @@ export function CaseFolderTree({
             e.stopPropagation()
             setFocusedId(UNFILED_KEY)
           }}
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation()
             setFocusedId(UNFILED_KEY)
             onSelectSuite(null)
           }}
