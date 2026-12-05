@@ -272,6 +272,56 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "login-validation-a11y-fresh-login-email-is-not-aria-invalid-before-input",
+      "key": "VUE-271",
+      "title": "fresh login email is not aria-invalid before input",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "login-validation-a11y.spec.ts",
+      "test": "fresh login email is not aria-invalid before input",
+      "external_key": "e2e:login-validation-a11y.spec.ts fresh login email is not aria-invalid before input",
+      "automation_link": "e2e/tests/login-validation-a11y.spec.ts :: fresh login email is not aria-invalid before input",
+      "vqa_key": "VQA-405",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
+    },
+    {
+      "id": "login-validation-a11y-wrong-password-and-throttled-login-announce-in-app-alerts",
+      "key": "VUE-272",
+      "title": "wrong password and throttled login announce in-app alerts",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "login-validation-a11y.spec.ts",
+      "test": "wrong password and throttled login announce in-app alerts",
+      "external_key": "e2e:login-validation-a11y.spec.ts wrong password and throttled login announce in-app alerts",
+      "automation_link": "e2e/tests/login-validation-a11y.spec.ts :: wrong password and throttled login announce in-app alerts",
+      "vqa_key": "VQA-406",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
