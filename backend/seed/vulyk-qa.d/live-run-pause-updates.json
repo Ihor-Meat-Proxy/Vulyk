@@ -1,0 +1,79 @@
+{
+  "feature": "live-run-pause-updates",
+  "suites": [
+    {
+      "name": {
+        "en": "Live run pause updates",
+        "uk": "Пауза оновлень живого прогону",
+        "fr": "Pause des mises à jour d’un run en direct",
+        "es": "Pausa de actualizaciones de run en vivo",
+        "de": "Live-Run-Updates pausieren"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-421",
+          "title": {
+            "en": "paused live run buffers new results until apply",
+            "uk": "paused live run buffers new results until apply",
+            "fr": "paused live run buffers new results until apply",
+            "es": "paused live run buffers new results until apply",
+            "de": "paused live run buffers new results until apply"
+          },
+          "description": {
+            "en": "Playwright e2e: pause live updates on run detail, post a result via API, assert the view does not rearrange until Apply.",
+            "uk": "Playwright e2e: pause live updates on run detail, post a result via API, assert the view does not rearrange until Apply.",
+            "fr": "Playwright e2e: pause live updates on run detail, post a result via API, assert the view does not rearrange until Apply.",
+            "es": "Playwright e2e: pause live updates on run detail, post a result via API, assert the view does not rearrange until Apply.",
+            "de": "Playwright e2e: pause live updates on run detail, post a result via API, assert the view does not rearrange until Apply."
+          },
+          "precondition": {
+            "en": "API + UI running; admin session; project with at least one case.",
+            "uk": "API + UI running; admin session; project with at least one case.",
+            "fr": "API + UI running; admin session; project with at least one case.",
+            "es": "API + UI running; admin session; project with at least one case.",
+            "de": "API + UI running; admin session; project with at least one case."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "runs",
+            "live-poll",
+            "a11y"
+          ],
+          "external_key": "e2e:live-run-polling.spec.ts paused live run buffers new results until apply",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test live-run-polling.spec.ts -g \"paused live run buffers new results until apply\"",
+                "uk": "Run npx playwright test live-run-polling.spec.ts -g \"paused live run buffers new results until apply\"",
+                "fr": "Run npx playwright test live-run-polling.spec.ts -g \"paused live run buffers new results until apply\"",
+                "es": "Run npx playwright test live-run-polling.spec.ts -g \"paused live run buffers new results until apply\"",
+                "de": "Run npx playwright test live-run-polling.spec.ts -g \"paused live run buffers new results until apply\""
+              },
+              "expected_result": {
+                "en": "Pause control reflects paused state; progress stays frozen until Apply; then updates.",
+                "uk": "Pause control reflects paused state; progress stays frozen until Apply; then updates.",
+                "fr": "Pause control reflects paused state; progress stays frozen until Apply; then updates.",
+                "es": "Pause control reflects paused state; progress stays frozen until Apply; then updates.",
+                "de": "Pause control reflects paused state; progress stays frozen until Apply; then updates."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

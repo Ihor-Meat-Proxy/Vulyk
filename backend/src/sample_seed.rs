@@ -191,6 +191,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/live-run-ui-polling.json"),
     ),
     (
+        "live-run-pause-updates",
+        include_str!("../seed/vulyk-qa.d/live-run-pause-updates.json"),
+    ),
+    (
         "auth-off-admin-warning",
         include_str!("../seed/vulyk-qa.d/auth-off-admin-warning.json"),
     ),
@@ -241,6 +245,18 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
     (
         "bdd-gherkin-ui",
         include_str!("../seed/vulyk-qa.d/bdd-gherkin-ui.json"),
+    ),
+    (
+        "target-size-24px",
+        include_str!("../seed/vulyk-qa.d/target-size-24px.json"),
+    ),
+    (
+        "project-in-url",
+        include_str!("../seed/vulyk-qa.d/project-in-url.json"),
+    ),
+    (
+        "case-picker-label-name",
+        include_str!("../seed/vulyk-qa.d/case-picker-label-name.json"),
     ),
 ];
 
