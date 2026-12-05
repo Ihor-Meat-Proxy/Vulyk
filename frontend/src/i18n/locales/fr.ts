@@ -938,6 +938,8 @@ const fr: Dict = {
   'settings.password': "Mot de passe",
   'settings.mfa': "Application d'authentification (TOTP)",
   'settings.mfaHint': "Second facteur facultatif pour la connexion par mot de passe. Les comptes SSO utilisent l'IdP.",
+  'settings.mfaRequiredBanner': "Votre rôle exige un MFA authenticator. Enregistrement requis pour continuer.",
+  'settings.mfaRequiredSubtitle': "Enregistrez le TOTP avant d’utiliser le reste de l’application.",
   'settings.mfaEnabled': "La MFA par authenticator est activée.",
   'settings.mfaDisabled': "La MFA par authenticator est désactivée.",
   'settings.mfaEnable': "Configurer l'authenticator",
@@ -1592,6 +1594,9 @@ const fr: Dict = {
   'admin.noLogYet': "(pas encore de journal)",
   'admin.loadingSettings': "Chargement des paramètres…",
   'admin.defaultProjectRole': "Rôle de projet par défaut",
+  'admin.mfaRequiredRoles': "Exiger le MFA (TOTP) pour les rôles",
+  'admin.mfaRequiredRolesHelp': "Les utilisateurs ayant un rôle sélectionné doivent enregistrer un authentificateur avant d’utiliser l’application. Les jetons API personnels ne sont pas concernés.",
+  'admin.mfaRoleSystemAdmin': "Administrateur système",
   'admin.ciPrivateUrls': "URL CI privées / HTTP",
   'admin.ciAllowPrivateUrls': "Autoriser http et les hôtes CI du réseau privé",
   'admin.ciAllowPrivateUrlsWarning':

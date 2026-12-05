@@ -938,6 +938,8 @@ const de: Dict = {
   'settings.password': "Passwort",
   'settings.mfa': "Authenticator-App (TOTP)",
   'settings.mfaHint': "Optionaler zweiter Faktor für die Passwort-Anmeldung. SSO-Konten nutzen den IdP.",
+  'settings.mfaRequiredBanner': "Ihre Rolle erfordert Authenticator-MFA. Richten Sie sie ein, um fortzufahren.",
+  'settings.mfaRequiredSubtitle': "Richten Sie TOTP ein, bevor Sie den Rest der App nutzen.",
   'settings.mfaEnabled': "Authenticator-MFA ist aktiviert.",
   'settings.mfaDisabled': "Authenticator-MFA ist deaktiviert.",
   'settings.mfaEnable': "Authenticator einrichten",
@@ -1592,6 +1594,9 @@ const de: Dict = {
   'admin.noLogYet': "(noch kein Protokoll)",
   'admin.loadingSettings': "Einstellungen werden geladen…",
   'admin.defaultProjectRole': "Standard-Projektrolle",
+  'admin.mfaRequiredRoles': "MFA (TOTP) für Rollen verlangen",
+  'admin.mfaRequiredRolesHelp': "Benutzer mit einer der ausgewählten Rollen müssen einen Authenticator einrichten, bevor sie die App nutzen. Persönliche API-Tokens sind nicht betroffen.",
+  'admin.mfaRoleSystemAdmin': "Systemadministrator",
   'admin.ciPrivateUrls': "Private / HTTP-CI-URLs",
   'admin.ciAllowPrivateUrls': "HTTP und private CI-Hosts erlauben",
   'admin.ciAllowPrivateUrlsWarning':

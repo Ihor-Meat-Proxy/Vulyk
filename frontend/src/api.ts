@@ -1259,6 +1259,7 @@ export type AuthStatus = {
   user: UserPublic | null
   sso_providers: SsoProviderPublic[]
   password_policy: PasswordPolicyPublic
+  mfa_enrollment_required?: boolean
 }
 
 export type SetupStatus = {
@@ -1409,6 +1410,8 @@ export type InstanceSettings = {
   ci_allow_private_urls: boolean
   /** Optional hosts/CIDRs for the private CI opt-in (empty = any private). */
   ci_url_allowlist: string[]
+  /** Project roles (+ optional system_admin) that must enroll TOTP. */
+  mfa_required_roles: string[]
 }
 
 export type UpdateInstanceSettings = {
@@ -1422,6 +1425,7 @@ export type UpdateInstanceSettings = {
   allowed_email_domains?: string[]
   ci_allow_private_urls?: boolean
   ci_url_allowlist?: string[]
+  mfa_required_roles?: string[]
 }
 
 export type UpdatesCapability = 'compose_updater' | 'manual_only'

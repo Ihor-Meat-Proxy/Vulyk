@@ -1940,6 +1940,7 @@ function SettingsPanel({
   const [defaultRole, setDefaultRole] = useState<ProjectRole>('viewer')
   const [ciAllowPrivate, setCiAllowPrivate] = useState(false)
   const [ciAllowlistText, setCiAllowlistText] = useState('')
+  const [mfaRequiredRoles, setMfaRequiredRoles] = useState<string[]>([])
 
   useEffect(() => {
     if (!settings) return
@@ -1956,6 +1957,7 @@ function SettingsPanel({
     setDefaultRole(settings.default_role)
     setCiAllowPrivate(Boolean(settings.ci_allow_private_urls))
     setCiAllowlistText((settings.ci_url_allowlist ?? []).join('\n'))
+    setMfaRequiredRoles([...(settings.mfa_required_roles ?? [])])
   }, [settings])
 
   if (!settings) {
@@ -1985,11 +1987,18 @@ function SettingsPanel({
         default_role: defaultRole,
         ci_allow_private_urls: ciAllowPrivate,
         ci_url_allowlist,
+        mfa_required_roles: mfaRequiredRoles,
       })
       onChanged()
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err))
     }
+  }
+
+  const toggleMfaRole = (role: string) => {
+    setMfaRequiredRoles((prev) =>
+      prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role],
+    )
   }
 
   return (
@@ -2079,6 +2088,35 @@ function SettingsPanel({
             ))}
           </select>
         </label>
+        <fieldset
+          className="field"
+          {...testIdProps(TestIds.adminSettingsMfaRoles)}
+        >
+          <legend>{t('admin.mfaRequiredRoles')}</legend>
+          <p className="muted">{t('admin.mfaRequiredRolesHelp')}</p>
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              checked={mfaRequiredRoles.includes('system_admin')}
+              onChange={() => toggleMfaRole('system_admin')}
+              {...testIdProps(TestIds.adminSettingsMfaRoleSystemAdmin)}
+            />
+            <span>{t('admin.mfaRoleSystemAdmin')}</span>
+          </label>
+          {PROJECT_ROLES.map((r) => (
+            <label key={r} className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={mfaRequiredRoles.includes(r)}
+                onChange={() => toggleMfaRole(r)}
+                {...testIdProps(
+                  `admin-settings-mfa-role-${r.replaceAll('_', '-')}`,
+                )}
+              />
+              <span>{roleDisplayName(r)}</span>
+            </label>
+          ))}
+        </fieldset>
         <fieldset className="field">
           <legend>{t('admin.ciPrivateUrls')}</legend>
           <label className="checkbox-row">

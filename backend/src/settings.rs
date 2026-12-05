@@ -68,6 +68,10 @@ pub struct InstanceSettings {
     /// (public HTTPS remotes remain allowed either way).
     #[serde(default)]
     pub ci_url_allowlist: Vec<String>,
+    /// Project role keys (`admin`, `viewer`, …) and/or `system_admin` that must
+    /// enroll TOTP MFA before using the app (password/session JWT). Empty = off.
+    #[serde(default)]
+    pub mfa_required_roles: Vec<String>,
 }
 
 impl Default for InstanceSettings {
@@ -84,6 +88,7 @@ impl Default for InstanceSettings {
             allowed_email_domains: vec![],
             ci_allow_private_urls: false,
             ci_url_allowlist: vec![],
+            mfa_required_roles: vec![],
         }
     }
 }
@@ -137,6 +142,7 @@ pub async fn load_settings(pool: &PgPool) -> AppResult<InstanceSettings> {
     };
 
     let ci_url_allowlist = load_ci_url_allowlist(pool).await?;
+    let mfa_required_roles = load_string_list(pool, "mfa_required_roles").await?;
 
     let mut settings = InstanceSettings {
         setup_completed: get_bool(pool, "setup_completed", false).await?,
@@ -150,6 +156,7 @@ pub async fn load_settings(pool: &PgPool) -> AppResult<InstanceSettings> {
         allowed_email_domains,
         ci_allow_private_urls: get_bool(pool, "ci_allow_private_urls", false).await?,
         ci_url_allowlist,
+        mfa_required_roles,
     };
 
     // Env overrides for registration mode (deploy-time).
@@ -289,7 +296,63 @@ pub async fn save_settings(pool: &PgPool, settings: &InstanceSettings) -> AppRes
         ),
     )
     .await?;
+    set_value(
+        pool,
+        "mfa_required_roles",
+        Value::Array(
+            settings
+                .mfa_required_roles
+                .iter()
+                .map(|r| r.trim().to_ascii_lowercase())
+                .filter(|r| !r.is_empty())
+                .map(Value::String)
+                .collect(),
+        ),
+    )
+    .await?;
     Ok(())
+}
+
+async fn load_string_list(pool: &PgPool, key: &str) -> AppResult<Vec<String>> {
+    let value: Option<Value> =
+        sqlx::query_scalar("SELECT value FROM system_settings WHERE key = $1")
+            .bind(key)
+            .fetch_optional(pool)
+            .await?;
+    Ok(match value {
+        Some(Value::Array(arr)) => arr
+            .into_iter()
+            .filter_map(|v| v.as_str().map(|s| s.trim().to_ascii_lowercase()))
+            .filter(|s| !s.is_empty())
+            .collect(),
+        _ => Vec::new(),
+    })
+}
+
+/// Whether this user must enroll TOTP before using the app (role policy).
+pub async fn mfa_enrollment_required(pool: &PgPool, user: &crate::models::User) -> AppResult<bool> {
+    let roles = load_string_list(pool, "mfa_required_roles").await?;
+    if roles.is_empty() {
+        return Ok(false);
+    }
+    let enabled: bool = sqlx::query_scalar("SELECT mfa_totp_enabled FROM users WHERE id = $1")
+        .bind(user.id)
+        .fetch_one(pool)
+        .await?;
+    if enabled {
+        return Ok(false);
+    }
+    if user.is_system_admin && roles.iter().any(|r| r == "system_admin") {
+        return Ok(true);
+    }
+    let membership_roles: Vec<ProjectRole> =
+        sqlx::query_scalar(r#"SELECT DISTINCT role FROM memberships WHERE user_id = $1"#)
+            .bind(user.id)
+            .fetch_all(pool)
+            .await?;
+    Ok(membership_roles
+        .iter()
+        .any(|mr| roles.iter().any(|req| req == mr.as_str())))
 }
 
 pub fn email_domain_allowed(email: &str, allowed: &[String]) -> bool {
