@@ -339,7 +339,7 @@ export function Chat({ projectId }: Props) {
   return (
     <div className="chat-page" {...testIdProps(TestIds.chatPage)}>
       <header className="panel-header">
-        <h2>{t('chat.title')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('chat.title')}</h1>
         <p className="muted">
           {t('chat.subtitle')} <DocsLink to="/docs/ai" testIdSuffix="chat" />
         </p>

@@ -33,7 +33,7 @@ export function Appearance() {
   return (
     <div className="appearance-page" {...testIdProps(TestIds.appearancePage)}>
       <header>
-        <h2>{t('appearance.title')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('appearance.title')}</h1>
         <p className="muted">{t('appearance.subtitle')}</p>
       </header>
 

@@ -135,7 +135,7 @@ export function TagsPage({ projectId }: Props) {
   return (
     <div className="panel" {...testIdProps(TestIds.tagsPage)}>
       <div className="detail-header">
-        <h2>{t('nav.tags')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('nav.tags')}</h1>
         {canManage && (
           <button
             type="button"

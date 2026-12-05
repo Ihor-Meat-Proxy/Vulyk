@@ -75,6 +75,7 @@ export function DefectsPage({ projectId }: Props) {
   if (!projectId) {
     return (
       <div className="page" {...testIdProps(TestIds.defectsPage)}>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('defects.titlePage')}</h1>
         <p className="muted">{t('defects.selectProject')}</p>
       </div>
     )
@@ -84,7 +85,7 @@ export function DefectsPage({ projectId }: Props) {
     <div className="page" {...testIdProps(TestIds.defectsPage)}>
       <header className="page-header">
         <div>
-          <h1>{t('defects.titlePage')}</h1>
+          <h1 {...testIdProps(TestIds.pageHeading)}>{t('defects.titlePage')}</h1>
           <p className="muted">{t('defects.help')}</p>
         </div>
         {canManage ? (

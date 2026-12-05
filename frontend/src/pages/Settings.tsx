@@ -558,7 +558,7 @@ export function Settings({
   if (!user) {
     return (
       <div className="panel">
-        <h2>{t('settings.title')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('settings.title')}</h1>
         <p className="muted">{t('nav.signIn')}</p>
         <Link
           className="btn"
@@ -1132,7 +1132,7 @@ export function Settings({
     return (
       <div className="settings-page" {...testIdProps(TestIds.settingsPage)}>
         <header>
-          <h2>{t('settings.mfa')}</h2>
+          <h1 {...testIdProps(TestIds.pageHeading)}>{t('settings.mfa')}</h1>
           <p className="muted">{t('settings.mfaRequiredSubtitle')}</p>
         </header>
         {message && (
@@ -1233,7 +1233,7 @@ export function Settings({
   return (
     <div className="settings-page" {...testIdProps(TestIds.settingsPage)}>
       <header>
-        <h2>{t('settings.title')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('settings.title')}</h1>
         <p className="muted">{t('settings.subtitle')}</p>
       </header>
 

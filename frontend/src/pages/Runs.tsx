@@ -298,7 +298,7 @@ export function Runs({ projectId }: Props) {
       )}
 
       <section className="panel">
-        <h2>{t('runs.title')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('runs.title')}</h1>
         <p className="muted" style={{ marginTop: 0 }}>
           {t('runs.ciIngestHelp')}{' '}
           <Link

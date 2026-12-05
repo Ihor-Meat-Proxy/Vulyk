@@ -162,13 +162,20 @@ export function ExecutionsPage({ projectId }: Props) {
   }
 
   if (!projectId) {
-    return <div className="empty">{t('executions.selectProject')}</div>
+    return (
+      <div className="empty" {...testIdProps(TestIds.executionsPage)}>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('executions.title')}</h1>
+        <p className="muted">{t('executions.selectProject')}</p>
+      </div>
+    )
   }
 
   return (
     <div className="executions-page" {...testIdProps(TestIds.executionsPage)}>
       <header className="executions-page-header">
-        <h1 style={{ margin: 0 }}>{t('executions.title')}</h1>
+        <h1 style={{ margin: 0 }} {...testIdProps(TestIds.pageHeading)}>
+          {t('executions.title')}
+        </h1>
         <p className="muted" style={{ margin: '0.25rem 0 0' }}>
           {t('executions.subtitle')}{' '}
           <DocsLink to="/docs/runs" testIdSuffix="executions" />

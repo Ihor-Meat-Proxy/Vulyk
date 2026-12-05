@@ -246,6 +246,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "target-size-24px",
         include_str!("../seed/vulyk-qa.d/target-size-24px.json"),
     ),
+    (
+        "page-h1",
+        include_str!("../seed/vulyk-qa.d/page-h1.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
