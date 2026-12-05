@@ -874,6 +874,12 @@ export const TestIds = {
   runReportCategoryResultLink: 'run-report-category-result-link',
   runReportCategoryClusterClose: 'run-report-category-cluster-close',
   runReportCategoryClusterRunLink: 'run-report-category-cluster-run-link',
+  /** Full/preview log or stack-trace block with #L anchors (#526). */
+  logTraceView: 'log-trace-view',
+  logTraceLine: 'log-trace-line',
+  logTraceLineAnchor: 'log-trace-line-anchor',
+  logTraceOpenFull: 'log-trace-open-full',
+  logTraceCollapse: 'log-trace-collapse',
   reportsCategories: 'reports-categories',
   reportsCategoriesItem: 'reports-categories-item',
   // Coverage drill-down
