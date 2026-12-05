@@ -31,7 +31,7 @@ async function selectSampleProject(page: Page) {
 
 async function setTheme(page: Page, theme: (typeof THEMES)[number]) {
   // Drive theme via the Appearance UI after navigation so theme-init cannot
-  // race a pre-goto localStorage write (seen as stuck data-theme mismatches).
+  // race a pre-goto localStorage write (seen as stuck data-theme=dark).
   await page.goto('/appearance')
   await expect(page.getByTestId(TestIds.appearancePage)).toBeVisible({
     timeout: 20_000,
