@@ -9727,6 +9727,125 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "folder tree exposes APG tree keyboard navigation",
+            "uk": "folder tree exposes APG tree keyboard navigation",
+            "fr": "folder tree exposes APG tree keyboard navigation",
+            "es": "folder tree exposes APG tree keyboard navigation",
+            "de": "folder tree exposes APG tree keyboard navigation"
+          },
+          "description": {
+            "en": "Key reserved for issue #514 (APG Tree). Replace steps/external_key when #514 e2e lands (VUE-279).",
+            "uk": "Key reserved for issue #514 (APG Tree). Replace steps/external_key when #514 e2e lands (VUE-279).",
+            "fr": "Key reserved for issue #514 (APG Tree). Replace steps/external_key when #514 e2e lands (VUE-279).",
+            "es": "Key reserved for issue #514 (APG Tree). Replace steps/external_key when #514 e2e lands (VUE-279).",
+            "de": "Key reserved for issue #514 (APG Tree). Replace steps/external_key when #514 e2e lands (VUE-279)."
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "apg-tree"
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Reserved for #514 — implement APG folder-tree Playwright coverage.",
+                "uk": "Reserved for #514 — implement APG folder-tree Playwright coverage.",
+                "fr": "Reserved for #514 — implement APG folder-tree Playwright coverage.",
+                "es": "Reserved for #514 — implement APG folder-tree Playwright coverage.",
+                "de": "Reserved for #514 — implement APG folder-tree Playwright coverage."
+              },
+              "expected_result": {
+                "en": "Tree roles/keyboard work; axe has no new critical/serious tree violations on cases.",
+                "uk": "Tree roles/keyboard work; axe has no new critical/serious tree violations on cases.",
+                "fr": "Tree roles/keyboard work; axe has no new critical/serious tree violations on cases.",
+                "es": "Tree roles/keyboard work; axe has no new critical/serious tree violations on cases.",
+                "de": "Tree roles/keyboard work; axe has no new critical/serious tree violations on cases."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-413",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "forced-colors: priority and status stay distinguishable on cases and run detail",
+            "uk": "forced-colors: priority and status stay distinguishable on cases and run detail",
+            "fr": "forced-colors: priority and status stay distinguishable on cases and run detail",
+            "es": "forced-colors: priority and status stay distinguishable on cases and run detail",
+            "de": "forced-colors: priority and status stay distinguishable on cases and run detail"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "forced-colors"
+          ],
+          "external_key": "e2e:forced-colors-priority.spec.ts forced-colors: priority and status stay distinguishable on cases and run detail",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test forced-colors-priority.spec.ts -g \"forced-colors: priority and status stay distinguishable on cases and run detail\"",
+                "uk": "Run Playwright: npx playwright test forced-colors-priority.spec.ts -g \"forced-colors: priority and status stay distinguishable on cases and run detail\"",
+                "fr": "Run Playwright: npx playwright test forced-colors-priority.spec.ts -g \"forced-colors: priority and status stay distinguishable on cases and run detail\"",
+                "es": "Run Playwright: npx playwright test forced-colors-priority.spec.ts -g \"forced-colors: priority and status stay distinguishable on cases and run detail\"",
+                "de": "Run Playwright: npx playwright test forced-colors-priority.spec.ts -g \"forced-colors: priority and status stay distinguishable on cases and run detail\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-414",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }

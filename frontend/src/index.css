@@ -3199,6 +3199,63 @@ button.trend-seg.clickable:focus-visible {
   background: var(--status-skipped-solid, #7a7a7a);
 }
 
+/* After status/priority colour rules so system colours win when fills flatten. */
+@media (forced-colors: active) {
+  .status-pill,
+  .status-btn {
+    forced-color-adjust: none;
+    border: 1px solid ButtonBorder;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .status-pill .status-icon,
+  .status-btn .status-icon,
+  .status-pill .status-label,
+  .status-btn .status-label,
+  .status-pill .case-status-icon {
+    color: CanvasText;
+    fill: CanvasText;
+  }
+
+  .priority-label {
+    color: CanvasText;
+  }
+
+  .priority-bar {
+    forced-color-adjust: none;
+    background: ButtonText;
+    border: 1px solid ButtonText;
+  }
+
+  .priority-bar.priority-critical,
+  .priority-label.priority-critical .priority-bar {
+    background: Mark;
+    border-color: ButtonText;
+    box-shadow: inset 0 0 0 1px ButtonText;
+  }
+
+  .priority-bar.priority-high,
+  .priority-label.priority-high .priority-bar {
+    background: ButtonText;
+  }
+
+  .priority-bar.priority-medium,
+  .priority-label.priority-medium .priority-bar {
+    background: GrayText;
+  }
+
+  .priority-bar.priority-low,
+  .priority-label.priority-low .priority-bar {
+    background: Canvas;
+    border-style: dashed;
+  }
+
+  .case-status-token {
+    color: CanvasText;
+  }
+}
+
 .case-status-token {
   display: inline-flex;
   color: var(--ink-muted);

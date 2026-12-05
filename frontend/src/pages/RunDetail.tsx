@@ -27,6 +27,7 @@ import { cacheRun, enqueueStepResult, getCachedRun } from '../pwa/offlineDb'
 import { bumpPendingCount, isRetryableOfflineError } from '../pwa/offlineSync'
 import { useDocumentTitleEntity } from '../documentTitle'
 import { useI18n } from '../i18n'
+import { enumLabel } from '../i18n/enumLabel'
 import { isLiveRunStatus, LIVE_RUN_POLL_MS } from '../lib/liveRun'
 import { isEntityUuid, runPath, runRef } from '../lib/runUrls'
 import {
@@ -674,7 +675,18 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                     <td {...testIdProps(TestIds.runDetailConfiguration)}>
                       {configLabel || '—'}
                     </td>
-                    <td>{row.case_priority}</td>
+                    <td>
+                      <span
+                        className={`priority-label priority-${row.case_priority}`}
+                        {...testIdProps(TestIds.runDetailCasePriority)}
+                      >
+                        <span
+                          className={`priority-bar inline priority-${row.case_priority}`}
+                          aria-hidden
+                        />
+                        {enumLabel(t, 'priority', row.case_priority)}
+                      </span>
+                    </td>
                     <td>{row.item.assignee || '—'}</td>
                     <td>
                       <StatusBadge status={row.item.status} />
