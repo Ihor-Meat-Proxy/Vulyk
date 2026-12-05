@@ -30,28 +30,17 @@ async function selectSampleProject(page: Page) {
 }
 
 async function setTheme(page: Page, theme: (typeof THEMES)[number]) {
-  await page.evaluate((t) => {
-    const key = 'vulyk.appearance'
-    const prev = (() => {
-      try {
-        return JSON.parse(localStorage.getItem(key) || '{}') as Record<
-          string,
-          unknown
-        >
-      } catch {
-        return {}
-      }
-    })()
-    localStorage.setItem(key, JSON.stringify({ ...prev, theme: t }))
-    document.documentElement.dataset.themeChoice = t
-    document.documentElement.dataset.theme = t
-  }, theme)
+  // Match appearance.spec.ts: set via the Appearance UI so React state and
+  // localStorage stay in sync (writing storage alone is overwritten on nav).
   await page.goto('/appearance')
+  await expect(
+    page.getByRole('heading', { name: /appearance|Вигляд/i }),
+  ).toBeVisible({ timeout: 30_000 })
+  const themeSelect = page.locator('.appearance-page select').first()
+  await themeSelect.selectOption(theme)
   await expect(page.locator('html')).toHaveAttribute('data-theme-choice', theme, {
     timeout: 10_000,
   })
-  const themeSelect = page.locator('.appearance-page select').first()
-  await themeSelect.selectOption(theme)
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
 }
 
