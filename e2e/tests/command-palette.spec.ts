@@ -47,10 +47,9 @@ test(
       )
       .click()
 
-    await expect(page).toHaveURL((url) => {
-      const path = url.pathname.replace(/\/$/, '') || '/'
-      return path === '/'
-    }, { timeout: 15_000 })
+    await expect
+      .poll(() => new URL(page.url()).pathname, { timeout: 15_000 })
+      .toBe('/')
     await expect(palette).toHaveCount(0)
 
     await page.keyboard.press('Control+k')
