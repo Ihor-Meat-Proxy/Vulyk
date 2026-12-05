@@ -133,6 +133,9 @@ async fn sample_projects_first_then_demo_user_gets_membership_on_ensure() {
     let client = reqwest::Client::new();
     let email = demo_email();
     let password = test_password();
+    let prev_pw = std::env::var("VULYK_DEMO_PASSWORD").ok();
+    // Ensure rewrites demo password to VULYK_DEMO_PASSWORD; keep login in sync.
+    std::env::set_var("VULYK_DEMO_PASSWORD", &password);
 
     // Remove any leftover demo memberships from prior runs on this shared DB.
     let _ = sqlx::query(
@@ -144,17 +147,18 @@ async fn sample_projects_first_then_demo_user_gets_membership_on_ensure() {
     .execute(&pool)
     .await;
 
-    seed_sample_projects_forced(&pool, "en")
-        .await
-        .expect("seed samples before demo");
-
+    let seed1 = seed_sample_projects_forced(&pool, "en").await;
     insert_demo(&pool, &email, &password).await;
+    let seed2 = seed_sample_projects_forced(&pool, "en").await;
 
-    seed_sample_projects_forced(&pool, "en")
-        .await
-        .expect("re-ensure samples after demo exists");
-
-    let token = login(&client, &base, &email, &password).await;
+    let login_result = login(&client, &base, &email, &password).await;
+    match prev_pw {
+        Some(v) => std::env::set_var("VULYK_DEMO_PASSWORD", v),
+        None => std::env::remove_var("VULYK_DEMO_PASSWORD"),
+    }
+    seed1.expect("seed samples before demo");
+    seed2.expect("re-ensure samples after demo exists");
+    let token = login_result;
     let keys = list_project_keys(&client, &base, &token).await;
     assert!(
         keys.iter().any(|k| k == "KYIV_CONCERT_2026"),
@@ -177,6 +181,8 @@ async fn demo_user_first_then_sample_ensure_lists_samples() {
     let client = reqwest::Client::new();
     let email = demo_email();
     let password = test_password();
+    let prev_pw = std::env::var("VULYK_DEMO_PASSWORD").ok();
+    std::env::set_var("VULYK_DEMO_PASSWORD", &password);
 
     let _ = sqlx::query(
         r#"DELETE FROM memberships m
@@ -188,11 +194,14 @@ async fn demo_user_first_then_sample_ensure_lists_samples() {
     .await;
 
     insert_demo(&pool, &email, &password).await;
-    seed_sample_projects_forced(&pool, "en")
-        .await
-        .expect("seed samples with demo present");
-
-    let token = login(&client, &base, &email, &password).await;
+    let seed = seed_sample_projects_forced(&pool, "en").await;
+    let login_result = login(&client, &base, &email, &password).await;
+    match prev_pw {
+        Some(v) => std::env::set_var("VULYK_DEMO_PASSWORD", v),
+        None => std::env::remove_var("VULYK_DEMO_PASSWORD"),
+    }
+    seed.expect("seed samples with demo present");
+    let token = login_result;
     let keys = list_project_keys(&client, &base, &token).await;
     assert!(
         keys.iter().any(|k| k == "KYIV_CONCERT_2026"),
