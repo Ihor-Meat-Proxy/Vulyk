@@ -110,9 +110,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   savingRef.current = saving
   /** Buffer poll snapshots while the operator pauses automatic updates. */
   const [updatesPaused, setUpdatesPaused] = useState(false)
-  const [pendingDetail, setPendingDetail] = useState<TestRunDetail | null>(
-    null,
-  )
+  const [pendingDetail, setPendingDetail] = useState<TestRunDetail | null>(null)
   const updatesPausedRef = useRef(false)
   updatesPausedRef.current = updatesPaused
 
