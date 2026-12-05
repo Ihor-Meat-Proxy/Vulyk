@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import {
   apiJson,
@@ -126,6 +127,21 @@ test('summary card opens run report with breadcrumbs', {
   await reports.open()
   await reports.expectKpis()
 
+  const axe = await new AxeBuilder({ page })
+    .include(`[data-testid="${TestIds.reportsPage}"]`)
+    .withRules(['nested-interactive'])
+    .analyze()
+  expect(
+    axe.violations,
+    `nested-interactive on /reports: ${JSON.stringify(
+      axe.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => n.target),
+        help: v.help,
+      })),
+    )}`,
+  ).toEqual([])
+
   await reports.openSummary(runId)
   await expect(page).toHaveURL(new RegExp(`/reports/runs/${runId}`))
   await expect(page.getByTestId(TestIds.reportsRunBreadcrumbs)).toBeVisible()
@@ -143,13 +159,14 @@ test('failed bar segment pre-filters results', {
 
   const failedSeg = reports.summarySegFailed(runId)
   await expect(failedSeg).toBeVisible()
-  const tag = await failedSeg.evaluate((el) => el.tagName.toLowerCase())
-  if (tag === 'button') {
-    await failedSeg.click()
-  } else {
-    await reports.summaryLocator(runId).click()
-    await page.getByTestId(TestIds.reportsRunFilterStatus).selectOption('failed')
-  }
+  await expect(failedSeg).toHaveJSProperty('tagName', 'BUTTON')
+  // Sibling of the card link — not nested inside it.
+  await expect(
+    reports.summaryLocator(runId).locator(
+      `[data-testid="${TestIds.reportsSummarySegFailed}"]`,
+    ),
+  ).toHaveCount(0)
+  await failedSeg.click()
   await expect(page).toHaveURL(new RegExp(`/reports/runs/${runId}`))
   await expect(page.getByTestId(TestIds.reportsRunFilterStatus)).toHaveValue('failed')
   await expect(rowByKey(page, caseKeyA)).toBeVisible()
@@ -188,7 +205,7 @@ test('expand row shows steps; export filtered CSV; Backspace returns', {
   // selectOption, which makes Backspace-to-parent a no-op).
   await page.getByTestId(TestIds.reportsRunPage).click()
   await page.keyboard.press('Backspace')
-  await expect(page).toHaveURL(/\/reports\/?$/)
+  await expect(page).toHaveURL(/\/reports\/?(?:\?.*)?$/)
 })
 
 test('KPI cards drill to cases, runs, and coverage', {
@@ -200,7 +217,7 @@ test('KPI cards drill to cases, runs, and coverage', {
   await reports.open()
 
   await page.getByTestId(TestIds.reportsKpiCases).click()
-  await expect(page).toHaveURL(/\/$|\/\?/)
+  await expect(page).toHaveURL(/\/(?:\?.*)?$/)
 
   await reports.open()
   await page.getByTestId(TestIds.reportsKpiRuns).click()

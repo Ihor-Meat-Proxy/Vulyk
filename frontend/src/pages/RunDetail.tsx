@@ -25,7 +25,9 @@ import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { cacheRun, enqueueStepResult, getCachedRun } from '../pwa/offlineDb'
 import { bumpPendingCount, isRetryableOfflineError } from '../pwa/offlineSync'
+import { useDocumentTitleEntity } from '../documentTitle'
 import { useI18n } from '../i18n'
+import { enumLabel } from '../i18n/enumLabel'
 import { isLiveRunStatus, LIVE_RUN_POLL_MS } from '../lib/liveRun'
 import { isEntityUuid, runPath, runRef } from '../lib/runUrls'
 import {
@@ -81,6 +83,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   const { can } = useProjectPermissions(projectId)
   const canAbandon = can('delete_project')
   const [detail, setDetail] = useState<TestRunDetail | null>(null)
+  useDocumentTitleEntity(detail?.run.display_id || detail?.run.name)
   const [active, setActive] = useState<RunItemExecution | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -490,29 +493,45 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
             </button>
           )}
         </div>
-        <div className="progress-track" aria-label={t('a11y.runProgress')}>
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-label={t('a11y.runProgress')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress.percent)}
+        >
           <div
             className="progress-seg passed"
             style={{ flex: progress.passed || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg failed"
             style={{ flex: progress.failed || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg blocked"
             style={{ flex: progress.blocked || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg skipped"
             style={{ flex: progress.skipped || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg untested"
             style={{ flex: progress.untested || 0.0001 }}
+            aria-hidden
           />
         </div>
-        <div className="progress-legend" aria-label={t('a11y.progressLegend')}>
+        <div
+          className="progress-legend"
+          role="group"
+          aria-label={t('a11y.progressLegend')}
+        >
           {(
             [
               ['passed', progress.passed],
@@ -656,7 +675,18 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                     <td {...testIdProps(TestIds.runDetailConfiguration)}>
                       {configLabel || '—'}
                     </td>
-                    <td>{row.case_priority}</td>
+                    <td>
+                      <span
+                        className={`priority-label priority-${row.case_priority}`}
+                        {...testIdProps(TestIds.runDetailCasePriority)}
+                      >
+                        <span
+                          className={`priority-bar inline priority-${row.case_priority}`}
+                          aria-hidden
+                        />
+                        {enumLabel(t, 'priority', row.case_priority)}
+                      </span>
+                    </td>
                     <td>{row.item.assignee || '—'}</td>
                     <td>
                       <StatusBadge status={row.item.status} />

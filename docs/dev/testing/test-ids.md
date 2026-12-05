@@ -975,6 +975,10 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `not-found-page` | `notFoundPage` |
 | `not-found-title` | `notFoundTitle` |
 | `password-requirements` | `passwordRequirements` |
+| `permission-empty-ask-admin` | `permissionEmptyAskAdmin` |
+| `permission-empty-message` | `permissionEmptyMessage` |
+| `permission-empty-role` | `permissionEmptyRole` |
+| `permission-empty-state` | `permissionEmptyState` |
 | `primary-nav` | `primaryNav` |
 | `prompt-dialog-cancel` | `promptDialogCancel` |
 | `prompt-dialog-confirm` | `promptDialogConfirm` |
@@ -1078,6 +1082,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `reports-trend-seg-other` | `reportsTrendSegOther` |
 | `reports-trend-seg-passed` | `reportsTrendSegPassed` |
 | `reports-trends` | `reportsTrends` |
+| `reports-trends-table` | `reportsTrendsTable` |
 | `req-folder-all` | `reqFolderAll` |
 | `req-folder-node` | `reqFolderNode` |
 | `req-folder-node-add-child` | `reqFolderNodeAddChild` |
@@ -1132,6 +1137,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `run-detail-abandon-button` | `runDetailAbandonButton` |
 | `run-detail-add-cases-button` | `runDetailAddCasesButton` |
 | `run-detail-back-link` | `runDetailBackLink` |
+| `run-detail-case-priority` | `runDetailCasePriority` |
 | `run-detail-case-row` | `runDetailCaseRow` |
 | `run-detail-cases` | `runDetailCases` |
 | `run-detail-complete-button` | `runDetailCompleteButton` |

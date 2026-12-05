@@ -12,6 +12,7 @@
 export const TestIds = {
   // —— App shell / header / nav ——
   appShell: 'app-shell',
+  skipToContent: 'skip-to-content',
   appVersion: 'app-version',
   brandLogo: 'brand-logo',
   /** @deprecated Prefer brandLogoLinkSidebar / brandLogoLinkTopbar (unique per shell). */
@@ -48,6 +49,11 @@ export const TestIds = {
   docsArticle: 'docs-article',
   /** Prefix for page-specific guide links: `docs-guide-link-<suffix>`. */
   docsGuideLink: 'docs-guide-link',
+  /** Shared permission-denied empty state (role + ask-admin + optional docs). */
+  permissionEmptyState: 'permission-empty-state',
+  permissionEmptyMessage: 'permission-empty-message',
+  permissionEmptyRole: 'permission-empty-role',
+  permissionEmptyAskAdmin: 'permission-empty-ask-admin',
   navDrawer: 'nav-drawer',
   navDrawerClose: 'nav-drawer-close',
   navDrawerBackdrop: 'nav-drawer-backdrop',
@@ -104,6 +110,11 @@ export const TestIds = {
   loginMfaSubmitButton: 'login-mfa-submit-button',
   loginMfaCancelButton: 'login-mfa-cancel-button',
   loginError: 'login-error',
+  loginEmailError: 'login-email-error',
+  loginPasswordError: 'login-password-error',
+  loginMfaCodeError: 'login-mfa-code-error',
+  loginDisplayNameError: 'login-display-name-error',
+  loginInviteTokenError: 'login-invite-token-error',
 
   // —— Setup wizard ——
   setupPanel: 'setup-panel',
@@ -369,6 +380,7 @@ export const TestIds = {
   runDetailLiveBadge: 'run-detail-live-badge',
   runDetailCases: 'run-detail-cases',
   runDetailCaseRow: 'run-detail-case-row',
+  runDetailCasePriority: 'run-detail-case-priority',
   runDetailAddCasesButton: 'run-detail-add-cases-button',
   runDetailError: 'run-detail-error',
   /** Human-readable run display id chip (e.g. VQA-R-42). */
@@ -779,6 +791,8 @@ export const TestIds = {
   reportsTrendSegPassed: 'reports-trend-seg-passed',
   reportsTrendSegFailed: 'reports-trend-seg-failed',
   reportsTrendSegOther: 'reports-trend-seg-other',
+  /** Tabular alternative for trend bars (WCAG charts). */
+  reportsTrendsTable: 'reports-trends-table',
   reportsCoveragePreview: 'reports-coverage-preview',
   reportsCoverageDrilldown: 'reports-coverage-drilldown',
   reportsFlaky: 'reports-flaky',
