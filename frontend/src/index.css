@@ -1384,6 +1384,12 @@ input[type='radio'] {
   border-bottom: 0;
 }
 
+.case-list-select-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .pager {
   margin-top: 0.75rem;
 }
