@@ -1,0 +1,79 @@
+{
+  "feature": "case-picker-label-name",
+  "suites": [
+    {
+      "name": {
+        "en": "Case picker accessible names",
+        "uk": "Доступні імена у виборі кейсів",
+        "fr": "Noms accessibles du sélecteur de cas",
+        "es": "Nombres accesibles del selector de casos",
+        "de": "Zugängliche Namen im Fall-Picker"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-419",
+          "title": {
+            "en": "Generate case picker folder controls include visible text in accessible names",
+            "uk": "Generate case picker folder controls include visible text in accessible names",
+            "fr": "Generate case picker folder controls include visible text in accessible names",
+            "es": "Generate case picker folder controls include visible text in accessible names",
+            "de": "Generate case picker folder controls include visible text in accessible names"
+          },
+          "description": {
+            "en": "Playwright e2e: CasePicker Select folder / filter folder aria-labels contain their visible text (WCAG 2.5.3); axe label-content-name-mismatch clean on Generate.",
+            "uk": "Playwright e2e: CasePicker Select folder / filter folder aria-labels contain their visible text (WCAG 2.5.3); axe label-content-name-mismatch clean on Generate.",
+            "fr": "Playwright e2e: CasePicker Select folder / filter folder aria-labels contain their visible text (WCAG 2.5.3); axe label-content-name-mismatch clean on Generate.",
+            "es": "Playwright e2e: CasePicker Select folder / filter folder aria-labels contain their visible text (WCAG 2.5.3); axe label-content-name-mismatch clean on Generate.",
+            "de": "Playwright e2e: CasePicker Select folder / filter folder aria-labels contain their visible text (WCAG 2.5.3); axe label-content-name-mismatch clean on Generate."
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "generate",
+            "case-picker"
+          ],
+          "external_key": "e2e:a11y-pass.spec.ts Generate case picker folder controls include visible text in accessible names",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test a11y-pass.spec.ts -g \"Generate case picker folder controls include visible text in accessible names\"",
+                "uk": "Run npx playwright test a11y-pass.spec.ts -g \"Generate case picker folder controls include visible text in accessible names\"",
+                "fr": "Run npx playwright test a11y-pass.spec.ts -g \"Generate case picker folder controls include visible text in accessible names\"",
+                "es": "Run npx playwright test a11y-pass.spec.ts -g \"Generate case picker folder controls include visible text in accessible names\"",
+                "de": "Run npx playwright test a11y-pass.spec.ts -g \"Generate case picker folder controls include visible text in accessible names\""
+              },
+              "expected_result": {
+                "en": "Accessible names contain visible Select folder / folder+count text; no label-content-name-mismatch on the case picker.",
+                "uk": "Accessible names contain visible Select folder / folder+count text; no label-content-name-mismatch on the case picker.",
+                "fr": "Accessible names contain visible Select folder / folder+count text; no label-content-name-mismatch on the case picker.",
+                "es": "Accessible names contain visible Select folder / folder+count text; no label-content-name-mismatch on the case picker.",
+                "de": "Accessible names contain visible Select folder / folder+count text; no label-content-name-mismatch on the case picker."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

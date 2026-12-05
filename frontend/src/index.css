@@ -13,6 +13,8 @@
   --warn: #9a6700;
   --danger: #b42318;
   --focus-ring: #7a5c18;
+  --sample-badge-fg: #5c3d00;
+  --sample-badge-bg: #f3e4c0;
   --theme-color: #7a5c18;
   /* Honeycomb mark fills (see VulykLogo). */
   --brand-honey-1: #e3bb72;
@@ -150,10 +152,70 @@
     --status-ready-fg: LinkText;
     --status-running-fg: LinkText;
     --status-untestable-fg: GrayText;
+    --sample-badge-fg: CanvasText;
+    --sample-badge-bg: Canvas;
   }
 
+  /* Status: outline + icon/label (never fill colour alone). */
   .status-pill,
   .status-btn {
+    forced-color-adjust: none;
+    border: 1px solid ButtonBorder;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .status-pill .status-icon,
+  .status-btn .status-icon,
+  .status-pill .case-status-icon,
+  .case-status-icon,
+  .status-label {
+    color: CanvasText;
+    fill: CanvasText;
+    stroke: CanvasText;
+  }
+
+  /* Priority: system-colour bar + hatch so levels stay distinct without hue. */
+  .priority-bar {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .priority-bar.priority-critical,
+  .priority-label.priority-critical .priority-bar {
+    background: repeating-linear-gradient(
+      -45deg,
+      CanvasText 0 2px,
+      Canvas 2px 4px
+    );
+  }
+
+  .priority-bar.priority-high,
+  .priority-label.priority-high .priority-bar {
+    background: repeating-linear-gradient(
+      45deg,
+      CanvasText 0 2px,
+      Canvas 2px 5px
+    );
+  }
+
+  .priority-bar.priority-medium,
+  .priority-label.priority-medium .priority-bar {
+    background: CanvasText;
+  }
+
+  .priority-bar.priority-low,
+  .priority-label.priority-low .priority-bar {
+    background: Canvas;
+    border-style: dashed;
+  }
+
+  .priority-label {
+    color: CanvasText;
+  }
+
+  .sample-badge {
     forced-color-adjust: none;
     border: 1px solid ButtonBorder;
   }
@@ -195,6 +257,40 @@ select {
   display: grid;
   grid-template-columns: max-content 1fr;
   min-height: 100vh;
+}
+
+.skip-to-content {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 10000;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.35rem;
+  background: var(--accent);
+  color: var(--accent-on);
+  border: 2px solid var(--focus-ring);
+  text-decoration: none;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-to-content:focus {
+  transform: translateY(0);
+  outline: none;
+}
+
+.skip-to-content:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+main.content:focus {
+  outline: none;
+}
+
+main.content:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .sidebar {
@@ -261,6 +357,8 @@ select {
 }
 
 .brand-tag {
+  margin: 0;
+  font-weight: 500;
   color: var(--ink-muted);
   font-size: 0.85rem;
 }
@@ -405,6 +503,17 @@ select {
   text-transform: uppercase;
   font-size: 0.72rem;
   font-weight: 600;
+}
+
+.run-live-badge-paused {
+  background: color-mix(in srgb, var(--ink-muted) 18%, transparent);
+  color: var(--ink-muted);
+}
+
+.run-live-pause-btn,
+.run-live-apply-btn {
+  font-size: 0.85rem;
+  padding: 0.25rem 0.65rem;
 }
 
 .steps {
@@ -1225,7 +1334,8 @@ input[type='radio'] {
 }
 
 .table-row {
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  /* Solid --line so dark (and other) themes keep ≥3:1 non-text contrast. */
+  border-bottom: 1px solid var(--line);
 }
 
 .table-row:hover {
@@ -1533,9 +1643,9 @@ input[type='radio'] {
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  background: color-mix(in srgb, var(--warn) 18%, var(--bg-elevated));
-  color: var(--warn);
-  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  background: var(--sample-badge-bg);
+  color: var(--sample-badge-fg);
+  border: 1px solid color-mix(in srgb, var(--sample-badge-fg) 45%, transparent);
   vertical-align: middle;
 }
 
@@ -2049,7 +2159,7 @@ a.kpi-link:focus-visible {
   gap: 0.55rem;
 }
 
-.report-list button {
+.report-summary-card {
   width: 100%;
   text-align: left;
   border: 1px solid var(--line);
@@ -2059,12 +2169,25 @@ a.kpi-link:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  cursor: pointer;
 }
 
-.report-list button.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.report-summary-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.25rem;
+}
+
+.report-summary-link:hover,
+.report-summary-link:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.report-summary-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .report-detail {
@@ -2107,10 +2230,12 @@ a.kpi-link:focus-visible {
 
 .trend-bar {
   display: flex;
-  height: 0.45rem;
+  /* 24×24 CSS px hit area for clickable segments (WCAG 2.5.8); bar stays a short strip. */
+  height: 1.5rem;
   border-radius: 999px;
   overflow: hidden;
   background: color-mix(in srgb, var(--line) 70%, transparent);
+  align-items: stretch;
 }
 
 .trend-seg.passed {
@@ -2144,7 +2269,8 @@ button.trend-seg {
   padding: 0;
   margin: 0;
   cursor: pointer;
-  min-width: 0;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
 }
 
 button.trend-seg.clickable:hover,
@@ -2154,24 +2280,30 @@ button.trend-seg.clickable:focus-visible {
   outline-offset: 1px;
 }
 
-.trend-row-btn {
+.trend-row-card {
   width: 100%;
-  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
   border: 1px solid transparent;
-  background: transparent;
   border-radius: 0.5rem;
   padding: 0.35rem 0.25rem;
-  cursor: pointer;
-  color: inherit;
 }
 
-.trend-row-btn:hover:not(:disabled),
-.trend-row-btn:focus-visible:not(:disabled) {
+.trend-row-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.35rem;
+}
+
+.trend-row-link:not(.is-static):hover,
+.trend-row-link:not(.is-static):focus-visible {
   background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
   outline: none;
 }
 
-.trend-row-btn:disabled {
+.trend-row-link.is-static {
   cursor: default;
 }
 
@@ -2236,7 +2368,12 @@ button.trend-seg.clickable:focus-visible {
   background: transparent;
   cursor: pointer;
   color: var(--ink-muted);
-  padding: 0 0.2rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
 }
 
 .run-results-table tr.expand-row td {
@@ -2911,6 +3048,21 @@ button.trend-seg.clickable:focus-visible {
   color: var(--ink-muted);
 }
 
+.folder-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.folder-tree-list [role='treeitem']:focus {
+  outline: none;
+}
+
+.folder-tree-list [role='treeitem']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .folder-tree-root {
   display: flex;
   align-items: center;
@@ -2930,20 +3082,33 @@ button.trend-seg.clickable:focus-visible {
   color: var(--ink);
 }
 
+.folder-tree-folder-line {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: 1.85rem;
+}
+
 .folder-tree-folder {
   display: flex;
   align-items: center;
   gap: 0.15rem;
   border-radius: 0.35rem;
   min-height: 1.85rem;
+  flex: 1;
+  min-width: 0;
 }
 
+.folder-tree-folder-line:hover .folder-tree-folder,
 .folder-tree-folder:hover,
 .folder-tree-case:hover {
   background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
 }
 
 .folder-tree-twistie {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 1.25rem;
   height: 1.25rem;
   border: 1px solid var(--line);
