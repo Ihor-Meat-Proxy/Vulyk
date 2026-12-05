@@ -166,6 +166,20 @@
     forced-color-adjust: none;
     border: 1px solid ButtonBorder;
   }
+
+  /* Row rules: color-mix / soft lines disappear under forced-colors. */
+  .table-head,
+  .table-row,
+  .case-list-head,
+  .case-list-row,
+  .table th,
+  .table td,
+  .data-table th,
+  .data-table td {
+    forced-color-adjust: none;
+    border-bottom-color: ButtonBorder;
+  }
+
 }
 
 * {
