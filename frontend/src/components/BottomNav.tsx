@@ -52,25 +52,36 @@ export function BottomNav({ showReports = true }: Props) {
       aria-label={t('a11y.mobilePrimary')}
       {...testIdProps(TestIds.bottomNav)}
     >
-      {items.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end}
-          className={
-            item.to === '/'
-              ? () =>
-                  isCasesSectionPath(location.pathname) ? 'active' : undefined
-              : item.to === '/runs'
-                ? () =>
-                    isRunsSectionPath(location.pathname) ? 'active' : undefined
-                : undefined
-          }
-          {...testIdProps(item.testId)}
-        >
-          {item.label}
-        </NavLink>
-      ))}
+      {items.map((item) => {
+        const sectionActive =
+          item.to === '/'
+            ? isCasesSectionPath(location.pathname)
+            : item.to === '/runs'
+              ? isRunsSectionPath(location.pathname)
+              : undefined
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={
+              sectionActive === undefined
+                ? undefined
+                : () => (sectionActive ? 'active' : undefined)
+            }
+            aria-current={
+              sectionActive === undefined
+                ? undefined
+                : sectionActive
+                  ? 'page'
+                  : undefined
+            }
+            {...testIdProps(item.testId)}
+          >
+            {item.label}
+          </NavLink>
+        )
+      })}
     </nav>
   )
 }
