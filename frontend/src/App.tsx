@@ -9,6 +9,7 @@ import {
 import { ApiError, api, type Project, type Suite } from './api'
 import { useAuth } from './auth'
 import { Layout } from './components/Layout'
+import { useDocumentTitle } from './hooks/useDocumentTitle'
 import { useI18n } from './i18n'
 import { seedDemoProject } from './lib/seedDemoProject'
 import { Admin } from './pages/Admin'
@@ -78,6 +79,21 @@ export default function App() {
     status.mfa_enrollment_required &&
     !user?.must_change_password,
   )
+
+  const titleOverride = needsSetup
+    ? 'setup.title'
+    : needsLogin
+      ? 'login.title'
+      : needsPasswordChange
+        ? 'password.title'
+        : needsMfaEnrollment
+          ? 'nav.mySettings'
+          : null
+
+  useDocumentTitle({
+    projectName: project?.name ?? null,
+    overridePageKey: titleOverride,
+  })
 
   // Auto-seed uses the active UI locale (user → localStorage → instance default → en).
   // Suite/case POSTs go through `api` so cookie-only SSO sessions send X-Vulyk-Csrf.
