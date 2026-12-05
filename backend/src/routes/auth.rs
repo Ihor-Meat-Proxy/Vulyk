@@ -66,6 +66,12 @@ pub async fn auth_status(
     let instance = settings::load_settings(&state.pool).await?;
     let sso_providers = sso::list_enabled_public(&state.pool).await?;
 
+    let mfa_enrollment_required = if let Some(ref a) = auth {
+        settings::mfa_enrollment_required(&state.pool, &a.user).await?
+    } else {
+        false
+    };
+
     Ok(Json(AuthStatus {
         auth_required: state.auth.required,
         bootstrap_available: !instance.setup_completed && count == 0,
@@ -79,6 +85,7 @@ pub async fn auth_status(
         user: auth.map(|a| UserPublic::from(a.user)),
         sso_providers,
         password_policy: state.password_policy.public(),
+        mfa_enrollment_required,
     }))
 }
 

@@ -70,6 +70,7 @@ const emptyStatus = (): AuthStatus => ({
     require_letter: true,
     require_digit: true,
   },
+  mfa_enrollment_required: false,
 })
 
 export function AuthProvider({ children }: { children: ReactNode }) {

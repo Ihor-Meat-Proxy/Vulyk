@@ -239,6 +239,14 @@ impl FromRequestParts<AppState> for RequireAuth {
                 "password change required before accessing this resource".into(),
             ));
         }
+        if mfa_enrollment_blocks(&user)
+            && crate::settings::mfa_enrollment_required(&state.pool, &user.user).await?
+            && !mfa_enrollment_allowed_path(method, path)
+        {
+            return Err(AppError::Forbidden(
+                "mfa enrollment required before accessing this resource".into(),
+            ));
+        }
         Ok(Self(user))
     }
 }
@@ -276,6 +284,25 @@ pub fn password_change_allowed_path(method: &str, path: &str) -> bool {
         || path == "/api/openapi.json"
 }
 
+/// Paths allowed while MFA enrollment is required by role policy.
+pub fn mfa_enrollment_allowed_path(method: &str, path: &str) -> bool {
+    let path = path.split('?').next().unwrap_or(path);
+    if password_change_allowed_path(method, path) {
+        return true;
+    }
+    matches!(
+        (method, path),
+        ("GET", "/api/v1/auth/mfa")
+            | ("POST", "/api/v1/auth/mfa/totp/setup")
+            | ("POST", "/api/v1/auth/mfa/totp/confirm")
+    )
+}
+
+fn mfa_enrollment_blocks(user: &AuthUser) -> bool {
+    // Personal / CI API tokens are not gated (automation); interactive sessions are.
+    !matches!(user.via, AuthVia::ApiToken { .. } | AuthVia::CiToken { .. })
+}
+
 fn forbid_must_change_password() -> Response {
     problem_with_code(
         StatusCode::FORBIDDEN,
@@ -285,11 +312,35 @@ fn forbid_must_change_password() -> Response {
     )
 }
 
+fn forbid_mfa_enrollment() -> Response {
+    problem_with_code(
+        StatusCode::FORBIDDEN,
+        "mfa_enrollment_required",
+        "Forbidden",
+        "mfa enrollment required before accessing this resource",
+    )
+}
+
 fn block_if_must_change(user: &AuthUser, method: &str, path: &str) -> Option<Response> {
     if user.must_change_password() && !password_change_allowed_path(method, path) {
         Some(forbid_must_change_password())
     } else {
         None
+    }
+}
+
+async fn block_if_mfa_enrollment(
+    state: &AppState,
+    user: &AuthUser,
+    method: &str,
+    path: &str,
+) -> Option<Response> {
+    if !mfa_enrollment_blocks(user) || mfa_enrollment_allowed_path(method, path) {
+        return None;
+    }
+    match crate::settings::mfa_enrollment_required(&state.pool, &user.user).await {
+        Ok(true) => Some(forbid_mfa_enrollment()),
+        _ => None,
     }
 }
 
@@ -353,6 +404,11 @@ pub async fn bearer_middleware(
                     if let Some(resp) = block_if_must_change(&user, &method, &path) {
                         return resp;
                     }
+                    if let Some(resp) =
+                        block_if_mfa_enrollment(&state, &user, &method, &path).await
+                    {
+                        return resp;
+                    }
                     req.extensions_mut().insert(AuthContext {
                         token_id: None,
                         user_id: Some(user.id()),
@@ -381,6 +437,9 @@ pub async fn bearer_middleware(
     match authenticate_bearer(&state.pool, &state.auth.jwt_secret, &token).await {
         Ok(user) => {
             if let Some(resp) = block_if_must_change(&user, &method, &path) {
+                return resp;
+            }
+            if let Some(resp) = block_if_mfa_enrollment(&state, &user, &method, &path).await {
                 return resp;
             }
             let token_id = match user.via {

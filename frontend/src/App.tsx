@@ -73,6 +73,11 @@ export default function App() {
   const needsPasswordChange = Boolean(
     status?.authenticated && user?.must_change_password,
   )
+  const needsMfaEnrollment = Boolean(
+    status?.authenticated &&
+      status.mfa_enrollment_required &&
+      !user?.must_change_password,
+  )
 
   // Auto-seed uses the active UI locale (user → localStorage → instance default → en).
   // Suite/case POSTs go through `api` so cookie-only SSO sessions send X-Vulyk-Csrf.
@@ -97,7 +102,14 @@ export default function App() {
   }, [status?.auth_required, status?.authenticated, t])
 
   useEffect(() => {
-    if (authLoading || needsSetup || needsLogin || needsPasswordChange) return
+    if (
+      authLoading ||
+      needsSetup ||
+      needsLogin ||
+      needsPasswordChange ||
+      needsMfaEnrollment
+    )
+      return
     let cancelled = false
     ;(async () => {
       try {
@@ -121,6 +133,7 @@ export default function App() {
     needsSetup,
     needsLogin,
     needsPasswordChange,
+    needsMfaEnrollment,
     refreshProjects,
     user?.id,
   ])
@@ -171,6 +184,10 @@ export default function App() {
 
   if (needsPasswordChange) {
     return <ChangePassword />
+  }
+
+  if (needsMfaEnrollment) {
+    return <Settings activeProjectId={null} forceMfaEnrollment />
   }
 
   if (wantsLoginPage && status?.authenticated) {

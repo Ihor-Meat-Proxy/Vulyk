@@ -14070,7 +14070,7 @@
           {
             "name": "format",
             "in": "query",
-            "description": "csv or pdf",
+            "description": "csv, pdf, or ctrf",
             "required": false,
             "schema": {
               "type": "string"
@@ -14079,7 +14079,7 @@
           {
             "name": "report",
             "in": "query",
-            "description": "dashboard|coverage|trends|flaky|run|run_results",
+            "description": "dashboard|coverage|trends|flaky|run|run_results (ctrf requires report=run)",
             "required": false,
             "schema": {
               "type": "string"
@@ -14088,7 +14088,7 @@
           {
             "name": "run_id",
             "in": "query",
-            "description": "Required when report=run or run_results",
+            "description": "Required when report=run or run_results, or format=ctrf",
             "required": false,
             "schema": {
               "type": "string",
@@ -14102,6 +14102,12 @@
           },
           "400": {
             "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
           }
         },
         "security": [
@@ -19169,6 +19175,10 @@
           },
           "instance_name": {
             "type": "string"
+          },
+          "mfa_enrollment_required": {
+            "type": "boolean",
+            "description": "True when instance policy requires TOTP for this user's roles and they have not enrolled."
           },
           "password_policy": {
             "$ref": "#/components/schemas/PasswordPolicyPublic",
@@ -25525,7 +25535,7 @@
               "string",
               "null"
             ],
-            "description": "`csv` (default) or `pdf`"
+            "description": "`csv` (default), `pdf`, or `ctrf` (requires `report=run` + `run_id`)"
           },
           "priority": {
             "type": [
@@ -26981,6 +26991,13 @@
           },
           "instance_name": {
             "type": "string"
+          },
+          "mfa_required_roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Project role keys (`admin`, `viewer`, …) and/or `system_admin` that must\nenroll TOTP MFA before using the app (password/session JWT). Empty = off."
           },
           "registration_mode": {
             "$ref": "#/components/schemas/RegistrationMode"
@@ -34918,6 +34935,15 @@
               "string",
               "null"
             ]
+          },
+          "mfa_required_roles": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "registration_mode": {
             "oneOf": [
