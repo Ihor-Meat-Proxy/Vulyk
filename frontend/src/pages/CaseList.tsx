@@ -1171,6 +1171,11 @@ export function CaseList({
                 height={520}
                 className="case-virtual"
                 scrollTestId={TestIds.caseListVirtualScroll}
+                aria-label={t('cases.listGrid')}
+                statusTestId={TestIds.caseListRowStatus}
+                rowStatusText={(index, total) =>
+                  t('cases.rowStatus', { row: index + 1, total })
+                }
                 header={
                   <div
                     className="table-head case-list-head"

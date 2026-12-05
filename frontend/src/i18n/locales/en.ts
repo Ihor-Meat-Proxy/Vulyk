@@ -1637,6 +1637,8 @@ const en: Dict = {
   'cases.defaultStepExpected': "Expected outcome observed",
   'cases.noProjectsHint': "Create a project via the API to get started, then refresh.",
   'cases.selectRow': "Select {key}",
+  'cases.listGrid': "Test cases",
+  'cases.rowStatus': "Row {row} of {total}",
   'cases.editedInUi': "edited in UI",
   'cases.folderDirectCount': "{recursive} ({direct} direct)",
   'runs.manualSmoke': "Manual smoke",
