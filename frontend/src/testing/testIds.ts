@@ -366,6 +366,8 @@ export const TestIds = {
   runDetailAbandonButton: 'run-detail-abandon-button',
   runDetailProgress: 'run-detail-progress',
   runDetailLiveBadge: 'run-detail-live-badge',
+  runDetailEffectiveMilestone: 'run-detail-effective-milestone',
+  runDetailMilestoneConflict: 'run-detail-milestone-conflict',
   runDetailCases: 'run-detail-cases',
   runDetailCaseRow: 'run-detail-case-row',
   runDetailAddCasesButton: 'run-detail-add-cases-button',

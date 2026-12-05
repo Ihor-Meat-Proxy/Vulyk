@@ -1,6 +1,8 @@
-# Runs and executions
+# Runs and cycles
 
-Vulyk separates **manual/planned runs** from the **Executions** workspace used for CI campaigns. Both store case results and feed Reports.
+Vulyk separates the **Runs** page (create and execute runs) from the **Cycles**
+workspace (campaigns → iterations → runs). Both store case **results** and feed
+Reports. See [Concepts](concepts.md) for the glossary.
 
 ## Runs page
 
@@ -50,37 +52,39 @@ Recently viewed cases/runs can stay readable offline; step results may queue loc
 On a case:
 
 - **History / Results** — all results across runs with filters and pass-rate summary
-- **Executions** — automation history across iterations with a sparkline
+- **Results (cycles)** — automation and iteration history with a sparkline
 
-The run execution panel also shows a **Result history** timeline for the selected case.
+The run detail panel also shows a **Result history** timeline for the selected case.
 
-## Executions workspace
+## Cycles workspace
 
-Open **Executions** (`/executions`).
+Open **Cycles** (`/executions` — path kept for compatibility).
 
 1. Select an **iteration** in the left tree (Campaigns → Iterations).
 2. **Dashboard** — status donut, pass-rate trend, flaky/slowest tests, editable schedule and cadence.
-3. **Automated suites** — filterable table (created on/by, duration, pass/fail counts), Details drawer, report/artifact links, delete/rerun by RBAC.
-4. Suite Details — per-case results with environment, expandable errors, link to case.
+3. **Runs** — filterable table of runs in the iteration (manual / automated / mixed badge), Details drawer, report/artifact links, delete/rerun by RBAC.
+4. Run Details — per-case **results** with environment, expandable errors, link to case.
 5. Deep links use display ids / slugs (UUID still accepted):
    `/executions/iterations/{display_id}`, `/executions/runs/{slug}`,
    `/executions/runs/{slug}/cases/{caseId}`. Iterations show ids like `VQA-IT-17`.
 
-### Permissions (Executions)
+Manual runs may belong to an iteration the same way CI runs do.
+
+### Permissions (Cycles)
 
 | Action | Permission |
 |--------|------------|
-| View tree / dashboard / suites | `view_project` |
+| View tree / dashboard / runs | `view_project` |
 | Create/edit campaigns & iterations | `manage_plans` |
-| Delete automated suite | `execute_runs` |
-| Rerun suite / Run in CI | `trigger_ci` |
+| Delete run | `execute_runs` |
+| Rerun / Run in CI | `trigger_ci` |
 | Upload CI results | `upload_results` |
 
 ### Run in CI
 
-When a GitHub automation repo has an Actions write token and workflow configured, open a suite and click **Run in CI**. Vulyk creates a **Queued** run, dispatches `workflow_dispatch` with `vulyk_run_id` and `case_keys`, and shows the pipeline link when the workflow starts. Set `VULYK_RUN_ID` in the job so reporters **attach** to that run instead of opening a new one. Details: [CI/CD](cicd.md#run-in-ci-from-vulyk).
+When a GitHub automation repo has an Actions write token and workflow configured, open a run and click **Run in CI**. Vulyk creates a **Queued** run, dispatches `workflow_dispatch` with `vulyk_run_id` and `case_keys`, and shows the pipeline link when the workflow starts. Set `VULYK_RUN_ID` in the job so reporters **attach** to that run instead of opening a new one. Details: [CI/CD](cicd.md#run-in-ci-from-vulyk).
 
-### CI suite statuses
+### CI run statuses
 
 | Status | Meaning |
 |--------|---------|
@@ -90,7 +94,7 @@ When a GitHub automation repo has an Actions write token and workflow configured
 | Closed | Job finished (pass or fail) |
 | Cancelled | Interrupted / cancelled close |
 
-Suites show GitHub/GitLab source badges and pipeline links when metadata was provided.
+Runs show GitHub/GitLab source badges and pipeline links when metadata was provided.
 
 ## Reports and dashboards
 

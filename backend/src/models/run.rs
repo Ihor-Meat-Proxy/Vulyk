@@ -106,6 +106,15 @@ pub struct RunProgress {
     pub percent: f64,
 }
 
+/// Effective milestone for a run (#654): campaign (via iteration) → plan → run.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
+pub struct EffectiveMilestone {
+    pub id: Uuid,
+    pub name: String,
+    /// `campaign` | `plan` | `run`
+    pub source: String,
+}
+
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct TestRunDetail {
     pub run: TestRun,
@@ -113,6 +122,12 @@ pub struct TestRunDetail {
     /// Embedded preview of run items (capped at page max / 500). Use
     /// `GET .../runs/{id}/items` for full pagination; `progress.total` is authoritative.
     pub items: Vec<RunItemView>,
+    /// Resolved milestone with source (additive; `run.milestone_id` stays the stored explicit).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effective_milestone: Option<EffectiveMilestone>,
+    /// True when stored `run.milestone_id` disagrees with plan/campaign-derived milestone.
+    #[serde(default)]
+    pub milestone_conflict: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -203,7 +218,7 @@ pub struct TestResult {
     pub elapsed_ms: Option<i32>,
     /// User who recorded this result (nullable for anonymous / CI ingest).
     pub executed_by: Option<Uuid>,
-    /// Case version at the time of execution.
+    /// Case version at the time of the result.
     pub case_version: Option<i32>,
     pub executed_at: DateTime<Utc>,
     pub created_at: DateTime<Utc>,

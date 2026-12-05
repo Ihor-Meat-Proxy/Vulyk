@@ -1,6 +1,55 @@
 # Concepts
 
-This page defines the building blocks you see across Cases, Requirements, Runs, Executions, and Reports.
+This page defines the building blocks you see across Cases, Requirements, Runs,
+Cycles, and Reports.
+
+## Glossary
+
+| Term | Meaning |
+|------|---------|
+| **Project** | Top-level workspace with a key, case-key prefix, and memberships |
+| **Folder** | Nested node in the Cases tree (also called a suite in older APIs) |
+| **Case** | A test case: title, steps, status, tags, optional custom fields |
+| **Plan** | Named set of cases used to start a run |
+| **Milestone** | Release or target marker; may attach to a campaign, plan, or run |
+| **Cycle** | The **Cycles** workspace: Campaigns → Iterations → Runs |
+| **Campaign** | Nested folder that groups iterations |
+| **Iteration** | A test cycle with schedule, cadence, planned cases, and live status |
+| **Run** | A named set of cases under test (manual and/or automated). A run may
+  belong to an iteration. UI shows a manual / automated / mixed badge |
+| **Result** | One case outcome inside a run (status, comment, attachments, history) |
+| **Attempt** | One try within a result when retries are recorded |
+| **Configuration** | Environment matrix entry (browser, OS, …) for runs |
+| **Defect** | Linked issue recorded against a result |
+| **Requirement** | Something that should be covered by cases |
+
+```mermaid
+flowchart LR
+  Project --> Folder
+  Folder --> Case
+  Project --> Plan
+  Project --> Milestone
+  Project --> Cycle
+  Cycle --> Campaign
+  Campaign --> Iteration
+  Iteration --> Run
+  Plan --> Run
+  Milestone -.-> Campaign
+  Milestone -.-> Plan
+  Milestone -.-> Run
+  Run --> Result
+  Result --> Attempt
+  Result --> Defect
+  Case --> Result
+  Requirement --> Case
+  Configuration --> Run
+```
+
+Milestone can be set on a campaign, a plan, or a run. A run’s **effective
+milestone** is campaign (via its iteration) → plan → the run’s own value, and
+the UI shows that value with its source. Creating or updating a run with an
+explicit `milestone_id` that disagrees with the plan/campaign is rejected;
+legacy conflicting rows are flagged on read (`milestone_conflict`).
 
 ## Projects
 
@@ -59,24 +108,24 @@ A **requirement** tracks something that should be covered by cases. You can crea
 
 ## Runs
 
-A **run** is an execution queue: a named set of cases (from a plan, a folder/suite, or all cases) that testers or automation will execute.
+A **run** is a named set of cases (from a plan, a folder/suite, or all cases) that testers or automation will execute. Runs appear on the **Runs** page and, when linked to an iteration, also under **Cycles**.
 
 Manual result statuses include Untested / Ready, Running, Passed, Failed, Blocked, Skipped, Untestable, and Retest. Every status change is stored as an immutable history row (who, when, comment, elapsed, case version, attachments/defects).
 
 CI lifecycle statuses include Queued, Open, In progress, Closed, and Cancelled.
 
-## Executions
+## Cycles
 
-**Executions** organises automation in a Campaigns → Iterations → Automated suites tree:
+**Cycles** organises campaigns and iterations. Each iteration holds **runs** (manual, automated, or mixed — shown with a badge):
 
 | Concept | Meaning |
 |---------|---------|
 | Campaign | Nested folder for iterations |
-| Iteration | Test cycle with schedule, cadence, and live status |
-| Automated suite | One CI pipeline upload (a run linked to an iteration) |
-| Execution | A single case result inside a suite |
+| Iteration | Test cycle with schedule, cadence, planned cases, and live status |
+| Run | One run linked to the iteration (CI upload or manual) |
+| Result | A single case outcome inside a run |
 
-Pipeline ingest can auto-create campaign, iteration, and suite when you report with campaign/iteration metadata.
+Pipeline ingest can auto-create campaign, iteration, and run when you report with campaign/iteration metadata. API paths under `/executions/…` stay for compatibility; the UI label is **Cycles**.
 
 ## Reports
 

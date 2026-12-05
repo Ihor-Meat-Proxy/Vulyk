@@ -797,10 +797,19 @@ export type RunItemView = {
   case_priority: string
 }
 
+export type EffectiveMilestone = {
+  id: string
+  name: string
+  /** campaign | plan | run */
+  source: string
+}
+
 export type TestRunDetail = {
   run: TestRun
   progress: RunProgress
   items: RunItemView[]
+  effective_milestone?: EffectiveMilestone | null
+  milestone_conflict?: boolean
 }
 
 export type ResultStep = {

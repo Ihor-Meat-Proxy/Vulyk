@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Vulyk API",
-    "description": "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, automation executions (campaigns/iterations/pipeline ingest), ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.\n\n## Auth in /api/docs (Scalar)\n\n1. **Bearer** — open **Auth**, select `bearer_auth`, paste a JWT from `POST /api/v1/auth/login` (`token` field) or a personal API token from Settings → Tokens. Scalar sends `Authorization: Bearer …`.\n2. **Session cookie** — if you are already signed in on this origin, the browser sends the HttpOnly `vulyk_session` cookie with Test Request automatically (no paste). Cookie auth is not editable in Scalar; use Bearer when calling from another tool.\n3. Search uses the sidebar search box (Ctrl/⌘+K). Test Request runs against the same-origin server (`/`).\n\n## Errors (RFC 9457)\n\nError responses use `Content-Type: application/problem+json` with fields `type`, `title`, `status`, `detail`, and extension `code` (stable machine code). A nested `error: { code, message }` object is dual-written for older clients. See shared response components `ProblemBadRequest`, `ProblemUnauthorized`, `ProblemForbidden`, and `ProblemNotFound`.",
+    "description": "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, cycles / campaigns / iterations / pipeline ingest, ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.\n\n## Auth in /api/docs (Scalar)\n\n1. **Bearer** — open **Auth**, select `bearer_auth`, paste a JWT from `POST /api/v1/auth/login` (`token` field) or a personal API token from Settings → Tokens. Scalar sends `Authorization: Bearer …`.\n2. **Session cookie** — if you are already signed in on this origin, the browser sends the HttpOnly `vulyk_session` cookie with Test Request automatically (no paste). Cookie auth is not editable in Scalar; use Bearer when calling from another tool.\n3. Search uses the sidebar search box (Ctrl/⌘+K). Test Request runs against the same-origin server (`/`).\n\n## Errors (RFC 9457)\n\nError responses use `Content-Type: application/problem+json` with fields `type`, `title`, `status`, `detail`, and extension `code` (stable machine code). A nested `error: { code, message }` object is dual-written for older clients. See shared response components `ProblemBadRequest`, `ProblemUnauthorized`, `ProblemForbidden`, and `ProblemNotFound`.",
     "license": {
       "name": "AGPL-3.0"
     },
@@ -11023,7 +11023,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Filter by suite status",
+            "description": "Filter by run status",
             "required": false,
             "schema": {
               "type": "string"
@@ -16208,7 +16208,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Execution view",
+            "description": "Result view",
             "content": {
               "application/json": {
                 "schema": {
@@ -16568,7 +16568,7 @@
         },
         "responses": {
           "200": {
-            "description": "Manual execution result",
+            "description": "Manual result",
             "content": {
               "application/json": {
                 "schema": {
@@ -17105,7 +17105,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Rerun stub / new suite shell",
+            "description": "Rerun stub / new run shell",
             "content": {
               "application/json": {
                 "schema": {
@@ -25497,6 +25497,28 @@
           }
         }
       },
+      "EffectiveMilestone": {
+        "type": "object",
+        "description": "Effective milestone for a run (#654): campaign (via iteration) → plan → run.",
+        "required": [
+          "id",
+          "name",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "`campaign` | `plan` | `run`"
+          }
+        }
+      },
       "ExecutionsTreeNode": {
         "type": "object",
         "required": [
@@ -29546,7 +29568,7 @@
                     "null"
                   ],
                   "format": "int32",
-                  "description": "Case version at the time of execution."
+                  "description": "Case version at the time of the result."
                 },
                 "configuration_id": {
                   "type": [
@@ -30202,7 +30224,7 @@
               "string",
               "null"
             ],
-            "description": "Display name for the automated suite / run."
+            "description": "Display name for the run (iteration-linked)."
           },
           "source": {
             "type": "string"
@@ -33797,7 +33819,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Case version at the time of execution."
+            "description": "Case version at the time of the result."
           },
           "configuration_id": {
             "type": [
@@ -34166,12 +34188,27 @@
           "items"
         ],
         "properties": {
+          "effective_milestone": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EffectiveMilestone",
+                "description": "Resolved milestone with source (additive; `run.milestone_id` stays the stored explicit)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RunItemView"
             },
             "description": "Embedded preview of run items (capped at page max / 500). Use\n`GET .../runs/{id}/items` for full pagination; `progress.total` is authoritative."
+          },
+          "milestone_conflict": {
+            "type": "boolean",
+            "description": "True when stored `run.milestone_id` disagrees with plan/campaign-derived milestone."
           },
           "progress": {
             "$ref": "#/components/schemas/RunProgress"

@@ -46,7 +46,7 @@ use crate::models::{
     CustomFieldDefinitionDetail, CustomFieldProjectOverride, CustomFieldValue, Dataset,
     DatasetDetail, DatasetParameter, DatasetRowView, DatasetSummary, Defect, DefectView,
     DeleteRequirementFolderQuery, DeleteSuiteQuery, DiffPreviewRequest, DiffPreviewResponse,
-    DispatchCiRequest, ExecutionsTreeNode, ExportQuery, FailureCategoryRule,
+    DispatchCiRequest, EffectiveMilestone, ExecutionsTreeNode, ExportQuery, FailureCategoryRule,
     FailureCategoryRulesReport, FailureCluster, FailureClusterOccurrence, FieldMapping, FlakyCase,
     FlakyHistoryEntry, FlakyQuery, FlakyReport, FlakyTestSummary, GenerateCasesFromDiffRequest,
     GenerateCasesFromDiffResponse, GenerateCasesRequest, GenerateCasesResponse,
@@ -106,7 +106,7 @@ use crate::sso::{SsoProviderAdmin, UpdateSsoProviderRequest};
     info(
         title = "Vulyk API",
         version = env!("CARGO_PKG_VERSION"),
-        description = "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, automation executions (campaigns/iterations/pipeline ingest), ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.",
+        description = "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, cycles / campaigns / iterations / pipeline ingest, ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.",
         license(name = "AGPL-3.0")
     ),
     paths(
@@ -641,6 +641,7 @@ use crate::sso::{SsoProviderAdmin, UpdateSsoProviderRequest};
         Page<AutomatedSuite>,
         Page<SuiteResultRow>,
         TestRunDetail,
+        EffectiveMilestone,
         RunProgress,
         RunItem,
         RunItemView,
