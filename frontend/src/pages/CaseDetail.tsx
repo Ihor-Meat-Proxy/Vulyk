@@ -28,10 +28,19 @@ import { useAuth } from '../auth'
 import { shouldModEnterAddStep, shouldTabAddStep } from '../caseEditShortcuts'
 import { CaseBreadcrumbs } from '../components/CaseBreadcrumbs'
 import { CaseKeyBadge } from '../components/CaseKeyBadge'
+import { CaseConflictDialog } from '../components/CaseConflictDialog'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { CustomFieldInput } from '../components/CustomFieldInput'
 import { Dialog } from '../components/Dialog'
 import { SaveAsSharedStepPrompt } from '../components/SaveAsSharedStepPrompt'
+import {
+  applyConflictChoices,
+  conflictDiffs,
+  snapshotFromDetail,
+  type CaseConflictSnapshot,
+  type ConflictChoice,
+  type ConflictFieldId,
+} from '../lib/caseConflict'
 import { StatusBadge } from '../components/StatusBadge'
 import { useToast } from '../components/ToastProvider'
 import { useBackspaceNavigate } from '../hooks/useBackspaceNavigate'
@@ -236,6 +245,11 @@ export function CaseDetail({
   const [datasetSelectId, setDatasetSelectId] = useState('')
   const [datasetBusy, setDatasetBusy] = useState(false)
   const [datasetError, setDatasetError] = useState<string | null>(null)
+  const [conflict, setConflict] = useState<{
+    local: CaseConflictSnapshot
+    server: TestCaseDetail
+    choices: Partial<Record<ConflictFieldId, ConflictChoice>>
+  } | null>(null)
   const editorRef = useRef<HTMLDivElement | null>(null)
   const actionRefs = useRef<(HTMLTextAreaElement | null)[]>([])
   const { toast } = useToast()
@@ -829,58 +843,112 @@ export function CaseDetail({
     onTabDataLoad(tab)
   }, [tab, detail?.case.id])
 
-  const save = async () => {
+  const applySnapshotToForm = (snap: CaseConflictSnapshot) => {
+    setTitle(snap.title)
+    setDescription(snap.description)
+    setPrecondition(snap.precondition)
+    setAutomationId(snap.automationId)
+    setPriority(snap.priority)
+    setStatus(snap.status)
+    setTagInput(snap.tagInput)
+    setSteps(snap.steps)
+    setFieldValues(snap.fieldValues)
+  }
+
+  const bumpCaseVersion = (version: number) => {
+    setDetail((prev) =>
+      prev ? { ...prev, case: { ...prev.case, version } } : prev,
+    )
+  }
+
+  const openConflictCompare = async (
+    pid: string,
+    id: string,
+    local: CaseConflictSnapshot,
+  ) => {
+    const message = t('cases.conflictToast')
+    setError(message)
+    toast(message)
+    try {
+      const server = await api.getCase(pid, id)
+      const serverSnap = snapshotFromDetail(server)
+      const fieldNames: Record<string, string> = {}
+      for (const f of fields) fieldNames[f.id] = f.name
+      const diffs = conflictDiffs(local, serverSnap, fieldNames)
+      const choices: Partial<Record<ConflictFieldId, ConflictChoice>> = {}
+      for (const d of diffs) choices[d.id] = 'local'
+      setConflict({ local, server, choices })
+    } catch {
+      // Toast already explains the conflict; compare UI needs a successful fetch.
+    }
+  }
+
+  const save = async (opts?: {
+    expectedVersion?: number
+    forceDirty?: boolean
+    /** When set (merge retry), send these values instead of possibly-stale state. */
+    snapshot?: CaseConflictSnapshot
+  }) => {
     const pid = detail?.case.project_id ?? projectId
     const id = detail?.case.id
     if (!pid || !id) return
     if (saving) return
 
-    if (!title.trim()) {
+    const snap = opts?.snapshot ?? currentSnapshot()
+
+    if (!snap.title.trim()) {
       const validationError = t('cases.validationTitle')
       setError(validationError)
       toast(validationError)
       return
     }
 
-    if (!dirty) {
+    if (!dirty && !opts?.forceDirty) {
       toast(t('cases.noChanges'))
       return
     }
 
     setSaving(true)
     try {
-      const tagNames = tagInput
+      const tagNames = snap.tagInput
         .split(',')
         .map((tag) => tag.trim())
         .filter(Boolean)
       await api.updateCase(pid, id, {
-        title,
-        description,
-        precondition,
-        automation_id: automationId.trim(),
-        priority,
-        status,
-        steps: stepsForApi(steps),
+        title: snap.title,
+        description: snap.description,
+        precondition: snap.precondition,
+        automation_id: snap.automationId.trim(),
+        priority: snap.priority,
+        status: snap.status,
+        steps: stepsForApi(snap.steps),
         tag_names: tagNames,
         change_summary: t('cases.editedInUi'),
-        expected_version: detail.case.version,
+        expected_version: opts?.expectedVersion ?? detail.case.version,
       })
       // Only persist values the editor touched / loaded into state. Sending every
       // definition with defaults fails when required fields have null defaults and
       // also marks the form dirty relative to an empty fieldValues baseline.
-      const cfBody = Object.entries(fieldValues).map(([field_id, value]) => ({
-        field_id,
-        value,
-      }))
+      const cfBody = Object.entries(snap.fieldValues).map(
+        ([field_id, value]) => ({
+          field_id,
+          value,
+        }),
+      )
       if (cfBody.length) {
         await api.setCustomFields(pid, id, cfBody)
       }
+      setConflict(null)
       await reload()
       setEditing(false)
       setError(null)
       setStepHintVisible(false)
       toast(t('cases.saved'))
     } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        await openConflictCompare(pid, id, snap)
+        return
+      }
       const message = err instanceof Error ? err.message : String(err)
       setError(message)
       toast(message)
@@ -2261,6 +2329,59 @@ export function CaseDetail({
         </div>
       )}
       {confirmDialog}
+      <CaseConflictDialog
+        open={Boolean(conflict)}
+        diffs={
+          conflict
+            ? conflictDiffs(
+                conflict.local,
+                snapshotFromDetail(conflict.server),
+                Object.fromEntries(fields.map((f) => [f.id, f.name])),
+              )
+            : []
+        }
+        choices={conflict?.choices ?? {}}
+        serverVersion={conflict?.server.case.version ?? 0}
+        onChoice={(id, choice) => {
+          setConflict((prev) =>
+            prev
+              ? { ...prev, choices: { ...prev.choices, [id]: choice } }
+              : prev,
+          )
+        }}
+        onClose={() => setConflict(null)}
+        onReloadServer={() => {
+          if (!conflict) return
+          applyDetail(conflict.server)
+          setConflict(null)
+          setError(null)
+        }}
+        onKeepLocal={() => {
+          if (!conflict) return
+          const nextVersion = conflict.server.case.version
+          bumpCaseVersion(nextVersion)
+          setConflict(null)
+          void save({ expectedVersion: nextVersion, forceDirty: true })
+        }}
+        onApplyMerge={() => {
+          if (!conflict) return
+          const merged = applyConflictChoices(
+            conflict.local,
+            snapshotFromDetail(conflict.server),
+            conflict.choices,
+          )
+          applySnapshotToForm(merged)
+          const nextVersion = conflict.server.case.version
+          bumpCaseVersion(nextVersion)
+          setConflict(null)
+          void save({
+            expectedVersion: nextVersion,
+            forceDirty: true,
+            snapshot: merged,
+          })
+        }}
+        t={t}
+      />
       <Dialog
         open={pickerOpen}
         title={t('cases.insertSharedStep')}
