@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "VQA-419",
+          "key": "VQA-420",
           "title": {
             "en": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
             "uk": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",

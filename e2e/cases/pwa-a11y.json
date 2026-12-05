@@ -574,8 +574,33 @@
       ]
     },
     {
-      "id": "virtual-list-aria-rowcount-and-keyboard-to-unmounted-rows",
+      "id": "a11y-pass-generate-case-picker-folder-controls-include-visible-text-in-accessible-names",
       "key": "VUE-285",
+      "title": "Generate case picker folder controls include visible text in accessible names",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test a11y-pass.spec.ts -g \"Generate case picker folder controls include visible text in accessible names\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "a11y-pass.spec.ts",
+      "test": "Generate case picker folder controls include visible text in accessible names",
+      "external_key": "e2e:a11y-pass.spec.ts Generate case picker folder controls include visible text in accessible names",
+      "automation_link": "e2e/tests/a11y-pass.spec.ts :: Generate case picker folder controls include visible text in accessible names",
+      "vqa_key": "VQA-419",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
+    },
+    {
+      "id": "virtual-list-aria-rowcount-and-keyboard-to-unmounted-rows",
+      "key": "VUE-286",
       "title": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
       "type": "positive",
       "priority": "high",
@@ -590,7 +615,7 @@
       "test": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
       "external_key": "e2e:virtual-list-aria.spec.ts virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
       "automation_link": "e2e/tests/virtual-list-aria.spec.ts :: virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
-      "vqa_key": "VQA-419",
+      "vqa_key": "VQA-420",
       "tags": [
         "e2e",
         "playwright",

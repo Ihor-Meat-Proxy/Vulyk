@@ -16,10 +16,10 @@ async function selectProject(page: Page, projectKey: string) {
 }
 
 test('virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows', {
-  tag: ['@VQA-419', '@VUE-285'],
+  tag: ['@VQA-420', '@VUE-286'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-419' },
-    { type: 'vulyk', description: 'VUE-285' },
+    { type: 'vulyk', description: 'VQA-420' },
+    { type: 'vulyk', description: 'VUE-286' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
