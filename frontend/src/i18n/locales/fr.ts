@@ -51,6 +51,7 @@ const fr: Dict = {
   'a11y.runProgress': "Progression de l’exécution",
   'a11y.selectAllInFolder': "Sélectionner tous les cas dans {folder}",
   'a11y.selectCase': "Sélectionner le cas {key} : {title}",
+  'a11y.skipToContent': "Aller au contenu",
   'a11y.sort': "Tri",
   'a11y.updatesCheckError': "Erreur de vérification des mises à jour",
   'a11y.uploadTargetRun': "Exécution cible pour l’import",

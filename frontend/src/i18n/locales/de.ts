@@ -51,6 +51,7 @@ const de: Dict = {
   'a11y.runProgress': "Laufortschritt",
   'a11y.selectAllInFolder': "Alle Fälle in {folder} auswählen",
   'a11y.selectCase': "Fall {key} auswählen: {title}",
+  'a11y.skipToContent': "Zum Inhalt springen",
   'a11y.sort': "Sortierung",
   'a11y.updatesCheckError': "Fehler bei der Update-Prüfung",
   'a11y.uploadTargetRun': "Ziel-Lauf für Upload",

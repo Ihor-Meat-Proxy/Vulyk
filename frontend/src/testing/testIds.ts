@@ -12,6 +12,7 @@
 export const TestIds = {
   // —— App shell / header / nav ——
   appShell: 'app-shell',
+  skipToContent: 'skip-to-content',
   appVersion: 'app-version',
   brandLogo: 'brand-logo',
   /** @deprecated Prefer brandLogoLinkSidebar / brandLogoLinkTopbar (unique per shell). */

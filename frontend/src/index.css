@@ -206,6 +206,40 @@ select {
   min-height: 100vh;
 }
 
+.skip-to-content {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 10000;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.35rem;
+  background: var(--accent);
+  color: var(--accent-on);
+  border: 2px solid var(--focus-ring);
+  text-decoration: none;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-to-content:focus {
+  transform: translateY(0);
+  outline: none;
+}
+
+.skip-to-content:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+main.content:focus {
+  outline: none;
+}
+
+main.content:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .sidebar {
   border-right: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg-elevated) 88%, var(--accent-soft));

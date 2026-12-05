@@ -51,6 +51,7 @@ const en: Dict = {
   'a11y.runProgress': "Run progress",
   'a11y.selectAllInFolder': "Select all cases in {folder}",
   'a11y.selectCase': "Select case {key}: {title}",
+  'a11y.skipToContent': "Skip to content",
   'a11y.sort': "Sort",
   'a11y.updatesCheckError': "Update check error",
   'a11y.uploadTargetRun': "Upload target run",

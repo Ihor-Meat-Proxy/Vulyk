@@ -51,6 +51,7 @@ const uk: Dict = {
   'a11y.runProgress': "Прогрес прогону",
   'a11y.selectAllInFolder': "Вибрати всі кейси в {folder}",
   'a11y.selectCase': "Вибрати кейс {key}: {title}",
+  'a11y.skipToContent': "Перейти до вмісту",
   'a11y.sort': "Сортування",
   'a11y.updatesCheckError': "Помилка перевірки оновлень",
   'a11y.uploadTargetRun': "Цільовий прогін для завантаження",
