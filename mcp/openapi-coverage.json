@@ -448,6 +448,7 @@
     "PUT /api/v1/projects/{project_id}/suites/{suite_id}": "Suite CRUD beyond list; agents list suites and create cases into suite_id.",
     "PUT /api/v1/projects/{project_id}/tags/{tag_id}": "Tag CRUD admin; case create accepts tag names.",
     "PUT /api/v1/runs/{id}": "Deep run item/history/abandon/global-id routes; list/get/create/update/trigger/results covered.",
-    "PUT /api/v1/users/{id}": "User admin is out of MCP agent surface."
+    "PUT /api/v1/users/{id}": "User admin is out of MCP agent surface.",
+    "POST /api/v1/auth/mfa/totp/recovery/regenerate": "Auth/session MFA enrollment is browser/CLI oriented; MCP uses API tokens."
   }
 }

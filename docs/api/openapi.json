@@ -3045,6 +3045,48 @@
         ]
       }
     },
+    "/api/v1/auth/mfa/totp/recovery/regenerate": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Totp recovery regenerate",
+        "operationId": "totp_recovery_regenerate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaTotpRecoveryRegenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "New recovery codes (shown once)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaTotpConfirmResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/auth/mfa/totp/setup": {
       "post": {
         "tags": [
@@ -26509,6 +26551,13 @@
             },
             "description": "Nested folder segments (preferred over flat `suite_name` when non-empty)."
           },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tag names to create/attach on persist (importers that carry tags)."
+          },
           "title": {
             "type": "string"
           }
@@ -28069,6 +28118,22 @@
         "properties": {
           "code": {
             "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "MfaTotpRecoveryRegenerateRequest": {
+        "type": "object",
+        "required": [
+          "password",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Current authenticator code or an unused recovery code."
           },
           "password": {
             "type": "string"

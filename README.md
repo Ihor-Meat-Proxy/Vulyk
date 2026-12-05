@@ -16,7 +16,7 @@ infrastructure — Docker Compose or Helm, Postgres, your network — under the
 - Requirements & coverage; option lists & custom fields; case PDF export
 - CI ingest (JUnit, Playwright, pytest, Vulyk JSON) and **Run in CI** dispatch
 - Importers from TestRail, Xray, Zephyr, Squash TM, TestLink, qTest, Qase, Kiwi, CSV
-- Auth: email/password or SSO (OIDC providers), RBAC, personal & project CI tokens
+- Auth: email/password, SSO (OIDC + SAML SP), optional TOTP MFA + passkeys, RBAC, personal & project CI tokens
 - React PWA UI (offline result queue), OpenAPI, CLI reporter, MCP server, optional LLM
 - Locales: English, Українська, Français, Español, Deutsch
 

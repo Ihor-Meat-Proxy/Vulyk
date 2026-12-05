@@ -23,6 +23,12 @@ or unused recovery code).
 After a successful password check, Vulyk asks for a TOTP code (or a recovery
 code). Enter it to finish login. Wrong or reused codes are rejected.
 
+## Regenerate recovery codes
+
+In **Settings**, enter your password and a current authenticator (or remaining
+recovery) code, then **Regenerate recovery codes**. Old codes stop working
+immediately; save the new list.
+
 ## Required by role (admins)
 
 System admins can require MFA for selected roles under **Admin → Settings**:

@@ -126,6 +126,9 @@
     },
     "POST /api/v1/webhooks/gitlab/{config_id}": {
       "justification": "GitLab webhook uses its provider token rather than a Vulyk bearer token."
+    },
+    "POST /api/v1/auth/mfa/totp/recovery/regenerate": {
+      "justification": "Authentication entry point; handler requires a user instead of the global protected-router middleware."
     }
   },
   "validation_not_applicable": {

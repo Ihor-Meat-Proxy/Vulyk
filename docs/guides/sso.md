@@ -232,4 +232,5 @@ Assertion signatures are verified against `idp_x509_certificate`. Login state is
 - Group → role mapping and email-domain allowlists are stored per provider (`group_role_mapping`, `allowed_email_domains`).
 - Optional `extra_config.jit_project_id` (project UUID): on each successful SSO login, upsert the user into that project with `role_from_groups` (first matching `group_role_mapping` entry, else `default_role`). Missing project ids are logged and skipped.
 
-Related: [auth-and-rbac.md](../auth-and-rbac.md), [first-run-setup.md](first-run-setup.md).
+Related: [auth-and-rbac.md](../auth-and-rbac.md), [first-run-setup.md](first-run-setup.md),
+[user MFA](../user/mfa.md).

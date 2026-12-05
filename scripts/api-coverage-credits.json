@@ -1153,6 +1153,9 @@
     ],
     "POST /api/v1/projects/{project_id}/imports|status:422": [
       "backend/tests/imports_upload.rs"
+    ],
+    "POST /api/v1/auth/mfa/totp/recovery/regenerate|status:200": [
+      "backend/tests/mfa_totp.rs::regenerate_recovery_codes_invalidates_old"
     ]
   }
 }

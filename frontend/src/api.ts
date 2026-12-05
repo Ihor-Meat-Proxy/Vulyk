@@ -2653,6 +2653,14 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  mfaTotpRecoveryRegenerate: (body: { password: string; code: string }) =>
+    request<MfaTotpConfirmResponse>(
+      '/api/v1/auth/mfa/totp/recovery/regenerate',
+      {
+        method: 'POST',
+        body: JSON.stringify(body),
+      },
+    ),
   mfaTotpDisable: (body: { password: string; code: string }) =>
     request<void>('/api/v1/auth/mfa/totp/disable', {
       method: 'POST',

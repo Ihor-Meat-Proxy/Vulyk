@@ -52,6 +52,13 @@ pub struct MfaTotpDisableRequest {
     pub code: String,
 }
 
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct MfaTotpRecoveryRegenerateRequest {
+    pub password: String,
+    /// Current authenticator code or an unused recovery code.
+    pub code: String,
+}
+
 #[derive(Debug, Serialize, ToSchema)]
 pub struct MfaChallengeResponse {
     pub mfa_required: bool,
@@ -72,6 +79,10 @@ pub fn router() -> Router<AppState> {
         .route("/api/v1/auth/mfa/totp/setup", post(totp_setup))
         .route("/api/v1/auth/mfa/totp/confirm", post(totp_confirm))
         .route("/api/v1/auth/mfa/totp/disable", post(totp_disable))
+        .route(
+            "/api/v1/auth/mfa/totp/recovery/regenerate",
+            post(totp_recovery_regenerate),
+        )
         .route("/api/v1/auth/mfa/verify", post(mfa_verify))
 }
 
@@ -305,6 +316,74 @@ pub async fn totp_disable(
         .await?;
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/auth/mfa/totp/recovery/regenerate",
+    tag = "auth",
+    request_body = MfaTotpRecoveryRegenerateRequest,
+    responses(
+        (status = 200, description = "New recovery codes (shown once)", body = MfaTotpConfirmResponse),
+        (status = 400, description = "Not enabled or not a password account"),
+        (status = 401, description = "Unauthorized")
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn totp_recovery_regenerate(
+    State(state): State<AppState>,
+    RequireAuth(auth): RequireAuth,
+    Json(body): Json<MfaTotpRecoveryRegenerateRequest>,
+) -> AppResult<Json<MfaTotpConfirmResponse>> {
+    let Some(password_hash) = auth.user.password_hash.clone() else {
+        return Err(AppError::BadRequest(
+            "TOTP MFA is only available for password accounts".into(),
+        ));
+    };
+    if !verify_password_async(body.password.clone(), password_hash).await? {
+        return Err(AppError::Unauthorized("invalid password".into()));
+    }
+    let row = sqlx::query_as::<_, EnabledSecretRow>(
+        r#"SELECT mfa_totp_enabled, mfa_totp_secret_ct, mfa_totp_secret_nonce
+           FROM users WHERE id = $1"#,
+    )
+    .bind(auth.user.id)
+    .fetch_one(&state.pool)
+    .await?;
+    if !row.mfa_totp_enabled {
+        return Err(AppError::BadRequest("TOTP MFA is not enabled".into()));
+    }
+    let (Some(ct), Some(nonce)) = (row.mfa_totp_secret_ct, row.mfa_totp_secret_nonce) else {
+        return Err(AppError::Internal("MFA enabled without secret".into()));
+    };
+    let secret_b32 = state.secrets.decrypt(&ct, &nonce)?;
+    let secret = totp::secret_from_base32(&secret_b32)?;
+    let now = Utc::now().timestamp() as u64;
+    let totp_ok = totp::verify_code(&secret, &body.code, now)?;
+    let recovery_ok = consume_recovery_code(&state, auth.user.id, &body.code).await?;
+    if !totp_ok && !recovery_ok {
+        return Err(AppError::Unauthorized("invalid MFA code".into()));
+    }
+
+    let recovery_codes = generate_recovery_codes();
+    let mut tx = state.pool.begin().await?;
+    sqlx::query("DELETE FROM user_mfa_recovery_codes WHERE user_id = $1")
+        .bind(auth.user.id)
+        .execute(&mut *tx)
+        .await?;
+    for code in &recovery_codes {
+        let code_hash = hash_recovery_code_async(code.clone()).await?;
+        sqlx::query(
+            r#"INSERT INTO user_mfa_recovery_codes (user_id, code_hash)
+               VALUES ($1, $2)"#,
+        )
+        .bind(auth.user.id)
+        .bind(&code_hash)
+        .execute(&mut *tx)
+        .await?;
+    }
+    tx.commit().await?;
+    Ok(Json(MfaTotpConfirmResponse { recovery_codes }))
 }
 
 #[utoipa::path(
