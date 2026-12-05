@@ -157,7 +157,7 @@ gen_typescript() {
     --git-user-id "${GIT_USER_ID}" \
     --git-repo-id "${GIT_REPO_ID}" \
     --additional-properties="npmName=@vulyk/client,npmVersion=${VERSION},supportsES6=true,typescriptThreePlus=true,withInterfaces=true,enumPropertyNaming=original,modelPropertyNaming=original,hideGenerationTimestamp=true,licenseName=AGPL-3.0-only" \
-    --global-property=apiTests=false,modelTests=false
+    --global-property=apiTests=false,modelTests=false,skipFormModel=false
   strip_generated_secrets "${out}"
   if [[ -f "${out}/README.md" ]]; then
     mv "${out}/README.md" "${out}/GENERATOR.md"
@@ -180,7 +180,7 @@ gen_python() {
     --git-user-id "${GIT_USER_ID}" \
     --git-repo-id "${GIT_REPO_ID}" \
     --additional-properties="packageName=vulyk_client,projectName=vulyk-client,packageVersion=${VERSION},hideGenerationTimestamp=true,library=urllib3" \
-    --global-property=apiTests=false,modelTests=false
+    --global-property=apiTests=false,modelTests=false,skipFormModel=false
   strip_generated_secrets "${out}"
   if [[ -f "${out}/README.md" ]]; then
     mv "${out}/README.md" "${out}/GENERATOR.md"
@@ -204,7 +204,7 @@ gen_java() {
     --git-user-id "${GIT_USER_ID}" \
     --git-repo-id "${GIT_REPO_ID}" \
     --additional-properties="groupId=io.github.vulyk,artifactId=vulyk-client,artifactVersion=${VERSION},apiPackage=io.github.vulyk.client.api,modelPackage=io.github.vulyk.client.model,invokerPackage=io.github.vulyk.client,hideGenerationTimestamp=true,serializationLibrary=gson,dateLibrary=java8,licenseName=GNU Affero General Public License v3.0,licenseUrl=https://www.gnu.org/licenses/agpl-3.0.html" \
-    --global-property=apiTests=false,modelTests=false
+    --global-property=apiTests=false,modelTests=false,skipFormModel=false
   strip_generated_secrets "${out}"
   if [[ -f "${out}/README.md" ]]; then
     mv "${out}/README.md" "${out}/GENERATOR.md"
