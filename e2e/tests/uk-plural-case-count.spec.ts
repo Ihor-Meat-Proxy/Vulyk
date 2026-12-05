@@ -4,10 +4,10 @@ import { ensureAdminSession, loginAsAdmin } from '../fixtures/auth'
 import { chooseLocale } from '../fixtures/header'
 
 test('uk case-list count uses Slavic plural forms', {
-  tag: ['@VQA-409', '@VUE-275'],
+  tag: ['@VQA-401', '@VUE-267'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-409' },
-    { type: 'vulyk', description: 'VUE-275' },
+    { type: 'vulyk', description: 'VQA-401' },
+    { type: 'vulyk', description: 'VUE-267' },
   ],
 }, async ({ page, request }) => {
   await ensureAdminSession(request)

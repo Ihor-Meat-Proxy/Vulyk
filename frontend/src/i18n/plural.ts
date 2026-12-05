@@ -43,9 +43,7 @@ export function resolveMessageKey(
   vars?: Record<string, string | number>,
 ): string {
   const count = pluralCountFromVars(vars)
-  const hasPluralSibling = PLURAL_CATEGORIES.some((c) =>
-    hasKey(`${key}.${c}`),
-  )
+  const hasPluralSibling = PLURAL_CATEGORIES.some((c) => hasKey(`${key}.${c}`))
   if (count === null || !hasPluralSibling) {
     return key
   }

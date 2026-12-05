@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { localeDictionaries } from './index'
-import {
-  formatMessage,
-  selectPluralCategory,
-} from './plural'
+import { formatMessage, selectPluralCategory } from './plural'
 import { intlLocale, type Locale } from './types'
 
-function t(locale: Locale, key: string, vars?: Record<string, string | number>) {
+function t(
+  locale: Locale,
+  key: string,
+  vars?: Record<string, string | number>,
+) {
   const dict = localeDictionaries[locale]
   const en = localeDictionaries.en
   return formatMessage(

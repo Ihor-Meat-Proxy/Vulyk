@@ -97,7 +97,7 @@
     },
     {
       "id": "uk-plural-case-count-uk-case-list-count-uses-slavic-plural-forms",
-      "key": "VUE-275",
+      "key": "VUE-267",
       "title": "uk case-list count uses Slavic plural forms",
       "type": "positive",
       "priority": "high",
@@ -112,7 +112,7 @@
       "test": "uk case-list count uses Slavic plural forms",
       "external_key": "e2e:uk-plural-case-count.spec.ts uk case-list count uses Slavic plural forms",
       "automation_link": "e2e/tests/uk-plural-case-count.spec.ts :: uk case-list count uses Slavic plural forms",
-      "vqa_key": "VQA-409",
+      "vqa_key": "VQA-401",
       "tags": [
         "e2e",
         "playwright",
