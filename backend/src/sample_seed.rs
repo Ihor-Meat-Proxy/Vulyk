@@ -246,6 +246,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "bulk-preview-toast",
         include_str!("../seed/vulyk-qa.d/bulk-preview-toast.json"),
     ),
+    (
+        "bulk-undo",
+        include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

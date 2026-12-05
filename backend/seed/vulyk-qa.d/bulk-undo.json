@@ -1,0 +1,79 @@
+{
+  "feature": "bulk-undo",
+  "suites": [
+    {
+      "name": {
+        "en": "Bulk undo",
+        "uk": "Bulk undo",
+        "fr": "Bulk undo",
+        "es": "Bulk undo",
+        "de": "Bulk undo"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-413",
+          "title": {
+            "en": "bulk update shows preview, count toast, and undo restores values",
+            "uk": "bulk update shows preview, count toast, and undo restores values",
+            "fr": "bulk update shows preview, count toast, and undo restores values",
+            "es": "bulk update shows preview, count toast, and undo restores values",
+            "de": "bulk update shows preview, count toast, and undo restores values"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: bulk-update-undo.spec.ts — bulk update shows preview, count toast, and undo restores values",
+            "uk": "Playwright e2e coverage: bulk-update-undo.spec.ts — bulk update shows preview, count toast, and undo restores values",
+            "fr": "Playwright e2e coverage: bulk-update-undo.spec.ts — bulk update shows preview, count toast, and undo restores values",
+            "es": "Playwright e2e coverage: bulk-update-undo.spec.ts — bulk update shows preview, count toast, and undo restores values",
+            "de": "Playwright e2e coverage: bulk-update-undo.spec.ts — bulk update shows preview, count toast, and undo restores values"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "cases",
+            "bulk",
+            "ux",
+            "undo"
+          ],
+          "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, count toast, and undo restores values",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
+                "uk": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
+                "fr": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
+                "es": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
+                "de": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

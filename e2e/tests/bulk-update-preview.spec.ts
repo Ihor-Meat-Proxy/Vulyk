@@ -21,12 +21,14 @@ async function selectProject(
 }
 
 test(
-  "bulk update shows preview, confirm, and count toast",
+  "bulk update shows preview, count toast, and undo restores values",
   {
-    tag: ["@VQA-406", "@VUE-272"],
+    tag: ["@VQA-406", "@VUE-272", "@VQA-413", "@VUE-279"],
     annotation: [
       { type: "vulyk", description: "VQA-406" },
       { type: "vulyk", description: "VUE-272" },
+      { type: "vulyk", description: "VQA-413" },
+      { type: "vulyk", description: "VUE-279" },
     ],
   },
   async ({ page, request }) => {
@@ -73,11 +75,10 @@ test(
 
     await cases.confirmBulk();
 
-    await expect(
-      cases
-        .appToast()
-        .filter({ hasText: /updated 2|оновлено 2|2 cas|2 casos|2 fälle/i }),
-    ).toBeVisible({ timeout: 20_000 });
+    const updatedToast = cases
+      .appToast()
+      .filter({ hasText: /updated 2|оновлено 2|2 cas|2 casos|2 fälle/i });
+    await expect(updatedToast).toBeVisible({ timeout: 20_000 });
 
     const rowA = page.locator(
       `[data-testid="${TestIds.caseRow}"][data-entity-key="${c1.case.key}"]`,
@@ -89,5 +90,18 @@ test(
       timeout: 20_000,
     });
     await expect(rowB.locator(".status-pill.status-deprecated")).toBeVisible();
+
+    await updatedToast.getByTestId(TestIds.appToastUndo).click();
+
+    await expect(
+      cases
+        .appToast()
+        .filter({ hasText: /restored 2|відновлено 2|2 cas|2 casos|2 fälle/i }),
+    ).toBeVisible({ timeout: 20_000 });
+
+    await expect(rowA.locator(".status-pill.status-ready")).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(rowB.locator(".status-pill.status-ready")).toBeVisible();
   },
 );

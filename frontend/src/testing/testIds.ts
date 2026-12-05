@@ -244,6 +244,7 @@ export const TestIds = {
   caseDetailCopyLink: 'case-detail-copy-link',
   appToasts: 'app-toasts',
   appToast: 'app-toast',
+  appToastUndo: 'app-toast-undo',
   caseDetailActions: 'case-detail-actions',
   caseDetailExportPdf: 'case-detail-export-pdf',
   caseDetailCloneButton: 'case-detail-clone-button',
