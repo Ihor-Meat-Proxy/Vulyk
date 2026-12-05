@@ -490,29 +490,45 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
             </button>
           )}
         </div>
-        <div className="progress-track" aria-label={t('a11y.runProgress')}>
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-label={t('a11y.runProgress')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress.percent)}
+        >
           <div
             className="progress-seg passed"
             style={{ flex: progress.passed || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg failed"
             style={{ flex: progress.failed || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg blocked"
             style={{ flex: progress.blocked || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg skipped"
             style={{ flex: progress.skipped || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg untested"
             style={{ flex: progress.untested || 0.0001 }}
+            aria-hidden
           />
         </div>
-        <div className="progress-legend" aria-label={t('a11y.progressLegend')}>
+        <div
+          className="progress-legend"
+          role="group"
+          aria-label={t('a11y.progressLegend')}
+        >
           {(
             [
               ['passed', progress.passed],
