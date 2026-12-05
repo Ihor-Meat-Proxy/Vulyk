@@ -250,6 +250,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "project-in-url",
         include_str!("../seed/vulyk-qa.d/project-in-url.json"),
     ),
+    (
+        "case-picker-label-name",
+        include_str!("../seed/vulyk-qa.d/case-picker-label-name.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
