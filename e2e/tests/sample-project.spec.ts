@@ -144,7 +144,8 @@ test.describe('sample project seed', () => {
     await expect(
       page
         .locator('.folder-tree')
-        .getByRole('button', { name: /01\. Setup|01\. Встановлення/i })
+        .getByTestId('folder-node-name')
+        .filter({ hasText: /01\. Setup|01\. Встановлення/i })
         .first(),
     ).toBeVisible({ timeout: 30_000 })
   })

@@ -14,10 +14,7 @@ type Props = {
  * Persistent notice when a cloud LLM vendor will receive prompts.
  * Hidden for mock / local adapters (ollama, openai_compatible).
  */
-export function LlmCloudDisclosure({
-  provider,
-  showProvider = false,
-}: Props) {
+export function LlmCloudDisclosure({ provider, showProvider = false }: Props) {
   const { t } = useI18n()
   if (!isCloudLlmProvider(provider)) return null
 

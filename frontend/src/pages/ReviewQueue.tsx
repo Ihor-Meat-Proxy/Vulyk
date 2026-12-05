@@ -9,6 +9,7 @@ import {
 } from '../api'
 import { DocsLink } from '../components/DocsLink'
 import { LlmCloudDisclosure } from '../components/LlmCloudDisclosure'
+import { PermissionEmptyState } from '../components/PermissionEmptyState'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
@@ -221,16 +222,18 @@ export function ReviewQueue({ projectId }: Props) {
 
   if (!canLlm) {
     return (
-      <div className="panel">
-        <p className="muted">{t('review.noPermission')}</p>
-      </div>
+      <PermissionEmptyState
+        message={t('review.noPermission')}
+        permission="llm_assist"
+        docsTo="/docs/ai"
+        docsTestIdSuffix="review-queue"
+      />
     )
   }
 
   const activeNeighbors: SimilarCaseNeighbor[] = similar?.neighbors ?? []
   const hasDuplicate = activeNeighbors.some((n) => n.duplicate_warning)
-  const activeProvider =
-    resolveLlmConfig(configs, projectId)?.provider ?? null
+  const activeProvider = resolveLlmConfig(configs, projectId)?.provider ?? null
 
   return (
     <div className="panel" {...testIdProps(TestIds.reviewQueuePage)}>
