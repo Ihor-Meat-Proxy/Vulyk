@@ -31,5 +31,6 @@ Empty `projects.category_rules` uses the built-in set (Timeout, Assertion, Infra
 - `GET …/reports/categories` — category → distinct message → recent results (+ top 10)
 - `GET …/reports/clusters` — clusters by signature
 - `GET` / `PUT …/reports/category-rules` — export / import rules (`ViewReports` / `UpdateProject`)
+- `POST …/reports/runs/{run_id}/classify-by-signature` — apply a per-result category override to every result in the run whose normalised message matches (`ExecuteRuns`; #525). Overrides live in `result_category_overrides` and win over rules.
 
 When `run_id` is set on categories, per-category counts are written to `test_runs.category_counts` for later trends.
