@@ -164,6 +164,8 @@ gen_typescript() {
   fi
   python3 "${ROOT}/scripts/clients_postprocess.py" \
     typescript-package "${out}/package.json" "${VERSION}"
+  python3 "${ROOT}/scripts/clients_postprocess.py" \
+    typescript-apis "${out}"
 }
 
 gen_python() {
