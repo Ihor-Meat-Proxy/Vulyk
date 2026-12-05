@@ -39,7 +39,7 @@
     {
       "name": "LLM & chat",
       "file": "llm-chat.json",
-      "count": 9
+      "count": 10
     },
     {
       "name": "Meta",
@@ -59,7 +59,7 @@
     {
       "name": "PWA & a11y",
       "file": "pwa-a11y.json",
-      "count": 24
+      "count": 25
     },
     {
       "name": "RBAC",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 196,
+  "case_count": 197,
   "generated": "2026-11-15T17:55:00.000Z"
 }
