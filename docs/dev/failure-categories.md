@@ -31,5 +31,6 @@ Empty `projects.category_rules` uses the built-in set (Timeout, Assertion, Infra
 - `GET …/reports/categories` — category → distinct message → recent results (+ top 10)
 - `GET …/reports/clusters` — clusters by signature
 - `GET` / `PUT …/reports/category-rules` — export / import rules (`ViewReports` / `UpdateProject`)
+- `GET …/reports/runs/{run_id}/groups?group_by=error_signature` — same normalisation as clusters, with expandable `members` on each group (#525)
 
 When `run_id` is set on categories, per-category counts are written to `test_runs.category_counts` for later trends.

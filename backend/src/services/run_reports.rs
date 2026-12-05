@@ -6,11 +6,13 @@ use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    CoverageDetailRow, CoverageLinkedCase, RequirementCoverageDetail, RunCaseResultExpand,
-    RunCaseResultRow, RunCaseResultsPage, RunGroupsQuery, RunReportDetail, RunResultAttachment,
-    RunResultCommentEntry, RunResultDefect, RunResultGroup, RunResultGroups, RunResultStepRow,
-    RunResultsQuery, RunTimelineBar, RunTimelineQuery, RunTimelineReport, StatusCounts,
+    normalize_result_status, CoverageDetailRow, CoverageLinkedCase, RequirementCoverageDetail,
+    RunCaseResultExpand, RunCaseResultRow, RunCaseResultsPage, RunGroupsQuery, RunReportDetail,
+    RunResultAttachment, RunResultCommentEntry, RunResultDefect, RunResultGroup,
+    RunResultGroupMember, RunResultGroups, RunResultStepRow, RunResultsQuery, RunTimelineBar,
+    RunTimelineQuery, RunTimelineReport, StatusCounts, PASSED, SKIPPED,
 };
+use crate::services::failure_categories::normalize_error_signature;
 use crate::services::reports::{self, empty_counts, from_rows, CountRow};
 
 fn json_str(v: &Value, keys: &[&str]) -> Option<String> {
@@ -850,9 +852,21 @@ pub async fn run_result_groups(
         "folder".to_string()
     } else if group_by == "behavior" || group_by == "behaviours" || group_by == "behaviors" {
         "behaviour".to_string()
+    } else if group_by == "signature"
+        || group_by == "error-signature"
+        || group_by == "error_signatures"
+    {
+        "error_signature".to_string()
     } else {
         group_by
     };
+
+    if group_by == "error_signature" {
+        return Ok(RunResultGroups {
+            group_by,
+            groups: group_by_error_signature(&rows)?,
+        });
+    }
 
     use std::collections::BTreeMap;
     let mut map: BTreeMap<String, StatusCounts> = BTreeMap::new();
@@ -892,6 +906,8 @@ pub async fn run_result_groups(
                 key,
                 counts,
                 pass_rate,
+                signature: None,
+                members: Vec::new(),
             }
         })
         .collect();
@@ -903,6 +919,88 @@ pub async fn run_result_groups(
     }
 
     Ok(RunResultGroups { group_by, groups })
+}
+
+/// Group failures by normalised error signature (#525). Members are capped per group.
+const ERROR_SIGNATURE_MEMBER_CAP: usize = 50;
+
+fn group_by_error_signature(rows: &[sqlx::postgres::PgRow]) -> AppResult<Vec<RunResultGroup>> {
+    use std::collections::HashMap;
+
+    struct Agg {
+        sample_message: String,
+        counts: StatusCounts,
+        members: Vec<RunResultGroupMember>,
+    }
+
+    let mut by_sig: HashMap<String, Agg> = HashMap::new();
+    for row in rows {
+        let status: String = row.try_get("status")?;
+        let norm = normalize_result_status(&status);
+        if norm == PASSED {
+            continue;
+        }
+        let message: String = row.try_get("comment").unwrap_or_default();
+        let signature = normalize_error_signature(&message);
+        if signature.is_empty() && norm == SKIPPED {
+            continue;
+        }
+        if signature.is_empty() {
+            continue;
+        }
+
+        let case_id: Uuid = row.try_get("case_id")?;
+        let case_key: String = row.try_get("case_key")?;
+        let case_title: String = row.try_get("case_title")?;
+        let result_id: Option<Uuid> = row.try_get("result_id")?;
+
+        let agg = by_sig.entry(signature.clone()).or_insert_with(|| Agg {
+            sample_message: message.clone(),
+            counts: empty_counts(),
+            members: Vec::new(),
+        });
+        let cr = CountRow {
+            status: status.clone(),
+            count: 1,
+        };
+        let partial = from_rows(std::slice::from_ref(&cr));
+        agg.counts.total += partial.total;
+        agg.counts.passed += partial.passed;
+        agg.counts.failed += partial.failed;
+        agg.counts.skipped += partial.skipped;
+        agg.counts.blocked += partial.blocked;
+        agg.counts.error += partial.error;
+        agg.counts.untested += partial.untested;
+        agg.counts.retest += partial.retest;
+        agg.counts.other += partial.other;
+        if agg.members.len() < ERROR_SIGNATURE_MEMBER_CAP {
+            agg.members.push(RunResultGroupMember {
+                case_id,
+                case_key,
+                case_title,
+                result_id,
+                status,
+                message,
+            });
+        }
+    }
+
+    let mut groups: Vec<RunResultGroup> = by_sig
+        .into_iter()
+        .map(|(signature, agg)| {
+            let pass_rate = agg.counts.pass_rate();
+            RunResultGroup {
+                key: signature.clone(),
+                label: agg.sample_message,
+                counts: agg.counts,
+                pass_rate,
+                signature: Some(signature),
+                members: agg.members,
+            }
+        })
+        .collect();
+    groups.sort_by(|a, b| b.counts.total.cmp(&a.counts.total).then(a.key.cmp(&b.key)));
+    Ok(groups)
 }
 
 /// Prefer feature → epic → story → tag / suite labels; else Unlabelled (#321).

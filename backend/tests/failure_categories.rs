@@ -216,6 +216,38 @@ async fn categories_and_clusters_classify_and_group() {
         .unwrap()
         .contains("NullPointer"));
 
+    // #525: run-report group_by=error_signature reuses the same normalisation.
+    let groups: Value = client
+        .get(format!(
+            "{base}/api/v1/projects/{project_id}/reports/runs/{run_id}/groups?group_by=error_signature"
+        ))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(groups["group_by"], "error_signature");
+    let sig_groups = groups["groups"].as_array().unwrap();
+    let twin_group = sig_groups
+        .iter()
+        .find(|g| g["counts"]["total"].as_i64() == Some(2))
+        .expect("uuid/ts twin signature group");
+    assert!(twin_group["label"]
+        .as_str()
+        .unwrap()
+        .contains("NullPointer"));
+    assert_eq!(twin_group["members"].as_array().unwrap().len(), 2);
+    assert!(twin_group["signature"].as_str().unwrap().contains("nullpointer"));
+    assert!(
+        sig_groups
+            .iter()
+            .any(|g| g["counts"]["total"].as_i64() == Some(1)),
+        "distinct failures stay separate: {groups}"
+    );
+
     // Custom rule shadows Assertion into a named bucket.
     let put: Value = client
         .put(format!(
