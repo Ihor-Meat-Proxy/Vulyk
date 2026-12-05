@@ -24,7 +24,7 @@ Help rendered in the product at `/docs`:
 | [guides/upgrade.md](guides/upgrade.md) | Safe upgrades, verified backups, rollback |
 | [guides/backup.md](guides/backup.md) | Content backup / restore (ZIP destinations) |
 | [guides/in-app-updates.md](guides/in-app-updates.md) | Admin Updates tab + updater sidecar |
-| [guides/sso.md](guides/sso.md) | Google, Entra, GitHub, GitLab, Nextcloud |
+| [guides/sso.md](guides/sso.md) | Google, Entra, GitHub, GitLab, Nextcloud, OIDC, SAML SP |
 | [guides/pwa-and-mobile.md](guides/pwa-and-mobile.md) | PWA, offline queue, mobile UX |
 | [../SECURITY.md](../SECURITY.md) | Vulnerability reporting & security posture |
 
