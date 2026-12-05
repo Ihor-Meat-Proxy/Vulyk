@@ -347,6 +347,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "secondary-text-contrast-sepia-and-dark-cases-run-detail-reports-appearance",
+      "key": "VUE-274",
+      "title": "sepia and dark: cases, run detail, reports, appearance",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test secondary-text-contrast.spec.ts -g \"sepia and dark: cases, run detail, reports, appearance\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "secondary-text-contrast.spec.ts",
+      "test": "sepia and dark: cases, run detail, reports, appearance",
+      "external_key": "e2e:secondary-text-contrast.spec.ts sepia and dark: cases, run detail, reports, appearance",
+      "automation_link": "e2e/tests/secondary-text-contrast.spec.ts :: sepia and dark: cases, run detail, reports, appearance",
+      "vqa_key": "VQA-408",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

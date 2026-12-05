@@ -246,6 +246,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "sparkline-text-alt",
         include_str!("../seed/vulyk-qa.d/sparkline-text-alt.json"),
     ),
+    (
+        "secondary-text-contrast",
+        include_str!("../seed/vulyk-qa.d/secondary-text-contrast.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
