@@ -87,6 +87,8 @@ test('de/fr cases-list and run-detail toolbars fit without overflow', {
     { type: 'vulyk', description: 'VUE-272' },
   ],
 }, async ({ page }) => {
+  // 2 locales × 2 viewports × cases+run navigations needs more than the default 120s.
+  test.setTimeout(240_000)
   await loginAsAdmin(page)
   await selectProject(page)
 

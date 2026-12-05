@@ -2909,10 +2909,21 @@ button.trend-seg.clickable:focus-visible {
   max-width: 100%;
 }
 
+/* Columns dialog is position:absolute inside this panel. While open, disable
+   overflow clipping so focus-trap scroll does not thrash checkbox stability. */
+.case-list-panel:has(.case-col-settings-panel) {
+  overflow: visible;
+}
+
 /* Dense locales (de/fr): wrap filter chrome instead of clipping or shrinking type. */
 .case-list-filter-toolbar {
   min-width: 0;
   align-items: center;
+}
+
+.case-list-filter-toolbar .case-col-settings {
+  flex: 0 0 auto;
+  z-index: 30;
 }
 
 .case-list-filter-toolbar .search-input,
@@ -3440,6 +3451,10 @@ button.trend-seg.clickable:focus-visible {
 
   .case-list-panel {
     overflow-x: auto;
+  }
+
+  .case-list-panel:has(.case-col-settings-panel) {
+    overflow: visible;
   }
 
   /* Stack filter controls full-width on narrow viewports (de/fr labels). */
