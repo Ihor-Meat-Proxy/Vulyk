@@ -35,7 +35,7 @@ function status(authRequired: boolean): AuthStatus {
     user: admin,
     sso_providers: [],
     mfa_enrollment_required: false,
-  password_policy: {
+    password_policy: {
       min_length: 16,
       require_letter: true,
       require_digit: true,
