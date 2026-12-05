@@ -1,0 +1,77 @@
+{
+  "feature": "run-report-flaky",
+  "suites": [
+    {
+      "name": {
+        "en": "Run report flaky",
+        "uk": "Run report flaky",
+        "fr": "Run report flaky",
+        "es": "Run report flaky",
+        "de": "Run report flaky"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-416",
+          "title": {
+            "en": "run report shows flaky affordance with and without known flakes",
+            "uk": "run report shows flaky affordance with and without known flakes",
+            "fr": "run report shows flaky affordance with and without known flakes",
+            "es": "run report shows flaky affordance with and without known flakes",
+            "de": "run report shows flaky affordance with and without known flakes"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: run-report-flaky.spec.ts — run report shows flaky affordance with and without known flakes",
+            "uk": "Покриття Playwright e2e: run-report-flaky.spec.ts — run report shows flaky affordance with and without known flakes",
+            "fr": "Playwright e2e coverage: run-report-flaky.spec.ts — run report shows flaky affordance with and without known flakes",
+            "es": "Playwright e2e coverage: run-report-flaky.spec.ts — run report shows flaky affordance with and without known flakes",
+            "de": "Playwright e2e coverage: run-report-flaky.spec.ts — run report shows flaky affordance with and without known flakes"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "reports"
+          ],
+          "external_key": "e2e:run-report-flaky.spec.ts run report shows flaky affordance with and without known flakes",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test run-report-flaky.spec.ts -g \"run report shows flaky affordance with and without known flakes\"",
+                "uk": "Run Playwright: npx playwright test run-report-flaky.spec.ts -g \"run report shows flaky affordance with and without known flakes\"",
+                "fr": "Run Playwright: npx playwright test run-report-flaky.spec.ts -g \"run report shows flaky affordance with and without known flakes\"",
+                "es": "Run Playwright: npx playwright test run-report-flaky.spec.ts -g \"run report shows flaky affordance with and without known flakes\"",
+                "de": "Run Playwright: npx playwright test run-report-flaky.spec.ts -g \"run report shows flaky affordance with and without known flakes\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
