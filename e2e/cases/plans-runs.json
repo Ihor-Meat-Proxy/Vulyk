@@ -199,7 +199,7 @@
     },
     {
       "id": "live-run-polling-paused-live-run-buffers-new-results-until-apply",
-      "key": "VUE-274",
+      "key": "VUE-287",
       "title": "paused live run buffers new results until apply",
       "type": "positive",
       "priority": "high",
@@ -214,7 +214,7 @@
       "test": "paused live run buffers new results until apply",
       "external_key": "e2e:live-run-polling.spec.ts paused live run buffers new results until apply",
       "automation_link": "e2e/tests/live-run-polling.spec.ts :: paused live run buffers new results until apply",
-      "vqa_key": "VQA-408",
+      "vqa_key": "VQA-421",
       "tags": [
         "e2e",
         "playwright",

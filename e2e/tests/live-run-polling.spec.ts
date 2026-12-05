@@ -157,10 +157,10 @@ test('runs list polls live status badges', {
 })
 
 test('paused live run buffers new results until apply', {
-  tag: ['@VQA-408', '@VUE-274'],
+  tag: ['@VQA-421', '@VUE-287'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-408' },
-    { type: 'vulyk', description: 'VUE-274' },
+    { type: 'vulyk', description: 'VQA-421' },
+    { type: 'vulyk', description: 'VUE-287' },
   ],
 }, async ({ page, request }) => {
   const runName = `Pause buffer ${projectKey}`
