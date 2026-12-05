@@ -771,7 +771,7 @@
     },
     {
       "id": "case-list-select-all-on-filtered-rows-then-clear",
-      "key": "VUE-279",
+      "key": "VUE-271",
       "title": "case list select-all on filtered rows then clear",
       "type": "positive",
       "priority": "high",
@@ -786,7 +786,7 @@
       "test": "case list select-all on filtered rows then clear",
       "external_key": "e2e:case-list-select-all.spec.ts case list select-all on filtered rows then clear",
       "automation_link": "e2e/tests/case-list-select-all.spec.ts :: case list select-all on filtered rows then clear",
-      "vqa_key": "VQA-401",
+      "vqa_key": "VQA-405",
       "tags": [
         "e2e",
         "playwright",
