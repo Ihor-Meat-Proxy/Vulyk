@@ -1,0 +1,76 @@
+{
+  "feature": "project-in-url",
+  "suites": [
+    {
+      "name": {
+        "en": "URL state",
+        "uk": "URL state",
+        "fr": "URL state",
+        "es": "URL state",
+        "de": "URL state"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "URL ?project= selects project over localStorage",
+            "uk": "URL ?project= selects project over localStorage",
+            "fr": "URL ?project= selects project over localStorage",
+            "es": "URL ?project= selects project over localStorage",
+            "de": "URL ?project= selects project over localStorage"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: project-in-url.spec.ts — URL ?project= selects project over localStorage",
+            "uk": "Покриття Playwright e2e: project-in-url.spec.ts — URL ?project= selects project over localStorage",
+            "fr": "Playwright e2e coverage: project-in-url.spec.ts — URL ?project= selects project over localStorage",
+            "es": "Playwright e2e coverage: project-in-url.spec.ts — URL ?project= selects project over localStorage",
+            "de": "Playwright e2e coverage: project-in-url.spec.ts — URL ?project= selects project over localStorage"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa"
+          ],
+          "external_key": "e2e:project-in-url.spec.ts URL ?project= selects project over localStorage",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test project-in-url.spec.ts -g \"URL ?project= selects project over localStorage\"",
+                "uk": "Run npx playwright test project-in-url.spec.ts -g \"URL ?project= selects project over localStorage\"",
+                "fr": "Run npx playwright test project-in-url.spec.ts -g \"URL ?project= selects project over localStorage\"",
+                "es": "Run npx playwright test project-in-url.spec.ts -g \"URL ?project= selects project over localStorage\"",
+                "de": "Run npx playwright test project-in-url.spec.ts -g \"URL ?project= selects project over localStorage\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Тест проходить; Vulyk reporter надсилає результат за ключем кейсу, якщо налаштовано.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-411"
+        }
+      ]
+    }
+  ]
+}

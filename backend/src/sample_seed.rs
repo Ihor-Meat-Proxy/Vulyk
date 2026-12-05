@@ -250,6 +250,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "bulk-undo",
         include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
     ),
+    (
+        "project-in-url",
+        include_str!("../seed/vulyk-qa.d/project-in-url.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
