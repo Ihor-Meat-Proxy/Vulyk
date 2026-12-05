@@ -180,6 +180,15 @@
     border-bottom-color: ButtonBorder;
   }
 
+  /* Primary CTAs: system button colours, not leftover brand accent. */
+  .btn:not(.secondary):not(.danger) {
+    forced-color-adjust: none;
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+
+
 }
 
 * {
