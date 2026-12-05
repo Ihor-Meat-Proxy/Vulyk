@@ -597,6 +597,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-list-folders-toggle` | `caseListFoldersToggle` |
 | `case-list-generate-button` | `caseListGenerateButton` |
 | `case-list-head` | `caseListHead` |
+| `case-list-link-first-page-only` | `caseListLinkFirstPageOnly` |
 | `case-list-load-more-button` | `caseListLoadMoreButton` |
 | `case-list-loading` | `caseListLoading` |
 | `case-list-mark-ready-button` | `caseListMarkReadyButton` |
@@ -1343,6 +1344,10 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `settings-mfa-error` | `settingsMfaError` |
 | `settings-mfa-otpauth` | `settingsMfaOtpauth` |
 | `settings-mfa-recovery-codes` | `settingsMfaRecoveryCodes` |
+<<<<<<< HEAD
+=======
+| `settings-mfa-regenerate-recovery-button` | `settingsMfaRegenerateRecoveryButton` |
+>>>>>>> origin/main
 | `settings-mfa-required-banner` | `settingsMfaRequiredBanner` |
 | `settings-mfa-secret` | `settingsMfaSecret` |
 | `settings-mfa-section` | `settingsMfaSection` |
