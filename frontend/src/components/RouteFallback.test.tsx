@@ -28,7 +28,7 @@ describe('RouteFallback', () => {
     container.remove()
   })
 
-  it('exposes a focusable polite status for keyboard users', () => {
+  it('exposes a polite status for assistive tech during chunk load', () => {
     act(() => {
       root.render(<RouteFallback />)
     })
@@ -39,7 +39,6 @@ describe('RouteFallback', () => {
     expect(el).toBeTruthy()
     expect(el?.getAttribute('role')).toBe('status')
     expect(el?.getAttribute('aria-live')).toBe('polite')
-    expect(el?.tabIndex).toBe(0)
     expect(el?.textContent).toMatch(/Loading/i)
   })
 })

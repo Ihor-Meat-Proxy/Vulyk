@@ -9,7 +9,6 @@ export function RouteFallback() {
       className="muted"
       role="status"
       aria-live="polite"
-      tabIndex={0}
       style={{ margin: '1.5rem 1rem' }}
       {...testIdProps(TestIds.routeFallback)}
     >
