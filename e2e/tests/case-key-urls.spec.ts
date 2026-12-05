@@ -73,8 +73,8 @@ test('case detail uses key URL; UUID redirects; copy + breadcrumbs + backspace',
   )
   await expect(page.getByTestId(TestIds.caseDetailBackLink)).toBeVisible()
 
-  // Copy key badge → toast
-  await page.getByTestId(TestIds.caseDetailKeyBadge).click()
+  // Copy key control → toast (button sits beside the heading, not inside it)
+  await page.getByTestId(TestIds.caseDetailCopyKey).click()
   await expect(page.getByTestId(TestIds.appToast)).toContainText(caseKey, {
     timeout: 5_000,
   })

@@ -1,4 +1,4 @@
-import { useCallback, useState, type KeyboardEvent } from 'react'
+import { useCallback, useState } from 'react'
 import { useI18n } from '../i18n'
 import { casePath } from '../lib/caseUrls'
 import { writeClipboard } from '../lib/clipboard'
@@ -7,7 +7,7 @@ import { useToast } from './ToastProvider'
 
 type Props = {
   caseKey: string
-  /** Optional: also offer “copy link” via long-press / secondary control. */
+  /** Optional: also offer “copy link”. */
   showCopyLink?: boolean
   className?: string
 }
@@ -42,6 +42,7 @@ function CopyIcon() {
   )
 }
 
+/** Copy-key / copy-link actions; keep out of the case title heading for AT. */
 export function CaseKeyBadge({
   caseKey,
   showCopyLink = true,
@@ -78,25 +79,16 @@ export function CaseKeyBadge({
     }
   }, [busy, caseKey, t, toast])
 
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      void copyKey()
-    }
-  }
-
   return (
     <span className={`case-key-badge-wrap ${className}`.trim()}>
       <button
         type="button"
-        className="badge case-key-badge"
+        className="case-key-copy-key"
         title={t('cases.copyKeyTooltip', { key: caseKey })}
         aria-label={t('cases.copyKeyAria', { key: caseKey })}
         onClick={() => void copyKey()}
-        onKeyDown={onKeyDown}
-        {...testIdProps(TestIds.caseDetailKeyBadge)}
+        {...testIdProps(TestIds.caseDetailCopyKey)}
       >
-        <span className="case-key-text">{caseKey}</span>
         <CopyIcon />
       </button>
       {showCopyLink ? (

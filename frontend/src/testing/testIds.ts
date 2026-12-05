@@ -255,6 +255,7 @@ export const TestIds = {
   caseDetailDeleted: 'case-detail-deleted',
   caseDetailDeletedBack: 'case-detail-deleted-back',
   caseDetailKeyBadge: 'case-detail-key-badge',
+  caseDetailCopyKey: 'case-detail-copy-key',
   caseDetailAutomated: 'case-detail-automated',
   caseDetailGeneration: 'case-detail-generation',
   caseDetailGenerationBadge: 'case-detail-generation-badge',

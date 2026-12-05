@@ -254,6 +254,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "folder-tree-action-names",
         include_str!("../seed/vulyk-qa.d/folder-tree-action-names.json"),
     ),
+    (
+        "case-heading-copy-buttons",
+        include_str!("../seed/vulyk-qa.d/case-heading-copy-buttons.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

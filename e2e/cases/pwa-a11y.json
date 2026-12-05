@@ -722,6 +722,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "case-heading-copy-buttons-case-heading-accessible-name-is-key-and-title-without-copy-buttons",
+      "key": "VUE-289",
+      "title": "case heading accessible name is key and title without copy buttons",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test case-heading-copy-buttons.spec.ts -g \"case heading accessible name is key and title without copy buttons\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "case-heading-copy-buttons.spec.ts",
+      "test": "case heading accessible name is key and title without copy buttons",
+      "external_key": "e2e:case-heading-copy-buttons.spec.ts case heading accessible name is key and title without copy buttons",
+      "automation_link": "e2e/tests/case-heading-copy-buttons.spec.ts :: case heading accessible name is key and title without copy buttons",
+      "vqa_key": "VQA-423",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
