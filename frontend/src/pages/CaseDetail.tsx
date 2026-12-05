@@ -1291,6 +1291,7 @@ export function CaseDetail({
                   value={datasetSelectId}
                   onChange={(e) => setDatasetSelectId(e.target.value)}
                   disabled={datasetBusy}
+                  aria-label={t('cases.dataset')}
                   {...testIdProps(TestIds.caseDetailDatasetSelect)}
                 >
                   <option value="">{t('cases.datasetSelect')}</option>

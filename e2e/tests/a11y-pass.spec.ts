@@ -288,3 +288,49 @@ test('In-progress status badge exposes text label not colour alone', {
   await expect(pill).toHaveAttribute('aria-live', 'polite')
   await expect(pill).toHaveAttribute('aria-label', /.+/)
 })
+
+test('Case detail dataset select has an accessible name', {
+  tag: ['@VQA-407', '@VUE-273'],
+  annotation: [
+    { type: 'vulyk', description: 'VQA-407' },
+    { type: 'vulyk', description: 'VUE-273' },
+  ],
+}, async ({ page, request }) => {
+  const admin = await ensureAdminSession(request)
+  const key = uniqueKey('A11YDS')
+  const project = await createProject(request, admin.token, {
+    key,
+    name: `A11y dataset ${key}`,
+  })
+  const created = await createCase(request, admin.token, project.id, {
+    title: `Dataset select ${key}`,
+  })
+
+  await loginAsAdmin(page)
+  await selectProject(page, key)
+  await page.goto(`/cases/${created.case.key}`)
+  await expect(
+    page.getByTestId(TestIds.caseDetailDatasetSection),
+  ).toBeVisible({ timeout: 20_000 })
+
+  const select = page.getByTestId(TestIds.caseDetailDatasetSelect)
+  await expect(select).toBeVisible()
+  await expect(select).toHaveAttribute(
+    'aria-label',
+    /Dataset|Набір даних|Jeu de données|Conjunto de datos|Datensatz/i,
+  )
+
+  const axe = await new AxeBuilder({ page })
+    .include(`[data-testid="${TestIds.caseDetailDatasetSection}"]`)
+    .withTags(['wcag2a', 'wcag2aa'])
+    .disableRules(['color-contrast'])
+    .analyze()
+  const selectName = axe.violations.filter((v) => v.id === 'select-name')
+  expect(
+    selectName,
+    `axe select-name on case dataset select: ${JSON.stringify(
+      selectName.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+    )}`,
+  ).toEqual([])
+})
+
