@@ -1902,6 +1902,59 @@ input[type='radio'] {
   margin: 0.75rem 0 1rem;
 }
 
+.import-wizard-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+}
+
+.import-wizard-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.import-wizard-step--current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.import-wizard-step--done {
+  color: var(--ink);
+}
+
+.import-wizard-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.import-wizard-step--current .import-wizard-step-num {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
+.import-wizard-step--done .import-wizard-step-num {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.import-wizard-nav {
+  margin-top: 0.25rem;
+}
+
 .preview-block {
   margin-top: 1rem;
   padding-top: 0.75rem;
