@@ -95,7 +95,7 @@ Additional ids used by `e2e/tests/ux-polish-f13-f22.spec.ts`:
 | Element | Test id |
 | --- | --- |
 | App 404 page | `not-found-page` / `not-found-title` / `not-found-back-link` |
-| Case executions pass rate / pager | `case-detail-executions-pass-rate` / `case-detail-executions-pager` |
+| Case executions pass rate / sparkline / pager | `case-detail-executions-pass-rate` / `case-detail-sparkline` / `case-detail-executions-pager` |
 | Case not-found panel | `case-detail-not-found` |
 | Case detail clone | `case-detail-clone-button` |
 | Forced password policy note / disabled hint | `change-password-policy-note` / `change-password-disabled-hint` |
@@ -480,6 +480,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-detail-executions-next-button` | `caseDetailExecutionsNextButton` |
 | `case-detail-executions-pager` | `caseDetailExecutionsPager` |
 | `case-detail-executions-pass-rate` | `caseDetailExecutionsPassRate` |
+| `case-detail-sparkline` | `caseDetailSparkline` |
 | `case-detail-executions-prev-button` | `caseDetailExecutionsPrevButton` |
 | `case-detail-export-pdf` | `caseDetailExportPdf` |
 | `case-detail-folder-select` | `caseDetailFolderSelect` |

@@ -322,6 +322,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "sparkline-text-alt-case-detail-sparkline-exposes-sr-only-summary",
+      "key": "VUE-273",
+      "title": "case detail sparkline exposes sr-only summary",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test sparkline-text-alt.spec.ts -g \"case detail sparkline exposes sr-only summary\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "sparkline-text-alt.spec.ts",
+      "test": "case detail sparkline exposes sr-only summary",
+      "external_key": "e2e:sparkline-text-alt.spec.ts case detail sparkline exposes sr-only summary",
+      "automation_link": "e2e/tests/sparkline-text-alt.spec.ts :: case detail sparkline exposes sr-only summary",
+      "vqa_key": "VQA-407",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

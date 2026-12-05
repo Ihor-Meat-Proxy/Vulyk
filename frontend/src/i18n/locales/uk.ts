@@ -1231,6 +1231,7 @@ const uk: Dict = {
   'cases.snapshot': "знімок",
   'cases.loadingExecutions': "Завантаження виконань…",
   'cases.noExecutions': "Ще немає виконань.",
+  'cases.sparklineSummary': "{total} останніх результатів: {passed} пройшло, {failed} провалено, {other} інших",
   'cases.latestStatus': "Останній",
   'cases.totalResults': "Усього результатів",
   'cases.applyFilters': "Застосувати фільтри",

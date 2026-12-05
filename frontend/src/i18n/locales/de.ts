@@ -1231,6 +1231,7 @@ const de: Dict = {
   'cases.snapshot': "Snapshot",
   'cases.loadingExecutions': "Ausführungen werden geladen…",
   'cases.noExecutions': "Noch keine Ausführungen.",
+  'cases.sparklineSummary': "{total} letzte Ergebnisse: {passed} bestanden, {failed} fehlgeschlagen, {other} sonstige",
   'cases.latestStatus': "Letzter",
   'cases.totalResults': "Ergebnisse gesamt",
   'cases.applyFilters': "Filter anwenden",

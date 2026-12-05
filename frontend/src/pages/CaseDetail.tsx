@@ -68,6 +68,7 @@ import {
 import { isApplePlatform, modKeyLabel } from '../platform'
 import { cacheCase, getCachedCase } from '../pwa/offlineDb'
 import { friendlyErrorMessage } from '../friendlyError'
+import { countSparklineStatuses } from '../sparklineSummary'
 import { TestIds, listItemProps, testIdProps } from '../testing'
 import { formatTimestamp } from '../timezone'
 
@@ -105,42 +106,68 @@ function snapshotFromState(s: EditSnapshot): string {
   return JSON.stringify(s)
 }
 
-function Sparkline({ statuses }: { statuses: string[] }) {
+function Sparkline({
+  statuses,
+  summary,
+}: {
+  statuses: string[]
+  summary: string
+}) {
   if (statuses.length === 0) return null
   const w = Math.max(60, statuses.length * 8)
   const h = 22
+  const patternId = 'exec-sparkline-fail-hatch'
   return (
-    <svg
-      className="exec-sparkline"
-      width={w}
-      height={h}
-      viewBox={`0 0 ${w} ${h}`}
-      aria-hidden
+    <span
+      className="exec-sparkline-wrap"
+      {...testIdProps(TestIds.caseDetailSparkline)}
     >
-      {statuses.map((status, i) => {
-        const x = i * (w / statuses.length) + 1
-        const barW = Math.max(3, w / statuses.length - 2)
-        const passed = status.toLowerCase() === 'passed'
-        const failed = status.toLowerCase() === 'failed'
-        const fill = passed
-          ? 'var(--status-passed)'
-          : failed
-            ? 'var(--status-failed)'
-            : 'var(--status-skipped)'
-        const barH = passed ? h - 4 : failed ? h - 2 : h * 0.55
-        return (
-          <rect
-            key={`${status}-${i}`}
-            x={x}
-            y={h - barH}
-            width={barW}
-            height={barH}
-            fill={fill}
-            rx={1}
-          />
-        )
-      })}
-    </svg>
+      <svg
+        className="exec-sparkline"
+        width={w}
+        height={h}
+        viewBox={`0 0 ${w} ${h}`}
+        aria-hidden
+      >
+        <defs>
+          <pattern
+            id={patternId}
+            width="4"
+            height="4"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <rect width="4" height="4" fill="var(--status-failed)" />
+            <rect width="2" height="4" fill="var(--bg)" opacity="0.55" />
+          </pattern>
+        </defs>
+        {statuses.map((status, i) => {
+          const x = i * (w / statuses.length) + 1
+          const barW = Math.max(3, w / statuses.length - 2)
+          const passed = status.toLowerCase() === 'passed'
+          const failed = status.toLowerCase() === 'failed'
+          const fill = passed
+            ? 'var(--status-passed)'
+            : failed
+              ? `url(#${patternId})`
+              : 'var(--status-skipped)'
+          // Height encodes outcome so colour is not the only cue.
+          const barH = passed ? h - 4 : failed ? h - 2 : h * 0.55
+          return (
+            <rect
+              key={`${status}-${i}`}
+              x={x}
+              y={h - barH}
+              width={barW}
+              height={barH}
+              fill={fill}
+              rx={1}
+            />
+          )
+        })}
+      </svg>
+      <span className="sr-only">{summary}</span>
+    </span>
   )
 }
 
@@ -1947,7 +1974,13 @@ export function CaseDetail({
                 <span>
                   {t('common.total')}: {execPage.total}
                 </span>
-                <Sparkline statuses={execPage.sparkline} />
+                <Sparkline
+                  statuses={execPage.sparkline}
+                  summary={t(
+                    'cases.sparklineSummary',
+                    countSparklineStatuses(execPage.sparkline),
+                  )}
+                />
               </div>
               {execPage.items.length === 0 ? (
                 <p className="muted">{t('cases.noExecutions')}</p>
