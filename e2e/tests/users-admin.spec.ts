@@ -56,3 +56,24 @@ test('admin SSO tab lists providers panel', {
     page.getByTestId(TestIds.adminSsoList).or(page.getByTestId(TestIds.adminSsoRow)).first(),
   ).toBeVisible({ timeout: 15_000 })
 })
+
+test('admin SSO configure form opens for a provider', {
+  tag: ['@VQA-400', '@VUE-266'],
+  annotation: [
+    { type: 'vulyk', description: 'VQA-400' },
+    { type: 'vulyk', description: 'VUE-266' },
+  ],
+}, async ({ page, request }) => {
+  await ensureAdminSession(request)
+  await loginAsAdmin(page)
+  const admin = new AdminPage(page)
+  await admin.open()
+  await admin.openTab('sso')
+  await expect(page.getByTestId(TestIds.adminSsoConfigureButton).first()).toBeVisible({
+    timeout: 15_000,
+  })
+  await page.getByTestId(TestIds.adminSsoConfigureButton).first().click()
+  await expect(page.getByTestId(TestIds.adminSsoForm)).toBeVisible()
+  await expect(page.getByTestId(TestIds.adminSsoClientIdInput)).toBeVisible()
+  await expect(page.getByTestId(TestIds.adminSsoSaveButton)).toBeVisible()
+})

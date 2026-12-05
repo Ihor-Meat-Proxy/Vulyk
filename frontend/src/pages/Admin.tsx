@@ -42,6 +42,7 @@ import { CustomFieldsPanel } from './admin/CustomFieldsPanel'
 import { ExportConfigPanel } from './admin/ExportConfigPanel'
 import { InvitesPanel } from './admin/InvitesPanel'
 import { ListsPanel } from './admin/ListsPanel'
+import { SsoPanel } from './admin/SsoPanel'
 import { shouldShowAuthOffBanner } from './adminAuthOffBanner'
 
 type Tab =
@@ -2253,77 +2254,3 @@ function SampleDataPanel({
   )
 }
 
-function SsoPanel({
-  providers,
-  onChanged,
-  onError,
-}: {
-  providers: SsoProviderAdmin[]
-  onChanged: () => void
-  onError: (msg: string) => void
-}) {
-  const { t } = useI18n()
-
-  const toggleEnabled = async (p: SsoProviderAdmin) => {
-    try {
-      await api.updateSsoProvider(p.id, { enabled: !p.enabled })
-      onChanged()
-    } catch (err) {
-      onError(err instanceof Error ? err.message : String(err))
-    }
-  }
-
-  return (
-    <div className="panel">
-      <h3>{t('admin.sso')}</h3>
-      <p className="muted">{t('admin.ssoHelp')}</p>
-      <table className="table" {...testIdProps(TestIds.adminSsoList)}>
-        <thead>
-          <tr>
-            <th>{t('admin.ssoColKey')}</th>
-            <th>{t('admin.ssoColName')}</th>
-            <th>{t('admin.ssoColClientId')}</th>
-            <th>{t('admin.ssoColEnabled')}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {providers.map((p, index) => (
-            <tr
-              key={p.id}
-              {...listItemProps(TestIds.adminSsoRow, {
-                entityId: p.id,
-                entityKey: p.provider_key,
-                index,
-              })}
-            >
-              <td>
-                <code>{p.provider_key}</code>
-              </td>
-              <td>{p.display_name}</td>
-              <td className="muted">{p.client_id || '—'}</td>
-              <td>{p.enabled ? t('admin.yes') : t('admin.no')}</td>
-              <td>
-                <button
-                  type="button"
-                  className="btn secondary"
-                  onClick={() => void toggleEnabled(p)}
-                  {...testIdProps(TestIds.adminSsoToggleButton)}
-                >
-                  {p.enabled ? t('admin.ssoDisable') : t('admin.ssoEnable')}
-                </button>
-              </td>
-            </tr>
-          ))}
-          {providers.length === 0 && (
-            <tr>
-              <td colSpan={5} className="muted">
-                {t('admin.ssoEmpty')}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
-  )
-}
