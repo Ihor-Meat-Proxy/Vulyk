@@ -169,6 +169,10 @@ export const TestIds = {
   caseListFoldersDrawer: 'case-list-folders-drawer',
   caseListFoldersDrawerClose: 'case-list-folders-drawer-close',
   caseListFoldersBackdrop: 'case-list-folders-backdrop',
+  /** Mobile-only disclosure for the case-list filter stack. */
+  caseListFiltersToggle: 'case-list-filters-toggle',
+  caseListFiltersPanel: 'case-list-filters-panel',
+  caseListFiltersCount: 'case-list-filters-count',
   caseListColKey: 'case-list-col-key',
   caseListColTitle: 'case-list-col-title',
   caseListColPriority: 'case-list-col-priority',

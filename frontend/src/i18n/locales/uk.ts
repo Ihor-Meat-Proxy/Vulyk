@@ -432,6 +432,8 @@ const uk: Dict = {
   'cases.markReady': "Позначити готовим",
   'cases.newTitle': "Назва нового кейсу",
   'cases.search': "Пошук кейсів…",
+  'cases.filters': "Фільтри",
+  'cases.filtersActive': "Фільтри ({count})",
   'cases.selected': "обрано",
   'cases.sortBy': "Сортувати за {column}",
   'cases.statusFilter': "Фільтр статусу",
