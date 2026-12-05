@@ -9668,6 +9668,65 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "document titles are contextual on login, cases, case detail, run, reports",
+            "uk": "document titles are contextual on login, cases, case detail, run, reports",
+            "fr": "document titles are contextual on login, cases, case detail, run, reports",
+            "es": "document titles are contextual on login, cases, case detail, run, reports",
+            "de": "document titles are contextual on login, cases, case detail, run, reports"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:document-title.spec.ts document titles are contextual on login, cases, case detail, run, reports",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+                "uk": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+                "fr": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+                "es": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+                "de": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-412",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }

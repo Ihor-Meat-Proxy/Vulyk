@@ -25,6 +25,7 @@ import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { cacheRun, enqueueStepResult, getCachedRun } from '../pwa/offlineDb'
 import { bumpPendingCount, isRetryableOfflineError } from '../pwa/offlineSync'
+import { useDocumentTitleEntity } from '../documentTitle'
 import { useI18n } from '../i18n'
 import { isLiveRunStatus, LIVE_RUN_POLL_MS } from '../lib/liveRun'
 import { isEntityUuid, runPath, runRef } from '../lib/runUrls'
@@ -81,6 +82,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   const { can } = useProjectPermissions(projectId)
   const canAbandon = can('delete_project')
   const [detail, setDetail] = useState<TestRunDetail | null>(null)
+  useDocumentTitleEntity(detail?.run.display_id || detail?.run.name)
   const [active, setActive] = useState<RunItemExecution | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
