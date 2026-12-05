@@ -216,6 +216,38 @@ async fn categories_and_clusters_classify_and_group() {
         .unwrap()
         .contains("NullPointer"));
 
+    // #525: run-report group_by=error_signature reuses the same normalisation.
+    let groups: Value = client
+        .get(format!(
+            "{base}/api/v1/projects/{project_id}/reports/runs/{run_id}/groups?group_by=error_signature"
+        ))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(groups["group_by"], "error_signature");
+    let sig_groups = groups["groups"].as_array().unwrap();
+    let twin_group = sig_groups
+        .iter()
+        .find(|g| g["counts"]["total"].as_i64() == Some(2))
+        .expect("uuid/ts twin signature group");
+    assert!(twin_group["label"]
+        .as_str()
+        .unwrap()
+        .contains("NullPointer"));
+    assert_eq!(twin_group["members"].as_array().unwrap().len(), 2);
+    assert!(twin_group["signature"].as_str().unwrap().contains("nullpointer"));
+    assert!(
+        sig_groups
+            .iter()
+            .any(|g| g["counts"]["total"].as_i64() == Some(1)),
+        "distinct failures stay separate: {groups}"
+    );
+
     // Custom rule shadows Assertion into a named bucket.
     let put: Value = client
         .put(format!(
@@ -270,4 +302,65 @@ async fn categories_and_clusters_classify_and_group() {
         .await
         .unwrap();
     assert_eq!(bad.status(), reqwest::StatusCode::BAD_REQUEST);
+
+    // #525: bulk classify by signature overrides both twin NullPointer results.
+    let twin_sig = twin["signature"].as_str().unwrap();
+    let classify: Value = client
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/reports/runs/{run_id}/classify-by-signature"
+        ))
+        .json(&serde_json::json!({
+            "signature": twin_sig,
+            "category": "Known flake"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(classify["matched"].as_i64(), Some(2));
+    assert_eq!(classify["updated"].as_i64(), Some(2));
+
+    let cats3: Value = client
+        .get(format!(
+            "{base}/api/v1/projects/{project_id}/reports/categories?run_id={run_id}"
+        ))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let names3: Vec<&str> = cats3["categories"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["name"].as_str().unwrap())
+        .collect();
+    assert!(names3.contains(&"Known flake"), "{names3:?}");
+    let known = cats3["categories"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["name"] == "Known flake")
+        .unwrap();
+    assert_eq!(known["counts"]["total"].as_i64(), Some(2));
+
+    let bad_classify = client
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/reports/runs/{run_id}/classify-by-signature"
+        ))
+        .json(&serde_json::json!({
+            "signature": "",
+            "category": "x"
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_classify.status(), reqwest::StatusCode::BAD_REQUEST);
 }
