@@ -242,6 +242,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "bdd-gherkin-ui",
         include_str!("../seed/vulyk-qa.d/bdd-gherkin-ui.json"),
     ),
+    (
+        "target-size-24px",
+        include_str!("../seed/vulyk-qa.d/target-size-24px.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
