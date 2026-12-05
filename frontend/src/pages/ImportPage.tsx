@@ -29,13 +29,7 @@ const EMPTY_MAPPING: FieldMapping = {
 
 const BINARY_FORMATS = new Set(['xls', 'xlsx', 'xlsm'])
 
-const WIZARD_STEPS = [
-  'source',
-  'upload',
-  'map',
-  'preview',
-  'confirm',
-] as const
+const WIZARD_STEPS = ['source', 'upload', 'map', 'preview', 'confirm'] as const
 
 type WizardStep = (typeof WIZARD_STEPS)[number]
 
@@ -208,10 +202,7 @@ export function ImportPage({ projectId }: Props) {
 
   if (!canImport) {
     return (
-      <div
-        className="panel"
-        {...testIdProps(TestIds.importNoPermission)}
-      >
+      <div className="panel" {...testIdProps(TestIds.importNoPermission)}>
         <p className="muted">{t('import.noPermission')}</p>
       </div>
     )
@@ -231,7 +222,11 @@ export function ImportPage({ projectId }: Props) {
       >
         {WIZARD_STEPS.map((id, idx) => {
           const state =
-            idx < stepIndex ? 'done' : idx === stepIndex ? 'current' : 'upcoming'
+            idx < stepIndex
+              ? 'done'
+              : idx === stepIndex
+                ? 'current'
+                : 'upcoming'
           return (
             <li
               key={id}
@@ -317,7 +312,10 @@ export function ImportPage({ projectId }: Props) {
                 {t('import.chooseFile')}
               </button>
               {file ? (
-                <span className="muted" {...testIdProps(TestIds.importFileName)}>
+                <span
+                  className="muted"
+                  {...testIdProps(TestIds.importFileName)}
+                >
                   {file.name}
                 </span>
               ) : (
@@ -387,7 +385,10 @@ export function ImportPage({ projectId }: Props) {
       ) : null}
 
       {step === 'preview' ? (
-        <section className="preview-block" {...testIdProps(TestIds.importPreviewPanel)}>
+        <section
+          className="preview-block"
+          {...testIdProps(TestIds.importPreviewPanel)}
+        >
           {preview ? (
             <>
               <h3>{t('import.previewHeading', { count: preview.total })}</h3>
