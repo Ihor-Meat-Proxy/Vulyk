@@ -247,6 +247,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "forced-colors-cta-buttons-forced-colors-create-case-uses-system-button-colours",
+      "key": "VUE-270",
+      "title": "forced-colors: Create case uses system button colours",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test forced-colors-cta-buttons.spec.ts -g \"forced-colors: Create case uses system button colours\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "forced-colors-cta-buttons.spec.ts",
+      "test": "forced-colors: Create case uses system button colours",
+      "external_key": "e2e:forced-colors-cta-buttons.spec.ts forced-colors: Create case uses system button colours",
+      "automation_link": "e2e/tests/forced-colors-cta-buttons.spec.ts :: forced-colors: Create case uses system button colours",
+      "vqa_key": "VQA-404",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
