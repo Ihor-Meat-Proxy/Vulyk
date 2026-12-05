@@ -36,7 +36,9 @@ export function CommandPalette({ open, onClose, items }: CommandPaletteProps) {
   }, [items, query])
 
   useEffect(() => {
-    setActive((i) => (filtered.length === 0 ? 0 : Math.min(i, filtered.length - 1)))
+    setActive((i) =>
+      filtered.length === 0 ? 0 : Math.min(i, filtered.length - 1),
+    )
   }, [filtered])
 
   const runItem = (item: CommandPaletteItem) => {

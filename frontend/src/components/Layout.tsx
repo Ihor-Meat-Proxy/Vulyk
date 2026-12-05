@@ -10,10 +10,7 @@ import { shouldOpenShortcutCheatSheet } from '../shortcutCheatSheet'
 import { TestIds, testIdProps } from '../testing'
 import { AppVersion } from './AppVersion'
 import { BottomNav } from './BottomNav'
-import {
-  CommandPalette,
-  type CommandPaletteItem,
-} from './CommandPalette'
+import { CommandPalette, type CommandPaletteItem } from './CommandPalette'
 import { LanguageMenu } from './LanguageMenu'
 import { PwaToasts } from './PwaToasts'
 import { SampleBadge } from './SampleBadge'
