@@ -40,7 +40,7 @@ const en: Dict = {
   'a11y.placeholder.newRequirementTitle': "New requirement title",
   'a11y.placeholder.runName': "Run name",
   'a11y.placeholder.tagsComma': "comma-separated tags",
-  'a11y.primaryNav': "Primary",
+  'a11y.primaryNav': "Main navigation",
   'a11y.progressLegend': "Progress legend",
   'a11y.removeSelectedCase': "Remove {key} from selection",
   'a11y.requirementTitle': "Requirement title",

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { Project } from '../api'
 import { useAuth } from '../auth'
@@ -32,7 +32,6 @@ export function Layout({ projects, project, onSelectProject }: Props) {
   const { can } = useProjectPermissions(project?.id ?? null)
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const drawerTitleId = useId()
   const prevPathRef = useRef<string | null>(null)
   const [routeAnnouncement, setRouteAnnouncement] = useState('')
 
@@ -126,14 +125,14 @@ export function Layout({ projects, project, onSelectProject }: Props) {
         />
       )}
 
-      <aside
+      <nav
         className="sidebar"
         id="nav-drawer"
-        aria-labelledby={drawerTitleId}
+        aria-label={t('a11y.primaryNav')}
         {...testIdProps(TestIds.navDrawer)}
       >
         <div className="brand-row">
-          <div className="brand" id={drawerTitleId}>
+          <div className="brand">
             <VulykLogo linkHome linkTestId={TestIds.brandLogoLinkSidebar} />
             <span className="brand-tag">{t('layout.tag')}</span>
           </div>
@@ -147,11 +146,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
           </button>
         </div>
 
-        <nav
-          className="nav"
-          aria-label={t('a11y.primaryNav')}
-          {...testIdProps(TestIds.primaryNav)}
-        >
+        <div className="nav" {...testIdProps(TestIds.primaryNav)}>
           <NavLink
             to="/"
             end
@@ -270,9 +265,9 @@ export function Layout({ projects, project, onSelectProject }: Props) {
               {t('nav.reports')}
             </NavLink>
           ) : null}
-        </nav>
+        </div>
         <AppVersion />
-      </aside>
+      </nav>
 
       <div className="main">
         <header className="topbar">

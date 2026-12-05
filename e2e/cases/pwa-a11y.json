@@ -747,6 +747,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "sidebar-landmark-label-sidebar-landmark-has-explicit-main-navigation-label",
+      "key": "VUE-290",
+      "title": "sidebar landmark has explicit main navigation label",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test sidebar-landmark-label.spec.ts -g \"sidebar landmark has explicit main navigation label\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "sidebar-landmark-label.spec.ts",
+      "test": "sidebar landmark has explicit main navigation label",
+      "external_key": "e2e:sidebar-landmark-label.spec.ts sidebar landmark has explicit main navigation label",
+      "automation_link": "e2e/tests/sidebar-landmark-label.spec.ts :: sidebar landmark has explicit main navigation label",
+      "vqa_key": "VQA-424",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
