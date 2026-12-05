@@ -14,6 +14,11 @@ export function ChangePassword() {
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [attempted, setAttempted] = useState(false)
+  const [blurred, setBlurred] = useState({
+    newPassword: false,
+    confirm: false,
+  })
 
   const policy = status?.password_policy ?? DEFAULT_PASSWORD_POLICY
   const requireCurrent = Boolean(user && !user.must_change_password)
@@ -22,14 +27,29 @@ export function ChangePassword() {
   const confirmMismatch = Boolean(confirm) && newPassword !== confirm
   const submitDisabled = busy || !meetsPolicy || confirmMismatch
 
+  const newError = !newPassword.trim()
+    ? t('login.passwordRequired')
+    : !meetsPolicy
+      ? t('password.submitDisabledHint')
+      : null
+  const confirmError = !confirm.trim()
+    ? t('login.passwordRequired')
+    : newPassword !== confirm
+      ? t('password.mismatch')
+      : null
+  const showNewInvalid = (attempted || blurred.newPassword) && Boolean(newError)
+  const showConfirmInvalid =
+    (attempted || blurred.confirm) && Boolean(confirmError)
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (newPassword !== confirm) {
-      setError(t('password.mismatch'))
+    setAttempted(true)
+    setError(null)
+    if (newError || confirmError) {
+      setError(confirmError ?? newError)
       return
     }
     setBusy(true)
-    setError(null)
     try {
       await changePassword(
         newPassword,
@@ -48,6 +68,7 @@ export function ChangePassword() {
     <div className="login-shell" {...testIdProps(TestIds.changePasswordShell)}>
       <form
         className="login-panel"
+        noValidate
         onSubmit={(e) => void onSubmit(e)}
         {...testIdProps(TestIds.changePasswordPanel)}
       >
@@ -77,7 +98,7 @@ export function ChangePassword() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               autoComplete="current-password"
-              required={requireCurrent}
+              aria-required={requireCurrent || undefined}
               {...testIdProps(TestIds.changePasswordCurrentInput)}
             />
           </label>
@@ -88,7 +109,9 @@ export function ChangePassword() {
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            required
+            onBlur={() => setBlurred((b) => ({ ...b, newPassword: true }))}
+            aria-required
+            aria-invalid={showNewInvalid ? true : undefined}
             minLength={policy.min_length}
             autoComplete="new-password"
             {...testIdProps(TestIds.changePasswordNewInput)}
@@ -101,14 +124,20 @@ export function ChangePassword() {
             type="password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            required
+            onBlur={() => setBlurred((b) => ({ ...b, confirm: true }))}
+            aria-required
+            aria-invalid={showConfirmInvalid ? true : undefined}
             minLength={policy.min_length}
             autoComplete="new-password"
             {...testIdProps(TestIds.changePasswordConfirmInput)}
           />
         </label>
         {error && (
-          <p className="error" {...testIdProps(TestIds.changePasswordError)}>
+          <p
+            className="error"
+            role="alert"
+            {...testIdProps(TestIds.changePasswordError)}
+          >
             {error}
           </p>
         )}
