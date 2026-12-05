@@ -7,32 +7,41 @@
 # "Dependabot cargo deny + audit" always reports (required-check safe): fast
 # pass when the PR does not touch Cargo.lock / Cargo.toml / deny.toml; full
 # deny+audit otherwise. OSV + npm heuristics stay Dependabot-only.
+# On merge_group: skip cleanly (already enforced on the PR; no Dependabot ctx).
 
 name: Dependabot dep scan
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
   pull-requests: read
 
 concurrency:
-  group: dependabot-dep-scan-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: dependabot-dep-scan-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   rust-deny-audit:
     name: Dependabot cargo deny + audit
     runs-on: ubuntu-latest
     steps:
+      - name: Skip on merge_group (already gated on PR)
+        if: github.event_name == 'merge_group'
+        run: echo "OK: Dependabot cargo deny + audit already enforced on the PR"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
         with:
           fetch-depth: 0
 
       - name: Detect Cargo / deny.toml changes
         id: cargo
+        if: github.event_name == 'pull_request'
         env:
           BASE_BRANCH: ${{ github.base_ref }}
           BASE_REF: origin/${{ github.base_ref }}
@@ -50,32 +59,32 @@ jobs:
           fi
 
       - name: Skip deny + audit (no Cargo changes)
-        if: steps.cargo.outputs.changed != 'true'
+        if: github.event_name == 'pull_request' && steps.cargo.outputs.changed != 'true'
         run: |
           echo "OK: Dependabot cargo deny + audit not required for this PR"
 
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
-        if: steps.cargo.outputs.changed == 'true'
+        if: github.event_name == 'pull_request' && steps.cargo.outputs.changed == 'true'
         with:
           toolchain: stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        if: steps.cargo.outputs.changed == 'true'
+        if: github.event_name == 'pull_request' && steps.cargo.outputs.changed == 'true'
         with:
           cache-targets: false
       - name: Install cargo-audit + cargo-deny
-        if: steps.cargo.outputs.changed == 'true'
+        if: github.event_name == 'pull_request' && steps.cargo.outputs.changed == 'true'
         run: cargo install cargo-audit cargo-deny --locked
       - name: cargo deny check
-        if: steps.cargo.outputs.changed == 'true'
+        if: github.event_name == 'pull_request' && steps.cargo.outputs.changed == 'true'
         run: cargo deny check
       - name: cargo audit
-        if: steps.cargo.outputs.changed == 'true'
+        if: github.event_name == 'pull_request' && steps.cargo.outputs.changed == 'true'
         run: cargo audit
 
   osv-changed:
     name: Dependabot OSV (changed packages)
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,7 +111,7 @@ jobs:
   npm-heuristics:
     name: Dependabot npm lock heuristics
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

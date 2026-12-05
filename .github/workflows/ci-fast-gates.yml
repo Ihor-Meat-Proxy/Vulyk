@@ -9,6 +9,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +19,7 @@ permissions:
 
 concurrency:
   group: fast-ci-gates-${{ github.workflow }}-${{ github.ref }}
-  # Keep main pushes running; only cancel superseded PR runs.
+  # Keep main / merge_group running; only cancel superseded PR runs.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -223,10 +225,13 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           EVENT_NAME: ${{ github.event_name }}
+          MERGE_BASE_SHA: ${{ github.event.merge_group.base_sha }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_REF" ]; then
             git fetch --no-tags --depth=1 origin "$BASE_REF"
             echo "OPENAPI_BASE_REF=origin/${BASE_REF}" >> "$GITHUB_ENV"
+          elif [ "$EVENT_NAME" = "merge_group" ] && [ -n "${MERGE_BASE_SHA:-}" ]; then
+            echo "OPENAPI_BASE_REF=${MERGE_BASE_SHA}" >> "$GITHUB_ENV"
           else
             git fetch --no-tags --depth=1 origin main
             echo "OPENAPI_BASE_REF=origin/main" >> "$GITHUB_ENV"
@@ -294,10 +299,13 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
+          MERGE_BASE_SHA: ${{ github.event.merge_group.base_sha }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_REF" ]; then
             git fetch --no-tags --depth=1 origin "$BASE_REF"
             echo "BUNDLE_BASE_REF=origin/${BASE_REF}" >> "$GITHUB_ENV"
+          elif [ "$EVENT_NAME" = "merge_group" ] && [ -n "${MERGE_BASE_SHA:-}" ]; then
+            echo "BUNDLE_BASE_REF=${MERGE_BASE_SHA}" >> "$GITHUB_ENV"
           else
             git fetch --no-tags --depth=1 origin main || true
             echo "BUNDLE_BASE_REF=origin/main" >> "$GITHUB_ENV"
