@@ -9073,6 +9073,184 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "hold: reserved for parallel PR (VQA-401)",
+            "uk": "hold: reserved for parallel PR (VQA-401)",
+            "fr": "hold: reserved for parallel PR (VQA-401)",
+            "es": "hold: reserved for parallel PR (VQA-401)",
+            "de": "hold: reserved for parallel PR (VQA-401)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "key-hold"
+          ],
+          "external_key": "hold:VQA-401",
+          "steps": [
+            {
+              "action": {
+                "en": "Reserved key for parallel PR; do not attach a Playwright tag until claimed.",
+                "uk": "Reserved key for parallel PR; do not attach a Playwright tag until claimed.",
+                "fr": "Reserved key for parallel PR; do not attach a Playwright tag until claimed.",
+                "es": "Reserved key for parallel PR; do not attach a Playwright tag until claimed.",
+                "de": "Reserved key for parallel PR; do not attach a Playwright tag until claimed."
+              },
+              "expected_result": {
+                "en": "Hold only — another open PR claims this VQA number.",
+                "uk": "Hold only — another open PR claims this VQA number.",
+                "fr": "Hold only — another open PR claims this VQA number.",
+                "es": "Hold only — another open PR claims this VQA number.",
+                "de": "Hold only — another open PR claims this VQA number."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-401",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "hold: reserved for parallel PR (VQA-402)",
+            "uk": "hold: reserved for parallel PR (VQA-402)",
+            "fr": "hold: reserved for parallel PR (VQA-402)",
+            "es": "hold: reserved for parallel PR (VQA-402)",
+            "de": "hold: reserved for parallel PR (VQA-402)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "key-hold"
+          ],
+          "external_key": "hold:VQA-402",
+          "steps": [
+            {
+              "action": {
+                "en": "Reserved key for parallel PR; do not attach a Playwright tag until claimed.",
+                "uk": "Reserved key for parallel PR; do not attach a Playwright tag until claimed.",
+                "fr": "Reserved key for parallel PR; do not attach a Playwright tag until claimed.",
+                "es": "Reserved key for parallel PR; do not attach a Playwright tag until claimed.",
+                "de": "Reserved key for parallel PR; do not attach a Playwright tag until claimed."
+              },
+              "expected_result": {
+                "en": "Hold only — another open PR claims this VQA number.",
+                "uk": "Hold only — another open PR claims this VQA number.",
+                "fr": "Hold only — another open PR claims this VQA number.",
+                "es": "Hold only — another open PR claims this VQA number.",
+                "de": "Hold only — another open PR claims this VQA number."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-402",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "case list Load more increases loaded count; status text stays accurate",
+            "uk": "case list Load more increases loaded count; status text stays accurate",
+            "fr": "case list Load more increases loaded count; status text stays accurate",
+            "es": "case list Load more increases loaded count; status text stays accurate",
+            "de": "case list Load more increases loaded count; status text stays accurate"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "cases",
+            "pagination"
+          ],
+          "external_key": "e2e:case-list-load-more.spec.ts Load more increases loaded count; status text stays accurate",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test case-list-load-more.spec.ts -g \"Load more increases loaded count; status text stays accurate\"",
+                "uk": "Run Playwright: npx playwright test case-list-load-more.spec.ts -g \"Load more increases loaded count; status text stays accurate\"",
+                "fr": "Run Playwright: npx playwright test case-list-load-more.spec.ts -g \"Load more increases loaded count; status text stays accurate\"",
+                "es": "Run Playwright: npx playwright test case-list-load-more.spec.ts -g \"Load more increases loaded count; status text stays accurate\"",
+                "de": "Run Playwright: npx playwright test case-list-load-more.spec.ts -g \"Load more increases loaded count; status text stays accurate\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-403",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }
