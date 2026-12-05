@@ -25,6 +25,7 @@ Token source of truth for tests: [`frontend/src/theme/tokens.ts`](../../frontend
 | `--line` | Borders / dividers |
 | `--accent`, `--accent-soft`, `--accent-on` | Brand actions |
 | `--warn`, `--danger` | Non-status warnings / errors |
+| `--sample-badge-fg`, `--sample-badge-bg` | SAMPLE / demo badge (≥4.5:1; not `--warn`) |
 | `--focus-ring` | Focus outline |
 | `--theme-color` | PWA / `theme-color` meta |
 | `--code-bg`, `--code-ink` | Code blocks |

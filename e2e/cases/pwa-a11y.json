@@ -172,6 +172,56 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "sample-badge-contrast-sample-badge-has-no-color-contrast-violations-on-cases-and-run-detail",
+      "key": "VUE-267",
+      "title": "sample badge has no color-contrast violations on cases and run detail",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"sample badge has no color-contrast violations on cases and run detail\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "sample-badge-contrast.spec.ts",
+      "test": "sample badge has no color-contrast violations on cases and run detail",
+      "external_key": "e2e:sample-badge-contrast.spec.ts sample badge has no color-contrast violations on cases and run detail",
+      "automation_link": "e2e/tests/sample-badge-contrast.spec.ts :: sample badge has no color-contrast violations on cases and run detail",
+      "vqa_key": "VQA-401",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
+    },
+    {
+      "id": "sample-badge-contrast-login-axe-has-no-color-contrast-regressions-after-sample-badge-token-change",
+      "key": "VUE-268",
+      "title": "login axe has no color-contrast regressions after sample badge token change",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test sample-badge-contrast.spec.ts -g \"login axe has no color-contrast regressions after sample badge token change\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "sample-badge-contrast.spec.ts",
+      "test": "login axe has no color-contrast regressions after sample badge token change",
+      "external_key": "e2e:sample-badge-contrast.spec.ts login axe has no color-contrast regressions after sample badge token change",
+      "automation_link": "e2e/tests/sample-badge-contrast.spec.ts :: login axe has no color-contrast regressions after sample badge token change",
+      "vqa_key": "VQA-402",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
