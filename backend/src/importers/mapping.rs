@@ -65,6 +65,7 @@ pub fn draft_from_row(
         steps,
         external_id: defaults.external_id,
         automation_id,
+        tags: Vec::new(),
         source_fields: row.clone(),
         custom_fields,
     }

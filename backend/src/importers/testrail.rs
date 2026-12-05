@@ -201,6 +201,7 @@ fn parse_xml(content: &str) -> AppResult<Vec<ImportCaseDraft>> {
             steps: Vec::new(),
             external_id: id,
             automation_id: None,
+            tags: Vec::new(),
             source_fields: json!({}),
             custom_fields: Default::default(),
         });

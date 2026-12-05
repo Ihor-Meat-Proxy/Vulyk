@@ -250,6 +250,7 @@ fn parse_workbook(bytes: &[u8]) -> AppResult<(Vec<ImportCaseDraft>, Vec<String>)
             steps,
             external_id,
             automation_id: None,
+            tags: Vec::new(),
             source_fields: json!({
                 "tc_id": tc_id,
                 "tc_uuid": tc_uuid,

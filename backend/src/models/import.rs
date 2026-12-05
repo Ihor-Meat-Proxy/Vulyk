@@ -98,6 +98,9 @@ pub struct ImportCaseDraft {
     pub external_id: Option<String>,
     #[serde(default)]
     pub automation_id: Option<String>,
+    /// Tag names to create/attach on persist (importers that carry tags).
+    #[serde(default)]
+    pub tags: Vec<String>,
     #[serde(default)]
     pub source_fields: Value,
     /// Custom field values keyed by field definition key.
