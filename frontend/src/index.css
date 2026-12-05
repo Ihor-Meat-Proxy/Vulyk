@@ -1016,7 +1016,8 @@ input[type='radio'] {
 .stack-form input,
 .stack-form select,
 .stack-form textarea,
-.chat-compose input {
+.chat-compose input,
+.chat-compose textarea {
   border: 1px solid var(--line);
   background: var(--bg-elevated);
   border-radius: 0.4rem;
@@ -1141,6 +1142,7 @@ input[type='radio'] {
 
 .chat-compose {
   display: flex;
+  align-items: flex-end;
   gap: 0.6rem;
   position: sticky;
   bottom: 0;
@@ -1148,8 +1150,16 @@ input[type='radio'] {
   background: linear-gradient(transparent, var(--bg) 30%);
 }
 
-.chat-compose input {
+.chat-compose input,
+.chat-compose textarea {
   flex: 1;
+}
+
+.chat-compose textarea {
+  resize: none;
+  overflow-y: auto;
+  max-height: 10rem;
+  line-height: 1.4;
 }
 
 .chat-model {
