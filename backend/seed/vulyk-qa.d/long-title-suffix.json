@@ -1,0 +1,78 @@
+{
+  "feature": "long-title-suffix",
+  "suites": [
+    {
+      "name": {
+        "en": "Case list long titles",
+        "uk": "Case list long titles",
+        "fr": "Case list long titles",
+        "es": "Case list long titles",
+        "de": "Case list long titles"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "long case title keeps suffix visible and full name for AT (en + de)",
+            "uk": "long case title keeps suffix visible and full name for AT (en + de)",
+            "fr": "long case title keeps suffix visible and full name for AT (en + de)",
+            "es": "long case title keeps suffix visible and full name for AT (en + de)",
+            "de": "long case title keeps suffix visible and full name for AT (en + de)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "ui",
+            "a11y",
+            "i18n"
+          ],
+          "external_key": "e2e:case-list-long-title.spec.ts long case title keeps suffix visible and full name for AT (en + de)",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test case-list-long-title.spec.ts -g \"long case title keeps suffix visible and full name for AT (en + de)\"",
+                "uk": "Run Playwright: npx playwright test case-list-long-title.spec.ts -g \"long case title keeps suffix visible and full name for AT (en + de)\"",
+                "fr": "Run Playwright: npx playwright test case-list-long-title.spec.ts -g \"long case title keeps suffix visible and full name for AT (en + de)\"",
+                "es": "Run Playwright: npx playwright test case-list-long-title.spec.ts -g \"long case title keeps suffix visible and full name for AT (en + de)\"",
+                "de": "Run Playwright: npx playwright test case-list-long-title.spec.ts -g \"long case title keeps suffix visible and full name for AT (en + de)\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-405",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        }
+      ]
+    }
+  ]
+}

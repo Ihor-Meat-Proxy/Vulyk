@@ -194,6 +194,8 @@ export const TestIds = {
   caseRowCheckbox: 'case-row-checkbox',
   caseRowKey: 'case-row-key',
   caseRowTitle: 'case-row-title',
+  caseRowTitleMidHead: 'case-row-title-mid-head',
+  caseRowTitleMidTail: 'case-row-title-mid-tail',
   caseRowPriority: 'case-row-priority',
   caseRowStatus: 'case-row-status',
   caseRowAutomated: 'case-row-automated',

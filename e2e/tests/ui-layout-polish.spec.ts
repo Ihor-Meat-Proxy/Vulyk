@@ -161,7 +161,12 @@ test('Case list long titles ellipsize without overlapping columns', {
 
   const titleCell = page.getByTestId(TestIds.caseRowTitle).first()
   await expect(titleCell).toBeVisible()
-  const overflow = await titleCell.evaluate((el) => {
+  await expect(titleCell).toHaveAttribute('title', longTitle)
+  await expect(titleCell).toHaveAttribute('aria-label', longTitle)
+
+  const head = titleCell.getByTestId(TestIds.caseRowTitleMidHead)
+  await expect(head).toBeVisible()
+  const headOverflow = await head.evaluate((el) => {
     const style = getComputedStyle(el)
     return {
       textOverflow: style.textOverflow,
@@ -170,10 +175,10 @@ test('Case list long titles ellipsize without overlapping columns', {
       scrollWider: el.scrollWidth > el.clientWidth + 1,
     }
   })
-  expect(overflow.textOverflow).toBe('ellipsis')
-  expect(overflow.overflow).toMatch(/hidden/)
-  expect(overflow.whiteSpace).toBe('nowrap')
-  expect(overflow.scrollWider).toBe(true)
+  expect(headOverflow.textOverflow).toBe('ellipsis')
+  expect(headOverflow.overflow).toMatch(/hidden/)
+  expect(headOverflow.whiteSpace).toBe('nowrap')
+  expect(headOverflow.scrollWider).toBe(true)
 
   const titleBox = await titleCell.boundingBox()
   const priority = page.getByTestId(TestIds.caseRowPriority).first()

@@ -1260,6 +1260,28 @@ input[type='radio'] {
   min-width: 0;
 }
 
+/* Long titles: ellipsize the head, keep a visible suffix (+ title/aria-label). */
+.case-col-title a.case-title-mid-ellip,
+.case-list-row .case-col-title a.case-title-mid-ellip {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  text-overflow: clip;
+}
+
+.case-title-mid-head {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.case-title-mid-tail {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .case-col-head {
   display: flex;
   align-items: center;
