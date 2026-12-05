@@ -418,6 +418,9 @@ pub async fn seed_sample_project(pool: &PgPool, locale: &str) -> AppResult<Optio
 /// per project key — missing samples are created; existing ones backfill
 /// custom fields / executions / memberships as needed.
 pub async fn seed_sample_projects_forced(pool: &PgPool, locale: &str) -> AppResult<Option<Uuid>> {
+    // Demo password can lag docs on upgrades; reconcile before membership grants (#543).
+    crate::seed::reconcile_demo_user(pool).await?;
+
     let mut first_id: Option<Uuid> = None;
     for (project_key, json) in STANDALONE_SAMPLE_SEEDS {
         let id = seed_one_sample(pool, locale, project_key, json).await?;

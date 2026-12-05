@@ -3,8 +3,9 @@
 use std::time::Duration;
 
 use serde_json::Value;
-use vulyk_api::auth::hash_password;
+use vulyk_api::auth::{hash_password, verify_password};
 use vulyk_api::sample_seed::seed_sample_projects_forced;
+use vulyk_api::seed::reconcile_demo_user;
 
 async fn spawn_app(auth_required: bool) -> (String, sqlx::PgPool) {
     let database_url =
@@ -196,6 +197,68 @@ async fn demo_user_first_then_sample_ensure_lists_samples() {
         keys.iter().any(|k| k == "VULYK_QA"),
         "expected VULYK_QA, got {keys:?}"
     );
+}
+
+#[tokio::test]
+async fn sample_ensure_reconciles_stale_demo_password() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skipping: DATABASE_URL not set");
+        return;
+    }
+
+    let (_base, pool) = spawn_app(true).await;
+    let email = demo_email();
+    let documented = std::env::var("VULYK_DEMO_PASSWORD")
+        .unwrap_or_else(|_| "vulyk-demo-user-1".into());
+    let stale = "old-demo-password-xx";
+
+    // Ensure demo exists with a non-documented password.
+    let hash = hash_password(stale).expect("hash stale");
+    sqlx::query(
+        r#"INSERT INTO users (email, display_name, password_hash, is_system_admin, must_change_password)
+           VALUES ($1, 'Demo User', $2, FALSE, TRUE)
+           ON CONFLICT (email) DO UPDATE
+             SET password_hash = EXCLUDED.password_hash,
+                 must_change_password = TRUE,
+                 is_system_admin = FALSE,
+                 disabled_at = NULL"#,
+    )
+    .bind(&email)
+    .bind(&hash)
+    .execute(&pool)
+    .await
+    .expect("stale demo");
+
+    seed_sample_projects_forced(&pool, "en")
+        .await
+        .expect("ensure reconciles password");
+
+    let stored: String = sqlx::query_scalar(
+        "SELECT password_hash FROM users WHERE email = $1 AND is_system_admin = FALSE",
+    )
+    .bind(&email)
+    .fetch_one(&pool)
+    .await
+    .expect("hash");
+    assert!(
+        verify_password(&documented, &stored).expect("verify"),
+        "demo password should match VULYK_DEMO_PASSWORD after ensure"
+    );
+    assert!(
+        !verify_password(stale, &stored).expect("verify stale"),
+        "stale password must no longer verify"
+    );
+
+    // Idempotent: second reconcile leaves hash verifying the documented password.
+    reconcile_demo_user(&pool).await.expect("second reconcile");
+    let stored2: String = sqlx::query_scalar(
+        "SELECT password_hash FROM users WHERE email = $1 AND is_system_admin = FALSE",
+    )
+    .bind(&email)
+    .fetch_one(&pool)
+    .await
+    .expect("hash2");
+    assert!(verify_password(&documented, &stored2).expect("verify2"));
 }
 
 #[tokio::test]
