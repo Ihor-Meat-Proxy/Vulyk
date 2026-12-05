@@ -187,6 +187,7 @@ fn flush_scenario(
         steps: sc.steps,
         external_id: None,
         automation_id: None,
+        tags: sc.tags.clone(),
         source_fields: json!({ "importer": "gherkin", "tags": sc.tags }),
         custom_fields: Default::default(),
     });

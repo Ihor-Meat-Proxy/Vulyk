@@ -1,0 +1,1129 @@
+[
+  {
+    "model": "testcases.testcasestatus",
+    "pk": 1,
+    "fields": {
+      "name": "PROPOSED",
+      "description": "",
+      "is_confirmed": false
+    }
+  },
+  {
+    "model": "testcases.testcasestatus",
+    "pk": 2,
+    "fields": {
+      "name": "CONFIRMED",
+      "description": "",
+      "is_confirmed": true
+    }
+  },
+  {
+    "model": "testcases.testcasestatus",
+    "pk": 3,
+    "fields": {
+      "name": "DISABLED",
+      "description": "",
+      "is_confirmed": false
+    }
+  },
+  {
+    "model": "testcases.testcasestatus",
+    "pk": 4,
+    "fields": {
+      "name": "NEED_UPDATE",
+      "description": "",
+      "is_confirmed": false
+    }
+  },
+  {
+    "model": "testcases.category",
+    "pk": 1,
+    "fields": {
+      "name": "--default--",
+      "product": 1,
+      "description": ""
+    }
+  },
+  {
+    "model": "testcases.category",
+    "pk": 2,
+    "fields": {
+      "name": "Checkout",
+      "product": 1,
+      "description": "Checkout area"
+    }
+  },
+  {
+    "model": "testcases.category",
+    "pk": 3,
+    "fields": {
+      "name": "Catalog",
+      "product": 1,
+      "description": "Catalog area"
+    }
+  },
+  {
+    "model": "testcases.category",
+    "pk": 4,
+    "fields": {
+      "name": "Accounts",
+      "product": 1,
+      "description": "Accounts area"
+    }
+  },
+  {
+    "model": "testcases.category",
+    "pk": 5,
+    "fields": {
+      "name": "Search",
+      "product": 1,
+      "description": "Search area"
+    }
+  },
+  {
+    "model": "testcases.category",
+    "pk": 6,
+    "fields": {
+      "name": "API",
+      "product": 1,
+      "description": "API area"
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 1,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.158",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Add a product to the cart",
+      "requirement": "SHOP-101",
+      "notes": "Baseline happy path.",
+      "text": "**Steps to reproduce**:\n\n1. Open any product page\n2. Click **Add to cart**\n3. Open the cart\n\n**Expected results**:\n\n1. Cart badge shows 1\n2. The product is listed once with price and quantity 1",
+      "setup_duration": "00:02:00",
+      "testing_duration": "00:03:00",
+      "case_status": 2,
+      "category": 2,
+      "priority": 1,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 2,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.277",
+      "is_automated": true,
+      "script": "tests/e2e/checkout/pay_card.spec.ts",
+      "arguments": "--project=chromium --grep @card",
+      "extra_link": "https://example.test/ci/pay-card",
+      "summary": "Pay with a valid credit card",
+      "requirement": "SHOP-102",
+      "notes": "Automated; uses the sandbox payment provider.",
+      "text": "**Steps to reproduce**:\n\n1. Add a product to the cart\n2. Go to checkout\n3. Enter test card 4242 4242 4242 4242, any future date, CVC 123\n4. Press **Pay**\n\n**Expected results**:\n\n1. Order confirmation page is shown\n2. Confirmation e-mail is queued\n3. Order status is `PAID`\n\n**Note (rev 2)**: also verify 3-D Secure challenge is not triggered for the test card.",
+      "setup_duration": "00:05:00",
+      "testing_duration": "00:04:00",
+      "case_status": 2,
+      "category": 2,
+      "priority": 1,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 3,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.415",
+      "is_automated": true,
+      "script": "tests/e2e/checkout/pay_expired.spec.ts",
+      "arguments": "--project=chromium",
+      "extra_link": null,
+      "summary": "Pay with an expired credit card is rejected",
+      "requirement": "SHOP-102",
+      "notes": "",
+      "text": "**Scenario**: Expired card\n  **Given** a cart with one item and the checkout form open\n  **When** I pay with a card that expired last month\n  **Then** an inline error \"Card expired\" is shown and no order is created",
+      "setup_duration": null,
+      "testing_duration": "00:02:00",
+      "case_status": 2,
+      "category": 2,
+      "priority": 2,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 4,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.485",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Apply a 10% discount coupon",
+      "requirement": "SHOP-110",
+      "notes": "Waiting for product owner to confirm stacking rules.",
+      "text": "**Steps to reproduce**:\n\n1. Add a product worth 100 to the cart\n2. Enter coupon `WELCOME10`\n\n**Expected results**:\n\n1. Total becomes 90.00\n2. Coupon is shown as applied and cannot be applied twice",
+      "setup_duration": null,
+      "testing_duration": null,
+      "case_status": 1,
+      "category": 2,
+      "priority": 3,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 5,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.529",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Legacy: Guest checkout (migrated from old Kiwi fields)",
+      "requirement": null,
+      "notes": "Disabled: guest checkout removed in 2.0.",
+      "text": "**Setup:**\nGuest session, empty cart\n\n**Actions:**\n1. Add item\n2. Choose *Checkout as guest*\n3. Fill in address\n\n**Expected result:**\nOrder is created without an account\n\n**Breakdown:**\nCovers SHOP-77 only",
+      "setup_duration": null,
+      "testing_duration": null,
+      "case_status": 3,
+      "category": 2,
+      "priority": 3,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 6,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.614",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Product page shows price, stock and gallery",
+      "requirement": "SHOP-120",
+      "notes": "",
+      "text": "**Steps to reproduce**:\n\n1. Open product `SKU-1001`\n\n**Expected results**:\n\n1. Price is formatted with two decimals\n2. Stock label reads *In stock*\n3. Gallery shows at least 3 images",
+      "setup_duration": null,
+      "testing_duration": null,
+      "case_status": 2,
+      "category": 3,
+      "priority": 2,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 7,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.696",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Filter the catalog by price range, \"brand\" and colour",
+      "requirement": "SHOP-121",
+      "notes": "",
+      "text": "**Steps to reproduce**:\n\n1. Open **Catalog**\n2. Set price range 10-50\n3. Select brand `Acme`\n4. Select colour `Red`\n\n**Expected results**:\n\n1. Only products that match all three filters are listed\n2. URL contains the selected filters\n3. Result count is shown",
+      "setup_duration": "00:01:00",
+      "testing_duration": "00:05:00",
+      "case_status": 2,
+      "category": 3,
+      "priority": 2,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 8,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.739",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Реєстрація нового користувача (Ukrainian title, with a comma)",
+      "requirement": "SHOP-130",
+      "notes": "Line one of notes.\nLine two with ünïcödé and a tab:\tend.",
+      "text": "**Steps to reproduce**:\n\n1. Відкрити сторінку реєстрації\n2. Ввести email, пароль та підтвердження\n3. Натиснути **Зареєструватися**\n\n**Expected results**:\n\n1. Показано повідомлення про надіслане підтвердження\n2. Користувач не може увійти до підтвердження email",
+      "setup_duration": null,
+      "testing_duration": null,
+      "case_status": 2,
+      "category": 4,
+      "priority": 1,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 9,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.786",
+      "is_automated": true,
+      "script": "tests/api/test_login_lockout.py::test_lockout",
+      "arguments": "-m security",
+      "extra_link": null,
+      "summary": "Login is blocked after 5 failed attempts",
+      "requirement": "SHOP-131",
+      "notes": "",
+      "text": "**Steps to reproduce**:\n\n1. Send 5 login requests with a wrong password\n2. Send a 6th request with the correct password\n\n**Expected results**:\n\n1. 6th request returns HTTP 429\n2. Account is unlocked after 15 minutes",
+      "setup_duration": null,
+      "testing_duration": "00:01:30",
+      "case_status": 2,
+      "category": 4,
+      "priority": 1,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 10,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.835",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Search returns relevant results for a misspelled query",
+      "requirement": "SHOP-140",
+      "notes": "",
+      "text": "Search for `ipone` and verify that iPhone products are suggested.\n\nNo structured steps for this one (free-form text, as many real Kiwi users write them).",
+      "setup_duration": null,
+      "testing_duration": null,
+      "case_status": 1,
+      "category": 5,
+      "priority": 3,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 11,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.932",
+      "is_automated": true,
+      "script": "tests/api/test_orders.py::test_get_order",
+      "arguments": "--base-url $SHOP_URL",
+      "extra_link": "https://example.test/ci/orders",
+      "summary": "REST: GET /api/orders/{id} returns the order",
+      "requirement": "SHOP-150",
+      "notes": "",
+      "text": "**Steps to reproduce**:\n\n1. Create an order via `POST /api/orders`\n2. `GET /api/orders/{id}`\n\n**Expected results**:\n\n1. HTTP 200\n2. JSON body contains `id`, `status`, `items[]`, `total`",
+      "setup_duration": "00:00:30",
+      "testing_duration": "00:00:10",
+      "case_status": 2,
+      "category": 6,
+      "priority": 2,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcase",
+    "pk": 12,
+    "fields": {
+      "create_date": "2026-12-05T09:07:25.981",
+      "is_automated": true,
+      "script": "tests/api/test_orders.py::test_empty_cart",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "REST: POST /api/orders with an empty cart returns 422",
+      "requirement": "SHOP-151",
+      "notes": "",
+      "text": "**Scenario**: Empty cart order\n  **Given** an authenticated API client with an empty cart\n  **When** it POSTs /api/orders\n  **Then** the API returns 422 with error code `cart_empty`",
+      "setup_duration": null,
+      "testing_duration": "00:00:10",
+      "case_status": 2,
+      "category": 6,
+      "priority": 3,
+      "author": 2,
+      "default_tester": 3,
+      "reviewer": null
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 1,
+    "fields": {
+      "plan": 1,
+      "case": 1,
+      "sortkey": 0
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 2,
+    "fields": {
+      "plan": 1,
+      "case": 2,
+      "sortkey": 10
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 3,
+    "fields": {
+      "plan": 1,
+      "case": 3,
+      "sortkey": 20
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 4,
+    "fields": {
+      "plan": 1,
+      "case": 4,
+      "sortkey": 30
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 5,
+    "fields": {
+      "plan": 1,
+      "case": 5,
+      "sortkey": 40
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 6,
+    "fields": {
+      "plan": 1,
+      "case": 6,
+      "sortkey": 50
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 7,
+    "fields": {
+      "plan": 1,
+      "case": 7,
+      "sortkey": 60
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 8,
+    "fields": {
+      "plan": 1,
+      "case": 8,
+      "sortkey": 70
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 9,
+    "fields": {
+      "plan": 1,
+      "case": 9,
+      "sortkey": 80
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 10,
+    "fields": {
+      "plan": 1,
+      "case": 10,
+      "sortkey": 90
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 11,
+    "fields": {
+      "plan": 1,
+      "case": 11,
+      "sortkey": 100
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 12,
+    "fields": {
+      "plan": 1,
+      "case": 12,
+      "sortkey": 110
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 13,
+    "fields": {
+      "plan": 2,
+      "case": 1,
+      "sortkey": 0
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 14,
+    "fields": {
+      "plan": 2,
+      "case": 2,
+      "sortkey": 10
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 15,
+    "fields": {
+      "plan": 2,
+      "case": 3,
+      "sortkey": 20
+    }
+  },
+  {
+    "model": "testcases.testcaseplan",
+    "pk": 16,
+    "fields": {
+      "plan": 3,
+      "case": 3,
+      "sortkey": 0
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 1,
+    "fields": {
+      "case": 1,
+      "component": 1
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 2,
+    "fields": {
+      "case": 1,
+      "component": 4
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 3,
+    "fields": {
+      "case": 2,
+      "component": 2
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 4,
+    "fields": {
+      "case": 2,
+      "component": 1
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 5,
+    "fields": {
+      "case": 3,
+      "component": 2
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 6,
+    "fields": {
+      "case": 4,
+      "component": 1
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 7,
+    "fields": {
+      "case": 5,
+      "component": 1
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 8,
+    "fields": {
+      "case": 6,
+      "component": 4
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 9,
+    "fields": {
+      "case": 7,
+      "component": 5
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 10,
+    "fields": {
+      "case": 8,
+      "component": 3
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 11,
+    "fields": {
+      "case": 9,
+      "component": 3
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 12,
+    "fields": {
+      "case": 10,
+      "component": 5
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 13,
+    "fields": {
+      "case": 11,
+      "component": 6
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 14,
+    "fields": {
+      "case": 12,
+      "component": 6
+    }
+  },
+  {
+    "model": "testcases.testcasecomponent",
+    "pk": 15,
+    "fields": {
+      "case": 12,
+      "component": 1
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 1,
+    "fields": {
+      "tag": 1,
+      "case": 1
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 2,
+    "fields": {
+      "tag": 2,
+      "case": 1
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 3,
+    "fields": {
+      "tag": 1,
+      "case": 2
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 4,
+    "fields": {
+      "tag": 3,
+      "case": 2
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 5,
+    "fields": {
+      "tag": 4,
+      "case": 2
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 6,
+    "fields": {
+      "tag": 3,
+      "case": 3
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 7,
+    "fields": {
+      "tag": 5,
+      "case": 3
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 8,
+    "fields": {
+      "tag": 2,
+      "case": 4
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 9,
+    "fields": {
+      "tag": 6,
+      "case": 4
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 10,
+    "fields": {
+      "tag": 7,
+      "case": 5
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 11,
+    "fields": {
+      "tag": 8,
+      "case": 6
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 12,
+    "fields": {
+      "tag": 9,
+      "case": 6
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 13,
+    "fields": {
+      "tag": 8,
+      "case": 7
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 14,
+    "fields": {
+      "tag": 10,
+      "case": 7
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 15,
+    "fields": {
+      "tag": 11,
+      "case": 8
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 16,
+    "fields": {
+      "tag": 12,
+      "case": 8
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 17,
+    "fields": {
+      "tag": 1,
+      "case": 8
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 18,
+    "fields": {
+      "tag": 11,
+      "case": 9
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 19,
+    "fields": {
+      "tag": 13,
+      "case": 9
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 20,
+    "fields": {
+      "tag": 5,
+      "case": 9
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 21,
+    "fields": {
+      "tag": 14,
+      "case": 10
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 22,
+    "fields": {
+      "tag": 15,
+      "case": 10
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 23,
+    "fields": {
+      "tag": 16,
+      "case": 11
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 24,
+    "fields": {
+      "tag": 17,
+      "case": 11
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 25,
+    "fields": {
+      "tag": 4,
+      "case": 11
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 26,
+    "fields": {
+      "tag": 16,
+      "case": 12
+    }
+  },
+  {
+    "model": "testcases.testcasetag",
+    "pk": 27,
+    "fields": {
+      "tag": 5,
+      "case": 12
+    }
+  },
+  {
+    "model": "testplans.testplan",
+    "pk": 1,
+    "fields": {
+      "parent": null,
+      "name": "Acme Shop 2.0 - Regression",
+      "text": "**Scope**: full regression of checkout, catalog, accounts, search and API for release 2.0.\n\n**Exit criteria**: no open P1 failures.",
+      "create_date": "2026-12-05T09:07:26.118",
+      "is_active": true,
+      "extra_link": null,
+      "product_version": 3,
+      "author": 2,
+      "product": 1,
+      "type": 11
+    }
+  },
+  {
+    "model": "testplans.testplan",
+    "pk": 2,
+    "fields": {
+      "parent": 1,
+      "name": "Acme Shop 2.0 - Checkout smoke",
+      "text": "Smoke subset for checkout; run on every build.",
+      "create_date": "2026-12-05T09:07:26.144",
+      "is_active": true,
+      "extra_link": null,
+      "product_version": 3,
+      "author": 2,
+      "product": 1,
+      "type": 10
+    }
+  },
+  {
+    "model": "testplans.testplan",
+    "pk": 3,
+    "fields": {
+      "parent": 2,
+      "name": "Acme Shop 2.0 - Payments edge cases",
+      "text": "Edge cases for payment providers.",
+      "create_date": "2026-12-05T09:07:26.180",
+      "is_active": true,
+      "extra_link": null,
+      "product_version": 2,
+      "author": 2,
+      "product": 1,
+      "type": 3
+    }
+  },
+  {
+    "model": "management.priority",
+    "pk": 1,
+    "fields": {
+      "value": "P1",
+      "is_active": true
+    }
+  },
+  {
+    "model": "management.priority",
+    "pk": 2,
+    "fields": {
+      "value": "P2",
+      "is_active": true
+    }
+  },
+  {
+    "model": "management.priority",
+    "pk": 3,
+    "fields": {
+      "value": "P3",
+      "is_active": true
+    }
+  },
+  {
+    "model": "management.priority",
+    "pk": 4,
+    "fields": {
+      "value": "P4",
+      "is_active": true
+    }
+  },
+  {
+    "model": "management.priority",
+    "pk": 5,
+    "fields": {
+      "value": "P5",
+      "is_active": true
+    }
+  },
+  {
+    "model": "management.component",
+    "pk": 1,
+    "fields": {
+      "name": "Cart",
+      "product": 1,
+      "initial_owner": 2,
+      "description": "Cart component"
+    }
+  },
+  {
+    "model": "management.component",
+    "pk": 2,
+    "fields": {
+      "name": "Payments",
+      "product": 1,
+      "initial_owner": 2,
+      "description": "Payments component"
+    }
+  },
+  {
+    "model": "management.component",
+    "pk": 3,
+    "fields": {
+      "name": "Auth",
+      "product": 1,
+      "initial_owner": 2,
+      "description": "Auth component"
+    }
+  },
+  {
+    "model": "management.component",
+    "pk": 4,
+    "fields": {
+      "name": "Product page",
+      "product": 1,
+      "initial_owner": 2,
+      "description": "Product page component"
+    }
+  },
+  {
+    "model": "management.component",
+    "pk": 5,
+    "fields": {
+      "name": "Search index",
+      "product": 1,
+      "initial_owner": 2,
+      "description": "Search index component"
+    }
+  },
+  {
+    "model": "management.component",
+    "pk": 6,
+    "fields": {
+      "name": "REST API",
+      "product": 1,
+      "initial_owner": 2,
+      "description": "REST API component"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 1,
+    "fields": {
+      "name": "smoke"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 2,
+    "fields": {
+      "name": "cart"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 3,
+    "fields": {
+      "name": "payments"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 4,
+    "fields": {
+      "name": "regression"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 5,
+    "fields": {
+      "name": "negative"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 6,
+    "fields": {
+      "name": "coupon"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 7,
+    "fields": {
+      "name": "legacy"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 8,
+    "fields": {
+      "name": "catalog"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 9,
+    "fields": {
+      "name": "ui"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 10,
+    "fields": {
+      "name": "filters"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 11,
+    "fields": {
+      "name": "accounts"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 12,
+    "fields": {
+      "name": "i18n"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 13,
+    "fields": {
+      "name": "security"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 14,
+    "fields": {
+      "name": "search"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 15,
+    "fields": {
+      "name": "fuzzy"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 16,
+    "fields": {
+      "name": "api"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 17,
+    "fields": {
+      "name": "orders"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 18,
+    "fields": {
+      "name": "release-2.0"
+    }
+  },
+  {
+    "model": "management.tag",
+    "pk": 19,
+    "fields": {
+      "name": "rc1"
+    }
+  }
+]

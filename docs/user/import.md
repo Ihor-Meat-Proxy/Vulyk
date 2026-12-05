@@ -15,11 +15,29 @@ Bring cases into a Vulyk project from other test tools or a generic CSV / Gherki
 | `testrail` | TestRail | csv, xml, json, api | Prefer CSV export; JSON/API is paste |
 | `qase` | Qase | csv, json | Prefer CSV export; JSON is API-shaped paste |
 | `qtest` | qTest | csv, json | Prefer CSV export; JSON is API-shaped paste |
-| `kiwi` | Kiwi TCMS | json | API JSON (intentional) |
+| `kiwi` | Kiwi TCMS | json, csv, xlsx | Prefer JSON-RPC / `TestCase.filter` (or dumpdata); UI CSV/XLSX is titles-only |
 
 The Import page loads this registry from the API (`GET /api/v1/importers`) and shows only adapters your server exposes. Each descriptor includes `accepted_extensions` and `max_bytes` (32 MiB soft ceiling, shared with large CI ingest bodies).
 
-**File exports:** Squash XLS/XLSX (HTML→Markdown, nested `TC_PATH` folders), TestLink XML (nested `<testsuite>`), TestRail / Xray / Zephyr / Qase / qTest CSV (folder paths + multiline steps), Generic CSV, and Gherkin `.feature`. Kiwi stays API JSON. Fixtures under `backend/tests/fixtures/importers/` are synthetic only.
+**File exports:** Squash XLS/XLSX (HTML→Markdown, nested `TC_PATH` folders), TestLink XML (nested `<testsuite>`), TestRail / Xray / Zephyr / Qase / qTest CSV (folder paths + multiline steps), Generic CSV, Gherkin `.feature`, and Kiwi JSON (filter array / JSON-RPC envelope / assembled bundle / `dumpdata`) with UI CSV/XLSX as a no-steps fallback. Fixtures under `backend/tests/fixtures/importers/` are synthetic only.
+
+### Kiwi TCMS JSON (recommended)
+
+Kiwi has no official case export. Pull cases via the API (JSON-RPC) with [`tcms-api`](https://tcms-api.readthedocs.io/), then import the saved JSON:
+
+```python
+# pip install tcms-api
+from tcms_api import TCMS
+
+rpc = TCMS().exec
+cases = rpc.TestCase.filter({})  # or filter by product/plan
+# Optional: enrich with Tag.filter({"case": id}) / Component.filter({"cases": id})
+# and TestPlan.filter / TestPlan.tree for folder paths.
+import json
+json.dump(cases, open("kiwi-cases.json", "w"), indent=2)
+```
+
+Also accepted: a raw `{"jsonrpc","result",…}` envelope, an assembled `{ "test_cases": [...], "test_plans": [...] }` bundle, or `manage.py dumpdata testcases testplans …` (only `testcases.testcase` rows become cases; tags/components/plans are joined). UI search CSV/XLSX imports metadata only and warns that steps are missing.
 
 ## How import works
 

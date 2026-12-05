@@ -98,6 +98,13 @@ pub async fn persist_cases(
             .await?;
         }
 
+        if !draft.tags.is_empty() {
+            let tag_ids =
+                crate::services::cases::resolve_tag_ids(&mut tx, project_id, &[], &draft.tags)
+                    .await?;
+            crate::services::cases::replace_case_tags(&mut tx, case_id, &tag_ids).await?;
+        }
+
         tx.commit().await?;
 
         if !draft.custom_fields.is_empty() {

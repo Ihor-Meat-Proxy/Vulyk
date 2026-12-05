@@ -13,7 +13,7 @@ Pluggable `Importer` trait (`backend/src/importers`) with a static registry.
 | `testrail` | TestRail | csv, xml, json, api | Prefer CSV export |
 | `qase` | Qase | csv, json | Prefer CSV; JSON is API-shaped paste |
 | `qtest` | qTest | csv, json | Prefer CSV; JSON is API-shaped paste |
-| `kiwi` | Kiwi TCMS | json | API JSON (intentional) |
+| `kiwi` | Kiwi TCMS | json, csv, xlsx | Prefer `TestCase.filter` / JSON-RPC / dumpdata; UI CSV/XLSX is no-steps |
 
 `GET /api/v1/importers` also returns `accepted_extensions`, `max_bytes` (32 MiB), `multi_file`, and optional `sample_url`. Preview/import accept **JSON** (paste / CLI) or **`multipart/form-data`** (`file` plus `importer_id`). Fixtures under `backend/tests/fixtures/importers/` are synthetic only.
 

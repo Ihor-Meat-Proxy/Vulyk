@@ -142,6 +142,7 @@ fn parse_xml(content: &str) -> AppResult<Vec<ImportCaseDraft>> {
                         steps: std::mem::take(&mut tc_steps),
                         external_id: tc_external_id.take(),
                         automation_id: None,
+                        tags: Vec::new(),
                         source_fields: json!({ "name": tc_title }),
                         custom_fields: Default::default(),
                     });

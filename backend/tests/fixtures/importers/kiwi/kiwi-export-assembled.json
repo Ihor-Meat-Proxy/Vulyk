@@ -1,0 +1,579 @@
+{
+  "kiwi_version": "17.3",
+  "test_cases": [
+    {
+      "id": 1,
+      "create_date": "2026-12-05T09:07:25.158",
+      "history_date": "2026-12-05T09:07:26.092",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Add a product to the cart",
+      "requirement": "SHOP-101",
+      "notes": "Baseline happy path.",
+      "text": "**Steps to reproduce**:\n\n1. Open any product page\n2. Click **Add to cart**\n3. Open the cart\n\n**Expected results**:\n\n1. Cart badge shows 1\n2. The product is listed once with price and quantity 1",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 2,
+      "category__name": "Checkout",
+      "priority": 1,
+      "priority__value": "P1",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": 120.0,
+      "testing_duration": 180.0,
+      "expected_duration": 300.0,
+      "components": [
+        "Cart",
+        "Product page"
+      ],
+      "tags": [
+        "smoke",
+        "cart"
+      ],
+      "plans": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 2,
+      "create_date": "2026-12-05T09:07:25.277",
+      "history_date": "2026-12-05T09:07:26.072",
+      "is_automated": true,
+      "script": "tests/e2e/checkout/pay_card.spec.ts",
+      "arguments": "--project=chromium --grep @card",
+      "extra_link": "https://example.test/ci/pay-card",
+      "summary": "Pay with a valid credit card",
+      "requirement": "SHOP-102",
+      "notes": "Automated; uses the sandbox payment provider.",
+      "text": "**Steps to reproduce**:\n\n1. Add a product to the cart\n2. Go to checkout\n3. Enter test card 4242 4242 4242 4242, any future date, CVC 123\n4. Press **Pay**\n\n**Expected results**:\n\n1. Order confirmation page is shown\n2. Confirmation e-mail is queued\n3. Order status is `PAID`\n\n**Note (rev 2)**: also verify 3-D Secure challenge is not triggered for the test card.",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 2,
+      "category__name": "Checkout",
+      "priority": 1,
+      "priority__value": "P1",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": 300.0,
+      "testing_duration": 240.0,
+      "expected_duration": 540.0,
+      "components": [
+        "Cart",
+        "Payments"
+      ],
+      "tags": [
+        "smoke",
+        "payments",
+        "regression"
+      ],
+      "plans": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": 3,
+      "create_date": "2026-12-05T09:07:25.415",
+      "history_date": "2026-12-05T09:07:25.437",
+      "is_automated": true,
+      "script": "tests/e2e/checkout/pay_expired.spec.ts",
+      "arguments": "--project=chromium",
+      "extra_link": null,
+      "summary": "Pay with an expired credit card is rejected",
+      "requirement": "SHOP-102",
+      "notes": "",
+      "text": "**Scenario**: Expired card\n  **Given** a cart with one item and the checkout form open\n  **When** I pay with a card that expired last month\n  **Then** an inline error &quot;Card expired&quot; is shown and no order is created",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 2,
+      "category__name": "Checkout",
+      "priority": 2,
+      "priority__value": "P2",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": null,
+      "testing_duration": 120.0,
+      "expected_duration": 120.0,
+      "components": [
+        "Payments"
+      ],
+      "tags": [
+        "payments",
+        "negative"
+      ],
+      "plans": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 4,
+      "create_date": "2026-12-05T09:07:25.485",
+      "history_date": "2026-12-05T09:07:26.105",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Apply a 10% discount coupon",
+      "requirement": "SHOP-110",
+      "notes": "Waiting for product owner to confirm stacking rules.",
+      "text": "**Steps to reproduce**:\n\n1. Add a product worth 100 to the cart\n2. Enter coupon `WELCOME10`\n\n**Expected results**:\n\n1. Total becomes 90.00\n2. Coupon is shown as applied and cannot be applied twice",
+      "case_status": 1,
+      "case_status__name": "PROPOSED",
+      "category": 2,
+      "category__name": "Checkout",
+      "priority": 3,
+      "priority__value": "P3",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": null,
+      "testing_duration": null,
+      "expected_duration": 0.0,
+      "components": [
+        "Cart"
+      ],
+      "tags": [
+        "cart",
+        "coupon"
+      ],
+      "plans": [
+        1
+      ]
+    },
+    {
+      "id": 5,
+      "create_date": "2026-12-05T09:07:25.529",
+      "history_date": "2026-12-05T09:07:25.554",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Legacy: Guest checkout (migrated from old Kiwi fields)",
+      "requirement": null,
+      "notes": "Disabled: guest checkout removed in 2.0.",
+      "text": "**Setup:**\nGuest session, empty cart\n\n**Actions:**\n1. Add item\n2. Choose *Checkout as guest*\n3. Fill in address\n\n**Expected result:**\nOrder is created without an account\n\n**Breakdown:**\nCovers SHOP-77 only",
+      "case_status": 3,
+      "case_status__name": "DISABLED",
+      "category": 2,
+      "category__name": "Checkout",
+      "priority": 3,
+      "priority__value": "P3",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": null,
+      "testing_duration": null,
+      "expected_duration": 0.0,
+      "components": [
+        "Cart"
+      ],
+      "tags": [
+        "legacy"
+      ],
+      "plans": [
+        1
+      ]
+    },
+    {
+      "id": 6,
+      "create_date": "2026-12-05T09:07:25.614",
+      "history_date": "2026-12-05T09:07:25.631",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Product page shows price, stock and gallery",
+      "requirement": "SHOP-120",
+      "notes": "",
+      "text": "**Steps to reproduce**:\n\n1. Open product `SKU-1001`\n\n**Expected results**:\n\n1. Price is formatted with two decimals\n2. Stock label reads *In stock*\n3. Gallery shows at least 3 images",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 3,
+      "category__name": "Catalog",
+      "priority": 2,
+      "priority__value": "P2",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": null,
+      "testing_duration": null,
+      "expected_duration": 0.0,
+      "components": [
+        "Product page"
+      ],
+      "tags": [
+        "catalog",
+        "ui"
+      ],
+      "plans": [
+        1
+      ]
+    },
+    {
+      "id": 7,
+      "create_date": "2026-12-05T09:07:25.696",
+      "history_date": "2026-12-05T09:07:25.706",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Filter the catalog by price range, &quot;brand&quot; and colour",
+      "requirement": "SHOP-121",
+      "notes": "",
+      "text": "**Steps to reproduce**:\n\n1. Open **Catalog**\n2. Set price range 10-50\n3. Select brand `Acme`\n4. Select colour `Red`\n\n**Expected results**:\n\n1. Only products that match all three filters are listed\n2. URL contains the selected filters\n3. Result count is shown",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 3,
+      "category__name": "Catalog",
+      "priority": 2,
+      "priority__value": "P2",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": 60.0,
+      "testing_duration": 300.0,
+      "expected_duration": 360.0,
+      "components": [
+        "Search index"
+      ],
+      "tags": [
+        "catalog",
+        "filters"
+      ],
+      "plans": [
+        1
+      ]
+    },
+    {
+      "id": 8,
+      "create_date": "2026-12-05T09:07:25.739",
+      "history_date": "2026-12-05T09:07:25.748",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Реєстрація нового користувача (Ukrainian title, with a comma)",
+      "requirement": "SHOP-130",
+      "notes": "Line one of notes.\nLine two with ünïcödé and a tab:\tend.",
+      "text": "**Steps to reproduce**:\n\n1. Відкрити сторінку реєстрації\n2. Ввести email, пароль та підтвердження\n3. Натиснути **Зареєструватися**\n\n**Expected results**:\n\n1. Показано повідомлення про надіслане підтвердження\n2. Користувач не може увійти до підтвердження email",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 4,
+      "category__name": "Accounts",
+      "priority": 1,
+      "priority__value": "P1",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": null,
+      "testing_duration": null,
+      "expected_duration": 0.0,
+      "components": [
+        "Auth"
+      ],
+      "tags": [
+        "smoke",
+        "accounts",
+        "i18n"
+      ],
+      "plans": [
+        1
+      ]
+    },
+    {
+      "id": 9,
+      "create_date": "2026-12-05T09:07:25.786",
+      "history_date": "2026-12-05T09:07:25.797",
+      "is_automated": true,
+      "script": "tests/api/test_login_lockout.py::test_lockout",
+      "arguments": "-m security",
+      "extra_link": null,
+      "summary": "Login is blocked after 5 failed attempts",
+      "requirement": "SHOP-131",
+      "notes": "",
+      "text": "**Steps to reproduce**:\n\n1. Send 5 login requests with a wrong password\n2. Send a 6th request with the correct password\n\n**Expected results**:\n\n1. 6th request returns HTTP 429\n2. Account is unlocked after 15 minutes",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 4,
+      "category__name": "Accounts",
+      "priority": 1,
+      "priority__value": "P1",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": null,
+      "testing_duration": 90.0,
+      "expected_duration": 90.0,
+      "components": [
+        "Auth"
+      ],
+      "tags": [
+        "negative",
+        "accounts",
+        "security"
+      ],
+      "plans": [
+        1
+      ]
+    },
+    {
+      "id": 10,
+      "create_date": "2026-12-05T09:07:25.835",
+      "history_date": "2026-12-05T09:07:25.852",
+      "is_automated": false,
+      "script": "",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "Search returns relevant results for a misspelled query",
+      "requirement": "SHOP-140",
+      "notes": "",
+      "text": "Search for `ipone` and verify that iPhone products are suggested.\n\nNo structured steps for this one (free-form text, as many real Kiwi users write them).",
+      "case_status": 1,
+      "case_status__name": "PROPOSED",
+      "category": 5,
+      "category__name": "Search",
+      "priority": 3,
+      "priority__value": "P3",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": null,
+      "testing_duration": null,
+      "expected_duration": 0.0,
+      "components": [
+        "Search index"
+      ],
+      "tags": [
+        "search",
+        "fuzzy"
+      ],
+      "plans": [
+        1
+      ]
+    },
+    {
+      "id": 11,
+      "create_date": "2026-12-05T09:07:25.932",
+      "history_date": "2026-12-05T09:07:25.940",
+      "is_automated": true,
+      "script": "tests/api/test_orders.py::test_get_order",
+      "arguments": "--base-url $SHOP_URL",
+      "extra_link": "https://example.test/ci/orders",
+      "summary": "REST: GET /api/orders/{id} returns the order",
+      "requirement": "SHOP-150",
+      "notes": "",
+      "text": "**Steps to reproduce**:\n\n1. Create an order via `POST /api/orders`\n2. `GET /api/orders/{id}`\n\n**Expected results**:\n\n1. HTTP 200\n2. JSON body contains `id`, `status`, `items[]`, `total`",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 6,
+      "category__name": "API",
+      "priority": 2,
+      "priority__value": "P2",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": 30.0,
+      "testing_duration": 10.0,
+      "expected_duration": 40.0,
+      "components": [
+        "REST API"
+      ],
+      "tags": [
+        "regression",
+        "api",
+        "orders"
+      ],
+      "plans": [
+        1
+      ]
+    },
+    {
+      "id": 12,
+      "create_date": "2026-12-05T09:07:25.981",
+      "history_date": "2026-12-05T09:07:25.989",
+      "is_automated": true,
+      "script": "tests/api/test_orders.py::test_empty_cart",
+      "arguments": "",
+      "extra_link": null,
+      "summary": "REST: POST /api/orders with an empty cart returns 422",
+      "requirement": "SHOP-151",
+      "notes": "",
+      "text": "**Scenario**: Empty cart order\n  **Given** an authenticated API client with an empty cart\n  **When** it POSTs /api/orders\n  **Then** the API returns 422 with error code `cart_empty`",
+      "case_status": 2,
+      "case_status__name": "CONFIRMED",
+      "category": 6,
+      "category__name": "API",
+      "priority": 3,
+      "priority__value": "P3",
+      "author": 2,
+      "author__username": "admin",
+      "default_tester": 3,
+      "default_tester__username": "qa.olena",
+      "reviewer": null,
+      "reviewer__username": null,
+      "setup_duration": null,
+      "testing_duration": 10.0,
+      "expected_duration": 10.0,
+      "components": [
+        "Cart",
+        "REST API"
+      ],
+      "tags": [
+        "negative",
+        "api"
+      ],
+      "plans": [
+        1
+      ]
+    }
+  ],
+  "test_plans": [
+    {
+      "id": 1,
+      "name": "Acme Shop 2.0 - Regression",
+      "text": "**Scope**: full regression of checkout, catalog, accounts, search and API for release 2.0.\n\n**Exit criteria**: no open P1 failures.",
+      "create_date": "2026-12-05T09:07:26.118",
+      "is_active": true,
+      "extra_link": null,
+      "product_version": 3,
+      "product_version__value": "2.0",
+      "product": 1,
+      "product__name": "Acme Shop",
+      "author": 2,
+      "author__username": "admin",
+      "type": 11,
+      "type__name": "Regression",
+      "parent": null,
+      "children__count": 1,
+      "case_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "sortkeys": {
+        "1": 0,
+        "2": 10,
+        "3": 20,
+        "4": 30,
+        "5": 40,
+        "6": 50,
+        "7": 60,
+        "8": 70,
+        "9": 80,
+        "10": 90,
+        "11": 100,
+        "12": 110
+      },
+      "tags": [
+        "regression",
+        "release-2.0"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Acme Shop 2.0 - Checkout smoke",
+      "text": "Smoke subset for checkout; run on every build.",
+      "create_date": "2026-12-05T09:07:26.144",
+      "is_active": true,
+      "extra_link": null,
+      "product_version": 3,
+      "product_version__value": "2.0",
+      "product": 1,
+      "product__name": "Acme Shop",
+      "author": 2,
+      "author__username": "admin",
+      "type": 10,
+      "type__name": "Smoke",
+      "parent": 1,
+      "children__count": 1,
+      "case_ids": [
+        1,
+        2,
+        3
+      ],
+      "sortkeys": {
+        "1": 0,
+        "2": 10,
+        "3": 20
+      },
+      "tags": [
+        "smoke"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Acme Shop 2.0 - Payments edge cases",
+      "text": "Edge cases for payment providers.",
+      "create_date": "2026-12-05T09:07:26.180",
+      "is_active": true,
+      "extra_link": null,
+      "product_version": 2,
+      "product_version__value": "1.0",
+      "product": 1,
+      "product__name": "Acme Shop",
+      "author": 2,
+      "author__username": "admin",
+      "type": 3,
+      "type__name": "Function",
+      "parent": 2,
+      "children__count": 0,
+      "case_ids": [
+        3
+      ],
+      "sortkeys": {
+        "3": 0
+      },
+      "tags": []
+    }
+  ]
+}

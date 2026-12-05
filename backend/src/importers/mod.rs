@@ -160,6 +160,18 @@ pub fn default_mapping_for(importer_id: &str) -> FieldMapping {
             steps: "custom_steps_separated".into(),
             ..FieldMapping::default()
         },
+        "kiwi" => FieldMapping {
+            title: "summary".into(),
+            key: "id".into(),
+            description: "text".into(),
+            precondition: "precondition".into(),
+            priority: "priority__value".into(),
+            status: "case_status__name".into(),
+            suite: "category__name".into(),
+            steps: "text".into(),
+            automation_id: "script".into(),
+            ..FieldMapping::default()
+        },
         _ => FieldMapping::default(),
     }
 }
