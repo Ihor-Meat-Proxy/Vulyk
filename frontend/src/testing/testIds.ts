@@ -659,6 +659,8 @@ export const TestIds = {
   generateSubmitButton: 'generate-submit-button',
   generateCasePicker: 'generate-case-picker',
   generateOutput: 'generate-output',
+  generateResults: 'generate-results',
+  generateLoading: 'generate-loading',
   generateError: 'generate-error',
   generateCopyButton: 'generate-copy-button',
   generateModelSelect: 'generate-model-select',

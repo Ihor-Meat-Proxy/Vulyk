@@ -6,6 +6,7 @@ import {
   type SimilarCaseNeighbor,
   type SimilarCasesResponse,
 } from '../api'
+import { AiBusySkeleton } from '../components/AiBusySkeleton'
 import { DocsLink } from '../components/DocsLink'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
@@ -282,150 +283,158 @@ export function ReviewQueue({ projectId }: Props) {
         </div>
       )}
 
-      {loading ? (
-        <p className="muted" {...testIdProps(TestIds.reviewQueueLoading)}>
-          {t('common.loading')}
-        </p>
-      ) : items.length === 0 ? (
-        <p className="muted" {...testIdProps(TestIds.reviewQueueEmpty)}>
-          {t('review.empty')}
-        </p>
-      ) : (
-        <>
-          <p className="muted">
-            {t('review.count', {
-              shown: String(items.length),
-              total: String(total),
-            })}
+      <div
+        className="review-queue-list"
+        aria-busy={loading || busy || undefined}
+        {...testIdProps(TestIds.reviewQueueList)}
+      >
+        {loading ? (
+          <AiBusySkeleton
+            variant="table"
+            label={t('common.loading')}
+            testId={TestIds.reviewQueueLoading}
+          />
+        ) : items.length === 0 ? (
+          <p className="muted" {...testIdProps(TestIds.reviewQueueEmpty)}>
+            {t('review.empty')}
           </p>
-          <div className="table-wrap">
-            <table className="table" {...testIdProps(TestIds.reviewQueueList)}>
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      checked={allSelected}
-                      onChange={toggleAll}
-                      aria-label={t('review.selectAll')}
-                      {...testIdProps(TestIds.reviewQueueSelectAll)}
-                    />
-                  </th>
-                  <th>{t('cases.colKey')}</th>
-                  <th>{t('cases.colTitle')}</th>
-                  <th>{t('review.colModel')}</th>
-                  <th>{t('review.colSource')}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item, index) => {
-                  const id = item.case.id
-                  const editing = editingTitleId === id
-                  return (
-                    <tr
-                      key={id}
-                      {...listItemProps(TestIds.reviewQueueItem, {
-                        entityId: id,
-                        index,
-                      })}
-                    >
-                      <td>
-                        <input
-                          type="checkbox"
-                          checked={selected.has(id)}
-                          onChange={() => toggleOne(id)}
-                          aria-label={t('review.selectItem', {
-                            key: item.case.key,
-                          })}
-                          {...listItemProps(TestIds.reviewQueueItemCheckbox, {
-                            entityId: id,
-                            index,
-                          })}
-                        />
-                      </td>
-                      <td>
-                        <span className="badge">{item.case.key}</span>
-                      </td>
-                      <td>
-                        {editing ? (
+        ) : (
+          <>
+            <p className="muted">
+              {t('review.count', {
+                shown: String(items.length),
+                total: String(total),
+              })}
+            </p>
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>
+                      <input
+                        type="checkbox"
+                        checked={allSelected}
+                        onChange={toggleAll}
+                        aria-label={t('review.selectAll')}
+                        {...testIdProps(TestIds.reviewQueueSelectAll)}
+                      />
+                    </th>
+                    <th>{t('cases.colKey')}</th>
+                    <th>{t('cases.colTitle')}</th>
+                    <th>{t('review.colModel')}</th>
+                    <th>{t('review.colSource')}</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item, index) => {
+                    const id = item.case.id
+                    const editing = editingTitleId === id
+                    return (
+                      <tr
+                        key={id}
+                        {...listItemProps(TestIds.reviewQueueItem, {
+                          entityId: id,
+                          index,
+                        })}
+                      >
+                        <td>
                           <input
-                            className="title-input"
-                            value={titleDraft}
-                            onChange={(e) => setTitleDraft(e.target.value)}
-                            onBlur={() => void saveTitleEdit(id)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault()
-                                void saveTitleEdit(id)
-                              }
-                              if (e.key === 'Escape') {
-                                setEditingTitleId(null)
-                              }
-                            }}
-                            {...testIdProps(TestIds.reviewQueueItemTitleInput)}
+                            type="checkbox"
+                            checked={selected.has(id)}
+                            onChange={() => toggleOne(id)}
+                            aria-label={t('review.selectItem', {
+                              key: item.case.key,
+                            })}
+                            {...listItemProps(TestIds.reviewQueueItemCheckbox, {
+                              entityId: id,
+                              index,
+                            })}
                           />
-                        ) : (
-                          <button
-                            type="button"
-                            className="linkish"
-                            onClick={() => startTitleEdit(item)}
-                            disabled={!canEdit || busy}
-                            {...listItemProps(TestIds.reviewQueueItemTitle, {
+                        </td>
+                        <td>
+                          <span className="badge">{item.case.key}</span>
+                        </td>
+                        <td>
+                          {editing ? (
+                            <input
+                              className="title-input"
+                              value={titleDraft}
+                              onChange={(e) => setTitleDraft(e.target.value)}
+                              onBlur={() => void saveTitleEdit(id)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault()
+                                  void saveTitleEdit(id)
+                                }
+                                if (e.key === 'Escape') {
+                                  setEditingTitleId(null)
+                                }
+                              }}
+                              {...testIdProps(TestIds.reviewQueueItemTitleInput)}
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              className="linkish"
+                              onClick={() => startTitleEdit(item)}
+                              disabled={!canEdit || busy}
+                              {...listItemProps(TestIds.reviewQueueItemTitle, {
+                                entityId: id,
+                                index,
+                              })}
+                            >
+                              {item.case.title}
+                            </button>
+                          )}
+                        </td>
+                        <td>
+                          <span
+                            className="badge"
+                            {...listItemProps(TestIds.reviewQueueItemBadge, {
                               entityId: id,
                               index,
                             })}
                           >
-                            {item.case.title}
-                          </button>
-                        )}
-                      </td>
-                      <td>
-                        <span
-                          className="badge"
-                          {...listItemProps(TestIds.reviewQueueItemBadge, {
-                            entityId: id,
-                            index,
-                          })}
-                        >
-                          {llmBadge(item)}
-                        </span>
-                      </td>
-                      <td>{sourceLabel(item.generation.source, t)}</td>
-                      <td>
-                        <div className="req-form" style={{ margin: 0 }}>
-                          <Link
-                            to={`/cases/${id}`}
-                            className="btn secondary"
-                            {...listItemProps(TestIds.reviewQueueItemOpen, {
-                              entityId: id,
-                              index,
-                            })}
-                          >
-                            {t('review.open')}
-                          </Link>
-                          <button
-                            type="button"
-                            className="btn secondary"
-                            disabled={busy || similarLoading}
-                            onClick={() => void loadSimilar(id)}
-                            {...listItemProps(TestIds.reviewQueueItemSimilar, {
-                              entityId: id,
-                              index,
-                            })}
-                          >
-                            {t('review.similar')}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
+                            {llmBadge(item)}
+                          </span>
+                        </td>
+                        <td>{sourceLabel(item.generation.source, t)}</td>
+                        <td>
+                          <div className="req-form" style={{ margin: 0 }}>
+                            <Link
+                              to={`/cases/${id}`}
+                              className="btn secondary"
+                              {...listItemProps(TestIds.reviewQueueItemOpen, {
+                                entityId: id,
+                                index,
+                              })}
+                            >
+                              {t('review.open')}
+                            </Link>
+                            <button
+                              type="button"
+                              className="btn secondary"
+                              disabled={busy || similarLoading}
+                              onClick={() => void loadSimilar(id)}
+                              {...listItemProps(TestIds.reviewQueueItemSimilar, {
+                                entityId: id,
+                                index,
+                              })}
+                            >
+                              {t('review.similar')}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
 
       {activeCaseId && (
         <section

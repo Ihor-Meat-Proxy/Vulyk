@@ -11,6 +11,7 @@ import {
   type RequirementFolder,
   type Suite,
 } from '../api'
+import { AiBusySkeleton } from '../components/AiBusySkeleton'
 import { DocsLink } from '../components/DocsLink'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
@@ -363,9 +364,10 @@ export function Chat({ projectId }: Props) {
       <div
         className="chat-log"
         aria-live="polite"
+        aria-busy={busy || undefined}
         {...testIdProps(TestIds.chatMessages)}
       >
-        {turns.length === 0 && (
+        {turns.length === 0 && !busy && (
           <p className="muted" {...testIdProps(TestIds.chatEmpty)}>
             {t('chat.emptyHint')}
           </p>
@@ -387,6 +389,7 @@ export function Chat({ projectId }: Props) {
             {turn.meta && <div className="muted chat-meta">{turn.meta}</div>}
           </div>
         ))}
+        {busy && <AiBusySkeleton variant="chat" label={t('chat.thinking')} />}
       </div>
 
       {proposal && (
@@ -678,11 +681,6 @@ export function Chat({ projectId }: Props) {
         </p>
       )}
       {notice && <p className="notice">{notice}</p>}
-      {busy && (
-        <p className="muted" {...testIdProps(TestIds.chatLoading)}>
-          {t('chat.thinking')}
-        </p>
-      )}
 
       <form className="chat-compose" onSubmit={(e) => void onAsk(e)}>
         <input

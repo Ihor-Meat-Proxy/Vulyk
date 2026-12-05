@@ -658,6 +658,7 @@ const fr: Dict = {
   'folders.unfiled': "Sans dossier",
   'generate.allFolders': "Tous les dossiers",
   'generate.automationCode': "Code d’automatisation",
+  'generate.busy': "Génération…",
   'generate.cases': "Cas",
   'generate.casesFromRequirements': "Cas à partir des exigences",
   'generate.contextHelp': 'Sélectionnez du texte libre et/ou des exigences liées, des cas d’exemple, des fichiers du dépôt d’automatisation et des documents. Prévisualisez les jetons approximatifs, puis générez.',

@@ -1,0 +1,80 @@
+{
+  "feature": "ai-skeleton-busy",
+  "suites": [
+    {
+      "name": {
+        "en": "AI busy skeletons",
+        "uk": "AI скелетони зайнятості",
+        "fr": "Squelettes d’occupation IA",
+        "es": "Esqueletos de ocupación de IA",
+        "de": "KI-Busy-Skeletons"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-428",
+          "title": {
+            "en": "AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+            "uk": "AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+            "fr": "AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+            "es": "AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+            "de": "AI Chat, Review, Generate toggle aria-busy with skeleton busy states"
+          },
+          "description": {
+            "en": "Playwright e2e: Chat log, Review list, and Generate results set aria-busy while showing geometry-matched skeletons instead of text-only Thinking…",
+            "uk": "Playwright e2e: Chat log, Review list, and Generate results set aria-busy while showing geometry-matched skeletons instead of text-only Thinking…",
+            "fr": "Playwright e2e: Chat log, Review list, and Generate results set aria-busy while showing geometry-matched skeletons instead of text-only Thinking…",
+            "es": "Playwright e2e: Chat log, Review list, and Generate results set aria-busy while showing geometry-matched skeletons instead of text-only Thinking…",
+            "de": "Playwright e2e: Chat log, Review list, and Generate results set aria-busy while showing geometry-matched skeletons instead of text-only Thinking…"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "ai",
+            "a11y",
+            "chat",
+            "generate",
+            "review"
+          ],
+          "external_key": "e2e:ai-busy-skeleton.spec.ts AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test ai-busy-skeleton.spec.ts -g \"AI Chat, Review, Generate toggle aria-busy with skeleton busy states\"",
+                "uk": "Run Playwright: npx playwright test ai-busy-skeleton.spec.ts -g \"AI Chat, Review, Generate toggle aria-busy with skeleton busy states\"",
+                "fr": "Run Playwright: npx playwright test ai-busy-skeleton.spec.ts -g \"AI Chat, Review, Generate toggle aria-busy with skeleton busy states\"",
+                "es": "Run Playwright: npx playwright test ai-busy-skeleton.spec.ts -g \"AI Chat, Review, Generate toggle aria-busy with skeleton busy states\"",
+                "de": "Run Playwright: npx playwright test ai-busy-skeleton.spec.ts -g \"AI Chat, Review, Generate toggle aria-busy with skeleton busy states\""
+              },
+              "expected_result": {
+                "en": "aria-busy toggles true then false on chat log, review list, and generate results; skeleton busy UI is visible while busy.",
+                "uk": "aria-busy toggles true then false on chat log, review list, and generate results; skeleton busy UI is visible while busy.",
+                "fr": "aria-busy toggles true then false on chat log, review list, and generate results; skeleton busy UI is visible while busy.",
+                "es": "aria-busy toggles true then false on chat log, review list, and generate results; skeleton busy UI is visible while busy.",
+                "de": "aria-busy toggles true then false on chat log, review list, and generate results; skeleton busy UI is visible while busy."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

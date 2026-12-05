@@ -658,6 +658,7 @@ const es: Dict = {
   'folders.unfiled': "Sin carpeta",
   'generate.allFolders': "Todas las carpetas",
   'generate.automationCode': "Código de automatización",
+  'generate.busy': "Generando…",
   'generate.cases': "Casos",
   'generate.casesFromRequirements': "Casos a partir de requisitos",
   'generate.contextHelp': 'Seleccione texto libre y/o requisitos vinculados, casos de ejemplo, archivos del repositorio de automatización y documentos. Previsualice tokens aproximados y genere.',

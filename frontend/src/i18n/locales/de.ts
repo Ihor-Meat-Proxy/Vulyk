@@ -658,6 +658,7 @@ const de: Dict = {
   'folders.unfiled': "Ohne Ordner",
   'generate.allFolders': "Alle Ordner",
   'generate.automationCode': "Automatisierungscode",
+  'generate.busy': "Wird generiert…",
   'generate.cases': "Fälle",
   'generate.casesFromRequirements': "Fälle aus Anforderungen",
   'generate.contextHelp': 'Wählen Sie Freitext und/oder verknüpfte Anforderungen, Beispiel-Fälle, Automatisierungs-Repo-Dateien und Dokumente. Prüfen Sie ungefähre Tokens gegen das Budget, dann erzeugen.',
