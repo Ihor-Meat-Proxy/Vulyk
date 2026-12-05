@@ -347,6 +347,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "progress-track-aria-run-detail-progress-track-has-no-aria-prohibited-attr",
+      "key": "VUE-274",
+      "title": "run detail progress track has no aria-prohibited-attr",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test progress-track-aria.spec.ts -g \"run detail progress track has no aria-prohibited-attr\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "progress-track-aria.spec.ts",
+      "test": "run detail progress track has no aria-prohibited-attr",
+      "external_key": "e2e:progress-track-aria.spec.ts run detail progress track has no aria-prohibited-attr",
+      "automation_link": "e2e/tests/progress-track-aria.spec.ts :: run detail progress track has no aria-prohibited-attr",
+      "vqa_key": "VQA-408",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
