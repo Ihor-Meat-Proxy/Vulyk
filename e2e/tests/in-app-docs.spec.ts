@@ -22,7 +22,7 @@ test('gear Docs opens in-app help; TOC navigates; API docs opens Scalar', {
   await expect(page.getByTestId(TestIds.docsPage)).toBeVisible({
     timeout: 20_000,
   })
-  await expect(page).toHaveURL(/\/docs(\/|$)/)
+  await expect(page).toHaveURL(/\/docs(?:\/|\?|$)/)
   await expect(page.getByTestId(TestIds.docsSidebar)).toBeVisible()
   await expect(page.getByTestId(TestIds.docsArticle)).toBeVisible()
 
