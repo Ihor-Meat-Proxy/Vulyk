@@ -19,7 +19,7 @@ BASE_REF="${BUNDLE_BASE_REF:-origin/main}"
 MAX_GROWTH="${BUNDLE_GROWTH_MAX:-0.10}"
 # After React.lazy route splitting (#536): main entry must stay far below the
 # pre-split ~1.67 MB / ~450 KB gzip monolith. Measured ~366 KB / ~103 KB gzip;
-# defaults leave ~60–90% headroom for shared deps without allowing a monolith.
+# defaults leave ~60-90% headroom for shared deps without allowing a monolith.
 MAX_BYTES="${BUNDLE_MAX_BYTES:-700000}"
 MAX_GZIP_BYTES="${BUNDLE_MAX_GZIP_BYTES:-200000}"
 
@@ -106,7 +106,7 @@ if not ok:
     raise SystemExit(1)
 print(
     f"OK: absolute budget "
-    f"(raw ≤{max_raw}, gzip ≤{max_gzip})"
+    f"(raw <={max_raw}, gzip <={max_gzip})"
 )
 PY
 fi
