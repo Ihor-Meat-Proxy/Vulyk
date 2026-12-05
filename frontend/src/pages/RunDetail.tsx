@@ -419,7 +419,13 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   }
   if (!detail) return <p className="muted">{t('runs.notFound')}</p>
 
-  const { run, progress, items: allItems } = detail
+  const {
+    run,
+    progress,
+    items: allItems,
+    effective_milestone: effectiveMilestone,
+    milestone_conflict: milestoneConflict,
+  } = detail
   const configOptions = Object.entries(configurationLabels).sort((a, b) =>
     a[1].localeCompare(b[1]),
   )
@@ -457,6 +463,30 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
             >
               {t('runs.displayId')}: {run.display_id}
             </span>
+          </p>
+        ) : null}
+        {effectiveMilestone ? (
+          <p
+            className="muted"
+            style={{ marginTop: 0 }}
+            {...testIdProps(TestIds.runDetailEffectiveMilestone)}
+          >
+            {t('runs.milestone')}: {effectiveMilestone.name}{' '}
+            <span className="badge">
+              {effectiveMilestone.source === 'campaign'
+                ? t('runs.milestoneSourceCampaign')
+                : effectiveMilestone.source === 'plan'
+                  ? t('runs.milestoneSourcePlan')
+                  : t('runs.milestoneSourceRun')}
+            </span>
+            {milestoneConflict ? (
+              <span
+                className="badge"
+                {...testIdProps(TestIds.runDetailMilestoneConflict)}
+              >
+                {t('runs.milestoneConflict')}
+              </span>
+            ) : null}
           </p>
         ) : null}
         <div className="meta-row">

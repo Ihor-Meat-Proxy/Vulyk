@@ -244,3 +244,213 @@ async fn milestone_crud_link_report_and_delete_nulls() {
         .unwrap();
     assert!(run_after["run"]["milestone_id"].is_null());
 }
+
+#[tokio::test]
+async fn effective_milestone_sources_and_conflict() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skipping: DATABASE_URL not set");
+        return;
+    }
+    let (base, pool) = spawn_app(false).await;
+    let client = reqwest::Client::new();
+    let project_id = create_project(&client, &base, "Effective MS").await;
+    let project_uuid = Uuid::parse_str(&project_id).unwrap();
+
+    let ms_a: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/milestones"))
+        .json(&json!({ "name": "A", "kind": "milestone", "status": "open" }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let ms_b: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/milestones"))
+        .json(&json!({ "name": "B", "kind": "milestone", "status": "open" }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let a = ms_a["id"].as_str().unwrap();
+    let b = ms_b["id"].as_str().unwrap();
+
+    // Run-explicit only → source=run
+    let run_explicit: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/runs"))
+        .json(&json!({
+            "name": "Explicit only",
+            "milestone_id": a,
+            "include_all_cases": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(run_explicit["effective_milestone"]["source"], "run");
+    assert_eq!(run_explicit["effective_milestone"]["id"], a);
+    assert_eq!(run_explicit["milestone_conflict"], false);
+
+    // Plan-only → source=plan
+    let plan: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/plans"))
+        .json(&json!({ "name": "Plan A", "milestone_id": a }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let plan_id = plan["plan"]["id"].as_str().unwrap();
+    let run_plan: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/runs"))
+        .json(&json!({
+            "name": "From plan",
+            "plan_id": plan_id,
+            "include_all_cases": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(run_plan["effective_milestone"]["source"], "plan");
+    assert_eq!(run_plan["effective_milestone"]["id"], a);
+
+    // Agreeing explicit + plan → ok, effective still plan
+    let run_agree: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/runs"))
+        .json(&json!({
+            "name": "Agree",
+            "plan_id": plan_id,
+            "milestone_id": a,
+            "include_all_cases": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(run_agree["effective_milestone"]["source"], "plan");
+    assert_eq!(run_agree["milestone_conflict"], false);
+
+    // Conflicting explicit vs plan → 400
+    let conflict = client
+        .post(format!("{base}/api/v1/projects/{project_id}/runs"))
+        .json(&json!({
+            "name": "Conflict",
+            "plan_id": plan_id,
+            "milestone_id": b,
+            "include_all_cases": true
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(conflict.status(), StatusCode::BAD_REQUEST);
+
+    // Campaign via iteration → source=campaign
+    let campaign: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/campaigns"))
+        .json(&json!({ "name": "Camp", "milestone_id": a }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let campaign_id = Uuid::parse_str(campaign["id"].as_str().unwrap()).unwrap();
+    let iteration: Value = client
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/campaigns/{}/iterations",
+            campaign["id"].as_str().unwrap()
+        ))
+        .json(&json!({ "name": "It1" }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let iteration_id = Uuid::parse_str(iteration["id"].as_str().unwrap()).unwrap();
+
+    let run_camp: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/runs"))
+        .json(&json!({
+            "name": "Camp run",
+            "include_all_cases": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let run_id = Uuid::parse_str(run_camp["run"]["id"].as_str().unwrap()).unwrap();
+    sqlx::query(r#"UPDATE test_runs SET iteration_id = $1 WHERE id = $2 AND project_id = $3"#)
+        .bind(iteration_id)
+        .bind(run_id)
+        .bind(project_uuid)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let _ = campaign_id;
+
+    let got: Value = client
+        .get(format!("{base}/api/v1/projects/{project_id}/runs/{run_id}"))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(got["effective_milestone"]["source"], "campaign");
+    assert_eq!(got["effective_milestone"]["id"], a);
+    assert_eq!(got["milestone_conflict"], false);
+
+    // Legacy conflict flag: explicit B while campaign derives A
+    sqlx::query(r#"UPDATE test_runs SET milestone_id = $1 WHERE id = $2"#)
+        .bind(Uuid::parse_str(b).unwrap())
+        .bind(run_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let got2: Value = client
+        .get(format!("{base}/api/v1/projects/{project_id}/runs/{run_id}"))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(got2["effective_milestone"]["source"], "campaign");
+    assert_eq!(got2["effective_milestone"]["id"], a);
+    assert_eq!(got2["milestone_conflict"], true);
+}

@@ -25497,6 +25497,28 @@
           }
         }
       },
+      "EffectiveMilestone": {
+        "type": "object",
+        "description": "Effective milestone for a run (#654): campaign (via iteration) → plan → run.",
+        "required": [
+          "id",
+          "name",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "`campaign` | `plan` | `run`"
+          }
+        }
+      },
       "ExecutionsTreeNode": {
         "type": "object",
         "required": [
@@ -34166,12 +34188,27 @@
           "items"
         ],
         "properties": {
+          "effective_milestone": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EffectiveMilestone",
+                "description": "Resolved milestone with source (additive; `run.milestone_id` stays the stored explicit)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RunItemView"
             },
             "description": "Embedded preview of run items (capped at page max / 500). Use\n`GET .../runs/{id}/items` for full pagination; `progress.total` is authoritative."
+          },
+          "milestone_conflict": {
+            "type": "boolean",
+            "description": "True when stored `run.milestone_id` disagrees with plan/campaign-derived milestone."
           },
           "progress": {
             "$ref": "#/components/schemas/RunProgress"
