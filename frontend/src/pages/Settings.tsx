@@ -193,6 +193,12 @@ export function Settings({
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  /** After first password submit — enables aria-invalid / field messages. */
+  const [passwordAttempted, setPasswordAttempted] = useState(false)
+  const [passwordBlurred, setPasswordBlurred] = useState({
+    newPassword: false,
+    confirmPassword: false,
+  })
   const [passkeys, setPasskeys] = useState<PasskeyPublic[]>([])
   const [passkeyBusy, setPasskeyBusy] = useState(false)
   const [passkeyError, setPasskeyError] = useState<string | null>(null)
@@ -675,20 +681,40 @@ export function Settings({
     }
   }
 
+  const passwordNewError = !newPassword.trim()
+    ? t('login.passwordRequired')
+    : !passwordMeetsPolicy(newPassword, policy)
+      ? t('password.subtitle')
+      : null
+  const passwordConfirmError = !confirmPassword.trim()
+    ? t('login.passwordRequired')
+    : newPassword !== confirmPassword
+      ? t('password.mismatch')
+      : null
+  const showPasswordNewInvalid =
+    (passwordAttempted || passwordBlurred.newPassword) &&
+    Boolean(passwordNewError)
+  const showPasswordConfirmInvalid =
+    (passwordAttempted || passwordBlurred.confirmPassword) &&
+    Boolean(passwordConfirmError)
+
   const onChangePassword = async (e: FormEvent) => {
     e.preventDefault()
-    if (newPassword !== confirmPassword) {
-      setError(t('password.mismatch'))
+    setPasswordAttempted(true)
+    setError(null)
+    setMessage(null)
+    if (passwordNewError || passwordConfirmError) {
+      setError(passwordConfirmError ?? passwordNewError)
       return
     }
     setBusy(true)
-    setError(null)
-    setMessage(null)
     try {
       await changePasswordAuth(newPassword, currentPassword || undefined)
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
+      setPasswordAttempted(false)
+      setPasswordBlurred({ newPassword: false, confirmPassword: false })
       setMessage(t('settings.saved'))
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -1335,6 +1361,7 @@ export function Settings({
 
       <form
         className="panel stack-form"
+        noValidate
         onSubmit={(e) => void onChangePassword(e)}
       >
         <h3>{t('settings.password')}</h3>
@@ -1354,11 +1381,30 @@ export function Settings({
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            required
+            onBlur={() =>
+              setPasswordBlurred((b) => ({ ...b, newPassword: true }))
+            }
+            aria-required
+            aria-invalid={showPasswordNewInvalid ? true : undefined}
+            aria-describedby={
+              showPasswordNewInvalid
+                ? TestIds.settingsNewPasswordError
+                : undefined
+            }
             minLength={policy.min_length}
             autoComplete="new-password"
             {...testIdProps(TestIds.settingsNewPasswordInput)}
           />
+          {showPasswordNewInvalid ? (
+            <p
+              className="error"
+              role="alert"
+              id={TestIds.settingsNewPasswordError}
+              {...testIdProps(TestIds.settingsNewPasswordError)}
+            >
+              {passwordNewError}
+            </p>
+          ) : null}
           <PasswordRequirements password={newPassword} policy={policy} />
         </label>
         <label className="field">
@@ -1367,11 +1413,30 @@ export function Settings({
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            required
+            onBlur={() =>
+              setPasswordBlurred((b) => ({ ...b, confirmPassword: true }))
+            }
+            aria-required
+            aria-invalid={showPasswordConfirmInvalid ? true : undefined}
+            aria-describedby={
+              showPasswordConfirmInvalid
+                ? TestIds.settingsConfirmPasswordError
+                : undefined
+            }
             minLength={policy.min_length}
             autoComplete="new-password"
             {...testIdProps(TestIds.settingsConfirmPasswordInput)}
           />
+          {showPasswordConfirmInvalid ? (
+            <p
+              className="error"
+              role="alert"
+              id={TestIds.settingsConfirmPasswordError}
+              {...testIdProps(TestIds.settingsConfirmPasswordError)}
+            >
+              {passwordConfirmError}
+            </p>
+          ) : null}
         </label>
         <button
           className="btn"

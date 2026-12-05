@@ -572,6 +572,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "settings-password-aria-invalid-settings-password-confirm-is-not-aria-invalid-before-input",
+      "key": "VUE-283",
+      "title": "settings password confirm is not aria-invalid before input",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test settings-password-aria-invalid.spec.ts -g \"settings password confirm is not aria-invalid before input\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "settings-password-aria-invalid.spec.ts",
+      "test": "settings password confirm is not aria-invalid before input",
+      "external_key": "e2e:settings-password-aria-invalid.spec.ts settings password confirm is not aria-invalid before input",
+      "automation_link": "e2e/tests/settings-password-aria-invalid.spec.ts :: settings password confirm is not aria-invalid before input",
+      "vqa_key": "VQA-417",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

@@ -1255,6 +1255,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `settings-ci-unmatched-policy-save-button` | `settingsCiUnmatchedPolicySaveButton` |
 | `settings-ci-unmatched-policy-select` | `settingsCiUnmatchedPolicySelect` |
 | `settings-confirm-password-input` | `settingsConfirmPasswordInput` |
+| `settings-confirm-password-error` | `settingsConfirmPasswordError` |
 | `settings-create-token-button` | `settingsCreateTokenButton` |
 | `settings-current-password-input` | `settingsCurrentPasswordInput` |
 | `settings-display-name-input` | `settingsDisplayNameInput` |
@@ -1263,6 +1264,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `settings-locale-select` | `settingsLocaleSelect` |
 | `settings-message` | `settingsMessage` |
 | `settings-new-password-input` | `settingsNewPasswordInput` |
+| `settings-new-password-error` | `settingsNewPasswordError` |
 | `settings-notify-email-checkbox` | `settingsNotifyEmailCheckbox` |
 | `settings-notify-in-app-checkbox` | `settingsNotifyInAppCheckbox` |
 | `settings-notify-run-updates-checkbox` | `settingsNotifyRunUpdatesCheckbox` |
