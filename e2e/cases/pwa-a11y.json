@@ -574,6 +574,31 @@
       ]
     },
     {
+      "id": "forced-colors-table-rules-forced-colors-case-list-and-table-row-rules-stay-visible",
+      "key": "VUE-284",
+      "title": "forced-colors: case list and table row rules stay visible",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test forced-colors-table-rules.spec.ts -g \"forced-colors: case list and table row rules stay visible\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "forced-colors-table-rules.spec.ts",
+      "test": "forced-colors: case list and table row rules stay visible",
+      "external_key": "e2e:forced-colors-table-rules.spec.ts forced-colors: case list and table row rules stay visible",
+      "automation_link": "e2e/tests/forced-colors-table-rules.spec.ts :: forced-colors: case list and table row rules stay visible",
+      "vqa_key": "VQA-423",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
+    },
+    {
       "id": "a11y-pass-generate-case-picker-folder-controls-include-visible-text-in-accessible-names",
       "key": "VUE-285",
       "title": "Generate case picker folder controls include visible text in accessible names",
