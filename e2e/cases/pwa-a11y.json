@@ -425,7 +425,7 @@
     },
     {
       "id": "import-permission-empty-demo-user-on-import-sees-required-role-and-docs-link",
-      "key": "VUE-277",
+      "key": "VUE-278",
       "title": "demo user on /import sees required role and docs link",
       "type": "positive",
       "priority": "high",
@@ -440,7 +440,7 @@
       "test": "demo user on /import sees required role and docs link",
       "external_key": "e2e:import-permission-empty.spec.ts demo user on /import sees required role and docs link",
       "automation_link": "e2e/tests/import-permission-empty.spec.ts :: demo user on /import sees required role and docs link",
-      "vqa_key": "VQA-411",
+      "vqa_key": "VQA-412",
       "tags": [
         "e2e",
         "playwright",
@@ -450,7 +450,7 @@
     },
     {
       "id": "document-title-document-titles-are-contextual-on-login-cases-case-detail-run-reports",
-      "key": "VUE-278",
+      "key": "VUE-279",
       "title": "document titles are contextual on login, cases, case detail, run, reports",
       "type": "positive",
       "priority": "high",
@@ -465,7 +465,7 @@
       "test": "document titles are contextual on login, cases, case detail, run, reports",
       "external_key": "e2e:document-title.spec.ts document titles are contextual on login, cases, case detail, run, reports",
       "automation_link": "e2e/tests/document-title.spec.ts :: document titles are contextual on login, cases, case detail, run, reports",
-      "vqa_key": "VQA-412",
+      "vqa_key": "VQA-413",
       "tags": [
         "e2e",
         "playwright",
@@ -475,7 +475,7 @@
     },
     {
       "id": "reports-trends-table-reports-trends-expose-a-data-table-matching-the-series",
-      "key": "VUE-279",
+      "key": "VUE-280",
       "title": "reports trends expose a data table matching the series",
       "type": "positive",
       "priority": "high",
@@ -490,7 +490,7 @@
       "test": "reports trends expose a data table matching the series",
       "external_key": "e2e:reports-trends-table.spec.ts reports trends expose a data table matching the series",
       "automation_link": "e2e/tests/reports-trends-table.spec.ts :: reports trends expose a data table matching the series",
-      "vqa_key": "VQA-413",
+      "vqa_key": "VQA-414",
       "tags": [
         "e2e",
         "playwright",
@@ -500,7 +500,7 @@
     },
     {
       "id": "forced-colors-priority-status-forced-colors-light-cases-list-run-detail-priority-status",
-      "key": "VUE-280",
+      "key": "VUE-281",
       "title": "forced-colors light: cases list + run detail priority/status",
       "type": "positive",
       "priority": "high",
@@ -515,7 +515,7 @@
       "test": "forced-colors light: cases list + run detail priority/status",
       "external_key": "e2e:forced-colors-priority-status.spec.ts forced-colors light: cases list + run detail priority/status",
       "automation_link": "e2e/tests/forced-colors-priority-status.spec.ts :: forced-colors light: cases list + run detail priority/status",
-      "vqa_key": "VQA-414",
+      "vqa_key": "VQA-415",
       "tags": [
         "e2e",
         "playwright",
@@ -525,7 +525,7 @@
     },
     {
       "id": "forced-colors-priority-status-forced-colors-dark-cases-list-run-detail-priority-status",
-      "key": "VUE-281",
+      "key": "VUE-282",
       "title": "forced-colors dark: cases list + run detail priority/status",
       "type": "positive",
       "priority": "high",
@@ -540,7 +540,7 @@
       "test": "forced-colors dark: cases list + run detail priority/status",
       "external_key": "e2e:forced-colors-priority-status.spec.ts forced-colors dark: cases list + run detail priority/status",
       "automation_link": "e2e/tests/forced-colors-priority-status.spec.ts :: forced-colors dark: cases list + run detail priority/status",
-      "vqa_key": "VQA-415",
+      "vqa_key": "VQA-416",
       "tags": [
         "e2e",
         "playwright",
@@ -550,7 +550,7 @@
     },
     {
       "id": "folder-tree-apg-folder-tree-apg-keyboard-expand-collapse-and-parent-child-focus",
-      "key": "VUE-282",
+      "key": "VUE-283",
       "title": "folder tree APG keyboard expand collapse and parent child focus",
       "type": "positive",
       "priority": "high",
@@ -565,7 +565,7 @@
       "test": "folder tree APG keyboard expand collapse and parent child focus",
       "external_key": "e2e:folder-tree-apg.spec.ts folder tree APG keyboard expand collapse and parent child focus",
       "automation_link": "e2e/tests/folder-tree-apg.spec.ts :: folder tree APG keyboard expand collapse and parent child focus",
-      "vqa_key": "VQA-416",
+      "vqa_key": "VQA-417",
       "tags": [
         "e2e",
         "playwright",

@@ -8,10 +8,10 @@ import {
 } from '../fixtures/auth'
 
 test('demo user on /import sees required role and docs link', {
-  tag: ['@VQA-411', '@VUE-277'],
+  tag: ['@VQA-412', '@VUE-278'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-411' },
-    { type: 'vulyk', description: 'VUE-277' },
+    { type: 'vulyk', description: 'VQA-412' },
+    { type: 'vulyk', description: 'VUE-278' },
   ],
 }, async ({
   page,

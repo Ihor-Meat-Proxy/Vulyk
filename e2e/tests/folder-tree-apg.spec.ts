@@ -20,10 +20,10 @@ async function selectProject(page: Page, projectKey: string) {
 test(
   "folder tree APG keyboard expand collapse and parent child focus",
   {
-    tag: ["@VQA-416", "@VUE-282"],
+    tag: ["@VQA-417", "@VUE-283"],
     annotation: [
-      { type: "vulyk", description: "VQA-416" },
-      { type: "vulyk", description: "VUE-282" },
+      { type: "vulyk", description: "VQA-417" },
+      { type: "vulyk", description: "VUE-283" },
     ],
   },
   async ({ page, request }) => {

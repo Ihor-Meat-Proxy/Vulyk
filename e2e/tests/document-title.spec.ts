@@ -21,10 +21,10 @@ async function selectProject(page: Page, projectKey: string) {
 }
 
 test('document titles are contextual on login, cases, case detail, run, reports', {
-  tag: ['@VQA-412', '@VUE-278'],
+  tag: ['@VQA-413', '@VUE-279'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-412' },
-    { type: 'vulyk', description: 'VUE-278' },
+    { type: 'vulyk', description: 'VQA-413' },
+    { type: 'vulyk', description: 'VUE-279' },
   ],
 }, async ({ page, request }) => {
   // /login while signed out — must not stay bare "Vulyk".

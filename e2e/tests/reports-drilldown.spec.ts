@@ -205,7 +205,7 @@ test('expand row shows steps; export filtered CSV; Backspace returns', {
   // selectOption, which makes Backspace-to-parent a no-op).
   await page.getByTestId(TestIds.reportsRunPage).click()
   await page.keyboard.press('Backspace')
-  await expect(page).toHaveURL(/\/reports\/?$/)
+  await expect(page).toHaveURL(/\/reports\/?(?:\?.*)?$/)
 })
 
 test('KPI cards drill to cases, runs, and coverage', {
@@ -217,7 +217,7 @@ test('KPI cards drill to cases, runs, and coverage', {
   await reports.open()
 
   await page.getByTestId(TestIds.reportsKpiCases).click()
-  await expect(page).toHaveURL(/\/$|\/\?/)
+  await expect(page).toHaveURL(/\/(?:\?.*)?$/)
 
   await reports.open()
   await page.getByTestId(TestIds.reportsKpiRuns).click()

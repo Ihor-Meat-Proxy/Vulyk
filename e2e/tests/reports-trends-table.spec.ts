@@ -15,10 +15,10 @@ import { uniqueKey } from '../fixtures/env'
 import { ReportsPage } from '../pages/ReportsPage'
 
 test('reports trends expose a data table matching the series', {
-  tag: ['@VQA-413', '@VUE-279'],
+  tag: ['@VQA-414', '@VUE-280'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-413' },
-    { type: 'vulyk', description: 'VUE-279' },
+    { type: 'vulyk', description: 'VQA-414' },
+    { type: 'vulyk', description: 'VUE-280' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)

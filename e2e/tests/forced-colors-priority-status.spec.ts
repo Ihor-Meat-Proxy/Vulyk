@@ -132,10 +132,10 @@ async function runForcedColorsFlow(
 }
 
 test('forced-colors light: cases list + run detail priority/status', {
-  tag: ['@VQA-414', '@VUE-280'],
+  tag: ['@VQA-415', '@VUE-281'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-414' },
-    { type: 'vulyk', description: 'VUE-280' },
+    { type: 'vulyk', description: 'VQA-415' },
+    { type: 'vulyk', description: 'VUE-281' },
   ],
 }, async ({
   page,
@@ -145,10 +145,10 @@ test('forced-colors light: cases list + run detail priority/status', {
 })
 
 test('forced-colors dark: cases list + run detail priority/status', {
-  tag: ['@VQA-415', '@VUE-281'],
+  tag: ['@VQA-416', '@VUE-282'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-415' },
-    { type: 'vulyk', description: 'VUE-281' },
+    { type: 'vulyk', description: 'VQA-416' },
+    { type: 'vulyk', description: 'VUE-282' },
   ],
 }, async ({
   page,
