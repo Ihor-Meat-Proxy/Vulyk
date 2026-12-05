@@ -240,7 +240,10 @@ async fn categories_and_clusters_classify_and_group() {
         .unwrap()
         .contains("NullPointer"));
     assert_eq!(twin_group["members"].as_array().unwrap().len(), 2);
-    assert!(twin_group["signature"].as_str().unwrap().contains("nullpointer"));
+    assert!(twin_group["signature"]
+        .as_str()
+        .unwrap()
+        .contains("nullpointer"));
     assert!(
         sig_groups
             .iter()
