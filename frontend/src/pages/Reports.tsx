@@ -76,20 +76,19 @@ function CountsBar({
         {...(runId != null
           ? listItemProps(testId, { entityId: runId, index: 0 })
           : testIdProps(testId))}
-        onClick={(e) => {
-          e.stopPropagation()
-          onSegmentClick?.(status, runId)
-        }}
+        onClick={() => onSegmentClick?.(status, runId)}
       />
     )
   }
+
+  const barLabel = `${t('status.passed')} ${passed}, ${t('status.failed')} ${failed}, ${t('reports.other')} ${other}`
 
   return (
     <div>
       <div
         className="trend-bar"
-        role="img"
-        aria-label={`${t('status.passed')} ${passed}, ${t('status.failed')} ${failed}, ${t('reports.other')} ${other}`}
+        role={clickable ? 'group' : 'img'}
+        aria-label={barLabel}
       >
         {seg('passed', passed, 'passed', segPassedId)}
         {seg('failed', failed, 'failed', segFailedId)}
@@ -310,22 +309,24 @@ export function Reports({ projectId }: Props) {
           <ul className="report-list">
             {dash?.recent_run_summaries.map((s: RunSummaryReport, idx) => (
               <li key={s.run_id}>
-                <button
-                  type="button"
-                  {...listItemProps(TestIds.reportsRunSummaryItem, {
-                    entityId: s.run_id,
-                    index: idx,
-                  })}
-                  onClick={() => openRun(s.run_id)}
-                >
-                  <strong>{s.name}</strong>
-                  <span className="muted">
-                    {pct(s.pass_rate)} {t('reports.passRateShortHint')} ·{' '}
-                    {s.counts.passed}P / {s.counts.failed}F
-                    {s.counts.skipped > 0
-                      ? ` · ${s.counts.skipped} ${t('status.skipped')}`
-                      : ''}
-                  </span>
+                <div className="report-summary-card">
+                  <Link
+                    to={`/reports/runs/${s.run_id}`}
+                    className="report-summary-link"
+                    {...listItemProps(TestIds.reportsRunSummaryItem, {
+                      entityId: s.run_id,
+                      index: idx,
+                    })}
+                  >
+                    <strong>{s.name}</strong>
+                    <span className="muted">
+                      {pct(s.pass_rate)} {t('reports.passRateShortHint')} ·{' '}
+                      {s.counts.passed}P / {s.counts.failed}F
+                      {s.counts.skipped > 0
+                        ? ` · ${s.counts.skipped} ${t('status.skipped')}`
+                        : ''}
+                    </span>
+                  </Link>
                   <CountsBar
                     passed={s.counts.passed}
                     failed={s.counts.failed + s.counts.error}
@@ -338,7 +339,7 @@ export function Reports({ projectId }: Props) {
                     segFailedId={TestIds.reportsSummarySegFailed}
                     segOtherId={TestIds.reportsSummarySegOther}
                   />
-                </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -352,20 +353,35 @@ export function Reports({ projectId }: Props) {
           <ul className="trend-list">
             {trends?.points.map((p, idx) => (
               <li key={`${p.bucket}-${p.run_id ?? idx}`}>
-                <button
-                  type="button"
-                  className="trend-row-btn"
-                  disabled={!p.run_id}
-                  {...listItemProps(TestIds.reportsTrendItem, {
-                    entityId: p.run_id ?? `bucket-${idx}`,
-                    index: idx,
-                  })}
-                  onClick={() => p.run_id && openRun(p.run_id)}
-                >
-                  <div className="trend-row">
-                    <span>{p.run_name ?? p.bucket}</span>
-                    <span className="muted">{pct(p.pass_rate)}</span>
-                  </div>
+                <div className="trend-row-card">
+                  {p.run_id ? (
+                    <Link
+                      to={`/reports/runs/${p.run_id}`}
+                      className="trend-row-link"
+                      {...listItemProps(TestIds.reportsTrendItem, {
+                        entityId: p.run_id,
+                        index: idx,
+                      })}
+                    >
+                      <div className="trend-row">
+                        <span>{p.run_name ?? p.bucket}</span>
+                        <span className="muted">{pct(p.pass_rate)}</span>
+                      </div>
+                    </Link>
+                  ) : (
+                    <div
+                      className="trend-row-link is-static"
+                      {...listItemProps(TestIds.reportsTrendItem, {
+                        entityId: `bucket-${idx}`,
+                        index: idx,
+                      })}
+                    >
+                      <div className="trend-row">
+                        <span>{p.run_name ?? p.bucket}</span>
+                        <span className="muted">{pct(p.pass_rate)}</span>
+                      </div>
+                    </div>
+                  )}
                   <CountsBar
                     passed={p.counts.passed}
                     failed={p.counts.failed + p.counts.error}
@@ -376,7 +392,7 @@ export function Reports({ projectId }: Props) {
                     segFailedId={TestIds.reportsTrendSegFailed}
                     segOtherId={TestIds.reportsTrendSegOther}
                   />
-                </button>
+                </div>
               </li>
             ))}
           </ul>

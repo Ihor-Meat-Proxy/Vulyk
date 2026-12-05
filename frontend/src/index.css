@@ -2094,7 +2094,7 @@ a.kpi-link:focus-visible {
   gap: 0.55rem;
 }
 
-.report-list button {
+.report-summary-card {
   width: 100%;
   text-align: left;
   border: 1px solid var(--line);
@@ -2104,12 +2104,25 @@ a.kpi-link:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  cursor: pointer;
 }
 
-.report-list button.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.report-summary-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.25rem;
+}
+
+.report-summary-link:hover,
+.report-summary-link:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.report-summary-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .report-detail {
@@ -2202,24 +2215,30 @@ button.trend-seg.clickable:focus-visible {
   outline-offset: 1px;
 }
 
-.trend-row-btn {
+.trend-row-card {
   width: 100%;
-  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
   border: 1px solid transparent;
-  background: transparent;
   border-radius: 0.5rem;
   padding: 0.35rem 0.25rem;
-  cursor: pointer;
-  color: inherit;
 }
 
-.trend-row-btn:hover:not(:disabled),
-.trend-row-btn:focus-visible:not(:disabled) {
+.trend-row-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 0.35rem;
+}
+
+.trend-row-link:not(.is-static):hover,
+.trend-row-link:not(.is-static):focus-visible {
   background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
   outline: none;
 }
 
-.trend-row-btn:disabled {
+.trend-row-link.is-static {
   cursor: default;
 }
 
