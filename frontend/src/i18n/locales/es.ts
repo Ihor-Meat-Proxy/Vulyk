@@ -51,6 +51,7 @@ const es: Dict = {
   'a11y.runProgress': "Progreso de la ejecución",
   'a11y.selectAllInFolder': "Seleccionar todos los casos en {folder}",
   'a11y.selectCase': "Seleccionar caso {key}: {title}",
+  'a11y.skipToContent': "Saltar al contenido",
   'a11y.sort': "Ordenar",
   'a11y.updatesCheckError': "Error de comprobación de actualizaciones",
   'a11y.uploadTargetRun': "Ejecución destino de la carga",
