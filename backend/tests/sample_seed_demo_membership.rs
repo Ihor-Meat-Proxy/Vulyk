@@ -1,11 +1,23 @@
 //! Demo user membership on sample projects must not depend on seed order (#543).
 
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use serde_json::Value;
+use tokio::sync::Mutex;
 use vulyk_api::auth::{hash_password, verify_password};
 use vulyk_api::sample_seed::seed_sample_projects_forced;
 use vulyk_api::seed::reconcile_demo_user;
+
+fn test_lock() -> &'static Mutex<()> {
+    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| Mutex::new(()))
+}
+
+async fn lock_tests() -> tokio::sync::MutexGuard<'static, ()> {
+    // Shared demo email + VULYK_DEMO_* env; serialize this file's tests.
+    test_lock().lock().await
+}
 
 async fn spawn_app(auth_required: bool) -> (String, sqlx::PgPool) {
     let database_url =
@@ -68,6 +80,24 @@ async fn insert_demo(pool: &sqlx::PgPool, email: &str, password: &str) -> uuid::
     .expect("insert demo")
 }
 
+/// Ensure may reconcile the demo password; pin it back for login assertions.
+async fn set_demo_password(pool: &sqlx::PgPool, email: &str, password: &str) {
+    let hash = hash_password(password).expect("hash");
+    sqlx::query(
+        r#"UPDATE users
+           SET password_hash = $2,
+               must_change_password = FALSE,
+               disabled_at = NULL,
+               updated_at = NOW()
+           WHERE email = $1 AND is_system_admin = FALSE"#,
+    )
+    .bind(email)
+    .bind(hash)
+    .execute(pool)
+    .await
+    .expect("set demo password");
+}
+
 async fn login(client: &reqwest::Client, base: &str, email: &str, password: &str) -> String {
     let login: Value = client
         .post(format!("{base}/api/v1/auth/login"))
@@ -122,43 +152,44 @@ async fn demo_membership_count(pool: &sqlx::PgPool, email: &str) -> i64 {
     .expect("count")
 }
 
+async fn clear_demo_memberships(pool: &sqlx::PgPool, email: &str) {
+    let _ = sqlx::query(
+        r#"DELETE FROM memberships m
+           USING users u
+           WHERE m.user_id = u.id AND u.email = $1"#,
+    )
+    .bind(email)
+    .execute(pool)
+    .await;
+}
+
 #[tokio::test]
 async fn sample_projects_first_then_demo_user_gets_membership_on_ensure() {
     if std::env::var("DATABASE_URL").is_err() {
         eprintln!("skipping: DATABASE_URL not set");
         return;
     }
+    let _guard = lock_tests().await;
 
     let (base, pool) = spawn_app(true).await;
     let client = reqwest::Client::new();
     let email = demo_email();
     let password = test_password();
-    let prev_pw = std::env::var("VULYK_DEMO_PASSWORD").ok();
-    // Ensure rewrites demo password to VULYK_DEMO_PASSWORD; keep login in sync.
-    std::env::set_var("VULYK_DEMO_PASSWORD", &password);
 
-    // Remove any leftover demo memberships from prior runs on this shared DB.
-    let _ = sqlx::query(
-        r#"DELETE FROM memberships m
-           USING users u
-           WHERE m.user_id = u.id AND u.email = $1"#,
-    )
-    .bind(&email)
-    .execute(&pool)
-    .await;
+    clear_demo_memberships(&pool, &email).await;
 
-    let seed1 = seed_sample_projects_forced(&pool, "en").await;
+    seed_sample_projects_forced(&pool, "en")
+        .await
+        .expect("seed samples before demo");
+
     insert_demo(&pool, &email, &password).await;
-    let seed2 = seed_sample_projects_forced(&pool, "en").await;
 
-    let login_result = login(&client, &base, &email, &password).await;
-    match prev_pw {
-        Some(v) => std::env::set_var("VULYK_DEMO_PASSWORD", v),
-        None => std::env::remove_var("VULYK_DEMO_PASSWORD"),
-    }
-    seed1.expect("seed samples before demo");
-    seed2.expect("re-ensure samples after demo exists");
-    let token = login_result;
+    seed_sample_projects_forced(&pool, "en")
+        .await
+        .expect("re-ensure samples after demo exists");
+
+    set_demo_password(&pool, &email, &password).await;
+    let token = login(&client, &base, &email, &password).await;
     let keys = list_project_keys(&client, &base, &token).await;
     assert!(
         keys.iter().any(|k| k == "KYIV_CONCERT_2026"),
@@ -176,32 +207,22 @@ async fn demo_user_first_then_sample_ensure_lists_samples() {
         eprintln!("skipping: DATABASE_URL not set");
         return;
     }
+    let _guard = lock_tests().await;
 
     let (base, pool) = spawn_app(true).await;
     let client = reqwest::Client::new();
     let email = demo_email();
     let password = test_password();
-    let prev_pw = std::env::var("VULYK_DEMO_PASSWORD").ok();
-    std::env::set_var("VULYK_DEMO_PASSWORD", &password);
 
-    let _ = sqlx::query(
-        r#"DELETE FROM memberships m
-           USING users u
-           WHERE m.user_id = u.id AND u.email = $1"#,
-    )
-    .bind(&email)
-    .execute(&pool)
-    .await;
+    clear_demo_memberships(&pool, &email).await;
 
     insert_demo(&pool, &email, &password).await;
-    let seed = seed_sample_projects_forced(&pool, "en").await;
-    let login_result = login(&client, &base, &email, &password).await;
-    match prev_pw {
-        Some(v) => std::env::set_var("VULYK_DEMO_PASSWORD", v),
-        None => std::env::remove_var("VULYK_DEMO_PASSWORD"),
-    }
-    seed.expect("seed samples with demo present");
-    let token = login_result;
+    seed_sample_projects_forced(&pool, "en")
+        .await
+        .expect("seed samples with demo present");
+
+    set_demo_password(&pool, &email, &password).await;
+    let token = login(&client, &base, &email, &password).await;
     let keys = list_project_keys(&client, &base, &token).await;
     assert!(
         keys.iter().any(|k| k == "KYIV_CONCERT_2026"),
@@ -219,13 +240,14 @@ async fn sample_ensure_reconciles_stale_demo_password() {
         eprintln!("skipping: DATABASE_URL not set");
         return;
     }
+    let _guard = lock_tests().await;
 
     let (_base, pool) = spawn_app(true).await;
     let email = demo_email();
     let documented = test_password();
     let stale = test_password();
     let prev = std::env::var("VULYK_DEMO_PASSWORD").ok();
-    // SAFETY: single-threaded test process; restore below so neighbors see prior env.
+    // SAFETY: tests in this file are serialized via lock_tests.
     std::env::set_var("VULYK_DEMO_PASSWORD", &documented);
 
     // Ensure demo exists with a non-documented password.
@@ -288,19 +310,13 @@ async fn sample_membership_ensure_is_idempotent() {
         eprintln!("skipping: DATABASE_URL not set");
         return;
     }
+    let _guard = lock_tests().await;
 
     let (_base, pool) = spawn_app(true).await;
     let email = demo_email();
     let password = test_password();
 
-    let _ = sqlx::query(
-        r#"DELETE FROM memberships m
-           USING users u
-           WHERE m.user_id = u.id AND u.email = $1"#,
-    )
-    .bind(&email)
-    .execute(&pool)
-    .await;
+    clear_demo_memberships(&pool, &email).await;
 
     insert_demo(&pool, &email, &password).await;
     seed_sample_projects_forced(&pool, "en")
