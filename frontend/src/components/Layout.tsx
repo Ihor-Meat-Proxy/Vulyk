@@ -203,6 +203,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
             <NavLink
               to="/ci"
               onClick={() => setDrawerOpen(false)}
+              aria-label={t('nav.ciAria')}
               {...testIdProps(TestIds.navLinkCi)}
             >
               {t('nav.ci')}

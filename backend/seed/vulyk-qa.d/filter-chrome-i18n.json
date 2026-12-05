@@ -1,0 +1,78 @@
+{
+  "feature": "filter-chrome-i18n",
+  "suites": [
+    {
+      "name": {
+        "en": "Filter chrome i18n",
+        "uk": "i18n панелі фільтрів",
+        "fr": "i18n du chrome des filtres",
+        "es": "i18n del chrome de filtros",
+        "de": "Filter-Chrome-i18n"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-404",
+          "title": {
+            "en": "cases list filter chrome is localised (no leftover English FTS/seed labels)",
+            "uk": "cases list filter chrome is localised (no leftover English FTS/seed labels)",
+            "fr": "cases list filter chrome is localised (no leftover English FTS/seed labels)",
+            "es": "cases list filter chrome is localised (no leftover English FTS/seed labels)",
+            "de": "cases list filter chrome is localised (no leftover English FTS/seed labels)"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: filter-chrome-i18n.spec.ts — cases list filter chrome and sample field labels localise in de/fr/uk/es.",
+            "uk": "Покриття Playwright e2e: filter-chrome-i18n.spec.ts — chrome фільтрів і мітки sample-полів локалізуються в de/fr/uk/es.",
+            "fr": "Playwright e2e coverage: filter-chrome-i18n.spec.ts — cases list filter chrome and sample field labels localise in de/fr/uk/es.",
+            "es": "Playwright e2e coverage: filter-chrome-i18n.spec.ts — cases list filter chrome and sample field labels localise in de/fr/uk/es.",
+            "de": "Playwright e2e coverage: filter-chrome-i18n.spec.ts — cases list filter chrome and sample field labels localise in de/fr/uk/es."
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; sample custom fields automated/browsers present.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; sample custom fields automated/browsers присутні.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; champs custom sample automated/browsers présents.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; campos custom sample automated/browsers presentes.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; Sample-Custom-Fields automated/browsers vorhanden."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "i18n",
+            "filter-chrome"
+          ],
+          "external_key": "e2e:filter-chrome-i18n.spec.ts cases list filter chrome is localised (no leftover English FTS/seed labels)",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test filter-chrome-i18n.spec.ts -g \"cases list filter chrome is localised\"",
+                "uk": "Run npx playwright test filter-chrome-i18n.spec.ts -g \"cases list filter chrome is localised\"",
+                "fr": "Run npx playwright test filter-chrome-i18n.spec.ts -g \"cases list filter chrome is localised\"",
+                "es": "Run npx playwright test filter-chrome-i18n.spec.ts -g \"cases list filter chrome is localised\"",
+                "de": "Run npx playwright test filter-chrome-i18n.spec.ts -g \"cases list filter chrome is localised\""
+              },
+              "expected_result": {
+                "en": "Test passes; leftover English FTS/Automation planned/Browsers labels are gone or have translated accessible names in de/fr/uk/es.",
+                "uk": "Test passes; leftover English FTS/Automation planned/Browsers labels are gone or have translated accessible names in de/fr/uk/es.",
+                "fr": "Test passes; leftover English FTS/Automation planned/Browsers labels are gone or have translated accessible names in de/fr/uk/es.",
+                "es": "Test passes; leftover English FTS/Automation planned/Browsers labels are gone or have translated accessible names in de/fr/uk/es.",
+                "de": "Test passes; leftover English FTS/Automation planned/Browsers labels are gone or have translated accessible names in de/fr/uk/es."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

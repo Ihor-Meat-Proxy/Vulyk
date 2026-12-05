@@ -242,6 +242,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "bdd-gherkin-ui",
         include_str!("../seed/vulyk-qa.d/bdd-gherkin-ui.json"),
     ),
+    (
+        "filter-chrome-i18n",
+        include_str!("../seed/vulyk-qa.d/filter-chrome-i18n.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

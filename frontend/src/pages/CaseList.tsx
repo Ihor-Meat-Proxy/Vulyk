@@ -43,6 +43,7 @@ import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { usePromptDialog } from '../hooks/usePromptDialog'
 import { useI18n } from '../i18n'
 import { enumLabel } from '../i18n/enumLabel'
+import { sampleFieldLabel } from '../i18n/sampleFieldLabel'
 import { casePath } from '../lib/caseUrls'
 import { TestIds, listItemProps, testIdProps } from '../testing'
 
@@ -193,11 +194,11 @@ export function CaseList({
       extendWithCustomFields(
         customFields.map((f) => ({
           id: f.id,
-          name: f.name,
+          name: sampleFieldLabel(f.key, f.name, t),
           field_type: f.field_type,
         })),
       ),
-    [customFields],
+    [customFields, t],
   )
 
   const visibleCols = useMemo(
@@ -913,7 +914,7 @@ export function CaseList({
             placeholder={t('cases.search')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label={t('cases.search')}
+            aria-label={t('cases.searchAria')}
             {...testIdProps(TestIds.caseListSearchInput)}
           />
           <input
@@ -946,8 +947,9 @@ export function CaseList({
             <option value="true">{t('cases.automatedYes')}</option>
             <option value="false">{t('cases.automatedNo')}</option>
           </select>
-          {filterFields.map((f, index) =>
-            f.field_type === 'checkbox' ? (
+          {filterFields.map((f, index) => {
+            const fieldLabel = sampleFieldLabel(f.key, f.name, t)
+            return f.field_type === 'checkbox' ? (
               <select
                 key={f.id}
                 className="filter-input"
@@ -955,13 +957,14 @@ export function CaseList({
                 onChange={(e) =>
                   setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
                 }
-                aria-label={f.name}
+                aria-label={fieldLabel}
                 {...listItemProps(TestIds.caseListCustomFieldFilter, {
                   entityId: f.id,
+                  entityKey: f.key,
                   index,
                 })}
               >
-                <option value="">{f.name}</option>
+                <option value="">{fieldLabel}</option>
                 <option value="true">{t('common.yes')}</option>
                 <option value="false">{t('common.no')}</option>
               </select>
@@ -973,13 +976,14 @@ export function CaseList({
                 onChange={(e) =>
                   setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
                 }
-                aria-label={f.name}
+                aria-label={fieldLabel}
                 {...listItemProps(TestIds.caseListCustomFieldFilter, {
                   entityId: f.id,
+                  entityKey: f.key,
                   index,
                 })}
               >
-                <option value="">{f.name}</option>
+                <option value="">{fieldLabel}</option>
                 {(f.options as { label?: string; value?: string }[]).map(
                   (o, i) => {
                     const val = String(o.value ?? o.label ?? '')
@@ -995,19 +999,20 @@ export function CaseList({
               <input
                 key={f.id}
                 className="filter-input"
-                placeholder={f.name}
+                placeholder={fieldLabel}
                 value={cfFilters[f.id] ?? ''}
                 onChange={(e) =>
                   setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
                 }
-                aria-label={f.name}
+                aria-label={fieldLabel}
                 {...listItemProps(TestIds.caseListCustomFieldFilter, {
                   entityId: f.id,
+                  entityKey: f.key,
                   index,
                 })}
               />
-            ),
-          )}
+            )
+          })}
           {suiteId != null && (
             <label className="direct-only-toggle">
               <input
@@ -1073,7 +1078,7 @@ export function CaseList({
                       <option value="">{t('cases.bulkCustomField')}</option>
                       {customFields.map((f) => (
                         <option key={f.id} value={f.id}>
-                          {f.name}
+                          {sampleFieldLabel(f.key, f.name, t)}
                         </option>
                       ))}
                     </select>
@@ -1274,7 +1279,7 @@ export function CaseList({
                           index,
                         })}
                       >
-                        PDF
+                        {t('cases.exportPdfShort')}
                       </button>
                     ) : null}
                   </div>
