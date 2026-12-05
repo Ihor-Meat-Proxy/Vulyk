@@ -191,6 +191,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/live-run-ui-polling.json"),
     ),
     (
+        "live-run-pause-updates",
+        include_str!("../seed/vulyk-qa.d/live-run-pause-updates.json"),
+    ),
+    (
         "auth-off-admin-warning",
         include_str!("../seed/vulyk-qa.d/auth-off-admin-warning.json"),
     ),
