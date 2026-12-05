@@ -505,6 +505,17 @@ main.content:focus-visible {
   font-weight: 600;
 }
 
+.run-live-badge-paused {
+  background: color-mix(in srgb, var(--ink-muted) 18%, transparent);
+  color: var(--ink-muted);
+}
+
+.run-live-pause-btn,
+.run-live-apply-btn {
+  font-size: 0.85rem;
+  padding: 0.25rem 0.65rem;
+}
+
 .steps {
   display: flex;
   flex-direction: column;

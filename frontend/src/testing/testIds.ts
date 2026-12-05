@@ -377,6 +377,10 @@ export const TestIds = {
   runDetailAbandonButton: 'run-detail-abandon-button',
   runDetailProgress: 'run-detail-progress',
   runDetailLiveBadge: 'run-detail-live-badge',
+  /** Pause / resume automatic live-run updates on run detail. */
+  runDetailPauseUpdates: 'run-detail-pause-updates',
+  /** Apply buffered live results while updates are paused. */
+  runDetailApplyUpdates: 'run-detail-apply-updates',
   runDetailCases: 'run-detail-cases',
   runDetailCaseRow: 'run-detail-case-row',
   runDetailCasePriority: 'run-detail-case-priority',
@@ -409,6 +413,10 @@ export const TestIds = {
   executionNode: 'execution-node',
   executionPage: 'execution-page',
   executionLiveBadge: 'execution-live-badge',
+  /** Pause / resume automatic live-run updates on execution suite view. */
+  executionPauseUpdates: 'execution-pause-updates',
+  /** Apply buffered live results while updates are paused. */
+  executionApplyUpdates: 'execution-apply-updates',
   executionPassButton: 'execution-pass-button',
   executionFailButton: 'execution-fail-button',
   executionBlockButton: 'execution-block-button',
