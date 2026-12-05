@@ -9012,6 +9012,67 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "admin SSO configure form opens for a provider",
+            "uk": "admin SSO configure form opens for a provider",
+            "fr": "admin SSO configure form opens for a provider",
+            "es": "admin SSO configure form opens for a provider",
+            "de": "admin SSO configure form opens for a provider"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "auth",
+            "sso",
+            "admin"
+          ],
+          "external_key": "e2e:users-admin.spec.ts admin SSO configure form opens for a provider",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test users-admin.spec.ts -g \"admin SSO configure form opens for a provider\"",
+                "uk": "Run Playwright: npx playwright test users-admin.spec.ts -g \"admin SSO configure form opens for a provider\"",
+                "fr": "Run Playwright: npx playwright test users-admin.spec.ts -g \"admin SSO configure form opens for a provider\"",
+                "es": "Run Playwright: npx playwright test users-admin.spec.ts -g \"admin SSO configure form opens for a provider\"",
+                "de": "Run Playwright: npx playwright test users-admin.spec.ts -g \"admin SSO configure form opens for a provider\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-400",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }
