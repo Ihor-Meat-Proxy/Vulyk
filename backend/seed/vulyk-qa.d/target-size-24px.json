@@ -1,0 +1,78 @@
+{
+  "feature": "target-size-24px",
+  "suites": [
+    {
+      "name": {
+        "en": "Target size 24px (F-A7)",
+        "uk": "Target size 24px (F-A7)",
+        "fr": "Target size 24px (F-A7)",
+        "es": "Target size 24px (F-A7)",
+        "de": "Target size 24px (F-A7)"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-409",
+          "title": {
+            "en": "report segments and mobile run-row expand meet 24px target-size",
+            "uk": "report segments and mobile run-row expand meet 24px target-size",
+            "fr": "report segments and mobile run-row expand meet 24px target-size",
+            "es": "report segments and mobile run-row expand meet 24px target-size",
+            "de": "report segments and mobile run-row expand meet 24px target-size"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: target-size-24px.spec.ts — report segments and mobile run-row expand meet 24px target-size",
+            "uk": "Покриття Playwright e2e: target-size-24px.spec.ts — report segments and mobile run-row expand meet 24px target-size",
+            "fr": "Playwright e2e coverage: target-size-24px.spec.ts — report segments and mobile run-row expand meet 24px target-size",
+            "es": "Playwright e2e coverage: target-size-24px.spec.ts — report segments and mobile run-row expand meet 24px target-size",
+            "de": "Playwright e2e coverage: target-size-24px.spec.ts — report segments and mobile run-row expand meet 24px target-size"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "reports"
+          ],
+          "external_key": "e2e:target-size-24px.spec.ts report segments and mobile run-row expand meet 24px target-size",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test target-size-24px.spec.ts -g \"report segments and mobile run-row expand meet 24px target-size\"",
+                "uk": "Run npx playwright test target-size-24px.spec.ts -g \"report segments and mobile run-row expand meet 24px target-size\"",
+                "fr": "Run npx playwright test target-size-24px.spec.ts -g \"report segments and mobile run-row expand meet 24px target-size\"",
+                "es": "Run npx playwright test target-size-24px.spec.ts -g \"report segments and mobile run-row expand meet 24px target-size\"",
+                "de": "Run npx playwright test target-size-24px.spec.ts -g \"report segments and mobile run-row expand meet 24px target-size\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
