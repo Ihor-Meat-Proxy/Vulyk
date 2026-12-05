@@ -2109,7 +2109,9 @@ function SettingsPanel({
                 type="checkbox"
                 checked={mfaRequiredRoles.includes(r)}
                 onChange={() => toggleMfaRole(r)}
-                {...testIdProps(`admin-settings-mfa-role-${r}`)}
+                {...testIdProps(
+                  `admin-settings-mfa-role-${r.replaceAll('_', '-')}`,
+                )}
               />
               <span>{roleDisplayName(r)}</span>
             </label>
