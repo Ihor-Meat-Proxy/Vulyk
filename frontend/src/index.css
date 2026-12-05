@@ -420,8 +420,15 @@ main.content:focus-visible {
   z-index: 5;
 }
 
-.topbar h1 {
+.topbar-project {
   margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.page-heading {
+  margin: 0 0 0.75rem;
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 600;
@@ -960,6 +967,7 @@ input[type='radio'] {
   }
 }
 
+.panel-header h1,
 .panel-header h2 {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
@@ -1275,6 +1283,7 @@ input[type='radio'] {
   flex: 1;
 }
 
+.detail-header h1,
 .detail-header h2 {
   display: flex;
   flex-wrap: wrap;
@@ -2834,7 +2843,7 @@ button.trend-seg.clickable:focus-visible {
   min-width: 0;
 }
 
-.topbar-lead h1 {
+.topbar-lead .topbar-project {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3419,7 +3428,7 @@ button.trend-seg.clickable:focus-visible {
     flex-wrap: wrap;
   }
 
-  .topbar h1 {
+  .topbar-project {
     font-size: 1.15rem;
   }
 

@@ -300,7 +300,7 @@ export function DatasetsPage({ projectId }: Props) {
       />
       <CasesSectionNav showLibraries={showLibraries} />
       <div className="detail-header">
-        <h2>{t('nav.datasets')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('nav.datasets')}</h1>
         {canManage && (
           <button
             type="button"

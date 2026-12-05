@@ -57,7 +57,7 @@ export function Docs() {
     <div className="docs-layout" {...testIdProps(TestIds.docsPage)}>
       <aside className="docs-sidebar" {...testIdProps(TestIds.docsSidebar)}>
         <div className="docs-sidebar-header">
-          <h2>{t('docs.title')}</h2>
+          <h1 {...testIdProps(TestIds.pageHeading)}>{t('docs.title')}</h1>
           <label className="docs-search field">
             <span className="visually-hidden">{t('docs.search')}</span>
             <input

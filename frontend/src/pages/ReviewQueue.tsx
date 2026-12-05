@@ -222,7 +222,7 @@ export function ReviewQueue({ projectId }: Props) {
     <div className="panel" {...testIdProps(TestIds.reviewQueuePage)}>
       <div className="detail-header">
         <div>
-          <h2>{t('review.title')}</h2>
+          <h1 {...testIdProps(TestIds.pageHeading)}>{t('review.title')}</h1>
           <p className="muted" style={{ marginTop: 0 }}>
             {t('review.subtitle')}{' '}
             <DocsLink to="/docs/ai" testIdSuffix="review-queue" />

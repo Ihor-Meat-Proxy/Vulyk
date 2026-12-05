@@ -295,7 +295,10 @@ export function Layout({ projects, project, onSelectProject }: Props) {
             >
               {t('nav.menu')}
             </button>
-            <h1>
+            <p
+              className="topbar-project"
+              {...testIdProps(TestIds.headerProjectBanner)}
+            >
               {project ? project.name : status?.instance_name || 'Vulyk'}
               {project?.is_sample ? (
                 <>
@@ -303,7 +306,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
                   <SampleBadge testId="header-project-sample-badge" />
                 </>
               ) : null}
-            </h1>
+            </p>
           </div>
           <div className="topbar-actions">
             <label className="project-field">

@@ -186,7 +186,7 @@ export function ImportPage({ projectId }: Props) {
 
   return (
     <div className="panel import-panel" {...testIdProps(TestIds.importPage)}>
-      <h2>{t('import.title')}</h2>
+      <h1 {...testIdProps(TestIds.pageHeading)}>{t('import.title')}</h1>
       <p className="muted" style={{ marginTop: 0 }}>
         {t('import.subtitle')}{' '}
         <DocsLink to="/docs/import" testIdSuffix="import" />

@@ -495,7 +495,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
             {t('runs.back')}
           </Link>
         </p>
-        <h2 style={{ marginTop: 0 }}>{run.name}</h2>
+        <h1 style={{ marginTop: 0 }} {...testIdProps(TestIds.pageHeading)}>{run.name}</h1>
         {run.display_id ? (
           <p className="muted" style={{ marginTop: 0 }}>
             <span

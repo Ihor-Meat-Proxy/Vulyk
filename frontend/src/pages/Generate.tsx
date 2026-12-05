@@ -725,7 +725,7 @@ export function Generate({ projectId }: Props) {
   return (
     <div className="generate-page" {...testIdProps(TestIds.generatePage)}>
       <header className="panel-header">
-        <h2>{t('generate.title')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('generate.title')}</h1>
         <p className="muted">
           {t('generate.subtitle')}{' '}
           <DocsLink to="/docs/ai" testIdSuffix="generate" />

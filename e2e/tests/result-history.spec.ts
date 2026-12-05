@@ -59,7 +59,7 @@ test('mark Passed→Failed→Blocked→Skipped; timeline and case History tab', 
   await expect(listPanel.getByText(caseTitle)).toBeVisible({ timeout: 30_000 })
 
   await listPanel.getByRole('link', { name: caseTitle }).click()
-  await expect(page.getByRole('heading', { level: 2 })).toContainText(caseTitle)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(caseTitle)
   await page.getByTestId(TestIds.caseDetailEditButton).click()
   await page.getByTestId(TestIds.caseDetailAddStepButton).click()
   await page.locator('.step textarea').first().fill('Open app')

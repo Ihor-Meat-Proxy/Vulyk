@@ -817,7 +817,12 @@ export function CaseList({
         </p>
       )
     }
-    return <div className="empty">{t('cases.noProjectsHint')}</div>
+    return (
+      <div className="empty">
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('nav.cases')}</h1>
+        <p className="muted">{t('cases.noProjectsHint')}</p>
+      </div>
+    )
   }
 
   return (
@@ -868,6 +873,9 @@ export function CaseList({
       </aside>
 
       <div className="case-list-panel" {...testIdProps(TestIds.caseListPanel)}>
+        <h1 className="page-heading" {...testIdProps(TestIds.pageHeading)}>
+          {t('nav.cases')}
+        </h1>
         <CasesSectionNav
           showLibraries={can('create_edit_cases') || can('view_project')}
         />
