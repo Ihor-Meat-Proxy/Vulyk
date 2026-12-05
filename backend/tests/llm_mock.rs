@@ -114,6 +114,11 @@ async fn llm_config_encrypts_key_and_mock_generate() {
     assert_eq!(gen["provider"], "mock");
     assert!(!gen["drafts"].as_array().unwrap().is_empty());
     assert_eq!(gen["persisted"].as_array().unwrap().len(), 1);
+    let draft_title = gen["drafts"][0]["title"].as_str().unwrap_or("");
+    assert!(
+        !draft_title.contains("##") && !draft_title.contains("Requirements (free text)"),
+        "draft title leaked prompt scaffolding: {draft_title}"
+    );
 
     let case_id = gen["persisted"][0]["case"]["id"].as_str().unwrap();
     let code: Value = client
