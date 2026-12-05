@@ -222,6 +222,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "skip-to-content-skip-to-content-is-first-focusable-and-lands-in-main",
+      "key": "VUE-269",
+      "title": "skip to content is first focusable and lands in main",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test skip-to-content.spec.ts -g \"skip to content is first focusable and lands in main\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "skip-to-content.spec.ts",
+      "test": "skip to content is first focusable and lands in main",
+      "external_key": "e2e:skip-to-content.spec.ts skip to content is first focusable and lands in main",
+      "automation_link": "e2e/tests/skip-to-content.spec.ts :: skip to content is first focusable and lands in main",
+      "vqa_key": "VQA-403",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

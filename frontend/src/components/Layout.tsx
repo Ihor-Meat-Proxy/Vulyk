@@ -61,6 +61,19 @@ export function Layout({ projects, project, onSelectProject }: Props) {
       className={`app-shell${drawerOpen ? ' drawer-open' : ''}`}
       {...testIdProps(TestIds.appShell)}
     >
+      <a
+        href="#content"
+        className="skip-to-content"
+        onClick={(e) => {
+          e.preventDefault()
+          const main = document.getElementById('content')
+          main?.focus()
+          main?.scrollIntoView({ block: 'start' })
+        }}
+        {...testIdProps(TestIds.skipToContent)}
+      >
+        {t('a11y.skipToContent')}
+      </a>
       <PwaToasts />
 
       {drawerOpen && (
@@ -282,7 +295,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
             </div>
           </div>
         </header>
-        <main className="content">
+        <main id="content" className="content" tabIndex={-1}>
           <Outlet />
         </main>
         <BottomNav showReports={can('view_reports')} />
