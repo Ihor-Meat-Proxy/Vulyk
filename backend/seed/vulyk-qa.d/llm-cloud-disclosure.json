@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "VQA-423",
+          "key": "VQA-424",
           "title": {
             "en": "Cloud LLM disclosure on Generate, Chat, and Review",
             "uk": "Розкриття хмарного LLM на Generate, Chat і Review",
