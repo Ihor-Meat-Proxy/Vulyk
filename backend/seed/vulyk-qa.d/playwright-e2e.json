@@ -10083,6 +10083,65 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "forced-colors: case list and table row rules stay visible",
+            "uk": "forced-colors: case list and table row rules stay visible",
+            "fr": "forced-colors: case list and table row rules stay visible",
+            "es": "forced-colors: case list and table row rules stay visible",
+            "de": "forced-colors: case list and table row rules stay visible"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:forced-colors-table-rules.spec.ts forced-colors: case list and table row rules stay visible",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test forced-colors-table-rules.spec.ts -g \"forced-colors: case list and table row rules stay visible\"",
+                "uk": "Run Playwright: npx playwright test forced-colors-table-rules.spec.ts -g \"forced-colors: case list and table row rules stay visible\"",
+                "fr": "Run Playwright: npx playwright test forced-colors-table-rules.spec.ts -g \"forced-colors: case list and table row rules stay visible\"",
+                "es": "Run Playwright: npx playwright test forced-colors-table-rules.spec.ts -g \"forced-colors: case list and table row rules stay visible\"",
+                "de": "Run Playwright: npx playwright test forced-colors-table-rules.spec.ts -g \"forced-colors: case list and table row rules stay visible\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-423",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }

@@ -9,6 +9,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +19,7 @@ permissions:
 
 concurrency:
   group: fast-ci-gates-${{ github.workflow }}-${{ github.ref }}
-  # Keep main pushes running; only cancel superseded PR runs.
+  # Keep main / merge_group running; only cancel superseded PR runs.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -40,7 +42,8 @@ jobs:
           ./scripts/check-pr-hygiene.sh
       - name: Skip on non-PR events
         if: github.event_name != 'pull_request'
-        run: echo "OK: PR hygiene not applicable on ${{ github.event_name }}"
+        run: |
+          echo "OK: PR hygiene not applicable on ${{ github.event_name }}"
 
   npm-security-fast-path:
     name: npm security fast path
@@ -84,6 +87,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-targets: false
@@ -117,6 +122,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-targets: false
@@ -210,6 +217,8 @@ jobs:
         with:
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install oasdiff
         env:
@@ -223,10 +232,13 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           EVENT_NAME: ${{ github.event_name }}
+          MERGE_BASE_SHA: ${{ github.event.merge_group.base_sha }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_REF" ]; then
             git fetch --no-tags --depth=1 origin "$BASE_REF"
             echo "OPENAPI_BASE_REF=origin/${BASE_REF}" >> "$GITHUB_ENV"
+          elif [ "$EVENT_NAME" = "merge_group" ] && [ -n "${MERGE_BASE_SHA:-}" ]; then
+            echo "OPENAPI_BASE_REF=${MERGE_BASE_SHA}" >> "$GITHUB_ENV"
           else
             git fetch --no-tags --depth=1 origin main
             echo "OPENAPI_BASE_REF=origin/main" >> "$GITHUB_ENV"
@@ -294,10 +306,13 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
+          MERGE_BASE_SHA: ${{ github.event.merge_group.base_sha }}
         run: |
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_REF" ]; then
             git fetch --no-tags --depth=1 origin "$BASE_REF"
             echo "BUNDLE_BASE_REF=origin/${BASE_REF}" >> "$GITHUB_ENV"
+          elif [ "$EVENT_NAME" = "merge_group" ] && [ -n "${MERGE_BASE_SHA:-}" ]; then
+            echo "BUNDLE_BASE_REF=${MERGE_BASE_SHA}" >> "$GITHUB_ENV"
           else
             git fetch --no-tags --depth=1 origin main || true
             echo "BUNDLE_BASE_REF=origin/main" >> "$GITHUB_ENV"
@@ -346,6 +361,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
