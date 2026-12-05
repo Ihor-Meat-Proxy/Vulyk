@@ -500,8 +500,7 @@ export function CaseList({
 
   const visibleIds = useMemo(() => cases.map((c) => c.id), [cases])
   const allVisibleSelected = useMemo(
-    () =>
-      visibleIds.length > 0 && visibleIds.every((id) => selected.has(id)),
+    () => visibleIds.length > 0 && visibleIds.every((id) => selected.has(id)),
     [visibleIds, selected],
   )
   const someVisibleSelected = useMemo(
