@@ -570,6 +570,13 @@ export function RunsPage({ projectId, suites }: Props) {
               <option value="junit">{t('runs.formatJunit')}</option>
               <option value="cucumber_json">{t('runs.formatCucumber')}</option>
             </select>
+          </div>
+          <div className="field" style={{ marginTop: '0.5rem' }}>
+            <span {...testIdProps(TestIds.runsUploadFileLabel)}>
+              {uploadFormat === 'cucumber_json'
+                ? t('runs.uploadCucumberJson')
+                : t('runs.uploadJunitXml')}
+            </span>
             <FileDropZone
               accept={
                 uploadFormat === 'cucumber_json'
@@ -579,8 +586,11 @@ export function RunsPage({ projectId, suites }: Props) {
               disabled={!uploadRunId || uploading}
               aria-label={
                 uploadFormat === 'cucumber_json'
-                  ? t('a11y.cucumberJsonDropZone')
-                  : t('a11y.junitXmlDropZone')
+                  ? t('runs.uploadCucumberJson')
+                  : t('runs.uploadJunitXml')
+              }
+              aria-describedby={
+                !uploadRunId ? TestIds.runsUploadDisabledHint : undefined
               }
               dropZoneTestId={TestIds.runsUploadDropZone}
               inputTestId={TestIds.runsUploadFileInput}
@@ -593,6 +603,9 @@ export function RunsPage({ projectId, suites }: Props) {
                 type="button"
                 className="btn secondary"
                 disabled={!uploadRunId || uploading}
+                aria-describedby={
+                  !uploadRunId ? TestIds.runsUploadDisabledHint : undefined
+                }
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
@@ -611,6 +624,7 @@ export function RunsPage({ projectId, suites }: Props) {
           </div>
           {!uploadRunId && (
             <p
+              id={TestIds.runsUploadDisabledHint}
               className="muted"
               {...testIdProps(TestIds.runsUploadDisabledHint)}
             >

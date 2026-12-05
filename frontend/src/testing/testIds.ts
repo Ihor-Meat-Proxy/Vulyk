@@ -346,6 +346,7 @@ export const TestIds = {
   runsSuiteSelect: 'runs-suite-select',
   runsUploadRunSelect: 'runs-upload-run-select',
   runsUploadFormatSelect: 'runs-upload-format-select',
+  runsUploadFileLabel: 'runs-upload-file-label',
   runsUploadDropZone: 'runs-upload-drop-zone',
   runsUploadChooseButton: 'runs-upload-choose-button',
   runsUploadFileInput: 'runs-upload-file-input',

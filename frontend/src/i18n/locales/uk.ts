@@ -1541,6 +1541,8 @@ const uk: Dict = {
   'runs.chooseCucumberFile': "Обрати JSON-звіт сценаріїв…",
   'runs.formatJunit': "XML-звіт модульних тестів",
   'runs.formatCucumber': "JSON-звіт сценаріїв",
+  'runs.uploadJunitXml': "Завантажити результати JUnit XML",
+  'runs.uploadCucumberJson': "Завантажити результати Cucumber JSON",
   'runs.uploadSelectRunHint': "Оберіть цільовий прогін вище, щоб увімкнути вибір файлу.",
   'import.title': "Імпорт кейсів",
   'import.subtitle': "Оберіть імпортер, зіставте поля, зробіть попередній перегляд, потім збережіть.",
