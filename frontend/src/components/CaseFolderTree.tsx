@@ -551,6 +551,7 @@ export function CaseFolderTree({
         role="tree"
         aria-label={t('folders.title')}
         className="folder-tree-list"
+        tabIndex={-1}
         onKeyDown={onTreeKeyDown}
       >
         <div
