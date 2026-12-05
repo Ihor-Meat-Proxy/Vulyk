@@ -1270,7 +1270,8 @@ input[type='radio'] {
 }
 
 .table-row {
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  /* Solid --line so dark (and other) themes keep ≥3:1 non-text contrast. */
+  border-bottom: 1px solid var(--line);
 }
 
 .table-row:hover {

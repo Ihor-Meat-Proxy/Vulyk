@@ -56,6 +56,8 @@ Per-theme badge pairs: `--status-*-fg` / `--status-*-bg` / solid `--status-*` fo
 
 - All themes: body and badge text pairs ≥ **4.5:1** (WCAG AA).
 - `high_contrast`: ≥ **7:1** (AAA).
+- Dark / high-contrast `--line` (borders, row rules, pane splits): ≥ **3:1**
+  against `--bg` and `--bg-elevated` (WCAG non-text / UI component contrast).
 - Enforced by unit test: `frontend/src/theme/contrast.test.ts`.
 
 ## Brand palette (bee / hive)
