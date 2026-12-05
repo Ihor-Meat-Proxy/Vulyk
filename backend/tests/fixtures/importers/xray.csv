@@ -1,0 +1,7 @@
+Issue Key,Summary,Description,Priority,Folder,Action,Data,Expected Result
+CALC-1,Add two numbers,Basic calculator add,High,Math/Calc,"Enter 2
+Enter 3
+Press +",,"Display shows 2
+Display shows 3
+Display shows 5"
+CALC-2,Clear display,Reset calculator,Medium,Math/Calc,Press C,,Display is empty

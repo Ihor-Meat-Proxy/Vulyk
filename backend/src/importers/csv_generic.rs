@@ -43,10 +43,8 @@ impl Importer for GenericCsvImporter {
     }
 }
 
-fn parse_csv(
-    content: &str,
-    mapping: &crate::models::FieldMapping,
-) -> AppResult<Vec<crate::models::ImportCaseDraft>> {
+/// Parse CSV into JSON objects keyed by header (shared by vendor CSV importers).
+pub(crate) fn read_csv_objects(content: &str) -> AppResult<Vec<Value>> {
     let mut reader = csv::ReaderBuilder::new()
         .flexible(true)
         .trim(csv::Trim::All)
@@ -63,9 +61,27 @@ fn parse_csv(
         for (i, header) in headers.iter().enumerate() {
             let val = record.get(i).unwrap_or("");
             enforce_cell_chars(val)?;
-            map.insert(header.to_string(), Value::String(val.to_string()));
+            let key = header.to_string();
+            let lower = key.to_lowercase();
+            let cell = Value::String(val.to_string());
+            map.insert(key, cell.clone());
+            // Alias Title Case vendor headers to lowercase for default mappings.
+            map.entry(lower).or_insert(cell);
         }
-        let row = Value::Object(map);
+        out.push(Value::Object(map));
+    }
+    if out.is_empty() {
+        return Err(AppError::BadRequest("csv contained no data rows".into()));
+    }
+    Ok(out)
+}
+
+fn parse_csv(
+    content: &str,
+    mapping: &crate::models::FieldMapping,
+) -> AppResult<Vec<crate::models::ImportCaseDraft>> {
+    let mut out = Vec::new();
+    for (idx, row) in read_csv_objects(content)?.into_iter().enumerate() {
         out.push(draft_from_row(&row, mapping, DraftDefaults::default()));
         if out
             .last()
@@ -77,9 +93,6 @@ fn parse_csv(
                 limits::MAX_STEPS_PER_CASE
             )));
         }
-    }
-    if out.is_empty() {
-        return Err(AppError::BadRequest("csv contained no data rows".into()));
     }
     Ok(out)
 }
