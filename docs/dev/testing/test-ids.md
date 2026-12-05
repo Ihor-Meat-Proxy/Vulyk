@@ -577,6 +577,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-list-new-case-button` | `caseListNewCaseButton` |
 | `case-list-new-title-input` | `caseListNewTitleInput` |
 | `case-list-panel` | `caseListPanel` |
+| `case-list-filters` | `caseListFilters` |
 | `case-list-search-input` | `caseListSearchInput` |
 | `case-list-status-filter` | `caseListStatusFilter` |
 | `case-list-table` | `caseListTable` |

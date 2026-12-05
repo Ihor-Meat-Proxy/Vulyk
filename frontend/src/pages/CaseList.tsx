@@ -907,105 +907,129 @@ export function CaseList({
             </button>
           </div>
         )}
-        <div className="toolbar">
-          <input
-            className="search-input"
-            placeholder={t('cases.search')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={t('cases.search')}
-            {...testIdProps(TestIds.caseListSearchInput)}
-          />
-          <input
-            className="filter-input"
-            placeholder={t('cases.tag')}
-            value={tag}
-            onChange={(e) => setTag(e.target.value)}
-            {...testIdProps(TestIds.caseListTagInput)}
-          />
-          <select
-            className="filter-input"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            aria-label={t('cases.statusFilter')}
-            {...testIdProps(TestIds.caseListStatusFilter)}
-          >
-            <option value="">{t('cases.allStatuses')}</option>
-            <option value="draft">{t('status.draft')}</option>
-            <option value="ready">{t('status.ready')}</option>
-            <option value="deprecated">{t('status.deprecated')}</option>
-          </select>
-          <select
-            className="filter-input"
-            value={automatedFilter}
-            onChange={(e) => setAutomatedFilter(e.target.value)}
-            aria-label={t('cases.automatedFilter')}
-            {...testIdProps(TestIds.caseListAutomatedFilter)}
-          >
-            <option value="">{t('cases.allAutomated')}</option>
-            <option value="true">{t('cases.automatedYes')}</option>
-            <option value="false">{t('cases.automatedNo')}</option>
-          </select>
+        <div
+          className="toolbar"
+          {...testIdProps(TestIds.caseListFilters)}
+        >
+          <label>
+            <span className="sr-only">{t('cases.search')}</span>
+            <input
+              className="search-input"
+              placeholder={t('cases.searchExample')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              {...testIdProps(TestIds.caseListSearchInput)}
+            />
+          </label>
+          <label>
+            <span className="sr-only">{t('cases.tag')}</span>
+            <input
+              className="filter-input"
+              placeholder={t('cases.tagExample')}
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              {...testIdProps(TestIds.caseListTagInput)}
+            />
+          </label>
+          <label>
+            <span className="sr-only">{t('cases.statusFilter')}</span>
+            <select
+              className="filter-input"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              {...testIdProps(TestIds.caseListStatusFilter)}
+            >
+              <option value="">{t('cases.allStatuses')}</option>
+              <option value="draft">{t('status.draft')}</option>
+              <option value="ready">{t('status.ready')}</option>
+              <option value="deprecated">{t('status.deprecated')}</option>
+            </select>
+          </label>
+          <label>
+            <span className="sr-only">{t('cases.automatedFilter')}</span>
+            <select
+              className="filter-input"
+              value={automatedFilter}
+              onChange={(e) => setAutomatedFilter(e.target.value)}
+              {...testIdProps(TestIds.caseListAutomatedFilter)}
+            >
+              <option value="">{t('cases.allAutomated')}</option>
+              <option value="true">{t('cases.automatedYes')}</option>
+              <option value="false">{t('cases.automatedNo')}</option>
+            </select>
+          </label>
           {filterFields.map((f, index) =>
             f.field_type === 'checkbox' ? (
-              <select
-                key={f.id}
-                className="filter-input"
-                value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
-                aria-label={f.name}
-                {...listItemProps(TestIds.caseListCustomFieldFilter, {
-                  entityId: f.id,
-                  index,
-                })}
-              >
-                <option value="">{f.name}</option>
-                <option value="true">{t('common.yes')}</option>
-                <option value="false">{t('common.no')}</option>
-              </select>
+              <label key={f.id}>
+                <span className="sr-only">{f.name}</span>
+                <select
+                  className="filter-input"
+                  value={cfFilters[f.id] ?? ''}
+                  onChange={(e) =>
+                    setCfFilters((prev) => ({
+                      ...prev,
+                      [f.id]: e.target.value,
+                    }))
+                  }
+                  {...listItemProps(TestIds.caseListCustomFieldFilter, {
+                    entityId: f.id,
+                    index,
+                  })}
+                >
+                  <option value="">{f.name}</option>
+                  <option value="true">{t('common.yes')}</option>
+                  <option value="false">{t('common.no')}</option>
+                </select>
+              </label>
             ) : f.field_type === 'dropdown' && Array.isArray(f.options) ? (
-              <select
-                key={f.id}
-                className="filter-input"
-                value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
-                aria-label={f.name}
-                {...listItemProps(TestIds.caseListCustomFieldFilter, {
-                  entityId: f.id,
-                  index,
-                })}
-              >
-                <option value="">{f.name}</option>
-                {(f.options as { label?: string; value?: string }[]).map(
-                  (o, i) => {
-                    const val = String(o.value ?? o.label ?? '')
-                    return (
-                      <option key={`${val}-${i}`} value={val}>
-                        {o.label ?? val}
-                      </option>
-                    )
-                  },
-                )}
-              </select>
+              <label key={f.id}>
+                <span className="sr-only">{f.name}</span>
+                <select
+                  className="filter-input"
+                  value={cfFilters[f.id] ?? ''}
+                  onChange={(e) =>
+                    setCfFilters((prev) => ({
+                      ...prev,
+                      [f.id]: e.target.value,
+                    }))
+                  }
+                  {...listItemProps(TestIds.caseListCustomFieldFilter, {
+                    entityId: f.id,
+                    index,
+                  })}
+                >
+                  <option value="">{f.name}</option>
+                  {(f.options as { label?: string; value?: string }[]).map(
+                    (o, i) => {
+                      const val = String(o.value ?? o.label ?? '')
+                      return (
+                        <option key={`${val}-${i}`} value={val}>
+                          {o.label ?? val}
+                        </option>
+                      )
+                    },
+                  )}
+                </select>
+              </label>
             ) : (
-              <input
-                key={f.id}
-                className="filter-input"
-                placeholder={f.name}
-                value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
-                aria-label={f.name}
-                {...listItemProps(TestIds.caseListCustomFieldFilter, {
-                  entityId: f.id,
-                  index,
-                })}
-              />
+              <label key={f.id}>
+                <span className="sr-only">{f.name}</span>
+                <input
+                  className="filter-input"
+                  placeholder={t('cases.customFieldExample')}
+                  value={cfFilters[f.id] ?? ''}
+                  onChange={(e) =>
+                    setCfFilters((prev) => ({
+                      ...prev,
+                      [f.id]: e.target.value,
+                    }))
+                  }
+                  {...listItemProps(TestIds.caseListCustomFieldFilter, {
+                    entityId: f.id,
+                    index,
+                  })}
+                />
+              </label>
             ),
           )}
           {suiteId != null && (
