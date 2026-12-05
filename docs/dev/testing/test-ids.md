@@ -848,6 +848,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `generate-document-upload-name` | `generateDocumentUploadName` |
 | `generate-error` | `generateError` |
 | `generate-framework-select` | `generateFrameworkSelect` |
+| `generate-loading` | `generateLoading` |
 | `generate-model-select` | `generateModelSelect` |
 | `generate-output` | `generateOutput` |
 | `generate-page` | `generatePage` |
@@ -860,6 +861,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `generate-requirement-checkbox` | `generateRequirementCheckbox` |
 | `generate-requirement-list` | `generateRequirementList` |
 | `generate-requirements-input` | `generateRequirementsInput` |
+| `generate-results` | `generateResults` |
 | `generate-review-queue-link` | `generateReviewQueueLink` |
 | `generate-submit-button` | `generateSubmitButton` |
 | `header-brand-logo` | `headerBrandLogo` |

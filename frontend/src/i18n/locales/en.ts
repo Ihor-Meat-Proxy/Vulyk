@@ -658,6 +658,7 @@ const en: Dict = {
   'folders.unfiled': "Unfiled",
   'generate.allFolders': "All folders",
   'generate.automationCode': "Automation code",
+  'generate.busy': "Generating…",
   'generate.cases': "Cases",
   'generate.casesFromRequirements': "Cases from requirements",
   'generate.contextHelp': 'Select free-text and/or linked requirements, example cases, automation-repo files, and uploaded documents. Preview approximate tokens against a budget, then generate.',

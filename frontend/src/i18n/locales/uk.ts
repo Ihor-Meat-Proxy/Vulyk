@@ -658,6 +658,7 @@ const uk: Dict = {
   'folders.unfiled': "Без теки",
   'generate.allFolders': "Усі теки",
   'generate.automationCode': "Код автоматизації",
+  'generate.busy': "Генерую…",
   'generate.cases': "Кейси",
   'generate.casesFromRequirements': "Кейси з вимог",
   'generate.contextHelp': 'Оберіть вільний текст і/або пов’язані вимоги, приклади кейсів, файли репозиторію автоматизації та завантажені документи. Перегляньте приблизні токени в межах бюджету, потім згенеруйте.',

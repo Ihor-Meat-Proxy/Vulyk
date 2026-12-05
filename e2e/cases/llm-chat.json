@@ -196,6 +196,35 @@
         "ai",
         "review"
       ]
+    },
+    {
+      "id": "ai-busy-skeleton-ai-chat-review-generate-toggle-aria-busy-with-skeleton-busy-states",
+      "key": "VUE-288",
+      "title": "AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test ai-busy-skeleton.spec.ts -g \"AI Chat, Review, Generate toggle aria-busy with skeleton busy states\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "ai-busy-skeleton.spec.ts",
+      "test": "AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+      "external_key": "e2e:ai-busy-skeleton.spec.ts AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+      "automation_link": "e2e/tests/ai-busy-skeleton.spec.ts :: AI Chat, Review, Generate toggle aria-busy with skeleton busy states",
+      "vqa_key": "VQA-428",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "a11y",
+        "chat",
+        "generate",
+        "review"
+      ]
     }
   ]
 }

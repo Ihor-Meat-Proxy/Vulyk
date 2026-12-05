@@ -17,6 +17,7 @@ import {
   type Requirement,
   type TestCase,
 } from '../api'
+import { AiBusySkeleton } from '../components/AiBusySkeleton'
 import {
   CASE_PICKER_LIMIT,
   CasePicker,
@@ -1151,15 +1152,28 @@ export function Generate({ projectId }: Props) {
             </>
           )}
         </form>
-        {drafts.length > 0 && (
-          <ul className="plain-list">
-            {drafts.map((d) => (
-              <li key={d.key}>
-                <strong>{d.key}</strong> — {d.title}
-              </li>
-            ))}
-          </ul>
-        )}
+        <div
+          className="generate-results"
+          aria-busy={busy || undefined}
+          {...testIdProps(TestIds.generateResults)}
+        >
+          {busy && (
+            <AiBusySkeleton
+              variant="list"
+              label={t('generate.busy')}
+              testId={TestIds.generateLoading}
+            />
+          )}
+          {drafts.length > 0 && (
+            <ul className="plain-list">
+              {drafts.map((d) => (
+                <li key={d.key}>
+                  <strong>{d.key}</strong> — {d.title}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       <section
