@@ -1554,6 +1554,8 @@ const es: Dict = {
   'import.andSuites': "y {count} suites",
   'import.skipped': "· omitidos {count}",
   'import.noPermission': "No tiene permiso para importar casos.",
+  'permission.requiresRole': "Requiere el rol {role}",
+  'permission.askAdmin': "Pida a un administrador del proyecto que conceda este rol.",
   'pwa.offline': "Sin conexión — mostrando casos/ejecuciones en caché si están disponibles.",
   'pwa.queued': "{count} resultado(s) en cola",
   'pwa.syncing': "— sincronizando…",

@@ -1554,6 +1554,8 @@ const uk: Dict = {
   'import.andSuites': "і {count} сьютів",
   'import.skipped': "· пропущено {count}",
   'import.noPermission': "У вас немає дозволу імпортувати кейси.",
+  'permission.requiresRole': "Потрібна роль {role}",
+  'permission.askAdmin': "Попросіть адміністратора проєкту надати цю роль.",
   'pwa.offline': "Офлайн — показуємо кешовані кейси/прогони, якщо є.",
   'pwa.queued': "{count} результат(ів) у черзі",
   'pwa.syncing': "— синхронізація…",
