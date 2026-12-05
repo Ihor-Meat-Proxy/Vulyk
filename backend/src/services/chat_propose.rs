@@ -36,7 +36,22 @@ Tools you may reason about (already executed server-side and included in context
 - propose_test_cases / propose_requirements: emit structured drafts
 
 Prefer an existing folder when similarity is clear. If nothing fits, set new_folder_name. If two folders are equally plausible, use clarify.
+
+In answers, always refer to suites and cases by **name** (and case key). Prefer markdown links:
+- suite: [Suite Name](/?suite=<uuid>)
+- case: [KEY — Title](/cases/KEY)
+Never print raw "id=…", "parent=null", or bare UUIDs in the answer text. Use names and folder paths instead; ids are only for placement folder_id.
 "#;
+
+/// Human-readable catalog + id map for chat Q&A (F-AI4).
+struct FolderCatalog {
+    /// Prompt section: names/paths first; ids only under a placement-only block.
+    prompt: String,
+    /// Internal ids for the UI debug view (not shown in the main answer).
+    debug: String,
+    /// suite id → display name (for link rewriting).
+    suite_names: std::collections::HashMap<Uuid, String>,
+}
 
 pub async fn run_chat_propose(
     pool: &PgPool,
@@ -45,7 +60,7 @@ pub async fn run_chat_propose(
     model_name: &str,
     body: &ChatProposeRequest,
 ) -> AppResult<ChatProposeResponse> {
-    let folders_ctx = list_folders_context(pool, project_id).await?;
+    let catalog = list_folders_context(pool, project_id).await?;
     let search_ctx = search_cases_context(pool, project_id, &body.message).await?;
     let req_ctx = search_requirements_context(pool, project_id, &body.message).await?;
 
@@ -55,7 +70,8 @@ pub async fn run_chat_propose(
     }
 
     let user = format!(
-        "Current project_id={project_id}\n\n## Folders\n{folders_ctx}\n\n## Similar cases\n{search_ctx}\n\n## Similar requirements\n{req_ctx}\n\n## Conversation\n{history}\nuser: {}\n\nRespond with the JSON object only.",
+        "Current project_id={project_id}\n\n## Folders\n{}\n\n## Similar cases\n{search_ctx}\n\n## Similar requirements\n{req_ctx}\n\n## Conversation\n{history}\nuser: {}\n\nRespond with the JSON object only.",
+        catalog.prompt,
         body.message.trim()
     );
 
@@ -65,7 +81,8 @@ pub async fn run_chat_propose(
             project_id,
             &body.message,
             model_name,
-            &folders_ctx,
+            &catalog,
+            &search_ctx,
         ));
     }
 
@@ -83,7 +100,7 @@ pub async fn run_chat_propose(
         &resp.provider,
         &resp.model,
         envelope,
-        &folders_ctx,
+        &catalog,
     ))
 }
 
@@ -91,7 +108,8 @@ fn mock_propose(
     project_id: Uuid,
     message: &str,
     model: &str,
-    folders_ctx: &str,
+    catalog: &FolderCatalog,
+    search_ctx: &str,
 ) -> ChatProposeResponse {
     let lower = message.to_lowercase();
     let wants_req = lower.contains("requirement") || lower.contains("вимог");
@@ -106,12 +124,11 @@ fn mock_propose(
             provider: "mock".into(),
             model: model.to_string(),
             kind: ChatResponseKind::Answer,
-            answer: Some(format!(
-                "Mock Q&A: I can draft cases or requirements from your prompt. Folders:\n{folders_ctx}"
-            )),
+            answer: Some(mock_qa_answer(catalog, search_ctx, message)),
             clarify_question: None,
             proposal: None,
             confirmation_prompt: None,
+            debug_context: Some(catalog.debug.clone()),
         };
     }
 
@@ -127,6 +144,7 @@ fn mock_propose(
             ),
             proposal: None,
             confirmation_prompt: None,
+            debug_context: Some(catalog.debug.clone()),
         };
     }
 
@@ -156,6 +174,7 @@ fn mock_propose(
             clarify_question: None,
             confirmation_prompt: Some(confirm_prompt(&proposal)),
             proposal: Some(proposal),
+            debug_context: Some(catalog.debug.clone()),
         };
     }
 
@@ -201,7 +220,36 @@ fn mock_propose(
         clarify_question: None,
         confirmation_prompt: Some(confirm_prompt(&proposal)),
         proposal: Some(proposal),
+        debug_context: Some(catalog.debug.clone()),
     }
+}
+
+/// Mock Q&A lists suites/cases by name with markdown links (no raw UUIDs).
+fn mock_qa_answer(catalog: &FolderCatalog, search_ctx: &str, message: &str) -> String {
+    let mut out = String::from("Mock Q&A: here are the suites in this project (by name):\n");
+    if catalog.suite_names.is_empty() {
+        out.push_str("- *(none — Unfiled/root)*\n");
+    } else {
+        // Stable order by name for deterministic tests.
+        let mut rows: Vec<_> = catalog.suite_names.iter().collect();
+        rows.sort_by(|a, b| a.1.cmp(b.1).then(a.0.cmp(b.0)));
+        for (id, name) in rows {
+            out.push_str(&format!("- [{name}](/?suite={id})\n"));
+        }
+    }
+    if search_ctx != "(no similar cases)" && !search_ctx.is_empty() {
+        out.push_str("\nSimilar cases:\n");
+        out.push_str(search_ctx);
+        if !search_ctx.ends_with('\n') {
+            out.push('\n');
+        }
+    }
+    out.push_str(&format!(
+        "\nI can draft cases or requirements when you ask. (Your question: {})",
+        message.chars().take(120).collect::<String>()
+    ));
+    // Belt-and-suspenders: never leave raw id=/parent=null in the visible answer.
+    humanize_answer_ids(&out, catalog)
 }
 
 fn truncate_title(message: &str, fallback: &str) -> String {
@@ -255,7 +303,7 @@ fn envelope_to_response(
     provider: &str,
     model: &str,
     env: ChatJsonEnvelope,
-    _folders_ctx: &str,
+    catalog: &FolderCatalog,
 ) -> ChatProposeResponse {
     let kind_raw = env.kind.to_lowercase();
     if kind_raw.contains("clarify") {
@@ -271,17 +319,20 @@ fn envelope_to_response(
                 .or_else(|| Some("Which folder should I use?".into())),
             proposal: None,
             confirmation_prompt: None,
+            debug_context: Some(catalog.debug.clone()),
         };
     }
     if kind_raw.contains("answer") && env.cases.is_empty() && env.requirements.is_empty() {
+        let raw = env.answer.or(env.question).unwrap_or_default();
         return ChatProposeResponse {
             provider: provider.into(),
             model: model.into(),
             kind: ChatResponseKind::Answer,
-            answer: env.answer.or(env.question),
+            answer: Some(humanize_answer_ids(&raw, catalog)),
             clarify_question: None,
             proposal: None,
             confirmation_prompt: None,
+            debug_context: Some(catalog.debug.clone()),
         };
     }
 
@@ -308,7 +359,41 @@ fn envelope_to_response(
         clarify_question: None,
         proposal: Some(proposal),
         confirmation_prompt,
+        debug_context: Some(catalog.debug.clone()),
     }
+}
+
+/// Replace raw suite UUID dumps (`id=…`, `parent=null`) with name links.
+fn humanize_answer_ids(answer: &str, catalog: &FolderCatalog) -> String {
+    let mut out = answer.to_string();
+    for (id, name) in &catalog.suite_names {
+        let id_s = id.to_string();
+        let link = format!("[{name}](/?suite={id_s})");
+        // Common dump shapes from older folder context.
+        for parent_label in ["null", "NULL"] {
+            let needle = format!("(id={id_s}, parent={parent_label})");
+            if out.contains(&needle) {
+                out = out.replace(&needle, &link);
+            }
+        }
+        // parent=<other-uuid>
+        while let Some(start) = out.find(&format!("(id={id_s}, parent=")) {
+            let from = start;
+            let Some(rel_end) = out[from..].find(')') else {
+                break;
+            };
+            let end = from + rel_end + 1;
+            out.replace_range(from..end, &link);
+        }
+        if out.contains(&format!("/?suite={id_s}")) {
+            continue;
+        }
+        if out.contains(&id_s) {
+            out = out.replace(&id_s, &link);
+        }
+    }
+    out = out.replace("parent=null", "root");
+    out
 }
 
 fn placement_from_envelope(project_id: Uuid, env: &ChatJsonEnvelope) -> ChatPlacement {
@@ -355,7 +440,7 @@ fn placement_from_envelope(project_id: Uuid, env: &ChatJsonEnvelope) -> ChatPlac
     }
 }
 
-async fn list_folders_context(pool: &PgPool, project_id: Uuid) -> AppResult<String> {
+async fn list_folders_context(pool: &PgPool, project_id: Uuid) -> AppResult<FolderCatalog> {
     let suites: Vec<(Uuid, Option<Uuid>, String)> = sqlx::query_as(
         r#"SELECT id, parent_id, name FROM suites WHERE project_id = $1 ORDER BY sort_order, name"#,
     )
@@ -369,42 +454,81 @@ async fn list_folders_context(pool: &PgPool, project_id: Uuid) -> AppResult<Stri
     .fetch_all(pool)
     .await?;
 
-    let mut out = String::from("Case suites:\n");
+    let suite_name_by_id: std::collections::HashMap<Uuid, String> = suites
+        .iter()
+        .map(|(id, _, name)| (*id, name.clone()))
+        .collect();
+    let req_name_by_id: std::collections::HashMap<Uuid, String> = req_folders
+        .iter()
+        .map(|(id, _, name)| (*id, name.clone()))
+        .collect();
+
+    let mut prompt = String::from("Case suites (refer by name; use id only for placement folder_id):\n");
     if suites.is_empty() {
-        out.push_str("  (none — Unfiled/root)\n");
+        prompt.push_str("  (none — Unfiled/root)\n");
     }
     for (id, parent, name) in &suites {
-        out.push_str(&format!(
-            "  - {name} (id={id}, parent={})\n",
-            parent
-                .map(|p| p.to_string())
-                .unwrap_or_else(|| "null".into())
+        let parent_label = parent
+            .and_then(|p| suite_name_by_id.get(&p).map(|n| n.as_str()))
+            .unwrap_or("root");
+        prompt.push_str(&format!(
+            "  - {name} (path under {parent_label}; placement_id={id})\n"
         ));
     }
-    out.push_str("Requirement folders:\n");
+    prompt.push_str("Requirement folders (refer by name; use id only for placement folder_id):\n");
     if req_folders.is_empty() {
-        out.push_str("  (none — Unfiled/root)\n");
+        prompt.push_str("  (none — Unfiled/root)\n");
     }
     for (id, parent, name) in &req_folders {
-        out.push_str(&format!(
-            "  - {name} (id={id}, parent={})\n",
+        let parent_label = parent
+            .and_then(|p| req_name_by_id.get(&p).map(|n| n.as_str()))
+            .unwrap_or("root");
+        prompt.push_str(&format!(
+            "  - {name} (path under {parent_label}; placement_id={id})\n"
+        ));
+    }
+
+    let mut debug = String::from("Internal ids (debug only):\nCase suites:\n");
+    if suites.is_empty() {
+        debug.push_str("  (none)\n");
+    }
+    for (id, parent, name) in &suites {
+        debug.push_str(&format!(
+            "  - {name} id={id} parent_id={}\n",
             parent
                 .map(|p| p.to_string())
                 .unwrap_or_else(|| "null".into())
         ));
     }
-    Ok(out)
+    debug.push_str("Requirement folders:\n");
+    if req_folders.is_empty() {
+        debug.push_str("  (none)\n");
+    }
+    for (id, parent, name) in &req_folders {
+        debug.push_str(&format!(
+            "  - {name} id={id} parent_id={}\n",
+            parent
+                .map(|p| p.to_string())
+                .unwrap_or_else(|| "null".into())
+        ));
+    }
+
+    Ok(FolderCatalog {
+        prompt,
+        debug,
+        suite_names: suite_name_by_id,
+    })
 }
 
 async fn search_cases_context(pool: &PgPool, project_id: Uuid, q: &str) -> AppResult<String> {
     let pattern = format!("%{}%", q.chars().take(64).collect::<String>());
-    let rows: Vec<TestCase> = sqlx::query_as(
-        r#"SELECT id, project_id, suite_id, key, title, description, precondition,
-                  priority, status, version, external_key, automation_id, sort_order, created_at, updated_at
-           FROM test_cases
-           WHERE project_id = $1
-             AND (title ILIKE $2 OR description ILIKE $2 OR key ILIKE $2)
-           ORDER BY updated_at DESC
+    let rows: Vec<(String, String, Option<String>)> = sqlx::query_as(
+        r#"SELECT tc.key, tc.title, s.name
+           FROM test_cases tc
+           LEFT JOIN suites s ON s.id = tc.suite_id
+           WHERE tc.project_id = $1
+             AND (tc.title ILIKE $2 OR tc.description ILIKE $2 OR tc.key ILIKE $2)
+           ORDER BY tc.updated_at DESC
            LIMIT 12"#,
     )
     .bind(project_id)
@@ -415,10 +539,10 @@ async fn search_cases_context(pool: &PgPool, project_id: Uuid, q: &str) -> AppRe
         return Ok("(no similar cases)".into());
     }
     let mut out = String::new();
-    for c in rows {
+    for (key, title, suite_name) in rows {
+        let suite = suite_name.unwrap_or_else(|| "Unfiled".into());
         out.push_str(&format!(
-            "- {} | {} | suite={:?}\n",
-            c.key, c.title, c.suite_id
+            "- [{key} — {title}](/cases/{key}) (suite: {suite})\n"
         ));
     }
     Ok(out)
@@ -430,10 +554,12 @@ async fn search_requirements_context(
     q: &str,
 ) -> AppResult<String> {
     let pattern = format!("%{}%", q.chars().take(64).collect::<String>());
-    let rows: Vec<(String, Option<Uuid>)> = sqlx::query_as(
-        r#"SELECT title, folder_id FROM requirements
-           WHERE project_id = $1 AND (title ILIKE $2 OR description ILIKE $2)
-           ORDER BY updated_at DESC LIMIT 12"#,
+    let rows: Vec<(String, Option<String>)> = sqlx::query_as(
+        r#"SELECT r.title, f.name
+           FROM requirements r
+           LEFT JOIN requirement_folders f ON f.id = r.folder_id
+           WHERE r.project_id = $1 AND (r.title ILIKE $2 OR r.description ILIKE $2)
+           ORDER BY r.updated_at DESC LIMIT 12"#,
     )
     .bind(project_id)
     .bind(&pattern)
@@ -444,7 +570,8 @@ async fn search_requirements_context(
     }
     let mut out = String::new();
     for (title, folder) in rows {
-        out.push_str(&format!("- {title} | folder={folder:?}\n"));
+        let folder = folder.unwrap_or_else(|| "Unfiled".into());
+        out.push_str(&format!("- {title} (folder: {folder})\n"));
     }
     Ok(out)
 }
@@ -795,4 +922,42 @@ pub fn tool_schemas() -> Value {
             "parameters": { "type": "object" }
         }
     ])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn catalog_with(name: &str, id: Uuid) -> FolderCatalog {
+        let mut suite_names = HashMap::new();
+        suite_names.insert(id, name.to_string());
+        FolderCatalog {
+            prompt: format!("Case suites:\n  - {name} (path under root; placement_id={id})\n"),
+            debug: format!("Internal ids:\n  - {name} id={id} parent_id=null\n"),
+            suite_names,
+        }
+    }
+
+    #[test]
+    fn mock_qa_lists_suite_by_name_with_link() {
+        let id = Uuid::parse_str("11111111-1111-4111-8111-111111111111").unwrap();
+        let catalog = catalog_with("Auth Flows", id);
+        let answer = mock_qa_answer(&catalog, "(no similar cases)", "Which suites?");
+        assert!(answer.contains("Auth Flows"), "{answer}");
+        assert!(answer.contains(&format!("/?suite={id}")), "{answer}");
+        assert!(!answer.contains("parent=null"), "{answer}");
+        assert!(!answer.contains(&format!("id={id}")), "{answer}");
+    }
+
+    #[test]
+    fn humanize_rewrites_id_parent_null_dump() {
+        let id = Uuid::parse_str("22222222-2222-4222-8222-222222222222").unwrap();
+        let catalog = catalog_with("Billing", id);
+        let raw = format!("Suites: Billing (id={id}, parent=null) and more");
+        let out = humanize_answer_ids(&raw, &catalog);
+        assert!(out.contains("[Billing](/?suite="), "{out}");
+        assert!(!out.contains("parent=null"), "{out}");
+        assert!(!out.contains(&format!("id={id}")), "{out}");
+    }
 }

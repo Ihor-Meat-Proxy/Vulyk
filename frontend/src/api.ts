@@ -1794,6 +1794,8 @@ export type ChatProposeResponse = {
   clarify_question?: string
   proposal?: ChatProposal
   confirmation_prompt?: string
+  /** Internal suite/folder ids — UI shows only in a collapsed debug view. */
+  debug_context?: string
 }
 
 export type ChatCreationEvent = {

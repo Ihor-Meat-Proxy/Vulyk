@@ -545,6 +545,7 @@ const de: Dict = {
   'chat.subtitle': "Fragen Sie nach Abdeckung oder lassen Sie das Modell Fälle und Anforderungen entwerfen. Nichts wird gespeichert, bis Sie die Platzierung bestätigen.",
   'chat.thinking': "Denke nach…",
   'chat.title': "Mit Ihren Tests chatten",
+  'chat.debugIds': "Interne IDs anzeigen",
   'chat.you': "Sie",
   'common.cancel': "Abbrechen",
   'common.confirm': "Bestätigen",

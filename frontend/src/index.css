@@ -1025,6 +1025,39 @@ input[type='radio'] {
   white-space: pre-wrap;
 }
 
+.chat-text-md {
+  white-space: normal;
+}
+
+.chat-text-md p {
+  margin: 0 0 0.4rem;
+}
+
+.chat-text-md ul {
+  margin: 0.25rem 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.chat-text-md a {
+  color: var(--accent, #0b6e4f);
+  text-decoration: underline;
+}
+
+.chat-debug {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.chat-debug-body {
+  margin: 0.35rem 0 0;
+  padding: 0.5rem 0.65rem;
+  overflow: auto;
+  max-height: 12rem;
+  white-space: pre-wrap;
+  background: var(--panel-muted, rgba(0, 0, 0, 0.04));
+  border-radius: 4px;
+}
+
 .chat-meta {
   margin-top: 0.35rem;
   font-size: 0.8rem;

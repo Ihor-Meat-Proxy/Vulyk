@@ -56,6 +56,13 @@ export default function App() {
   const [selectedSuiteId, setSelectedSuiteId] = useState<string | null>(null)
   const [bootError, setBootError] = useState<string | null>(null)
 
+  // Breadcrumbs / chat answers link to `/?suite=<id>` — apply when on the case list.
+  useEffect(() => {
+    if (location.pathname !== '/') return
+    const suite = new URLSearchParams(location.search).get('suite')
+    if (suite) setSelectedSuiteId(suite)
+  }, [location.pathname, location.search])
+
   const project =
     projects.find((p) => p.id === projectId) ?? projects[0] ?? null
   const activeProjectId = project?.id ?? null

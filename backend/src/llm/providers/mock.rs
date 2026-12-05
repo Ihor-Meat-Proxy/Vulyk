@@ -76,8 +76,63 @@ test('generated case', async ({ page }) => {
 }
 
 fn mock_qa(user: &str) -> String {
-    format!(
-        "Based on the project tests on file, here is a mock answer to: {}",
-        user.chars().take(200).collect::<String>()
-    )
+    // Prefer citing case keys from the catalogue block when present.
+    let mut cites = Vec::new();
+    for line in user.lines() {
+        let trimmed = line.trim().trim_start_matches('-').trim();
+        let Some((key, rest)) = trimmed.split_once('|') else {
+            continue;
+        };
+        let key = key.trim();
+        if key.is_empty() || key.contains(' ') {
+            continue;
+        }
+        let title = rest.split('|').next().unwrap_or("").trim();
+        if title.is_empty() {
+            cites.push(format!("[{key}](/cases/{key})"));
+        } else {
+            cites.push(format!("[{key} — {title}](/cases/{key})"));
+        }
+        if cites.len() >= 5 {
+            break;
+        }
+    }
+    let q = user
+        .lines()
+        .find(|l| l.to_lowercase().starts_with("question:"))
+        .map(|l| l.trim())
+        .unwrap_or_else(|| user.lines().next().unwrap_or(user));
+    if cites.is_empty() {
+        format!(
+            "Based on the project tests on file, here is a mock answer to: {}",
+            q.chars().take(200).collect::<String>()
+        )
+    } else {
+        format!(
+            "Mock answer for {}. Related cases: {}.",
+            q.chars().take(120).collect::<String>(),
+            cites.join(", ")
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn mock_qa_cites_case_keys_as_links() {
+        let provider = MockProvider;
+        let resp = provider
+            .complete(LlmRequest {
+                system: "You are a Q&A assistant over a project's test cases.".into(),
+                user: "Question: Which cases cover login?\n\nProject test catalogue:\n- VQA-1 | Login happy path | high | ready\n- VQA-2 | Login locked | medium | ready\n".into(),
+                max_tokens: 256,
+            })
+            .await
+            .unwrap();
+        assert!(resp.text.contains("[VQA-1 — Login happy path](/cases/VQA-1)"));
+        assert!(resp.text.contains("[VQA-2 — Login locked](/cases/VQA-2)"));
+        assert!(!resp.text.contains("parent=null"));
+    }
 }

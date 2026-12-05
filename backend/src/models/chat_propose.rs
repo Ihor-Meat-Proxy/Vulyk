@@ -101,6 +101,9 @@ pub struct ChatProposeResponse {
     /// Human-readable confirmation prompt for the UI.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub confirmation_prompt: Option<String>,
+    /// Internal suite/folder ids for a collapsed debug view (not for the main answer).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub debug_context: Option<String>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

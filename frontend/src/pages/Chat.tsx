@@ -1,4 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
+import ReactMarkdown from 'react-markdown'
+import { Link } from 'react-router-dom'
 import {
   api,
   type ChatPlacement,
@@ -25,6 +27,8 @@ type Turn = {
   role: 'user' | 'assistant'
   text: string
   meta?: string
+  /** Internal ids — collapsed debug view only. */
+  debug?: string
 }
 
 let chatTurnSeq = 0
@@ -205,6 +209,7 @@ export function Chat({ projectId }: Props) {
               provider: res.provider,
               model: res.model,
             }),
+            debug: res.debug_context,
           },
         ])
         return
@@ -221,6 +226,7 @@ export function Chat({ projectId }: Props) {
               provider: res.provider,
               model: res.model,
             }),
+            debug: res.debug_context,
           },
         ])
         return
@@ -383,8 +389,59 @@ export function Chat({ projectId }: Props) {
             <div className="chat-role">
               {turn.role === 'user' ? t('chat.you') : t('chat.assistant')}
             </div>
-            <div className="chat-text">{turn.text}</div>
+            {turn.role === 'assistant' ? (
+              <div
+                className="chat-text chat-text-md"
+                {...listChildProps(TestIds.chatMessage, 'body')}
+              >
+                <ReactMarkdown
+                  components={{
+                    a: ({ href, children }) => {
+                      if (href?.startsWith('/')) {
+                        return (
+                          <Link
+                            to={href}
+                            {...testIdProps(TestIds.chatEntityLink)}
+                          >
+                            {children}
+                          </Link>
+                        )
+                      }
+                      return (
+                        <a
+                          href={href}
+                          rel="noreferrer"
+                          {...testIdProps(TestIds.chatEntityLink)}
+                        >
+                          {children}
+                        </a>
+                      )
+                    },
+                  }}
+                >
+                  {turn.text}
+                </ReactMarkdown>
+              </div>
+            ) : (
+              <div className="chat-text">{turn.text}</div>
+            )}
             {turn.meta && <div className="muted chat-meta">{turn.meta}</div>}
+            {turn.debug && (
+              <details
+                className="chat-debug"
+                {...listChildProps(TestIds.chatMessage, 'debug')}
+              >
+                <summary {...testIdProps(TestIds.chatDebugToggle)}>
+                  {t('chat.debugIds')}
+                </summary>
+                <pre
+                  className="chat-debug-body"
+                  {...testIdProps(TestIds.chatDebugBody)}
+                >
+                  {turn.debug}
+                </pre>
+              </details>
+            )}
           </div>
         ))}
       </div>

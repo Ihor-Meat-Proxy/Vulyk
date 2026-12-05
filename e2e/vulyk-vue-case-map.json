@@ -360,6 +360,19 @@
       "automation_link": "e2e/tests/chat-propose.spec.ts :: chat propose preview, change folder, confirm create"
     },
     {
+      "id": "chat-propose-chat-qa-shows-suite-names-with-links-not-raw-uuids",
+      "preferred_key": "VUE-282",
+      "key": "VUE-282",
+      "case_id": "00000000-0000-4000-8000-000000000282",
+      "file": "chat-propose.spec.ts",
+      "title": "chat Q&A shows suite names with links, not raw UUIDs",
+      "type": "positive",
+      "folder": "LLM & chat",
+      "external_key": "e2e:chat-propose.spec.ts chat Q&A shows suite names with links, not raw UUIDs",
+      "vqa_key": "VQA-422",
+      "automation_link": "e2e/tests/chat-propose.spec.ts :: chat Q&A shows suite names with links, not raw UUIDs"
+    },
+    {
       "id": "edge-cases-empty-project-shows-empty-folder-tree-state",
       "preferred_key": "VUE-28",
       "key": "VUE-131",
@@ -1145,12 +1158,12 @@
       "key": "VUE-191",
       "case_id": "dd05f440-c771-4baa-b228-f430458afd19",
       "file": "result-history.spec.ts",
-      "title": "mark Passed\u2192Failed\u2192Blocked\u2192Skipped; timeline and case History tab",
+      "title": "mark Passed→Failed→Blocked→Skipped; timeline and case History tab",
       "type": "positive",
       "folder": "Executions",
-      "external_key": "e2e:result-history.spec.ts mark Passed\u2192Failed\u2192Blocked\u2192Skipped; timeline and case History tab",
+      "external_key": "e2e:result-history.spec.ts mark Passed→Failed→Blocked→Skipped; timeline and case History tab",
       "vqa_key": "VQA-312",
-      "automation_link": "e2e/tests/result-history.spec.ts :: mark Passed\u2192Failed\u2192Blocked\u2192Skipped; timeline and case History tab"
+      "automation_link": "e2e/tests/result-history.spec.ts :: mark Passed→Failed→Blocked→Skipped; timeline and case History tab"
     },
     {
       "id": "sample-project-kyiv-concert-sample-project-suites-cases-and-two-runs-exist",
@@ -1249,12 +1262,12 @@
       "key": "VUE-199",
       "case_id": "1a34bda9-15a7-4fdb-9b8a-a7387c35aa94",
       "file": "smoke.spec.ts",
-      "title": "smoke: login \u2192 case \u2192 run \u2192 junit \u2192 import \u2192 report",
+      "title": "smoke: login → case → run → junit → import → report",
       "type": "positive",
       "folder": "Smoke",
-      "external_key": "e2e:smoke.spec.ts smoke: login \u2192 case \u2192 run \u2192 junit \u2192 import \u2192 report",
+      "external_key": "e2e:smoke.spec.ts smoke: login → case → run → junit → import → report",
       "vqa_key": "VQA-320",
-      "automation_link": "e2e/tests/smoke.spec.ts :: smoke: login \u2192 case \u2192 run \u2192 junit \u2192 import \u2192 report"
+      "automation_link": "e2e/tests/smoke.spec.ts :: smoke: login → case → run → junit → import → report"
     },
     {
       "id": "status-sample-admin-sample-data-section-is-visible-under-settings",

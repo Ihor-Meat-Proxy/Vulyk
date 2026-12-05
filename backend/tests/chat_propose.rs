@@ -177,6 +177,109 @@ async fn chat_propose_cases_then_confirm_persists_with_auto_key() {
 }
 
 #[tokio::test]
+async fn chat_qa_answer_uses_suite_names_not_raw_uuids() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skipping: DATABASE_URL not set");
+        return;
+    }
+
+    let base = spawn_app().await;
+    let client = reqwest::Client::new();
+
+    let key = format!(
+        "CQ{}",
+        uuid::Uuid::new_v4().simple().to_string()[..5].to_uppercase()
+    );
+    let project: Value = client
+        .post(format!("{base}/api/v1/projects"))
+        .json(&serde_json::json!({ "key": key, "name": "Chat Q&A Names" }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let project_id = project["id"].as_str().unwrap();
+
+    let suite: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/suites"))
+        .json(&serde_json::json!({ "name": "Auth Flows" }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let suite_id = suite["id"].as_str().unwrap();
+
+    let _cfg: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/llm/configs"))
+        .json(&serde_json::json!({
+            "provider": "mock",
+            "name": "Mock chat qa",
+            "model": "mock-1",
+            "is_default": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+
+    let answered: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/llm/chat"))
+        .json(&serde_json::json!({
+            "message": "Which suites exist in this project?"
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+
+    assert_eq!(answered["kind"], "answer");
+    assert_eq!(answered["provider"], "mock");
+    let answer = answered["answer"].as_str().expect("answer text");
+    assert!(
+        answer.contains("Auth Flows"),
+        "answer should name the suite: {answer}"
+    );
+    assert!(
+        answer.contains(&format!("/?suite={suite_id}")),
+        "answer should link to the suite: {answer}"
+    );
+    assert!(
+        !answer.contains("parent=null"),
+        "answer must not dump parent=null: {answer}"
+    );
+    assert!(
+        !answer.contains(&format!("id={suite_id}")),
+        "answer must not dump raw id=: {answer}"
+    );
+    let debug = answered["debug_context"]
+        .as_str()
+        .expect("debug_context for internal ids");
+    assert!(
+        debug.contains(suite_id),
+        "debug view keeps internal id: {debug}"
+    );
+    assert!(
+        debug.contains("Auth Flows"),
+        "debug view names the suite: {debug}"
+    );
+}
+
+#[tokio::test]
 async fn chat_propose_requirements_and_clarify() {
     if std::env::var("DATABASE_URL").is_err() {
         eprintln!("skipping: DATABASE_URL not set");
