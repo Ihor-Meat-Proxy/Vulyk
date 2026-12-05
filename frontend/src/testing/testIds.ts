@@ -313,6 +313,7 @@ export const TestIds = {
   caseDetailExecutionsPrevButton: 'case-detail-executions-prev-button',
   caseDetailExecutionsNextButton: 'case-detail-executions-next-button',
   caseDetailExecutionsPassRate: 'case-detail-executions-pass-rate',
+  caseDetailSparkline: 'case-detail-sparkline',
   caseDetailExecutionsPager: 'case-detail-executions-pager',
   caseDetailNotFound: 'case-detail-not-found',
   caseDetailResultsStatusFilter: 'case-detail-results-status-filter',

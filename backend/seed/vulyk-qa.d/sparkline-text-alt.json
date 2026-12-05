@@ -1,0 +1,76 @@
+{
+  "feature": "sparkline-text-alt",
+  "suites": [
+    {
+      "name": {
+        "en": "Sparkline text alternative (F-H2)",
+        "uk": "Sparkline text alternative (F-H2)",
+        "fr": "Sparkline text alternative (F-H2)",
+        "es": "Sparkline text alternative (F-H2)",
+        "de": "Sparkline text alternative (F-H2)"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-407",
+          "title": {
+            "en": "case detail sparkline exposes sr-only summary",
+            "uk": "case detail sparkline exposes sr-only summary",
+            "fr": "case detail sparkline exposes sr-only summary",
+            "es": "case detail sparkline exposes sr-only summary",
+            "de": "case detail sparkline exposes sr-only summary"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: sparkline-text-alt.spec.ts — case detail sparkline exposes sr-only summary",
+            "uk": "Покриття Playwright e2e: sparkline-text-alt.spec.ts — case detail sparkline exposes sr-only summary",
+            "fr": "Playwright e2e coverage: sparkline-text-alt.spec.ts — case detail sparkline exposes sr-only summary",
+            "es": "Playwright e2e coverage: sparkline-text-alt.spec.ts — case detail sparkline exposes sr-only summary",
+            "de": "Playwright e2e coverage: sparkline-text-alt.spec.ts — case detail sparkline exposes sr-only summary"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:sparkline-text-alt.spec.ts case detail sparkline exposes sr-only summary",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test sparkline-text-alt.spec.ts -g \"case detail sparkline exposes sr-only summary\"",
+                "uk": "Run npx playwright test sparkline-text-alt.spec.ts -g \"case detail sparkline exposes sr-only summary\"",
+                "fr": "Run npx playwright test sparkline-text-alt.spec.ts -g \"case detail sparkline exposes sr-only summary\"",
+                "es": "Run npx playwright test sparkline-text-alt.spec.ts -g \"case detail sparkline exposes sr-only summary\"",
+                "de": "Run npx playwright test sparkline-text-alt.spec.ts -g \"case detail sparkline exposes sr-only summary\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
