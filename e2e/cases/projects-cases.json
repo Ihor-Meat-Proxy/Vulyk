@@ -786,7 +786,7 @@
       "test": "Load more increases loaded count; status text stays accurate",
       "external_key": "e2e:case-list-load-more.spec.ts Load more increases loaded count; status text stays accurate",
       "automation_link": "e2e/tests/case-list-load-more.spec.ts :: Load more increases loaded count; status text stays accurate",
-      "vqa_key": "VQA-419",
+      "vqa_key": "VQA-420",
       "tags": [
         "e2e",
         "playwright",
