@@ -9312,6 +9312,126 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "fresh login email is not aria-invalid before input",
+            "uk": "fresh login email is not aria-invalid before input",
+            "fr": "fresh login email is not aria-invalid before input",
+            "es": "fresh login email is not aria-invalid before input",
+            "de": "fresh login email is not aria-invalid before input"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "login"
+          ],
+          "external_key": "e2e:login-validation-a11y.spec.ts fresh login email is not aria-invalid before input",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+                "uk": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+                "fr": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+                "es": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\"",
+                "de": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"fresh login email is not aria-invalid before input\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-405",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "title": {
+            "en": "wrong password and throttled login announce in-app alerts",
+            "uk": "wrong password and throttled login announce in-app alerts",
+            "fr": "wrong password and throttled login announce in-app alerts",
+            "es": "wrong password and throttled login announce in-app alerts",
+            "de": "wrong password and throttled login announce in-app alerts"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "login"
+          ],
+          "external_key": "e2e:login-validation-a11y.spec.ts wrong password and throttled login announce in-app alerts",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+                "uk": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+                "fr": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+                "es": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\"",
+                "de": "Run Playwright: npx playwright test login-validation-a11y.spec.ts -g \"wrong password and throttled login announce in-app alerts\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-406",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }

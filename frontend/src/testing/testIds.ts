@@ -105,6 +105,11 @@ export const TestIds = {
   loginMfaSubmitButton: 'login-mfa-submit-button',
   loginMfaCancelButton: 'login-mfa-cancel-button',
   loginError: 'login-error',
+  loginEmailError: 'login-email-error',
+  loginPasswordError: 'login-password-error',
+  loginMfaCodeError: 'login-mfa-code-error',
+  loginDisplayNameError: 'login-display-name-error',
+  loginInviteTokenError: 'login-invite-token-error',
 
   // —— Setup wizard ——
   setupPanel: 'setup-panel',
