@@ -1283,13 +1283,25 @@ input[type='radio'] {
   flex: 1;
 }
 
+.detail-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
 .detail-header h1,
 .detail-header h2 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  width: 100%;
+  flex: 1 1 12rem;
+  min-width: 0;
+  width: auto;
+  margin: 0;
 }
 
 .detail-header .title-input {
@@ -4218,31 +4230,40 @@ button.trend-seg.clickable:focus-visible {
   align-items: center;
   gap: 0.4rem;
   vertical-align: middle;
-}
-
-.case-key-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-}
-
-.case-key-badge:hover .case-key-copy-icon,
-.case-key-badge:focus-visible .case-key-copy-icon {
-  opacity: 1;
-}
-
-.case-key-copy-icon {
-  opacity: 0;
-  transition: opacity 0.15s ease;
   flex-shrink: 0;
 }
 
-.case-key-badge:focus-visible {
+.case-key-label {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.case-key-copy-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  padding: 0.25rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+  border-radius: 0.3rem;
+}
+
+.case-key-copy-key:hover,
+.case-key-copy-key:focus-visible {
+  color: var(--ink);
+}
+
+.case-key-copy-key:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.case-key-copy-icon {
+  opacity: 1;
+  flex-shrink: 0;
 }
 
 .case-key-copy-link {
