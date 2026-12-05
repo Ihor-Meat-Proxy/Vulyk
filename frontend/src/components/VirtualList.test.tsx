@@ -64,13 +64,16 @@ describe('VirtualList', () => {
       )
     })
 
-    const grid = container.querySelector(
+    const scroll = container.querySelector(
       '[data-testid="virt-scroll-aria"]',
     ) as HTMLDivElement
-    expect(grid.getAttribute('role')).toBe('grid')
+    const grid = scroll.querySelector('[role="grid"]') as HTMLDivElement
+    expect(grid).toBeTruthy()
     expect(grid.getAttribute('aria-rowcount')).toBe('100')
+    // Live region must not be a child of role=grid (aria-required-children).
+    expect(grid.querySelector('[aria-live]')).toBeNull()
 
-    Object.defineProperty(grid, 'clientHeight', {
+    Object.defineProperty(scroll, 'clientHeight', {
       configurable: true,
       value: 200,
     })
