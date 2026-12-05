@@ -9073,6 +9073,65 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "case-list filters, sort, and suite restore from URL",
+            "uk": "case-list filters, sort, and suite restore from URL",
+            "fr": "case-list filters, sort, and suite restore from URL",
+            "es": "case-list filters, sort, and suite restore from URL",
+            "de": "case-list filters, sort, and suite restore from URL"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: case-list-url-state.spec.ts — case-list filters, sort, and suite restore from URL",
+            "uk": "Покриття Playwright e2e: case-list-url-state.spec.ts — case-list filters, sort, and suite restore from URL",
+            "fr": "Playwright e2e coverage: case-list-url-state.spec.ts — case-list filters, sort, and suite restore from URL",
+            "es": "Playwright e2e coverage: case-list-url-state.spec.ts — case-list filters, sort, and suite restore from URL",
+            "de": "Playwright e2e coverage: case-list-url-state.spec.ts — case-list filters, sort, and suite restore from URL"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa"
+          ],
+          "external_key": "e2e:case-list-url-state.spec.ts case-list filters, sort, and suite restore from URL",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\"",
+                "uk": "Run npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\"",
+                "fr": "Run npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\"",
+                "es": "Run npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\"",
+                "de": "Run npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Тест проходить; Vulyk reporter надсилає результат за ключем кейсу, якщо налаштовано.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-401"
         }
       ]
     }

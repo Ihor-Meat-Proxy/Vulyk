@@ -56,7 +56,6 @@ export default function App() {
     localStorage.getItem(PROJECT_KEY),
   )
   const [suites, setSuites] = useState<Suite[]>([])
-  const [selectedSuiteId, setSelectedSuiteId] = useState<string | null>(null)
   const [bootError, setBootError] = useState<string | null>(null)
 
   const project =
@@ -250,9 +249,7 @@ export default function App() {
             element={
               <CaseList
                 projectId={activeProjectId}
-                suiteId={selectedSuiteId}
                 suites={suites}
-                onSelectSuite={setSelectedSuiteId}
                 onSuitesChanged={() => {
                   void refreshSuites()
                 }}
@@ -270,8 +267,11 @@ export default function App() {
                   if (id !== projectId) setProjectId(id)
                 }}
                 onBackToList={(suiteId) => {
-                  setSelectedSuiteId(suiteId)
-                  navigate('/')
+                  navigate(
+                    suiteId
+                      ? `/?suite=${encodeURIComponent(suiteId)}`
+                      : '/',
+                  )
                 }}
               />
             }
