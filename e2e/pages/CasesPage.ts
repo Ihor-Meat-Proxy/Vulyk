@@ -157,7 +157,7 @@ export class CasesPage {
 
   async selectFolder(name: string | RegExp) {
     await this.folderTree()
-      .getByTestId(TestIds.folderNodeButton)
+      .getByTestId(TestIds.folderNodeName)
       .filter({ hasText: name })
       .first()
       .click();

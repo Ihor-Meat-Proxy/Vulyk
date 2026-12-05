@@ -11,10 +11,10 @@ import { CasesPage } from '../pages/CasesPage'
  */
 test.describe('case list Load more pagination clarity', () => {
   test('Load more increases loaded count; status text stays accurate', {
-    tag: ['@VQA-403', '@VUE-269'],
+    tag: ['@VQA-418', '@VUE-284'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-403' },
-      { type: 'vulyk', description: 'VUE-269' },
+      { type: 'vulyk', description: 'VQA-418' },
+      { type: 'vulyk', description: 'VUE-284' },
     ],
   }, async ({ page, request }) => {
     const admin = await ensureAdminSession(request)

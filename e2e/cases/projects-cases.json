@@ -746,8 +746,32 @@
       ]
     },
     {
+      "id": "url-project-selects-over-localstorage",
+      "key": "VUE-277",
+      "title": "URL ?project= selects project over localStorage",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test project-in-url.spec.ts -g \"URL ?project= selects project over localStorage\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "project-in-url.spec.ts",
+      "test": "URL ?project= selects project over localStorage",
+      "external_key": "e2e:project-in-url.spec.ts URL ?project= selects project over localStorage",
+      "automation_link": "e2e/tests/project-in-url.spec.ts :: URL ?project= selects project over localStorage",
+      "vqa_key": "VQA-411",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
+      ]
+    },
+    {
       "id": "case-list-load-more-increases-loaded-count-status-accurate",
-      "key": "VUE-269",
+      "key": "VUE-284",
       "title": "case list Load more increases loaded count; status text stays accurate",
       "type": "positive",
       "priority": "high",
@@ -762,7 +786,7 @@
       "test": "Load more increases loaded count; status text stays accurate",
       "external_key": "e2e:case-list-load-more.spec.ts Load more increases loaded count; status text stays accurate",
       "automation_link": "e2e/tests/case-list-load-more.spec.ts :: Load more increases loaded count; status text stays accurate",
-      "vqa_key": "VQA-403",
+      "vqa_key": "VQA-418",
       "tags": [
         "e2e",
         "playwright",
