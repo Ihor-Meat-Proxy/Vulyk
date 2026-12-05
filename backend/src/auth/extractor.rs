@@ -404,8 +404,7 @@ pub async fn bearer_middleware(
                     if let Some(resp) = block_if_must_change(&user, &method, &path) {
                         return resp;
                     }
-                    if let Some(resp) =
-                        block_if_mfa_enrollment(&state, &user, &method, &path).await
+                    if let Some(resp) = block_if_mfa_enrollment(&state, &user, &method, &path).await
                     {
                         return resp;
                     }
