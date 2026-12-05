@@ -75,6 +75,31 @@ def patch_python_pyproject(path: Path, version: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+# typescript-fetch emits imports for multipart $ref schemas (binary file) but
+# does not generate the model file → tsc smoke fails (ImportMultipartRequest).
+_DANGLING_TS_MODEL_IMPORT = re.compile(
+    r"import \{\n"
+    r"(?:    .*\n)*?"
+    r"\} from '\.\./models/(ImportMultipartRequest)';\n",
+    re.MULTILINE,
+)
+
+
+def strip_dangling_typescript_model_imports(apis_dir: Path) -> int:
+    """Remove unused model imports whose files were not generated. Returns count."""
+    if not apis_dir.is_dir():
+        print(f"error: missing {apis_dir}", file=sys.stderr)
+        raise SystemExit(1)
+    fixed = 0
+    for path in sorted(apis_dir.glob("*.ts")):
+        text = path.read_text(encoding="utf-8")
+        new, n = _DANGLING_TS_MODEL_IMPORT.subn("", text)
+        if n:
+            path.write_text(new, encoding="utf-8")
+            fixed += n
+    return fixed
+
+
 def patch_java_api_client(path: Path) -> None:
     """Prefer TLSv1.2 over generic TLS in the okhttp ApiClient SSL setup."""
     text = path.read_text(encoding="utf-8")
@@ -92,11 +117,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "kind",
-        choices=("typescript-package", "python-pyproject", "java-api-client"),
+        choices=(
+            "typescript-package",
+            "typescript-strip-dangling-models",
+            "python-pyproject",
+            "java-api-client",
+        ),
     )
     parser.add_argument("path", type=Path)
     parser.add_argument("version", nargs="?", default="")
     args = parser.parse_args()
+    if args.kind == "typescript-strip-dangling-models":
+        n = strip_dangling_typescript_model_imports(args.path)
+        if n:
+            print(f"OK: stripped {n} dangling multipart model import(s)")
+        return 0
     if not args.path.is_file():
         print(f"error: missing {args.path}", file=sys.stderr)
         return 1
