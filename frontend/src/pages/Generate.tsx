@@ -30,6 +30,7 @@ import {
   type PickedCase,
 } from '../components/CasePicker'
 import { DocsLink } from '../components/DocsLink'
+import { PermissionEmptyState } from '../components/PermissionEmptyState'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
 import { TestIds, listItemProps, testIdProps } from '../testing'
@@ -754,9 +755,12 @@ export function Generate({ projectId }: Props) {
 
   if (!canLlm) {
     return (
-      <div className="panel">
-        <p className="muted">{t('generate.noPermission')}</p>
-      </div>
+      <PermissionEmptyState
+        message={t('generate.noPermission')}
+        permission="llm_assist"
+        docsTo="/docs/ai"
+        docsTestIdSuffix="generate"
+      />
     )
   }
 

@@ -8,10 +8,10 @@ import { TestIds } from '../../frontend/src/testing/testIds'
 test.describe.configure({ mode: 'serial' })
 
 test('Generate scrolls to and focuses results after mock LLM drafts', {
-  tag: ['@VQA-427', '@VUE-287'],
+  tag: ['@VQA-420', '@VUE-286'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-427' },
-    { type: 'vulyk', description: 'VUE-287' },
+    { type: 'vulyk', description: 'VQA-420' },
+    { type: 'vulyk', description: 'VUE-286' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
