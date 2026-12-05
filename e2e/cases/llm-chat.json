@@ -196,6 +196,33 @@
         "ai",
         "review"
       ]
+    },
+    {
+      "id": "generate-results-focus-generate-scrolls-to-and-focuses-results-after-mock-llm-drafts",
+      "key": "VUE-287",
+      "title": "Generate scrolls to and focuses results after mock LLM drafts",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1 or project mock LLM config.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test generate-results-focus.spec.ts -g \"Generate scrolls to and focuses results\"",
+          "expected": "Status live region announces success; draft results are in viewport and focused."
+        }
+      ],
+      "spec": "generate-results-focus.spec.ts",
+      "test": "Generate scrolls to and focuses results after mock LLM drafts",
+      "external_key": "e2e:generate-results-focus.spec.ts Generate scrolls to and focuses results after mock LLM drafts",
+      "automation_link": "e2e/tests/generate-results-focus.spec.ts :: Generate scrolls to and focuses results after mock LLM drafts",
+      "vqa_key": "VQA-427",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "generate",
+        "a11y"
+      ]
     }
   ]
 }
