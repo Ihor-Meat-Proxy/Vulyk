@@ -1474,6 +1474,7 @@ const en: Dict = {
   'runs.cachedOffline': "Showing cached run (offline).",
   'runs.savedOffline': "Saved offline — will sync when you are back online.",
   'runs.queuedForSync': "Network error — result queued for sync.",
+  'runs.resultMarked': "{key} marked {status}",
   'runs.noteAttached': "Note attached.",
   'runs.photoNeedResult': "Record a result first, then attach a photo.",
   'runs.photoAttached': "Photo attached.",

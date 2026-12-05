@@ -597,6 +597,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "result-record-announce-recording-passed-returns-focus-to-case-row-and-announces-status",
+      "key": "VUE-284",
+      "title": "recording Passed returns focus to case row and announces status",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test result-record-announce.spec.ts -g \"recording Passed returns focus to case row and announces status\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "result-record-announce.spec.ts",
+      "test": "recording Passed returns focus to case row and announces status",
+      "external_key": "e2e:result-record-announce.spec.ts recording Passed returns focus to case row and announces status",
+      "automation_link": "e2e/tests/result-record-announce.spec.ts :: recording Passed returns focus to case row and announces status",
+      "vqa_key": "VQA-418",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }
