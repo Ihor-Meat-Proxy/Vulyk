@@ -4,6 +4,7 @@ import {
   isApplePlatform,
   isEditableTarget,
   isForeignModalOpen,
+  isTextInputTarget,
   modKeyLabel,
 } from './platform'
 
@@ -41,6 +42,20 @@ describe('modKeyLabel', () => {
   it('returns ⌘ on Apple and Ctrl elsewhere', () => {
     expect(modKeyLabel(true)).toBe('⌘')
     expect(modKeyLabel(false)).toBe('Ctrl')
+  })
+})
+
+describe('isTextInputTarget', () => {
+  it('detects input/textarea/select but not plain dialog chrome', () => {
+    const input = document.createElement('input')
+    const div = document.createElement('div')
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    const btn = document.createElement('button')
+    dialog.appendChild(btn)
+    expect(isTextInputTarget(input)).toBe(true)
+    expect(isTextInputTarget(div)).toBe(false)
+    expect(isTextInputTarget(btn)).toBe(false)
   })
 })
 

@@ -5,12 +5,14 @@ import { useAuth } from '../auth'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
 import { isCasesSectionPath, isRunsSectionPath } from '../lib/sectionNav'
+import { shouldOpenShortcutCheatSheet } from '../shortcutCheatSheet'
 import { TestIds, testIdProps } from '../testing'
 import { AppVersion } from './AppVersion'
 import { BottomNav } from './BottomNav'
 import { LanguageMenu } from './LanguageMenu'
 import { PwaToasts } from './PwaToasts'
 import { SampleBadge } from './SampleBadge'
+import { ShortcutCheatSheet } from './ShortcutCheatSheet'
 import { UserMenu } from './UserMenu'
 import { VulykLogo } from './VulykLogo'
 
@@ -31,6 +33,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
   const { can } = useProjectPermissions(project?.id ?? null)
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [cheatSheetOpen, setCheatSheetOpen] = useState(false)
   const drawerTitleId = useId()
 
   useEffect(() => {
@@ -45,6 +48,16 @@ export function Layout({ projects, project, onSelectProject }: Props) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [drawerOpen])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!shouldOpenShortcutCheatSheet(e)) return
+      e.preventDefault()
+      setCheatSheetOpen(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const showImport = can('import_cases')
   const showGenerate = can('llm_assist')
@@ -62,6 +75,10 @@ export function Layout({ projects, project, onSelectProject }: Props) {
       {...testIdProps(TestIds.appShell)}
     >
       <PwaToasts />
+      <ShortcutCheatSheet
+        open={cheatSheetOpen}
+        onClose={() => setCheatSheetOpen(false)}
+      />
 
       {drawerOpen && (
         <button
