@@ -196,6 +196,32 @@
         "ai",
         "review"
       ]
+    },
+    {
+      "id": "generate-duplicate-warn-generate-warns-or-skips-near-duplicate-drafts-mock-llm",
+      "key": "VUE-284",
+      "title": "Generate warns or skips near-duplicate drafts (mock LLM)",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test generate-duplicate-warn.spec.ts -g \"Generate warns or skips near-duplicate drafts (mock LLM)\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "generate-duplicate-warn.spec.ts",
+      "test": "Generate warns or skips near-duplicate drafts (mock LLM)",
+      "external_key": "e2e:generate-duplicate-warn.spec.ts Generate warns or skips near-duplicate drafts (mock LLM)",
+      "automation_link": "e2e/tests/generate-duplicate-warn.spec.ts :: Generate warns or skips near-duplicate drafts (mock LLM)",
+      "vqa_key": "VQA-424",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "ai",
+        "generate"
+      ]
     }
   ]
 }

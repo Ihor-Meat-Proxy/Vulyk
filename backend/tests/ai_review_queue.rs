@@ -494,3 +494,107 @@ async fn review_queue_bulk_requires_edit_or_delete_permission() {
         .unwrap();
     assert_eq!(queue.status(), 200);
 }
+
+#[tokio::test]
+async fn generate_cases_warns_and_skips_near_duplicates() {
+    if std::env::var("DATABASE_URL").is_err() {
+        eprintln!("skipping: DATABASE_URL not set");
+        return;
+    }
+
+    let (base, _pool) = spawn_app(false).await;
+    let client = reqwest::Client::new();
+    let project_id = create_project(&client, &base, "Generate Dup Warn").await;
+
+    let cfg: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/llm/configs"))
+        .json(&json!({
+            "provider": "mock",
+            "name": "Mock Dup",
+            "model": "mock-1",
+            "is_default": true
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let config_id = cfg["id"].as_str().unwrap();
+
+    let req_text = "Users can reset passwords via email for duplicate check";
+    let first: Value = client
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/llm/generate-cases"
+        ))
+        .json(&json!({
+            "requirements_text": req_text,
+            "count": 1,
+            "persist": true,
+            "config_id": config_id
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(first["persisted"].as_array().unwrap().len(), 1);
+    assert!(first["similar_warnings"]
+        .as_array()
+        .unwrap_or(&vec![])
+        .is_empty());
+
+    let skipped: Value = client
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/llm/generate-cases"
+        ))
+        .json(&json!({
+            "requirements_text": req_text,
+            "count": 1,
+            "persist": true,
+            "skip_similar": true,
+            "config_id": config_id
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(skipped["persisted"].as_array().unwrap().len(), 0);
+    let warnings = skipped["similar_warnings"].as_array().unwrap();
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0]["skipped"].as_bool().unwrap());
+    assert!(warnings[0]["score"].as_f64().unwrap() >= 0.85);
+
+    let warned: Value = client
+        .post(format!(
+            "{base}/api/v1/projects/{project_id}/llm/generate-cases"
+        ))
+        .json(&json!({
+            "requirements_text": req_text,
+            "count": 1,
+            "persist": true,
+            "skip_similar": false,
+            "config_id": config_id
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(warned["persisted"].as_array().unwrap().len(), 1);
+    let warnings = warned["similar_warnings"].as_array().unwrap();
+    assert_eq!(warnings.len(), 1);
+    assert!(!warnings[0]["skipped"].as_bool().unwrap());
+}

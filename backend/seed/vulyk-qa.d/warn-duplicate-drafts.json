@@ -1,0 +1,52 @@
+{
+  "feature": "warn-duplicate-drafts",
+  "suites": [
+    {
+      "name": {
+        "en": "Generate near-duplicate warning",
+        "uk": "Попередження про майже-дублікати при генерації",
+        "fr": "Avertissement de quasi-doublons à la génération",
+        "es": "Advertencia de casi duplicados al generar",
+        "de": "Warnung vor Beinahe-Duplikaten bei der Generierung"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-424",
+          "title": {
+            "en": "Generate warns or skips near-duplicate drafts (mock LLM)",
+            "uk": "Генерація попереджає або пропускає майже-дублікати чернеток (mock LLM)",
+            "fr": "Generate warns or skips near-duplicate drafts (mock LLM)",
+            "es": "Generate warns or skips near-duplicate drafts (mock LLM)",
+            "de": "Generate warns or skips near-duplicate drafts (mock LLM)"
+          },
+          "description": {
+            "en": "Repeated Generate with the mock provider surfaces a similarity warning and can skip persisting drafts that match existing cases above the review duplicate threshold.",
+            "uk": "Повторна генерація з mock-провайдером показує попередження про схожість і може пропускати збереження чернеток, схожих на наявні кейси вище порогу дублікатів огляду."
+          },
+          "precondition": {
+            "en": "Signed in with llm_assist; mock LLM config; isolated e2e stack.",
+            "uk": "Увійшли з llm_assist; mock LLM; ізольований e2e стек."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": ["ai", "generate", "e2e"],
+          "external_key": "e2e:generate-duplicate-warn.spec.ts Generate warns or skips near-duplicate drafts (mock LLM)",
+          "steps": [
+            {
+              "action": {
+                "en": "Generate drafts twice with the same requirements and skip-similar enabled",
+                "uk": "Згенерувати чернетки двічі з тими самими вимогами і увімкненим пропуском схожих"
+              },
+              "expected_result": {
+                "en": "Second generate shows a similar-warning and does not persist another duplicate draft",
+                "uk": "Друга генерація показує попередження про схожість і не зберігає ще одну дублікатну чернетку"
+              },
+              "data": { "en": "", "uk": "" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

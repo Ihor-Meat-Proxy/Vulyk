@@ -706,6 +706,9 @@ export const TestIds = {
   generatePresetLoadButton: 'generate-preset-load-button',
   generatePresetDeleteButton: 'generate-preset-delete-button',
   generateReviewQueueLink: 'generate-review-queue-link',
+  generateSkipSimilarCheckbox: 'generate-skip-similar-checkbox',
+  generateSimilarWarning: 'generate-similar-warning',
+  generateSimilarWarningItem: 'generate-similar-warning-item',
 
   // —— Review queue ——
   reviewQueuePage: 'review-queue-page',

@@ -267,25 +267,22 @@ fn build_field_diffs(
     ]
 }
 
-pub async fn find_similar_cases(
+/// Score existing cases against free-text title/description (same formula as review Similar).
+///
+/// `exclude_id` skips a known case (the subject when reviewing). Pass `None` when
+/// checking a draft that is not persisted yet. When `with_field_diffs` is set, diffs
+/// are computed against that left-hand case + its steps.
+pub async fn find_similar_neighbors_for_text(
     pool: &PgPool,
     project_id: Uuid,
-    case_id: Uuid,
+    title: &str,
+    description: &str,
+    exclude_id: Option<Uuid>,
     limit: Option<i64>,
-) -> AppResult<SimilarCasesResponse> {
+    with_field_diffs: Option<(&TestCase, &[TestStep])>,
+) -> AppResult<Vec<SimilarCaseNeighbor>> {
     let limit = limit.unwrap_or(10).clamp(1, 50);
-    let case = sqlx::query_as::<_, TestCase>(
-        r#"SELECT id, project_id, suite_id, key, title, description, precondition,
-                  priority, status, version, external_key, automation_id, sort_order,
-                  created_at, updated_at
-           FROM test_cases WHERE project_id = $1 AND id = $2"#,
-    )
-    .bind(project_id)
-    .bind(case_id)
-    .fetch_optional(pool)
-    .await?
-    .ok_or_else(|| AppError::NotFound("case".into()))?;
-    let case_steps = load_steps(pool, case.id).await?;
+    let exclude = exclude_id.unwrap_or_else(Uuid::nil);
 
     // Combine FTS rank with pg_trgm title similarity; prefer closer titles.
     #[derive(sqlx::FromRow)]
@@ -335,16 +332,15 @@ pub async fn find_similar_cases(
            LIMIT $5"#,
     )
     .bind(project_id)
-    .bind(case_id)
-    .bind(&case.title)
-    .bind(&case.description)
+    .bind(exclude)
+    .bind(title)
+    .bind(description)
     .bind(limit)
     .fetch_all(pool)
     .await?;
 
     let mut neighbors = Vec::with_capacity(rows.len());
     for row in rows {
-        let score = row.score;
         let neighbor = TestCase {
             id: row.id,
             project_id: row.project_id,
@@ -363,11 +359,15 @@ pub async fn find_similar_cases(
             updated_at: row.updated_at,
             custom_fields: vec![],
         };
-        let neighbor_steps = load_steps(pool, neighbor.id).await?;
-        let title_exact = neighbor.title.eq_ignore_ascii_case(&case.title);
-        let score = score.clamp(0.0, 1.0);
+        let title_exact = neighbor.title.eq_ignore_ascii_case(title);
+        let score = row.score.clamp(0.0, 1.0);
         let duplicate_warning = title_exact || score >= DUPLICATE_SCORE_THRESHOLD;
-        let field_diffs = build_field_diffs(&case, &case_steps, &neighbor, &neighbor_steps);
+        let field_diffs = if let Some((left, left_steps)) = with_field_diffs {
+            let neighbor_steps = load_steps(pool, neighbor.id).await?;
+            build_field_diffs(left, left_steps, &neighbor, &neighbor_steps)
+        } else {
+            vec![]
+        };
         neighbors.push(SimilarCaseNeighbor {
             case: neighbor,
             score,
@@ -376,6 +376,37 @@ pub async fn find_similar_cases(
         });
     }
 
+    Ok(neighbors)
+}
+
+pub async fn find_similar_cases(
+    pool: &PgPool,
+    project_id: Uuid,
+    case_id: Uuid,
+    limit: Option<i64>,
+) -> AppResult<SimilarCasesResponse> {
+    let case = sqlx::query_as::<_, TestCase>(
+        r#"SELECT id, project_id, suite_id, key, title, description, precondition,
+                  priority, status, version, external_key, automation_id, sort_order,
+                  created_at, updated_at
+           FROM test_cases WHERE project_id = $1 AND id = $2"#,
+    )
+    .bind(project_id)
+    .bind(case_id)
+    .fetch_optional(pool)
+    .await?
+    .ok_or_else(|| AppError::NotFound("case".into()))?;
+    let case_steps = load_steps(pool, case.id).await?;
+    let neighbors = find_similar_neighbors_for_text(
+        pool,
+        project_id,
+        &case.title,
+        &case.description,
+        Some(case_id),
+        limit,
+        Some((&case, &case_steps)),
+    )
+    .await?;
     Ok(SimilarCasesResponse { case_id, neighbors })
 }
 
