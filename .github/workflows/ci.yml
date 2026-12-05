@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_call:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Least privilege for PR / Dependabot runs (no contents write / no secrets).
 # Release/publish stays in release.yml (tag-only on main).
 permissions:

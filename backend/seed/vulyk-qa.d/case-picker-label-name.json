@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "VQA-420",
+          "key": "VQA-419",
           "title": {
             "en": "Generate case picker folder controls include visible text in accessible names",
             "uk": "Generate case picker folder controls include visible text in accessible names",
