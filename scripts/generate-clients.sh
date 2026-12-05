@@ -164,6 +164,9 @@ gen_typescript() {
   fi
   python3 "${ROOT}/scripts/clients_postprocess.py" \
     typescript-package "${out}/package.json" "${VERSION}"
+  # Multipart $ref schemas with binary file skip model emit but leave imports.
+  python3 "${ROOT}/scripts/clients_postprocess.py" \
+    typescript-strip-dangling-models "${out}/src/apis"
 }
 
 gen_python() {
