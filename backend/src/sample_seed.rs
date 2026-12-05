@@ -242,6 +242,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "bdd-gherkin-ui",
         include_str!("../seed/vulyk-qa.d/bdd-gherkin-ui.json"),
     ),
+    (
+        "case-picker-label-name",
+        include_str!("../seed/vulyk-qa.d/case-picker-label-name.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
