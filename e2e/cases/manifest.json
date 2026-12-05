@@ -84,7 +84,7 @@
     {
       "name": "Shell",
       "file": "shell.json",
-      "count": 4
+      "count": 6
     },
     {
       "name": "Smoke",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 175,
+  "case_count": 177,
   "generated": "2026-11-15T17:55:00.000Z"
 }

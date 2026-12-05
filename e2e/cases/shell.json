@@ -94,6 +94,54 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "shortcut-cheatsheet-opens-with-question-mark-and-closes-with-escape",
+      "key": "VUE-282",
+      "title": "shortcut cheat sheet opens with ? and closes with Escape",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test shortcut-cheatsheet.spec.ts -g \"shortcut cheat sheet opens with ? and closes with Escape\"",
+          "expected": "Test passes; ? opens labelled dialog; Escape closes it."
+        }
+      ],
+      "spec": "shortcut-cheatsheet.spec.ts",
+      "test": "shortcut cheat sheet opens with ? and closes with Escape",
+      "external_key": "e2e:shortcut-cheatsheet.spec.ts shortcut cheat sheet opens with ? and closes with Escape",
+      "automation_link": "e2e/tests/shortcut-cheatsheet.spec.ts :: shortcut cheat sheet opens with ? and closes with Escape",
+      "vqa_key": "VQA-401",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
+      ]
+    },
+    {
+      "id": "command-palette-opens-with-control-k-and-navigates-to-cases-and-reports",
+      "key": "VUE-283",
+      "title": "command palette opens with Control+K and navigates to Cases and Reports",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test command-palette.spec.ts -g \"command palette opens with Control+K\"",
+          "expected": "Test passes; palette opens and navigates to Cases then Reports."
+        }
+      ],
+      "spec": "command-palette.spec.ts",
+      "test": "command palette opens with Control+K and navigates to Cases and Reports",
+      "external_key": "e2e:command-palette.spec.ts command palette opens with Control+K and navigates to Cases and Reports",
+      "automation_link": "e2e/tests/command-palette.spec.ts :: command palette opens with Control+K and navigates to Cases and Reports",
+      "vqa_key": "VQA-402",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
+      ]
     }
   ]
 }

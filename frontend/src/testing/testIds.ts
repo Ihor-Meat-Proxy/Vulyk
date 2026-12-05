@@ -1323,6 +1323,17 @@ export const TestIds = {
   runDetailsNextButton: 'run-details-next-button',
   executionsPipelineLink: 'executions-pipeline-link',
 
+  // —— Shortcut cheat sheet ——
+  shortcutCheatSheet: 'shortcut-cheat-sheet',
+  shortcutCheatSheetList: 'shortcut-cheat-sheet-list',
+  shortcutCheatSheetClose: 'shortcut-cheat-sheet-close',
+
+  // —— Command palette ——
+  commandPalette: 'command-palette',
+  commandPaletteSearch: 'command-palette-search',
+  commandPaletteList: 'command-palette-list',
+  commandPaletteItem: 'command-palette-item',
+
   // —— In-app dialogs ——
   dialogOverlay: 'dialog-overlay',
   dialogBackdrop: 'dialog-backdrop',
