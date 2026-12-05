@@ -716,12 +716,39 @@ export function CaseList({
             <span className="badge">{c.key}</span>
           </Link>
         )
-      case 'title':
+      case 'title': {
+        // Keep a visible distinguishing suffix when the column is narrow.
+        const suffixLen = 24
+        const midEllip = c.title.length > suffixLen + 16
         return (
-          <Link to={casePath(c.key)} {...testIdProps(TestIds.caseRowTitle)}>
-            {c.title}
+          <Link
+            to={casePath(c.key)}
+            title={c.title}
+            aria-label={c.title}
+            className={midEllip ? 'case-title-mid-ellip' : undefined}
+            {...testIdProps(TestIds.caseRowTitle)}
+          >
+            {midEllip ? (
+              <>
+                <span
+                  className="case-title-mid-head"
+                  {...testIdProps(TestIds.caseRowTitleMidHead)}
+                >
+                  {c.title.slice(0, -suffixLen)}
+                </span>
+                <span
+                  className="case-title-mid-tail"
+                  {...testIdProps(TestIds.caseRowTitleMidTail)}
+                >
+                  {c.title.slice(-suffixLen)}
+                </span>
+              </>
+            ) : (
+              c.title
+            )}
           </Link>
         )
+      }
       case 'priority':
         return (
           <span

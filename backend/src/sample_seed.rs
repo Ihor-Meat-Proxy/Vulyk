@@ -139,6 +139,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/case-list-columns.json"),
     ),
     (
+        "long-title-suffix",
+        include_str!("../seed/vulyk-qa.d/long-title-suffix.json"),
+    ),
+    (
         "pdf-export",
         include_str!("../seed/vulyk-qa.d/pdf-export.json"),
     ),

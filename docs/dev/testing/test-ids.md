@@ -606,6 +606,8 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-row-status` | `caseRowStatus` |
 | `case-row-tags` | `caseRowTags` |
 | `case-row-title` | `caseRowTitle` |
+| `case-row-title-mid-head` | `caseRowTitleMidHead` |
+| `case-row-title-mid-tail` | `caseRowTitleMidTail` |
 | `case-row-updated-at` | `caseRowUpdatedAt` |
 | `cases-section-breadcrumb-current` | `casesSectionBreadcrumbCurrent` |
 | `cases-section-breadcrumb-parent` | `casesSectionBreadcrumbParent` |
