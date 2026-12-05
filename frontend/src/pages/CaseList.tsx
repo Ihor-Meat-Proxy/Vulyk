@@ -1026,7 +1026,7 @@ export function CaseList({
             onReset={() => void resetColumns()}
           />
           <span className="muted" {...testIdProps(TestIds.caseListCount)}>
-            {formatNumber(total)} {t('cases.count')}
+            {formatNumber(total)} {t('cases.count', { count: total })}
             {pending || loading ? ` · ${t('common.loading')}` : ''}
           </span>
         </div>

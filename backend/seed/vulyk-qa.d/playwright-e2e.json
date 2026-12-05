@@ -9073,6 +9073,65 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "uk case-list count uses Slavic plural forms",
+            "uk": "uk case-list count uses Slavic plural forms",
+            "fr": "uk case-list count uses Slavic plural forms",
+            "es": "uk case-list count uses Slavic plural forms",
+            "de": "uk case-list count uses Slavic plural forms"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "i18n"
+          ],
+          "external_key": "e2e:uk-plural-case-count.spec.ts uk case-list count uses Slavic plural forms",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test uk-plural-case-count.spec.ts -g \"uk case-list count uses Slavic plural forms\"",
+                "uk": "Run Playwright: npx playwright test uk-plural-case-count.spec.ts -g \"uk case-list count uses Slavic plural forms\"",
+                "fr": "Run Playwright: npx playwright test uk-plural-case-count.spec.ts -g \"uk case-list count uses Slavic plural forms\"",
+                "es": "Run Playwright: npx playwright test uk-plural-case-count.spec.ts -g \"uk case-list count uses Slavic plural forms\"",
+                "de": "Run Playwright: npx playwright test uk-plural-case-count.spec.ts -g \"uk case-list count uses Slavic plural forms\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-409",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }
