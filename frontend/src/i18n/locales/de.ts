@@ -1474,6 +1474,7 @@ const de: Dict = {
   'runs.cachedOffline': "Zwischengespeicherter Lauf wird angezeigt (offline).",
   'runs.savedOffline': "Offline gespeichert — Sync, sobald Sie wieder online sind.",
   'runs.queuedForSync': "Netzwerkfehler — Ergebnis für Sync vorgemerkt.",
+  'runs.resultMarked': "{key} als {status} markiert",
   'runs.noteAttached': "Notiz angehängt.",
   'runs.photoNeedResult': "Zuerst ein Ergebnis speichern, dann ein Foto anhängen.",
   'runs.photoAttached': "Foto angehängt.",
