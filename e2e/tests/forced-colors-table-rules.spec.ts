@@ -10,7 +10,7 @@ import {
   type Page,
 } from '@playwright/test'
 import { TestIds } from '../../frontend/src/testing/testIds'
-import { createCase, createProject } from '../fixtures/api'
+import { createCase, createProject, createRun } from '../fixtures/api'
 import { ensureAdminSession, loginAsAdmin } from '../fixtures/auth'
 import { uniqueKey } from '../fixtures/env'
 
@@ -96,6 +96,12 @@ async function runForcedColorsTableRules(
   })
   await createCase(request, admin.token, project.id, {
     title: `Table rules ${key}`,
+  })
+  // runs-list table only mounts when the project has at least one run
+  await createRun(request, admin.token, project.id, {
+    name: `Rules run ${key}`,
+    start: true,
+    include_all_cases: true,
   })
 
   await page.emulateMedia({ forcedColors: 'active', colorScheme: 'light' })
