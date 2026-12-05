@@ -3037,6 +3037,21 @@ button.trend-seg.clickable:focus-visible {
   color: var(--ink-muted);
 }
 
+.folder-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.folder-tree-list [role='treeitem']:focus {
+  outline: none;
+}
+
+.folder-tree-list [role='treeitem']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .folder-tree-root {
   display: flex;
   align-items: center;
@@ -3056,20 +3071,33 @@ button.trend-seg.clickable:focus-visible {
   color: var(--ink);
 }
 
+.folder-tree-folder-line {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: 1.85rem;
+}
+
 .folder-tree-folder {
   display: flex;
   align-items: center;
   gap: 0.15rem;
   border-radius: 0.35rem;
   min-height: 1.85rem;
+  flex: 1;
+  min-width: 0;
 }
 
+.folder-tree-folder-line:hover .folder-tree-folder,
 .folder-tree-folder:hover,
 .folder-tree-case:hover {
   background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
 }
 
 .folder-tree-twistie {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 1.25rem;
   height: 1.25rem;
   border: 1px solid var(--line);
