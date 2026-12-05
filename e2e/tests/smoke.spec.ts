@@ -68,12 +68,21 @@ test('smoke: login → case → run → junit → import → report', {
 
   await page.getByTestId(TestIds.navLinkImport).click()
   await expect(page.getByTestId(TestIds.importPage)).toBeVisible()
-  await page.getByLabel('Importer').selectOption({ label: 'TestLink' })
-  await expect(page.getByLabel('Format')).toHaveValue('xml')
+  await page.getByTestId(TestIds.importImporterSelect).selectOption({
+    label: 'TestLink',
+  })
+  await expect(page.getByTestId(TestIds.importFormatSelect)).toHaveValue('xml')
+  await page.getByTestId(TestIds.importWizardNext).click()
   const xml = fs.readFileSync(path.join(fixtures, 'testlink-sample.xml'), 'utf8')
-  await page.getByLabel('Source content').fill(xml)
+  await page.getByTestId(TestIds.importFileInput).fill(xml)
+  await page.getByTestId(TestIds.importWizardNext).click()
+  await page.getByTestId(TestIds.importWizardNext).click()
+  await expect(page.getByTestId(TestIds.importPreviewPanel)).toBeVisible({
+    timeout: 30_000,
+  })
+  await page.getByTestId(TestIds.importWizardNext).click()
   await page.getByTestId(TestIds.importSubmitButton).click()
-  await expect(page.getByText(/Created \d+ cases/i)).toBeVisible({
+  await expect(page.getByTestId(TestIds.importSuccess)).toBeVisible({
     timeout: 30_000,
   })
 

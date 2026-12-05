@@ -390,6 +390,31 @@
         "type:positive",
         "reports"
       ]
+    },
+    {
+      "id": "import-wizard-walks-steps-then-succeeds-for-import-role",
+      "key": "VUE-283",
+      "title": "import wizard walks steps then succeeds for import role",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "import-wizard.spec.ts",
+      "test": "import wizard walks steps then succeeds for import role",
+      "external_key": "e2e:import-wizard.spec.ts import wizard walks steps then succeeds for import role",
+      "automation_link": "e2e/tests/import-wizard.spec.ts :: import wizard walks steps then succeeds for import role",
+      "vqa_key": "VQA-417",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "import"
+      ]
     }
   ]
 }
