@@ -390,6 +390,30 @@
         "type:positive",
         "reports"
       ]
+    },
+    {
+      "id": "run-report-groups-by-error-signature-and-bulk-classifies",
+      "key": "VUE-267",
+      "title": "run report groups by error signature and bulk classifies",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test run-report-error-signature.spec.ts -g \"run report groups by error signature and bulk classifies\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "run-report-error-signature.spec.ts",
+      "test": "run report groups by error signature and bulk classifies",
+      "external_key": "e2e:run-report-error-signature.spec.ts run report groups by error signature and bulk classifies",
+      "automation_link": "e2e/tests/run-report-error-signature.spec.ts :: run report groups by error signature and bulk classifies",
+      "vqa_key": "VQA-401",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
+      ]
     }
   ]
 }
