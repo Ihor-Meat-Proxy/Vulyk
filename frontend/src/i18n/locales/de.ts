@@ -1454,6 +1454,7 @@ const de: Dict = {
   'runs.colCase': "Fall",
   'runs.colAssignee': "Zugewiesen",
   'runs.back': "← Läufe",
+  'runs.statusShortcutTitle': "{status} ({key})",
   'runs.abandon': "Lauf abbrechen",
   'runs.abandonConfirm': "Diesen laufenden Lauf als abgebrochen markieren? Dies kann nicht rückgängig gemacht werden.",
   'runs.abandoned': "Lauf abgebrochen.",

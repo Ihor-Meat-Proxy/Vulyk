@@ -190,6 +190,8 @@ export const IDENTICAL_TO_EN_ALLOWLIST = new Set<string>([
   'executions.sourceBitbucket',
   'runs.live',
   'runs.plans',
+  // Shortcut template; status + key are interpolated per locale
+  'runs.statusShortcutTitle',
   'settings.automationName',
   'settings.automationSha',
   'settings.automationTrigger.manual',
