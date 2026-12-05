@@ -99,3 +99,106 @@ pub trait LlmProvider: Send + Sync {
 pub fn build_provider(cfg: &ProviderConfig) -> AppResult<Box<dyn LlmProvider>> {
     providers::build(cfg)
 }
+
+/// Strip prompt scaffolding / markdown headers from LLM-generated case titles.
+///
+/// Real and mock providers may echo `## Requirements (free text)` (or similar
+/// section headers from the assembled prompt) into draft titles. Also strips a
+/// leading `Verify:` prefix when it is only scaffolding in front of markdown.
+pub fn sanitize_generated_title(raw: &str) -> String {
+    let mut s = raw.trim().to_string();
+    if s.is_empty() {
+        return "Untitled".into();
+    }
+
+    // Drop "Verify:" when the remainder is a markdown header (scaffolding leak).
+    if let Some(rest) = s
+        .strip_prefix("Verify:")
+        .or_else(|| s.strip_prefix("verify:"))
+    {
+        let rest = rest.trim_start();
+        if rest.starts_with('#') {
+            s = rest.to_string();
+        }
+    }
+
+    // Strip leading ATX markdown header marks (# … ######).
+    if s.starts_with('#') {
+        s = s.trim_start_matches('#').trim_start().to_string();
+    }
+
+    let collapsed: String = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    if collapsed.is_empty() {
+        "Untitled".into()
+    } else {
+        collapsed
+    }
+}
+
+/// First non-empty, non-markdown-header line from a user prompt (for mock titles).
+pub fn title_hint_from_prompt(user: &str) -> &str {
+    user.lines()
+        .map(str::trim)
+        .find(|line| !line.is_empty() && !line.starts_with('#'))
+        .unwrap_or("Generated requirement")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sanitize_strips_verify_plus_markdown_header() {
+        assert_eq!(
+            sanitize_generated_title("Verify: ## Requirements (free text)"),
+            "Requirements (free text)"
+        );
+    }
+
+    #[test]
+    fn sanitize_strips_leading_header_only() {
+        assert_eq!(
+            sanitize_generated_title("## Requirements (free text)"),
+            "Requirements (free text)"
+        );
+    }
+
+    #[test]
+    fn sanitize_keeps_verify_when_not_markdown() {
+        assert_eq!(
+            sanitize_generated_title("Verify: Users can reset passwords"),
+            "Verify: Users can reset passwords"
+        );
+    }
+
+    #[test]
+    fn sanitize_collapses_whitespace() {
+        assert_eq!(
+            sanitize_generated_title("  Verify:   ##   Foo   bar  "),
+            "Foo bar"
+        );
+    }
+
+    #[test]
+    fn sanitize_empty_becomes_untitled() {
+        assert_eq!(sanitize_generated_title("   "), "Untitled");
+        assert_eq!(sanitize_generated_title("###"), "Untitled");
+    }
+
+    #[test]
+    fn title_hint_skips_markdown_headers() {
+        let prompt = "## Requirements (free text)\nUsers can reset passwords via email\n";
+        assert_eq!(
+            title_hint_from_prompt(prompt),
+            "Users can reset passwords via email"
+        );
+    }
+
+    #[test]
+    fn title_hint_falls_back_when_only_headers() {
+        assert_eq!(
+            title_hint_from_prompt("## Requirements (free text)\n"),
+            "Generated requirement"
+        );
+    }
+}

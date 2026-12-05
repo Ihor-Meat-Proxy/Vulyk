@@ -1848,11 +1848,11 @@ async fn parse_case_drafts(
 
         drafts.push(GeneratedCaseDraft {
             key,
-            title: item
-                .get("title")
-                .and_then(|v| v.as_str())
-                .unwrap_or("Untitled")
-                .into(),
+            title: crate::llm::sanitize_generated_title(
+                item.get("title")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("Untitled"),
+            ),
             description: item
                 .get("description")
                 .and_then(|v| v.as_str())

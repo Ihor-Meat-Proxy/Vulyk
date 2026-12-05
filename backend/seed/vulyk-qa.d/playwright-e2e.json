@@ -9073,6 +9073,67 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "Generated draft titles omit prompt scaffolding (mock LLM)",
+            "uk": "Generated draft titles omit prompt scaffolding (mock LLM)",
+            "fr": "Generated draft titles omit prompt scaffolding (mock LLM)",
+            "es": "Generated draft titles omit prompt scaffolding (mock LLM)",
+            "de": "Generated draft titles omit prompt scaffolding (mock LLM)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "ai",
+            "generate",
+            "review"
+          ],
+          "external_key": "e2e:review-queue.spec.ts Generated draft titles omit prompt scaffolding (mock LLM)",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test review-queue.spec.ts -g \"Generated draft titles omit prompt scaffolding (mock LLM)\"",
+                "uk": "Run Playwright: npx playwright test review-queue.spec.ts -g \"Generated draft titles omit prompt scaffolding (mock LLM)\"",
+                "fr": "Run Playwright: npx playwright test review-queue.spec.ts -g \"Generated draft titles omit prompt scaffolding (mock LLM)\"",
+                "es": "Run Playwright: npx playwright test review-queue.spec.ts -g \"Generated draft titles omit prompt scaffolding (mock LLM)\"",
+                "de": "Run Playwright: npx playwright test review-queue.spec.ts -g \"Generated draft titles omit prompt scaffolding (mock LLM)\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-421",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }
