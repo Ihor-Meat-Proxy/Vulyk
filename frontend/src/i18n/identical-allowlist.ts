@@ -82,6 +82,7 @@ export const IDENTICAL_TO_EN_ALLOWLIST = new Set<string>([
   'cases.colStatus',
   'cases.colTags',
   'cases.description',
+  'cases.exportPdfShort',
   'cases.lastRunNone',
   'cases.stepAction',
   'cases.tabDetails',

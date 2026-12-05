@@ -1,4 +1,6 @@
 import type { CustomField, CustomFieldOption } from '../api'
+import { useI18n } from '../i18n'
+import { sampleFieldLabel } from '../i18n/sampleFieldLabel'
 import { TestIds, testIdProps } from '../testing'
 
 function asOptions(raw: CustomField['options']): CustomFieldOption[] {
@@ -41,6 +43,8 @@ export function CustomFieldInput({
   readOnly,
   testId = TestIds.caseDetailCustomFieldInput,
 }: Props) {
+  const { t } = useI18n()
+  const label = sampleFieldLabel(field.key, field.name, t)
   const options = asOptions(field.options)
   const help = field.help_text?.trim()
 
@@ -48,7 +52,7 @@ export function CustomFieldInput({
     return (
       <label className="cf-field">
         <span className="muted">
-          {field.name}
+          {label}
           {field.required ? ' *' : ''}
         </span>
         <span>{displayValue(value)}</span>
@@ -62,7 +66,7 @@ export function CustomFieldInput({
   return (
     <label className="cf-field">
       <span className="muted">
-        {field.name}
+        {label}
         {field.required ? ' *' : ''}
       </span>
       {ft === 'checkbox' ? (

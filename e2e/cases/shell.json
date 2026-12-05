@@ -94,6 +94,31 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "cases-list-filter-chrome-is-localised-no-leftover-english-fts-seed-labels",
+      "key": "VUE-270",
+      "title": "cases list filter chrome is localised (no leftover English FTS/seed labels)",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; sample custom fields automated/browsers present.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test filter-chrome-i18n.spec.ts -g \"cases list filter chrome is localised\"",
+          "expected": "Test passes; leftover English FTS/Automation planned/Browsers labels are gone or have translated accessible names in de/fr/uk/es."
+        }
+      ],
+      "spec": "filter-chrome-i18n.spec.ts",
+      "test": "cases list filter chrome is localised (no leftover English FTS/seed labels)",
+      "external_key": "e2e:filter-chrome-i18n.spec.ts cases list filter chrome is localised (no leftover English FTS/seed labels)",
+      "automation_link": "e2e/tests/filter-chrome-i18n.spec.ts :: cases list filter chrome is localised (no leftover English FTS/seed labels)",
+      "vqa_key": "VQA-404",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "i18n"
+      ]
     }
   ]
 }
