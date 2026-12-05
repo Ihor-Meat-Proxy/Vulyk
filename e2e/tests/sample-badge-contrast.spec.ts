@@ -15,11 +15,15 @@ async function selectSampleProject(page: Page) {
     .poll(async () => select.locator('option').count())
     .toBeGreaterThan(0)
   const options = await select.locator('option').allTextContents()
-  const idx = options.findIndex((o) =>
-    /KYIV_CONCERT|Kyiv|VULYK_QA|Vulyk QA/i.test(o),
-  )
-  expect(idx, 'sample project in header select').toBeGreaterThanOrEqual(0)
-  await select.selectOption({ index: idx })
+  // Prefer VULYK_QA (always is_sample); fall back to Kyiv concert.
+  const idx = options.findIndex((o) => /VULYK_QA/i.test(o))
+  const fallback = options.findIndex((o) => /KYIV_CONCERT/i.test(o))
+  const pick = idx >= 0 ? idx : fallback
+  expect(pick, 'sample project in header select').toBeGreaterThanOrEqual(0)
+  await select.selectOption({ index: pick })
+  await expect(page).toHaveURL(/[?&]project=(VULYK_QA|KYIV_CONCERT)/, {
+    timeout: 15_000,
+  })
   await expect(
     page.getByTestId('header-project-sample-badge'),
   ).toBeVisible({ timeout: 15_000 })

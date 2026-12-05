@@ -73,4 +73,18 @@ describe('theme token contrast', () => {
       }
     }
   })
+
+  it('dark structural --line meets WCAG non-text ≥3:1 on surfaces', () => {
+    const NON_TEXT_MIN = 3.0
+    for (const theme of ['dark', 'high_contrast'] as const) {
+      const tok = THEME_TOKENS[theme]
+      for (const surface of ['bg', 'bgElevated'] as const) {
+        const ratio = contrastRatio(tok.line, tok[surface])
+        expect(
+          ratio,
+          `${theme} line ${tok.line} on ${surface} ${tok[surface]} = ${ratio.toFixed(2)}`,
+        ).toBeGreaterThanOrEqual(NON_TEXT_MIN)
+      }
+    }
+  })
 })

@@ -1,12 +1,25 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Suite, type TestCase } from '../api'
 import { useI18n } from '../i18n'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
 import { CaseStatusIcon } from './CaseStatusIcon'
+import {
+  ALL_CASES_KEY,
+  UNFILED_KEY,
+  folderTreeKeyAction,
+  listVisibleFolderIds,
+  parentFolderId,
+} from './folderTreeNav'
 
 const TREE_PAGE = 100
-const UNFILED_KEY = '__unfiled__'
 
 type Props = {
   projectId: string
@@ -95,11 +108,32 @@ export function CaseFolderTree({
   const [dragCaseId, setDragCaseId] = useState<string | null>(null)
   const [dragFolderId, setDragFolderId] = useState<string | null>(null)
   const [mobileMoveCaseId, setMobileMoveCaseId] = useState<string | null>(null)
+  const [focusedId, setFocusedId] = useState<string>(ALL_CASES_KEY)
+  const itemRefs = useRef(new Map<string, HTMLElement>())
 
   useEffect(() => {
     setFolderCases({})
     setExpanded(new Set())
+    setFocusedId(ALL_CASES_KEY)
   }, [projectId, reloadToken])
+
+  const visibleIds = useMemo(
+    () => listVisibleFolderIds(tree, expanded),
+    [tree, expanded],
+  )
+
+  const focusItem = useCallback((id: string) => {
+    setFocusedId(id)
+    // Focus after paint so newly expanded items exist in the DOM.
+    requestAnimationFrame(() => {
+      itemRefs.current.get(id)?.focus()
+    })
+  }, [])
+
+  const setItemRef = useCallback((id: string, el: HTMLElement | null) => {
+    if (el) itemRefs.current.set(id, el)
+    else itemRefs.current.delete(id)
+  }, [])
 
   const loadFolderCases = useCallback(
     async (suiteId: string | null, append: boolean) => {
@@ -148,34 +182,98 @@ export function CaseFolderTree({
     [projectId],
   )
 
-  const toggle = (id: string) => {
-    setExpanded((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
+  const expandFolder = useCallback(
+    (id: string) => {
+      setExpanded((prev) => {
+        if (prev.has(id)) return prev
+        const next = new Set(prev)
         next.add(id)
-        if (!folderCases[id]) {
-          void loadFolderCases(id, false)
-        }
-      }
-      return next
-    })
-  }
-
-  const toggleUnfiled = () => {
-    setExpanded((prev) => {
-      const next = new Set(prev)
-      if (next.has(UNFILED_KEY)) {
-        next.delete(UNFILED_KEY)
-      } else {
-        next.add(UNFILED_KEY)
-        if (!folderCases[UNFILED_KEY]) {
+        return next
+      })
+      if (id === UNFILED_KEY) {
+        if (!folderCasesRef.current[UNFILED_KEY]) {
           void loadFolderCases(null, false)
         }
+      } else if (!folderCasesRef.current[id]) {
+        void loadFolderCases(id, false)
       }
+    },
+    [loadFolderCases],
+  )
+
+  const collapseFolder = useCallback((id: string) => {
+    setExpanded((prev) => {
+      if (!prev.has(id)) return prev
+      const next = new Set(prev)
+      next.delete(id)
       return next
     })
+  }, [])
+
+  const toggle = (id: string) => {
+    if (expanded.has(id)) collapseFolder(id)
+    else expandFolder(id)
+  }
+
+  const activateId = useCallback(
+    (id: string) => {
+      if (id === ALL_CASES_KEY || id === UNFILED_KEY) onSelectSuite(null)
+      else onSelectSuite(id)
+    },
+    [onSelectSuite],
+  )
+
+  const firstChildId = useCallback(
+    (id: string): string | null => {
+      if (id === ALL_CASES_KEY) return tree[0]?.id ?? null
+      if (id === UNFILED_KEY) return null
+      const find = (nodes: FolderNode[]): FolderNode | null => {
+        for (const n of nodes) {
+          if (n.id === id) return n
+          const nested = find(n.children)
+          if (nested) return nested
+        }
+        return null
+      }
+      return find(tree)?.children[0]?.id ?? null
+    },
+    [tree],
+  )
+
+  const onTreeKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null
+    if (!target?.closest?.('[role="treeitem"]')) return
+    // Let Tab leave the tree; ignore keys typed in nested widgets (Move to).
+    if (
+      target.closest(
+        'a, select, input, textarea, [data-testid="folder-case-item-move"]',
+      )
+    ) {
+      return
+    }
+
+    const action = folderTreeKeyAction(
+      e.key,
+      focusedId,
+      visibleIds,
+      expanded,
+      firstChildId,
+      (id) => parentFolderId(tree, id),
+    )
+    if (!action) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (action.type === 'focus') focusItem(action.id)
+    else if (action.type === 'expand') {
+      expandFolder(action.id)
+      focusItem(action.id)
+    } else if (action.type === 'collapse') {
+      collapseFolder(action.id)
+      focusItem(action.id)
+    } else if (action.type === 'activate') {
+      activateId(action.id)
+      focusItem(action.id)
+    }
   }
 
   const onDropTarget = (suiteId: string | null) => {
@@ -223,6 +321,7 @@ export function CaseFolderTree({
             <Link
               to={`/cases/${encodeURIComponent(c.key)}`}
               className="folder-tree-case-link"
+              tabIndex={-1}
               {...listChildProps(TestIds.folderCaseItem, 'link')}
             >
               <span className="folder-tree-case-key">{c.key}</span>
@@ -295,10 +394,38 @@ export function CaseFolderTree({
     const open = expanded.has(node.id)
     const recursive = node.case_count ?? 0
     const direct = node.direct_case_count ?? 0
+    const level = depth + 1
+    const selected = selectedSuiteId === node.id
+    const tabIndex = focusedId === node.id ? 0 : -1
+
     return (
-      <div key={node.id} className="folder-tree-node">
+      <div
+        key={node.id}
+        role="treeitem"
+        aria-level={level}
+        aria-expanded={open}
+        aria-selected={selected}
+        tabIndex={tabIndex}
+        className={`folder-tree-node${selected ? ' is-selected' : ''}`}
+        onFocus={(e) => {
+          e.stopPropagation()
+          setFocusedId(node.id)
+        }}
+        onClick={(e) => {
+          // Nested treeitems: stop bubble or parent onClick re-selects ancestor.
+          e.stopPropagation()
+          setFocusedId(node.id)
+          onSelectSuite(node.id)
+        }}
+        ref={(el) => setItemRef(node.id, el)}
+        {...listItemProps(TestIds.folderNode, {
+          entityId: node.id,
+          index,
+          depth,
+        })}
+      >
         <div
-          className={`folder-tree-folder${selectedSuiteId === node.id ? ' active' : ''}`}
+          className={`folder-tree-folder-line folder-tree-folder${selected ? ' active' : ''}`}
           style={{ paddingLeft: `${0.35 + depth * 0.9}rem` }}
           draggable={canManage}
           onDragStart={() => setDragFolderId(node.id)}
@@ -308,26 +435,21 @@ export function CaseFolderTree({
             e.preventDefault()
             onDropTarget(node.id)
           }}
-          {...listItemProps(TestIds.folderNode, {
-            entityId: node.id,
-            index,
-            depth,
-          })}
         >
-          <button
-            type="button"
+          <span
             className="folder-tree-twistie"
-            aria-expanded={open}
-            aria-label={open ? t('folders.collapse') : t('folders.expand')}
-            onClick={() => toggle(node.id)}
+            aria-hidden
+            onClick={(e) => {
+              e.stopPropagation()
+              setFocusedId(node.id)
+              toggle(node.id)
+            }}
             {...testIdProps(TestIds.folderNodeTwistie)}
           >
             {open ? '−' : '+'}
-          </button>
-          <button
-            type="button"
+          </span>
+          <span
             className="folder-tree-folder-btn"
-            onClick={() => onSelectSuite(node.id)}
             title={countTooltip(recursive, direct, t)}
             {...testIdProps(TestIds.folderNodeButton)}
           >
@@ -345,15 +467,19 @@ export function CaseFolderTree({
             >
               {recursive}
             </span>
-          </button>
+          </span>
           {canManage && (
             <span className="folder-tree-actions">
               <button
                 type="button"
                 className="icon-btn"
+                tabIndex={-1}
                 title={t('folders.addChild')}
                 aria-label={t('folders.addChild')}
-                onClick={() => onCreateFolder(node.id)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onCreateFolder(node.id)
+                }}
                 {...testIdProps(TestIds.folderNodeAddChild)}
               >
                 +
@@ -361,9 +487,13 @@ export function CaseFolderTree({
               <button
                 type="button"
                 className="icon-btn"
+                tabIndex={-1}
                 title={t('folders.rename')}
                 aria-label={t('folders.rename')}
-                onClick={() => onRenameFolder(node)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onRenameFolder(node)
+                }}
                 {...testIdProps(TestIds.folderNodeRename)}
               >
                 ✎
@@ -371,9 +501,13 @@ export function CaseFolderTree({
               <button
                 type="button"
                 className="icon-btn danger"
+                tabIndex={-1}
                 title={t('folders.delete')}
                 aria-label={t('folders.delete')}
-                onClick={() => onDeleteFolder(node)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onDeleteFolder(node)
+                }}
                 {...testIdProps(TestIds.folderNodeDelete)}
               >
                 ⌫
@@ -381,14 +515,14 @@ export function CaseFolderTree({
             </span>
           )}
         </div>
-        {open && (
-          <div className="folder-tree-children">
+        {open && node.children.length > 0 && (
+          <div role="group" className="folder-tree-children">
             {node.children.map((child, childIndex) =>
               renderFolder(child, depth + 1, childIndex),
             )}
-            {renderCases(node.id, depth + 1)}
           </div>
         )}
+        {open && renderCases(node.id, depth + 1)}
       </div>
     )
   }
@@ -415,59 +549,93 @@ export function CaseFolderTree({
           </button>
         )}
       </div>
-      <button
-        type="button"
-        className={`folder-tree-root${selectedSuiteId === null ? ' active' : ''}`}
-        onClick={() => onSelectSuite(null)}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault()
-          onDropTarget(null)
-        }}
-        {...testIdProps(TestIds.folderAllCases)}
+      <div
+        role="tree"
+        aria-label={t('folders.title')}
+        className="folder-tree-list"
+        tabIndex={-1}
+        onKeyDown={onTreeKeyDown}
       >
-        <span>{t('nav.allCases')}</span>
-        <span className="folder-tree-count" title={t('folders.projectTotal')}>
-          {projectCaseTotal}
-        </span>
-      </button>
-      {tree.map((node, index) => renderFolder(node, 0, index))}
-      <div className="folder-tree-node" {...testIdProps(TestIds.folderUnfiled)}>
         <div
-          className="folder-tree-folder"
-          style={{ paddingLeft: '0.35rem' }}
+          role="treeitem"
+          aria-level={1}
+          aria-selected={selectedSuiteId === null}
+          tabIndex={focusedId === ALL_CASES_KEY ? 0 : -1}
+          className={`folder-tree-root${selectedSuiteId === null ? ' active' : ''}`}
+          onFocus={(e) => {
+            e.stopPropagation()
+            setFocusedId(ALL_CASES_KEY)
+          }}
+          onClick={(e) => {
+            e.stopPropagation()
+            setFocusedId(ALL_CASES_KEY)
+            onSelectSuite(null)
+          }}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault()
             onDropTarget(null)
           }}
+          ref={(el) => setItemRef(ALL_CASES_KEY, el)}
+          {...testIdProps(TestIds.folderAllCases)}
         >
-          <button
-            type="button"
-            className="folder-tree-twistie"
-            aria-expanded={unfiledOpen}
-            aria-label={
-              unfiledOpen ? t('folders.collapse') : t('folders.expand')
-            }
-            onClick={toggleUnfiled}
-            {...testIdProps(TestIds.folderUnfiledTwistie)}
-          >
-            {unfiledOpen ? '−' : '+'}
-          </button>
-          <button
-            type="button"
-            className="folder-tree-folder-btn"
-            onClick={() => onSelectSuite(null)}
-            {...testIdProps(TestIds.folderUnfiledButton)}
-          >
-            <span className="folder-tree-folder-name">
-              {t('folders.unfiled')}
-            </span>
-          </button>
+          <span>{t('nav.allCases')}</span>
+          <span className="folder-tree-count" title={t('folders.projectTotal')}>
+            {projectCaseTotal}
+          </span>
         </div>
-        {unfiledOpen && (
-          <div className="folder-tree-children">{renderCases(null, 1)}</div>
-        )}
+        {tree.map((node, index) => renderFolder(node, 0, index))}
+        <div
+          role="treeitem"
+          aria-level={1}
+          aria-expanded={unfiledOpen}
+          aria-selected={false}
+          tabIndex={focusedId === UNFILED_KEY ? 0 : -1}
+          className="folder-tree-node"
+          onFocus={(e) => {
+            e.stopPropagation()
+            setFocusedId(UNFILED_KEY)
+          }}
+          onClick={(e) => {
+            e.stopPropagation()
+            setFocusedId(UNFILED_KEY)
+            onSelectSuite(null)
+          }}
+          ref={(el) => setItemRef(UNFILED_KEY, el)}
+          {...testIdProps(TestIds.folderUnfiled)}
+        >
+          <div
+            className="folder-tree-folder-line folder-tree-folder"
+            style={{ paddingLeft: '0.35rem' }}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault()
+              onDropTarget(null)
+            }}
+          >
+            <span
+              className="folder-tree-twistie"
+              aria-hidden
+              onClick={(e) => {
+                e.stopPropagation()
+                setFocusedId(UNFILED_KEY)
+                toggle(UNFILED_KEY)
+              }}
+              {...testIdProps(TestIds.folderUnfiledTwistie)}
+            >
+              {unfiledOpen ? '−' : '+'}
+            </span>
+            <span
+              className="folder-tree-folder-btn"
+              {...testIdProps(TestIds.folderUnfiledButton)}
+            >
+              <span className="folder-tree-folder-name">
+                {t('folders.unfiled')}
+              </span>
+            </span>
+          </div>
+          {unfiledOpen && renderCases(null, 1)}
+        </div>
       </div>
       {suites.length === 0 && (
         <p
