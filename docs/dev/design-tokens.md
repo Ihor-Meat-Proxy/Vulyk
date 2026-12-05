@@ -56,7 +56,17 @@ Per-theme badge pairs: `--status-*-fg` / `--status-*-bg` / solid `--status-*` fo
 
 - All themes: body and badge text pairs ≥ **4.5:1** (WCAG AA).
 - `high_contrast`: ≥ **7:1** (AAA).
+- Secondary / muted text (`--ink-muted`) is audited on `--bg`, `--bg-elevated`,
+  `--surface-input`, and `--accent-soft` (warm cream / sepia surfaces included).
+- Placeholders use `color: var(--ink-muted); opacity: 1` so browser default
+  fade does not drop below AA.
 - Enforced by unit test: `frontend/src/theme/contrast.test.ts`.
+
+### Documented exceptions
+
+- **SAMPLE / demo badge** — dedicated pair tracked as F-A1 / #506 (not `--warn`).
+- **Light `--warn` on `--bg`** (~4.3:1) — warning chrome / large UI, not body copy;
+  prefer `--ink` or status pairs for small text.
 
 ## Brand palette (bee / hive)
 

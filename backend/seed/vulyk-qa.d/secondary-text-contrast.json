@@ -1,0 +1,76 @@
+{
+  "feature": "secondary-text-contrast",
+  "suites": [
+    {
+      "name": {
+        "en": "Secondary text contrast (F-I1)",
+        "uk": "Secondary text contrast (F-I1)",
+        "fr": "Secondary text contrast (F-I1)",
+        "es": "Secondary text contrast (F-I1)",
+        "de": "Secondary text contrast (F-I1)"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-408",
+          "title": {
+            "en": "sepia and dark: cases, run detail, reports, appearance",
+            "uk": "sepia and dark: cases, run detail, reports, appearance",
+            "fr": "sepia and dark: cases, run detail, reports, appearance",
+            "es": "sepia and dark: cases, run detail, reports, appearance",
+            "de": "sepia and dark: cases, run detail, reports, appearance"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: secondary-text-contrast.spec.ts — sepia and dark colour-contrast on primary surfaces",
+            "uk": "Покриття Playwright e2e: secondary-text-contrast.spec.ts — sepia and dark colour-contrast on primary surfaces",
+            "fr": "Playwright e2e coverage: secondary-text-contrast.spec.ts — sepia and dark colour-contrast on primary surfaces",
+            "es": "Playwright e2e coverage: secondary-text-contrast.spec.ts — sepia and dark colour-contrast on primary surfaces",
+            "de": "Playwright e2e coverage: secondary-text-contrast.spec.ts — sepia and dark colour-contrast on primary surfaces"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:secondary-text-contrast.spec.ts sepia and dark: cases, run detail, reports, appearance",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test secondary-text-contrast.spec.ts -g \"sepia and dark: cases, run detail, reports, appearance\"",
+                "uk": "Run npx playwright test secondary-text-contrast.spec.ts -g \"sepia and dark: cases, run detail, reports, appearance\"",
+                "fr": "Run npx playwright test secondary-text-contrast.spec.ts -g \"sepia and dark: cases, run detail, reports, appearance\"",
+                "es": "Run npx playwright test secondary-text-contrast.spec.ts -g \"sepia and dark: cases, run detail, reports, appearance\"",
+                "de": "Run npx playwright test secondary-text-contrast.spec.ts -g \"sepia and dark: cases, run detail, reports, appearance\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

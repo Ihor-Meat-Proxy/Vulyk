@@ -276,6 +276,9 @@ export const CONTRAST_PAIRS: Array<{
 }> = [
   { fg: 'ink', bg: 'bg', label: 'body text' },
   { fg: 'inkMuted', bg: 'bg', label: 'muted text' },
+  { fg: 'inkMuted', bg: 'bgElevated', label: 'muted on elevated' },
+  { fg: 'inkMuted', bg: 'surfaceInput', label: 'muted on input surface' },
+  { fg: 'inkMuted', bg: 'accentSoft', label: 'muted on accent-soft' },
   { fg: 'ink', bg: 'bgElevated', label: 'elevated body' },
   { fg: 'accentOn', bg: 'accent', label: 'accent button' },
   { fg: 'sampleBadgeFg', bg: 'sampleBadgeBg', label: 'sample badge' },

@@ -391,6 +391,12 @@ select {
   color: var(--ink-muted);
 }
 
+/* Placeholders must keep full ink-muted contrast (browser default opacity fails AA). */
+::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
