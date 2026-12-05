@@ -182,15 +182,7 @@ export function CaseList({
     }
     if (suiteId != null && directOnly) n += 1
     return n
-  }, [
-    query,
-    tag,
-    status,
-    automatedFilter,
-    cfFilters,
-    suiteId,
-    directOnly,
-  ])
+  }, [query, tag, status, automatedFilter, cfFilters, suiteId, directOnly])
 
   const cfQuery = useMemo(() => {
     const out: Record<string, unknown> = {}

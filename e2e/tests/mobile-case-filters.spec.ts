@@ -4,10 +4,10 @@ import { ensureAdminSession, loginAsAdmin } from '../fixtures/auth'
 import { CasesPage } from '../pages/CasesPage'
 
 test('mobile filters collapse keeps first case above the fold', {
-  tag: ['@VQA-410', '@VUE-276'],
+  tag: ['@VQA-401', '@VUE-267'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-410' },
-    { type: 'vulyk', description: 'VUE-276' },
+    { type: 'vulyk', description: 'VQA-401' },
+    { type: 'vulyk', description: 'VUE-267' },
   ],
 }, async ({ page, request }) => {
   await ensureAdminSession(request)
