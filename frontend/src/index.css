@@ -1568,6 +1568,8 @@ input[type='radio'] {
   gap: 0.35rem;
   margin: 0 0 0.85rem;
   border-bottom: 1px solid var(--line);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .section-subnav a {
@@ -1576,6 +1578,8 @@ input[type='radio'] {
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   border-radius: 0.35rem 0.35rem 0 0;
+  white-space: normal;
+  max-width: 100%;
 }
 
 .section-subnav a:hover,
@@ -1675,6 +1679,18 @@ input[type='radio'] {
   grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
   gap: 1rem;
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.run-detail-meta {
+  min-width: 0;
+}
+
+.run-detail-primary-action {
+  flex: 0 1 auto;
+  white-space: normal;
+  max-width: 100%;
 }
 
 .progress-track {
@@ -2764,6 +2780,12 @@ button.trend-seg.clickable:focus-visible {
   margin-top: 0.75rem;
 }
 
+.attach-row .btn {
+  flex: 0 1 auto;
+  white-space: normal;
+  max-width: 100%;
+}
+
 .mobile-step-card {
   border: 1px solid var(--line);
   border-radius: 0.75rem;
@@ -2792,7 +2814,16 @@ button.trend-seg.clickable:focus-visible {
   font-size: 1.05rem;
   font-weight: 600;
   text-transform: capitalize;
-  flex: 1 1 30%;
+  /* 2-up wrap so long de/fr labels (Fehlgeschlagen, Übersprungen) stay readable */
+  flex: 1 1 calc(50% - 0.5rem);
+  min-width: min(100%, 9rem);
+  max-width: 100%;
+  white-space: normal;
+}
+
+.exec-actions-thumb .status-btn .status-label {
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .thumb-btn-secondary {
@@ -2874,6 +2905,42 @@ button.trend-seg.clickable:focus-visible {
 .case-list-panel {
   padding: 0.85rem 1rem 1rem;
   overflow: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Dense locales (de/fr): wrap filter chrome instead of clipping or shrinking type. */
+.case-list-filter-toolbar {
+  min-width: 0;
+  align-items: center;
+}
+
+.case-list-filter-toolbar .search-input,
+.case-list-filter-toolbar .filter-input {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 10rem;
+}
+
+.case-list-filter-toolbar .search-input {
+  flex: 1 1 12rem;
+}
+
+.case-list-filter-toolbar .direct-only-toggle {
+  flex: 0 1 auto;
+  white-space: normal;
+  max-width: 100%;
+}
+
+.create-case-bar .search-input {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+.create-case-bar .create-case-submit {
+  flex: 0 1 auto;
+  white-space: normal;
+  max-width: 100%;
 }
 
 .folders-drawer-bar,
@@ -3373,6 +3440,21 @@ button.trend-seg.clickable:focus-visible {
 
   .case-list-panel {
     overflow-x: auto;
+  }
+
+  /* Stack filter controls full-width on narrow viewports (de/fr labels). */
+  .case-list-filter-toolbar .search-input,
+  .case-list-filter-toolbar .filter-input,
+  .case-list-filter-toolbar .direct-only-toggle {
+    flex: 1 1 100%;
+  }
+
+  .create-case-bar {
+    align-items: stretch;
+  }
+
+  .create-case-bar .create-case-submit {
+    width: 100%;
   }
 
   .case-detail .detail-actions {

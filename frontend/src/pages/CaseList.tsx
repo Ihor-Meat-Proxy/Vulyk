@@ -898,7 +898,7 @@ export function CaseList({
             />
             <button
               type="button"
-              className="btn"
+              className="btn create-case-submit"
               disabled={creating || !newTitle.trim()}
               onClick={() => void createCase()}
               {...testIdProps(TestIds.caseListNewCaseButton)}
@@ -907,7 +907,10 @@ export function CaseList({
             </button>
           </div>
         )}
-        <div className="toolbar">
+        <div
+          className="toolbar case-list-filter-toolbar"
+          {...testIdProps(TestIds.caseListFilterToolbar)}
+        >
           <input
             className="search-input"
             placeholder={t('cases.search')}
