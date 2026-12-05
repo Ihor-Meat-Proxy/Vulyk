@@ -293,8 +293,16 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
     const currentId = active.item.item.id
     try {
       const offline = typeof navigator !== 'undefined' && !navigator.onLine
+      const queueMeta = {
+        projectId,
+        runId,
+        body,
+        caseKey: active.item.case_key,
+        caseTitle: active.item.case_title,
+        caseId: active.item.item.case_id,
+      }
       if (offline) {
-        await enqueueStepResult({ projectId, runId, body })
+        await enqueueStepResult(queueMeta)
         await bumpPendingCount()
         setNotice(t('runs.savedOffline'))
         // Optimistically mark local active item
@@ -323,7 +331,14 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
         return
       }
       try {
-        await enqueueStepResult({ projectId, runId, body })
+        await enqueueStepResult({
+          projectId,
+          runId,
+          body,
+          caseKey: active?.item.case_key,
+          caseTitle: active?.item.case_title,
+          caseId: active?.item.item.case_id,
+        })
         await bumpPendingCount()
         setNotice(t('runs.queuedForSync'))
         setActive(null)

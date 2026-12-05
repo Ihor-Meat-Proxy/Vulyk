@@ -9073,6 +9073,414 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "hold: reserved for parallel PR (VQA-401)",
+            "uk": "hold: reserved for parallel PR (VQA-401)",
+            "fr": "hold: reserved for parallel PR (VQA-401)",
+            "es": "hold: reserved for parallel PR (VQA-401)",
+            "de": "hold: reserved for parallel PR (VQA-401)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "low",
+          "tags": [
+            "e2e",
+            "playwright",
+            "hold",
+            "parallel-pr"
+          ],
+          "external_key": "hold:VQA-401",
+          "steps": [
+            {
+              "action": {
+                "en": "n/a — key reserved for a parallel feature PR",
+                "uk": "n/a — key reserved for a parallel feature PR",
+                "fr": "n/a — key reserved for a parallel feature PR",
+                "es": "n/a — key reserved for a parallel feature PR",
+                "de": "n/a — key reserved for a parallel feature PR"
+              },
+              "expected_result": {
+                "en": "Owning PR replaces this hold with the real case.",
+                "uk": "Owning PR replaces this hold with the real case.",
+                "fr": "Owning PR replaces this hold with the real case.",
+                "es": "Owning PR replaces this hold with the real case.",
+                "de": "Owning PR replaces this hold with the real case."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-401",
+          "precondition": {
+            "en": "n/a",
+            "uk": "n/a",
+            "fr": "n/a",
+            "es": "n/a",
+            "de": "n/a"
+          },
+          "status": "draft"
+        },
+        {
+          "title": {
+            "en": "hold: reserved for parallel PR (VQA-402)",
+            "uk": "hold: reserved for parallel PR (VQA-402)",
+            "fr": "hold: reserved for parallel PR (VQA-402)",
+            "es": "hold: reserved for parallel PR (VQA-402)",
+            "de": "hold: reserved for parallel PR (VQA-402)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "low",
+          "tags": [
+            "e2e",
+            "playwright",
+            "hold",
+            "parallel-pr"
+          ],
+          "external_key": "hold:VQA-402",
+          "steps": [
+            {
+              "action": {
+                "en": "n/a — key reserved for a parallel feature PR",
+                "uk": "n/a — key reserved for a parallel feature PR",
+                "fr": "n/a — key reserved for a parallel feature PR",
+                "es": "n/a — key reserved for a parallel feature PR",
+                "de": "n/a — key reserved for a parallel feature PR"
+              },
+              "expected_result": {
+                "en": "Owning PR replaces this hold with the real case.",
+                "uk": "Owning PR replaces this hold with the real case.",
+                "fr": "Owning PR replaces this hold with the real case.",
+                "es": "Owning PR replaces this hold with the real case.",
+                "de": "Owning PR replaces this hold with the real case."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-402",
+          "precondition": {
+            "en": "n/a",
+            "uk": "n/a",
+            "fr": "n/a",
+            "es": "n/a",
+            "de": "n/a"
+          },
+          "status": "draft"
+        },
+        {
+          "title": {
+            "en": "hold: reserved for parallel PR (VQA-403)",
+            "uk": "hold: reserved for parallel PR (VQA-403)",
+            "fr": "hold: reserved for parallel PR (VQA-403)",
+            "es": "hold: reserved for parallel PR (VQA-403)",
+            "de": "hold: reserved for parallel PR (VQA-403)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "low",
+          "tags": [
+            "e2e",
+            "playwright",
+            "hold",
+            "parallel-pr"
+          ],
+          "external_key": "hold:VQA-403",
+          "steps": [
+            {
+              "action": {
+                "en": "n/a — key reserved for a parallel feature PR",
+                "uk": "n/a — key reserved for a parallel feature PR",
+                "fr": "n/a — key reserved for a parallel feature PR",
+                "es": "n/a — key reserved for a parallel feature PR",
+                "de": "n/a — key reserved for a parallel feature PR"
+              },
+              "expected_result": {
+                "en": "Owning PR replaces this hold with the real case.",
+                "uk": "Owning PR replaces this hold with the real case.",
+                "fr": "Owning PR replaces this hold with the real case.",
+                "es": "Owning PR replaces this hold with the real case.",
+                "de": "Owning PR replaces this hold with the real case."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-403",
+          "precondition": {
+            "en": "n/a",
+            "uk": "n/a",
+            "fr": "n/a",
+            "es": "n/a",
+            "de": "n/a"
+          },
+          "status": "draft"
+        },
+        {
+          "title": {
+            "en": "hold: reserved for parallel PR (VQA-404)",
+            "uk": "hold: reserved for parallel PR (VQA-404)",
+            "fr": "hold: reserved for parallel PR (VQA-404)",
+            "es": "hold: reserved for parallel PR (VQA-404)",
+            "de": "hold: reserved for parallel PR (VQA-404)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "low",
+          "tags": [
+            "e2e",
+            "playwright",
+            "hold",
+            "parallel-pr"
+          ],
+          "external_key": "hold:VQA-404",
+          "steps": [
+            {
+              "action": {
+                "en": "n/a — key reserved for a parallel feature PR",
+                "uk": "n/a — key reserved for a parallel feature PR",
+                "fr": "n/a — key reserved for a parallel feature PR",
+                "es": "n/a — key reserved for a parallel feature PR",
+                "de": "n/a — key reserved for a parallel feature PR"
+              },
+              "expected_result": {
+                "en": "Owning PR replaces this hold with the real case.",
+                "uk": "Owning PR replaces this hold with the real case.",
+                "fr": "Owning PR replaces this hold with the real case.",
+                "es": "Owning PR replaces this hold with the real case.",
+                "de": "Owning PR replaces this hold with the real case."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-404",
+          "precondition": {
+            "en": "n/a",
+            "uk": "n/a",
+            "fr": "n/a",
+            "es": "n/a",
+            "de": "n/a"
+          },
+          "status": "draft"
+        },
+        {
+          "title": {
+            "en": "hold: reserved for parallel PR (VQA-405)",
+            "uk": "hold: reserved for parallel PR (VQA-405)",
+            "fr": "hold: reserved for parallel PR (VQA-405)",
+            "es": "hold: reserved for parallel PR (VQA-405)",
+            "de": "hold: reserved for parallel PR (VQA-405)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "low",
+          "tags": [
+            "e2e",
+            "playwright",
+            "hold",
+            "parallel-pr"
+          ],
+          "external_key": "hold:VQA-405",
+          "steps": [
+            {
+              "action": {
+                "en": "n/a — key reserved for a parallel feature PR",
+                "uk": "n/a — key reserved for a parallel feature PR",
+                "fr": "n/a — key reserved for a parallel feature PR",
+                "es": "n/a — key reserved for a parallel feature PR",
+                "de": "n/a — key reserved for a parallel feature PR"
+              },
+              "expected_result": {
+                "en": "Owning PR replaces this hold with the real case.",
+                "uk": "Owning PR replaces this hold with the real case.",
+                "fr": "Owning PR replaces this hold with the real case.",
+                "es": "Owning PR replaces this hold with the real case.",
+                "de": "Owning PR replaces this hold with the real case."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-405",
+          "precondition": {
+            "en": "n/a",
+            "uk": "n/a",
+            "fr": "n/a",
+            "es": "n/a",
+            "de": "n/a"
+          },
+          "status": "draft"
+        },
+        {
+          "title": {
+            "en": "hold: reserved for parallel PR (VQA-406)",
+            "uk": "hold: reserved for parallel PR (VQA-406)",
+            "fr": "hold: reserved for parallel PR (VQA-406)",
+            "es": "hold: reserved for parallel PR (VQA-406)",
+            "de": "hold: reserved for parallel PR (VQA-406)"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "low",
+          "tags": [
+            "e2e",
+            "playwright",
+            "hold",
+            "parallel-pr"
+          ],
+          "external_key": "hold:VQA-406",
+          "steps": [
+            {
+              "action": {
+                "en": "n/a — key reserved for a parallel feature PR",
+                "uk": "n/a — key reserved for a parallel feature PR",
+                "fr": "n/a — key reserved for a parallel feature PR",
+                "es": "n/a — key reserved for a parallel feature PR",
+                "de": "n/a — key reserved for a parallel feature PR"
+              },
+              "expected_result": {
+                "en": "Owning PR replaces this hold with the real case.",
+                "uk": "Owning PR replaces this hold with the real case.",
+                "fr": "Owning PR replaces this hold with the real case.",
+                "es": "Owning PR replaces this hold with the real case.",
+                "de": "Owning PR replaces this hold with the real case."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-406",
+          "precondition": {
+            "en": "n/a",
+            "uk": "n/a",
+            "fr": "n/a",
+            "es": "n/a",
+            "de": "n/a"
+          },
+          "status": "draft"
+        },
+        {
+          "title": {
+            "en": "offline queue conflict toast names case and actions",
+            "uk": "offline queue conflict toast names case and actions",
+            "fr": "offline queue conflict toast names case and actions",
+            "es": "offline queue conflict toast names case and actions",
+            "de": "offline queue conflict toast names case and actions"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "pwa",
+            "offline"
+          ],
+          "external_key": "e2e:offline-conflict-ux.spec.ts conflict toast names the case and exposes resolve actions",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test offline-conflict-ux.spec.ts -g \"conflict toast names the case and exposes resolve actions\"",
+                "uk": "Run Playwright: npx playwright test offline-conflict-ux.spec.ts -g \"conflict toast names the case and exposes resolve actions\"",
+                "fr": "Run Playwright: npx playwright test offline-conflict-ux.spec.ts -g \"conflict toast names the case and exposes resolve actions\"",
+                "es": "Run Playwright: npx playwright test offline-conflict-ux.spec.ts -g \"conflict toast names the case and exposes resolve actions\"",
+                "de": "Run Playwright: npx playwright test offline-conflict-ux.spec.ts -g \"conflict toast names the case and exposes resolve actions\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-407",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }

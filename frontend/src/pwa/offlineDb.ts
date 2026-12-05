@@ -27,6 +27,14 @@ export type QueuedStepResult = {
   createdAt: number
   attempts: number
   lastError?: string
+  /** Display metadata for conflict UX when sync fails permanently (#541). */
+  caseKey?: string
+  caseTitle?: string
+  caseId?: string
+  /** When set, sync skips this item; PwaToasts shows conflict actions instead. */
+  permanentError?: boolean
+  conflictStatus?: number
+  conflictCode?: string
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -190,6 +198,12 @@ export async function enqueueStepResult(
     body: item.body,
     createdAt: Date.now(),
     attempts: 0,
+    caseKey: item.caseKey,
+    caseTitle: item.caseTitle,
+    caseId: item.caseId,
+    permanentError: item.permanentError,
+    conflictStatus: item.conflictStatus,
+    conflictCode: item.conflictCode,
   }
   const db = await openDb()
   const tx = db.transaction('queue', 'readwrite')
