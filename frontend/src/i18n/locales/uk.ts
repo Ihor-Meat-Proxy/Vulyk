@@ -1637,6 +1637,8 @@ const uk: Dict = {
   'cases.defaultStepExpected': "Очікуваний результат спостерігається",
   'cases.noProjectsHint': "Створіть проєкт через API, щоб почати, потім оновіть.",
   'cases.selectRow': "Вибрати {key}",
+  'cases.listGrid': "Кейси",
+  'cases.rowStatus': "Рядок {row} з {total}",
   'cases.editedInUi': "змінено в UI",
   'cases.folderDirectCount': "{recursive} ({direct} напряму)",
   'runs.manualSmoke': "Ручний smoke",

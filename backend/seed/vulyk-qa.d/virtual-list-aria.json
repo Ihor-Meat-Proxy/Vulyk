@@ -1,0 +1,77 @@
+{
+  "feature": "virtual-list-aria",
+  "suites": [
+    {
+      "name": {
+        "en": "Virtual list a11y",
+        "uk": "Virtual list a11y",
+        "fr": "Virtual list a11y",
+        "es": "Virtual list a11y",
+        "de": "Virtual list a11y"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-415",
+          "title": {
+            "en": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+            "uk": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+            "fr": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+            "es": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+            "de": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: virtual-list-aria.spec.ts — virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+            "uk": "Покриття Playwright e2e: virtual-list-aria.spec.ts — virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+            "fr": "Playwright e2e coverage: virtual-list-aria.spec.ts — virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+            "es": "Playwright e2e coverage: virtual-list-aria.spec.ts — virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+            "de": "Playwright e2e coverage: virtual-list-aria.spec.ts — virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows"
+          },
+          "precondition": {
+            "en": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "uk": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "fr": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "es": "API + UI running; seeded admin / fixtures as required by the spec.",
+            "de": "API + UI running; seeded admin / fixtures as required by the spec."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:virtual-list-aria.spec.ts virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test virtual-list-aria.spec.ts -g \"virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows\"",
+                "uk": "Run npx playwright test virtual-list-aria.spec.ts -g \"virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows\"",
+                "fr": "Run npx playwright test virtual-list-aria.spec.ts -g \"virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows\"",
+                "es": "Run npx playwright test virtual-list-aria.spec.ts -g \"virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows\"",
+                "de": "Run npx playwright test virtual-list-aria.spec.ts -g \"virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

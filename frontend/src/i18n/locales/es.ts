@@ -1637,6 +1637,8 @@ const es: Dict = {
   'cases.defaultStepExpected': "Resultado esperado observado",
   'cases.noProjectsHint': "Cree un proyecto mediante la API para empezar y luego actualice.",
   'cases.selectRow': "Seleccionar {key}",
+  'cases.listGrid': "Casos de prueba",
+  'cases.rowStatus': "Fila {row} de {total}",
   'cases.editedInUi': "editado en la UI",
   'cases.folderDirectCount': "{recursive} ({direct} directos)",
   'runs.manualSmoke': "Smoke manual",
