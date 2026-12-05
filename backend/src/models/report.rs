@@ -457,12 +457,29 @@ pub struct RunCaseResultExpand {
     pub attempts: Vec<ResultAttemptDetail>,
 }
 
+/// One case/result inside an error-signature group (#525).
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct RunResultGroupMember {
+    pub case_id: Uuid,
+    pub case_key: String,
+    pub case_title: String,
+    pub result_id: Option<Uuid>,
+    pub status: String,
+    pub message: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct RunResultGroup {
     pub key: String,
     pub label: String,
     pub counts: StatusCounts,
     pub pass_rate: f64,
+    /// Normalised signature when `group_by=error_signature` (same as `key`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature: Option<String>,
+    /// Expandable members for signature groups (empty for other group modes).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub members: Vec<RunResultGroupMember>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -528,7 +545,8 @@ pub struct RunResultsQuery {
 
 #[derive(Debug, Deserialize, ToSchema, utoipa::IntoParams)]
 pub struct RunGroupsQuery {
-    /// `folder` / `suite` (default), `status`, or `behaviour` (labels: feature/epic/story/tag)
+    /// `folder` / `suite` (default), `status`, `behaviour` (labels: feature/epic/story/tag),
+    /// or `error_signature` / `signature` (normalised failure message; #525).
     pub group_by: Option<String>,
     pub status: Option<String>,
     pub folder: Option<String>,

@@ -176,6 +176,7 @@ export const TestIds = {
   caseListExportPdf: 'case-list-export-pdf',
   caseListClearSelectionButton: 'case-list-clear-selection-button',
   caseListLoadMoreButton: 'case-list-load-more-button',
+  caseListLinkFirstPageOnly: 'case-list-link-first-page-only',
   caseListFoldersToggle: 'case-list-folders-toggle',
   caseListFoldersDrawer: 'case-list-folders-drawer',
   caseListFoldersDrawerClose: 'case-list-folders-drawer-close',
@@ -726,6 +727,14 @@ export const TestIds = {
   generatePresetLoadButton: 'generate-preset-load-button',
   generatePresetDeleteButton: 'generate-preset-delete-button',
   generateReviewQueueLink: 'generate-review-queue-link',
+  generateStatus: 'generate-status',
+  generateNotice: 'generate-notice',
+  generateSectionNav: 'generate-section-nav',
+  generateSectionNavContext: 'generate-section-nav-context',
+  generateSectionNavDiff: 'generate-section-nav-diff',
+  generateSectionNavCode: 'generate-section-nav-code',
+  generateCasesResults: 'generate-cases-results',
+  generateDiffResults: 'generate-diff-results',
 
   // —— Review queue ——
   reviewQueuePage: 'review-queue-page',

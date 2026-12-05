@@ -9,6 +9,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+    types: [checks_requested]
   schedule:
     - cron: "27 6 * * 1"
   workflow_dispatch:
@@ -18,7 +20,7 @@ permissions:
 
 concurrency:
   group: quality-${{ github.workflow }}-${{ github.ref }}
-  # Keep main pushes (and schedule) running; only cancel superseded PR runs.
+  # Keep main / merge_group / schedule running; only cancel superseded PR runs.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

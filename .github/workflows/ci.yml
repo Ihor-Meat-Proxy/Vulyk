@@ -4,9 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_call:
 
 concurrency:
+  # github.ref is the PR ref or gh-readonly-queue/* merge_group ref — do not
+  # cancel other queue entries (only supersede in-flight PR runs).
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -178,10 +182,13 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
+          MERGE_BASE_SHA: ${{ github.event.merge_group.base_sha }}
         run: |
           chmod +x scripts/check-migrations.sh
           if [ "$EVENT_NAME" = "pull_request" ]; then
             ./scripts/check-migrations.sh "origin/${BASE_REF}"
+          elif [ "$EVENT_NAME" = "merge_group" ] && [ -n "${MERGE_BASE_SHA:-}" ]; then
+            ./scripts/check-migrations.sh "$MERGE_BASE_SHA"
           else
             ./scripts/check-migrations.sh "origin/main~1" || ./scripts/check-migrations.sh "HEAD~1" || ./scripts/check-migrations.sh
           fi
@@ -191,10 +198,13 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
+          MERGE_BASE_SHA: ${{ github.event.merge_group.base_sha }}
         run: |
           chmod +x scripts/lint-migrations-squawk.sh
           if [ "$EVENT_NAME" = "pull_request" ]; then
             ./scripts/lint-migrations-squawk.sh "origin/${BASE_REF}"
+          elif [ "$EVENT_NAME" = "merge_group" ] && [ -n "${MERGE_BASE_SHA:-}" ]; then
+            ./scripts/lint-migrations-squawk.sh "$MERGE_BASE_SHA"
           else
             ./scripts/lint-migrations-squawk.sh "origin/main~1" || ./scripts/lint-migrations-squawk.sh "HEAD~1"
           fi
@@ -264,6 +274,8 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             echo "sha=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "merge_group" ]; then
+            echo "sha=${{ github.event.merge_group.base_sha }}" >> "$GITHUB_OUTPUT"
           else
             echo "sha=$(git rev-parse HEAD~1)" >> "$GITHUB_OUTPUT"
           fi
@@ -294,8 +306,11 @@ jobs:
       - run: npm run check:test-ids
       - run: npm run build
 
+  # Slow suites: run on merge_group + push to main; SKIPPED on pull_request so
+  # required check contexts stay reported (not Expected). See docs/dev/ci-checks.md.
   docker:
     name: Docker build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -314,6 +329,7 @@ jobs:
 
   dogfood-ingest:
     name: Dogfood e2e ingest (API + CLI upload)
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -493,6 +509,7 @@ jobs:
 
   install-script-macos:
     name: Install script check (macOS)
+    if: github.event_name != 'pull_request'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -553,6 +570,7 @@ jobs:
 
   playwright-e2e:
     name: Playwright e2e (login → report)
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -669,6 +687,7 @@ jobs:
   # before release, but do not treat infra flakes as merge blockers.
   lighthouse:
     name: Lighthouse a11y/PWA (advisory)
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:

@@ -14451,7 +14451,7 @@
           {
             "name": "group_by",
             "in": "query",
-            "description": "`folder` / `suite` (default), `status`, or `behaviour` (labels: feature/epic/story/tag)",
+            "description": "`folder` / `suite` (default), `status`, `behaviour` (labels: feature/epic/story/tag),\nor `error_signature` / `signature` (normalised failure message; #525).",
             "required": false,
             "schema": {
               "type": [
@@ -32569,9 +32569,59 @@
           "label": {
             "type": "string"
           },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunResultGroupMember"
+            },
+            "description": "Expandable members for signature groups (empty for other group modes)."
+          },
           "pass_rate": {
             "type": "number",
             "format": "double"
+          },
+          "signature": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Normalised signature when `group_by=error_signature` (same as `key`)."
+          }
+        }
+      },
+      "RunResultGroupMember": {
+        "type": "object",
+        "description": "One case/result inside an error-signature group (#525).",
+        "required": [
+          "case_id",
+          "case_key",
+          "case_title",
+          "status",
+          "message"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "case_key": {
+            "type": "string"
+          },
+          "case_title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
           }
         }
       },
