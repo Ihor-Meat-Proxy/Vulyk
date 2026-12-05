@@ -8,7 +8,7 @@
  */
 import { expect, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createProject, createRun } from '../fixtures/api'
@@ -167,8 +167,11 @@ test('UI list/filter/report timings stay within budgets on ~12k seed', {
     cases_filter_ms: casesFilterMs,
     run_report_5k_fail_ms: runReport5kFailMs,
   }
+  // Workspace path (not os temp) so scanners do not flag a predictable /tmp file.
   const outPath =
-    process.env.PERF_UI_TIMINGS_JSON || '/tmp/vulyk-ui-perf-timings.json'
+    process.env.PERF_UI_TIMINGS_JSON ||
+    path.join(ROOT, 'e2e/test-results/ui-perf-timings.json')
+  mkdirSync(path.dirname(outPath), { recursive: true })
   writeFileSync(outPath, JSON.stringify(timings, null, 2))
   // eslint-disable-next-line no-console -- measurement attachment for operators
   console.log(`UI perf timings → ${outPath}`, timings)

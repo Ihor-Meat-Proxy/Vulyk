@@ -2,7 +2,7 @@
 # Validate UI perf budget contract and optionally compare a timings JSON.
 # Usage:
 #   ./scripts/check-ui-perf-budgets.sh
-#   PERF_UI_TIMINGS_JSON=/tmp/ui-timings.json ./scripts/check-ui-perf-budgets.sh
+#   PERF_UI_TIMINGS_JSON=e2e/test-results/ui-perf-timings.json ./scripts/check-ui-perf-budgets.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

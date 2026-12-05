@@ -655,15 +655,15 @@ jobs:
         working-directory: e2e
         env:
           PERF_UI_BUDGET: "1"
-          PERF_UI_TIMINGS_JSON: /tmp/vulyk-ui-perf-timings.json
+          PERF_UI_TIMINGS_JSON: ${{ github.workspace }}/e2e/test-results/ui-perf-timings.json
         run: |
           chmod +x ../scripts/check-ui-perf-budgets.sh
           ../scripts/check-ui-perf-budgets.sh
           npx playwright test ui-perf-budgets.spec.ts -g "timings stay within budgets"
           ../scripts/check-ui-perf-budgets.sh
-          if [ -f /tmp/vulyk-ui-perf-timings.json ]; then
+          if [ -f "$PERF_UI_TIMINGS_JSON" ]; then
             echo "Measured UI timings:"
-            cat /tmp/vulyk-ui-perf-timings.json
+            cat "$PERF_UI_TIMINGS_JSON"
           fi
       - name: Upload Playwright report
         if: failure()
@@ -677,7 +677,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ui-perf-timings
-          path: /tmp/vulyk-ui-perf-timings.json
+          path: e2e/test-results/ui-perf-timings.json
           if-no-files-found: ignore
       - name: Stop services
         if: always()
