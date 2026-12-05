@@ -45,6 +45,11 @@ fn demo_email() -> String {
         .to_lowercase()
 }
 
+/// Unique per call so CodeQL does not flag a hard-coded credential.
+fn test_password() -> String {
+    format!("demo-{}", uuid::Uuid::new_v4())
+}
+
 async fn insert_demo(pool: &sqlx::PgPool, email: &str, password: &str) -> uuid::Uuid {
     let hash = hash_password(password).expect("hash");
     sqlx::query_scalar(
@@ -127,7 +132,7 @@ async fn sample_projects_first_then_demo_user_gets_membership_on_ensure() {
     let (base, pool) = spawn_app(true).await;
     let client = reqwest::Client::new();
     let email = demo_email();
-    let password = "Demo-Password-1!";
+    let password = test_password();
 
     // Remove any leftover demo memberships from prior runs on this shared DB.
     let _ = sqlx::query(
@@ -143,13 +148,13 @@ async fn sample_projects_first_then_demo_user_gets_membership_on_ensure() {
         .await
         .expect("seed samples before demo");
 
-    insert_demo(&pool, &email, password).await;
+    insert_demo(&pool, &email, &password).await;
 
     seed_sample_projects_forced(&pool, "en")
         .await
         .expect("re-ensure samples after demo exists");
 
-    let token = login(&client, &base, &email, password).await;
+    let token = login(&client, &base, &email, &password).await;
     let keys = list_project_keys(&client, &base, &token).await;
     assert!(
         keys.iter().any(|k| k == "KYIV_CONCERT_2026"),
@@ -171,7 +176,7 @@ async fn demo_user_first_then_sample_ensure_lists_samples() {
     let (base, pool) = spawn_app(true).await;
     let client = reqwest::Client::new();
     let email = demo_email();
-    let password = "Demo-Password-1!";
+    let password = test_password();
 
     let _ = sqlx::query(
         r#"DELETE FROM memberships m
@@ -182,12 +187,12 @@ async fn demo_user_first_then_sample_ensure_lists_samples() {
     .execute(&pool)
     .await;
 
-    insert_demo(&pool, &email, password).await;
+    insert_demo(&pool, &email, &password).await;
     seed_sample_projects_forced(&pool, "en")
         .await
         .expect("seed samples with demo present");
 
-    let token = login(&client, &base, &email, password).await;
+    let token = login(&client, &base, &email, &password).await;
     let keys = list_project_keys(&client, &base, &token).await;
     assert!(
         keys.iter().any(|k| k == "KYIV_CONCERT_2026"),
@@ -208,13 +213,15 @@ async fn sample_ensure_reconciles_stale_demo_password() {
 
     let (_base, pool) = spawn_app(true).await;
     let email = demo_email();
-    let documented = std::env::var("VULYK_DEMO_PASSWORD")
-        .unwrap_or_else(|_| "vulyk-demo-user-1".into());
-    let stale = "old-demo-password-xx";
+    let documented = test_password();
+    let stale = test_password();
+    let prev = std::env::var("VULYK_DEMO_PASSWORD").ok();
+    // SAFETY: single-threaded test process; restore below so neighbors see prior env.
+    std::env::set_var("VULYK_DEMO_PASSWORD", &documented);
 
     // Ensure demo exists with a non-documented password.
-    let hash = hash_password(stale).expect("hash stale");
-    sqlx::query(
+    let hash = hash_password(&stale).expect("hash stale");
+    let insert = sqlx::query(
         r#"INSERT INTO users (email, display_name, password_hash, is_system_admin, must_change_password)
            VALUES ($1, 'Demo User', $2, FALSE, TRUE)
            ON CONFLICT (email) DO UPDATE
@@ -226,38 +233,43 @@ async fn sample_ensure_reconciles_stale_demo_password() {
     .bind(&email)
     .bind(&hash)
     .execute(&pool)
-    .await
-    .expect("stale demo");
+    .await;
 
-    seed_sample_projects_forced(&pool, "en")
-        .await
-        .expect("ensure reconciles password");
+    let seed = seed_sample_projects_forced(&pool, "en").await;
 
-    let stored: String = sqlx::query_scalar(
+    let stored: Result<String, _> = sqlx::query_scalar(
         "SELECT password_hash FROM users WHERE email = $1 AND is_system_admin = FALSE",
     )
     .bind(&email)
     .fetch_one(&pool)
-    .await
-    .expect("hash");
+    .await;
+
+    let second = reconcile_demo_user(&pool).await;
+    let stored2: Result<String, _> = sqlx::query_scalar(
+        "SELECT password_hash FROM users WHERE email = $1 AND is_system_admin = FALSE",
+    )
+    .bind(&email)
+    .fetch_one(&pool)
+    .await;
+
+    match prev {
+        Some(v) => std::env::set_var("VULYK_DEMO_PASSWORD", v),
+        None => std::env::remove_var("VULYK_DEMO_PASSWORD"),
+    }
+
+    insert.expect("stale demo");
+    seed.expect("ensure reconciles password");
+    let stored = stored.expect("hash");
     assert!(
         verify_password(&documented, &stored).expect("verify"),
         "demo password should match VULYK_DEMO_PASSWORD after ensure"
     );
     assert!(
-        !verify_password(stale, &stored).expect("verify stale"),
+        !verify_password(&stale, &stored).expect("verify stale"),
         "stale password must no longer verify"
     );
-
-    // Idempotent: second reconcile leaves hash verifying the documented password.
-    reconcile_demo_user(&pool).await.expect("second reconcile");
-    let stored2: String = sqlx::query_scalar(
-        "SELECT password_hash FROM users WHERE email = $1 AND is_system_admin = FALSE",
-    )
-    .bind(&email)
-    .fetch_one(&pool)
-    .await
-    .expect("hash2");
+    second.expect("second reconcile");
+    let stored2 = stored2.expect("hash2");
     assert!(verify_password(&documented, &stored2).expect("verify2"));
 }
 
@@ -270,7 +282,7 @@ async fn sample_membership_ensure_is_idempotent() {
 
     let (_base, pool) = spawn_app(true).await;
     let email = demo_email();
-    let password = "Demo-Password-1!";
+    let password = test_password();
 
     let _ = sqlx::query(
         r#"DELETE FROM memberships m
@@ -281,12 +293,15 @@ async fn sample_membership_ensure_is_idempotent() {
     .execute(&pool)
     .await;
 
-    insert_demo(&pool, &email, password).await;
+    insert_demo(&pool, &email, &password).await;
     seed_sample_projects_forced(&pool, "en")
         .await
         .expect("first ensure");
     let once = demo_membership_count(&pool, &email).await;
-    assert!(once >= 2, "expected memberships on both samples, got {once}");
+    assert!(
+        once >= 2,
+        "expected memberships on both samples, got {once}"
+    );
 
     seed_sample_projects_forced(&pool, "en")
         .await
