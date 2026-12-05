@@ -447,6 +447,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "document-title-document-titles-are-contextual-on-login-cases-case-detail-run-reports",
+      "key": "VUE-278",
+      "title": "document titles are contextual on login, cases, case detail, run, reports",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test document-title.spec.ts -g \"document titles are contextual on login, cases, case detail, run, reports\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "document-title.spec.ts",
+      "test": "document titles are contextual on login, cases, case detail, run, reports",
+      "external_key": "e2e:document-title.spec.ts document titles are contextual on login, cases, case detail, run, reports",
+      "automation_link": "e2e/tests/document-title.spec.ts :: document titles are contextual on login, cases, case detail, run, reports",
+      "vqa_key": "VQA-412",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

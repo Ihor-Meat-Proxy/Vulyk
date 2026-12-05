@@ -40,6 +40,7 @@ import { RunReportDetail } from './pages/RunReportDetail'
 import { RunsPage } from './pages/RunsPage'
 import { Settings } from './pages/Settings'
 import { SetupWizard } from './pages/SetupWizard'
+import { DocumentTitleProvider } from './documentTitle'
 
 const PROJECT_KEY = 'vulyk.selectedProjectId'
 
@@ -168,26 +169,44 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <p className="muted" style={{ margin: '2rem' }}>
-        {t('common.loading')}
-      </p>
+      <DocumentTitleProvider authPageLabel={t('common.loading')}>
+        <p className="muted" style={{ margin: '2rem' }}>
+          {t('common.loading')}
+        </p>
+      </DocumentTitleProvider>
     )
   }
 
   if (needsSetup) {
-    return <SetupWizard />
+    return (
+      <DocumentTitleProvider authPageLabel={t('setup.title')}>
+        <SetupWizard />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsLogin) {
-    return <Login />
+    return (
+      <DocumentTitleProvider authPageLabel={t('nav.signIn')}>
+        <Login />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsPasswordChange) {
-    return <ChangePassword />
+    return (
+      <DocumentTitleProvider authPageLabel={t('password.title')}>
+        <ChangePassword />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsMfaEnrollment) {
-    return <Settings activeProjectId={null} forceMfaEnrollment />
+    return (
+      <DocumentTitleProvider authPageLabel={t('nav.mySettings')}>
+        <Settings activeProjectId={null} forceMfaEnrollment />
+      </DocumentTitleProvider>
+    )
   }
 
   if (wantsLoginPage && status?.authenticated) {
@@ -195,7 +214,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <DocumentTitleProvider projectName={project?.name}>
       {bootError && (
         <p className="error" style={{ margin: '0.75rem 1rem' }}>
           {t('common.apiUnavailable', { error: bootError })}
@@ -370,6 +389,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </>
+    </DocumentTitleProvider>
   )
 }
