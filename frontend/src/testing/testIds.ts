@@ -13,6 +13,8 @@ export const TestIds = {
   // —— App shell / header / nav ——
   appShell: 'app-shell',
   skipToContent: 'skip-to-content',
+  /** Polite live region announcing the page name after in-app route changes. */
+  routeAnnouncer: 'route-announcer',
   appVersion: 'app-version',
   brandLogo: 'brand-logo',
   /** @deprecated Prefer brandLogoLinkSidebar / brandLogoLinkTopbar (unique per shell). */
