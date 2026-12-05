@@ -27,8 +27,13 @@ import { cacheRun, enqueueStepResult, getCachedRun } from '../pwa/offlineDb'
 import { bumpPendingCount, isRetryableOfflineError } from '../pwa/offlineSync'
 import { useDocumentTitleEntity } from '../documentTitle'
 import { useI18n } from '../i18n'
+import { LiveRunUpdateControls } from '../components/LiveRunUpdateControls'
 import { enumLabel } from '../i18n/enumLabel'
-import { isLiveRunStatus, LIVE_RUN_POLL_MS } from '../lib/liveRun'
+import {
+  countChangedStatuses,
+  isLiveRunStatus,
+  LIVE_RUN_POLL_MS,
+} from '../lib/liveRun'
 import { isEntityUuid, runPath, runRef } from '../lib/runUrls'
 import {
   applyUnlessCancelled,
@@ -106,6 +111,11 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   /** Skip poll apply while a local save is in flight (avoids clobbering edits). */
   const savingRef = useRef(false)
   savingRef.current = saving
+  /** Buffer poll snapshots while the operator pauses automatic updates. */
+  const [updatesPaused, setUpdatesPaused] = useState(false)
+  const [pendingDetail, setPendingDetail] = useState<TestRunDetail | null>(null)
+  const updatesPausedRef = useRef(false)
+  updatesPausedRef.current = updatesPaused
 
   const reload = async (guard?: StaleGuard) => {
     if (!projectId || !runId) return
@@ -218,10 +228,17 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
           })
           if (guard.isCancelled() || savingRef.current) return
           applyUnlessCancelled(guard, () => {
+            if (updatesPausedRef.current) {
+              setPendingDetail(data)
+              return
+            }
+            setPendingDetail(null)
             setDetail(data)
             setFromCache(false)
           })
-          void cacheRun(projectId, runId, data)
+          if (!updatesPausedRef.current) {
+            void cacheRun(projectId, runId, data)
+          }
         } catch (err) {
           if (isAbortError(err) || guard.isCancelled()) return
           /* ignore transient poll errors */
@@ -233,6 +250,36 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
       window.clearInterval(id)
     }
   }, [projectId, runId, isLive])
+
+  useEffect(() => {
+    if (!isLive) {
+      setUpdatesPaused(false)
+      setPendingDetail(null)
+    }
+  }, [isLive])
+
+  const pendingUpdateCount =
+    detail && pendingDetail
+      ? countChangedStatuses(
+          detail.items.map((row) => ({
+            id: row.item.id,
+            status: row.item.status,
+          })),
+          pendingDetail.items.map((row) => ({
+            id: row.item.id,
+            status: row.item.status,
+          })),
+        )
+      : 0
+
+  const applyPendingUpdates = () => {
+    if (!pendingDetail || !projectId || !runId) return
+    const data = pendingDetail
+    setDetail(data)
+    setFromCache(false)
+    setPendingDetail(null)
+    void cacheRun(projectId, runId, data)
+  }
 
   const openItem = async (itemId: string) => {
     if (!projectId || !runId) return
@@ -465,12 +512,22 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
         <div className="meta-row">
           <StatusBadge status={run.status} testId="run-detail-status-badge" />
           {isLive && (
-            <span
-              className="badge run-live-badge"
-              {...testIdProps(TestIds.runDetailLiveBadge)}
-            >
-              {t('runs.live')}
-            </span>
+            <LiveRunUpdateControls
+              paused={updatesPaused}
+              pendingCount={pendingUpdateCount}
+              onTogglePause={() => {
+                if (updatesPaused) {
+                  applyPendingUpdates()
+                  setUpdatesPaused(false)
+                } else {
+                  setUpdatesPaused(true)
+                }
+              }}
+              onApply={applyPendingUpdates}
+              badgeTestId={TestIds.runDetailLiveBadge}
+              pauseTestId={TestIds.runDetailPauseUpdates}
+              applyTestId={TestIds.runDetailApplyUpdates}
+            />
           )}
           <span {...testIdProps(TestIds.runDetailProgress)}>
             {t('runs.progress', {

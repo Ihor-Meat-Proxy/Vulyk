@@ -49,7 +49,7 @@
     {
       "name": "Plans & runs",
       "file": "plans-runs.json",
-      "count": 8
+      "count": 9
     },
     {
       "name": "Projects & cases",
@@ -59,7 +59,7 @@
     {
       "name": "PWA & a11y",
       "file": "pwa-a11y.json",
-      "count": 23
+      "count": 24
     },
     {
       "name": "RBAC",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 193,
+  "case_count": 195,
   "generated": "2026-11-15T17:55:00.000Z"
 }

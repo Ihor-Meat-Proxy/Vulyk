@@ -71,9 +71,13 @@ test('Generate case picker exposes labels, pressed folders, and focusable chips'
   const selectFolder = folders
     .getByTestId(`${TestIds.casePickerFolder}-select`)
     .first()
+  const selectFolderVisible = (await selectFolder.innerText()).trim()
   await expect(selectFolder).toHaveAttribute(
     'aria-label',
-    /Select all cases in Smoke|Вибрати всі кейси|Sélectionner tous|Seleccionar todos|Alle Fälle in Smoke/i,
+    new RegExp(
+      `${selectFolderVisible.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*Smoke`,
+      'i',
+    ),
   )
 
   const checkbox = picker
@@ -113,6 +117,84 @@ test('Generate case picker exposes labels, pressed folders, and focusable chips'
     .withTags(['wcag2a', 'wcag2aa'])
     .disableRules(['color-contrast'])
     .analyze()
+  const serious = axe.violations.filter(
+    (v) => v.impact === 'critical' || v.impact === 'serious',
+  )
+  expect(
+    serious,
+    `axe serious/critical on case picker: ${JSON.stringify(
+      serious.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+    )}`,
+  ).toEqual([])
+})
+
+test('Generate case picker folder controls include visible text in accessible names', {
+  tag: ['@VQA-419', '@VUE-285'],
+  annotation: [
+    { type: 'vulyk', description: 'VQA-419' },
+    { type: 'vulyk', description: 'VUE-285' },
+  ],
+}, async ({ page, request }) => {
+  const admin = await ensureAdminSession(request)
+  const key = uniqueKey('A11YLN')
+  const project = await createProject(request, admin.token, {
+    key,
+    name: `A11y label-name ${key}`,
+  })
+  const suite = await createSuite(request, admin.token, project.id, 'Smoke')
+  for (let i = 0; i < 3; i += 1) {
+    await createCase(request, admin.token, project.id, {
+      title: `Case ${i} ${key}`,
+      suite_id: suite.id,
+    })
+  }
+
+  await loginAsAdmin(page)
+  await selectProject(page, key)
+  const gen = new GeneratePage(page)
+  await gen.open()
+
+  const picker = page.getByTestId(TestIds.casePicker)
+  await expect(picker).toBeVisible({ timeout: 20_000 })
+
+  const folders = page.getByTestId(TestIds.casePickerFolders)
+  const folderBtn = folders.getByTestId(TestIds.casePickerFolder).first()
+  const folderVisible = (await folderBtn.innerText()).trim()
+  expect(folderVisible.length).toBeGreaterThan(0)
+  const folderAria = await folderBtn.getAttribute('aria-label')
+  expect(
+    folderAria?.toLocaleLowerCase(),
+    `filter folder aria-label must contain visible text ${JSON.stringify(folderVisible)}`,
+  ).toContain(folderVisible.toLocaleLowerCase())
+
+  const selectFolder = folders
+    .getByTestId(`${TestIds.casePickerFolder}-select`)
+    .first()
+  const selectVisible = (await selectFolder.innerText()).trim()
+  expect(selectVisible.length).toBeGreaterThan(0)
+  const selectAria = await selectFolder.getAttribute('aria-label')
+  expect(
+    selectAria?.toLocaleLowerCase(),
+    `select folder aria-label must contain visible text ${JSON.stringify(selectVisible)}`,
+  ).toContain(selectVisible.toLocaleLowerCase())
+
+  const axe = await new AxeBuilder({ page })
+    .include(`[data-testid="${TestIds.casePicker}"]`)
+    .withTags(['wcag2a', 'wcag2aa'])
+    .disableRules(['color-contrast'])
+    .analyze()
+  const labelMismatch = axe.violations.filter(
+    (v) => v.id === 'label-content-name-mismatch',
+  )
+  expect(
+    labelMismatch,
+    `label-content-name-mismatch on case picker: ${JSON.stringify(
+      labelMismatch.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => n.target),
+      })),
+    )}`,
+  ).toEqual([])
   const serious = axe.violations.filter(
     (v) => v.impact === 'critical' || v.impact === 'serious',
   )
