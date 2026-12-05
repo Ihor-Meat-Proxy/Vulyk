@@ -34,7 +34,8 @@ jobs:
     steps:
       - name: Skip on merge_group (already gated on PR)
         if: github.event_name == 'merge_group'
-        run: echo "OK: Supply-chain review gate already enforced on the PR"
+        run: |
+          echo "OK: Supply-chain review gate already enforced on the PR"
 
       - name: Checkout PR
         if: github.event_name == 'pull_request'

@@ -42,7 +42,8 @@ jobs:
           ./scripts/check-pr-hygiene.sh
       - name: Skip on non-PR events
         if: github.event_name != 'pull_request'
-        run: echo "OK: PR hygiene not applicable on ${{ github.event_name }}"
+        run: |
+          echo "OK: PR hygiene not applicable on ${{ github.event_name }}"
 
   npm-security-fast-path:
     name: npm security fast path
