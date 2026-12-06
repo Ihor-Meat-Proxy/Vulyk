@@ -194,6 +194,7 @@ export const TestIds = {
   caseListColCustomField: 'case-list-col-custom-field',
   caseListHead: 'case-list-head',
   caseListVirtualScroll: 'case-list-virtual-scroll',
+  caseListRowStatus: 'case-list-row-status',
   caseListColSort: 'case-list-col-sort',
   caseListColumnsButton: 'case-list-columns-button',
   caseListColumnsMenu: 'case-list-columns-menu',
