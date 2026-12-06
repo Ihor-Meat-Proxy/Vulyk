@@ -251,7 +251,7 @@
     },
     {
       "id": "llm-cloud-disclosure-cloud-llm-surfaces-show-data-sharing-notice",
-      "key": "VUE-292",
+      "key": "VUE-293",
       "title": "cloud LLM surfaces show data-sharing notice",
       "type": "positive",
       "priority": "high",
@@ -266,7 +266,7 @@
       "test": "cloud LLM surfaces show data-sharing notice",
       "external_key": "e2e:llm-cloud-disclosure.spec.ts cloud LLM surfaces show data-sharing notice",
       "automation_link": "e2e/tests/llm-cloud-disclosure.spec.ts :: cloud LLM surfaces show data-sharing notice",
-      "vqa_key": "VQA-424",
+      "vqa_key": "VQA-425",
       "tags": [
         "e2e",
         "playwright",
