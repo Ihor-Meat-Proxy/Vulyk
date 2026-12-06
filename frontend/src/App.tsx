@@ -242,13 +242,7 @@ export default function App() {
       },
       { replace: true },
     )
-  }, [
-    project?.key,
-    searchParams,
-    location.pathname,
-    location.hash,
-    navigate,
-  ])
+  }, [project?.key, searchParams, location.pathname, location.hash, navigate])
 
   const refreshSuites = useCallback(async () => {
     if (!activeProjectId) {
