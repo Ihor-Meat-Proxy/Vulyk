@@ -1541,6 +1541,8 @@ const en: Dict = {
   'runs.chooseCucumberFile': "Choose Cucumber JSON…",
   'runs.formatJunit': "JUnit XML",
   'runs.formatCucumber': "Cucumber JSON",
+  'runs.uploadJunitXml': "Upload JUnit XML results",
+  'runs.uploadCucumberJson': "Upload Cucumber JSON results",
   'runs.uploadSelectRunHint': "Select a target run above to enable the file picker.",
   'import.title': "Import cases",
   'import.subtitle': "Choose an importer, map fields, dry-run a preview, then persist.",

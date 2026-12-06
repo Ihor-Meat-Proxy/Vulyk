@@ -262,6 +262,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "sidebar-landmark-label",
         include_str!("../seed/vulyk-qa.d/sidebar-landmark-label.json"),
     ),
+    (
+        "junit-upload-name",
+        include_str!("../seed/vulyk-qa.d/junit-upload-name.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

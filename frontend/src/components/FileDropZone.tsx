@@ -17,6 +17,8 @@ export type FileDropZoneProps = {
   onFiles: (files: File[]) => void
   className?: string
   'aria-label': string
+  /** When set, applied to the file input (e.g. disabled-reason hint). */
+  'aria-describedby'?: string
   dropZoneTestId: string
   inputTestId?: string
   inputRef?: Ref<HTMLInputElement>
@@ -31,6 +33,7 @@ export function FileDropZone({
   onFiles,
   className = '',
   'aria-label': ariaLabel,
+  'aria-describedby': ariaDescribedBy,
   dropZoneTestId,
   inputTestId,
   inputRef,
@@ -97,12 +100,12 @@ export function FileDropZone({
     .join(' ')
 
   return (
-    // Label associates the visible control with the hidden file input (OS picker).
-    // Drag handlers are intentional; nested buttons stopPropagation and open the input themselves.
+    // Label is the drop target; the hidden file input carries the accessible name
+    // so VoiceOver announces it (not a nameless “file upload button”).
+    // Nested buttons stopPropagation and open the input themselves.
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- drop target
     <label
       className={classes}
-      aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
       onDragOver={onDragOver}
       onDragEnter={onDragOver}
@@ -119,8 +122,8 @@ export function FileDropZone({
         multiple={multiple}
         capture={capture}
         disabled={disabled}
-        // Named by the wrapping <label aria-label>; do not duplicate or
-        // Playwright getByLabel matches both and setInputFiles breaks.
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         onChange={onChange}
         {...(inputTestId ? testIdProps(inputTestId) : {})}
       />
