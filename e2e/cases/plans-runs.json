@@ -220,6 +220,32 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "execution-keyboard-loop-records-pass-then-fail",
+      "key": "VUE-297",
+      "title": "execution keyboard result loop records Pass then Fail",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test execution-keyboard-loop.spec.ts -g \"execution keyboard result loop records Pass then Fail\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "execution-keyboard-loop.spec.ts",
+      "test": "execution keyboard result loop records Pass then Fail",
+      "external_key": "e2e:execution-keyboard-loop.spec.ts execution keyboard result loop records Pass then Fail",
+      "automation_link": "e2e/tests/execution-keyboard-loop.spec.ts :: execution keyboard result loop records Pass then Fail",
+      "vqa_key": "VQA-435",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "keyboard",
+        "a11y"
+      ]
     }
   ]
 }
