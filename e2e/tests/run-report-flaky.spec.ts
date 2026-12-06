@@ -113,9 +113,9 @@ async function selectProject(page: import('@playwright/test').Page) {
 }
 
 test('run report shows flaky affordance with and without known flakes', {
-  tag: ['@VQA-427', '@VUE-296'],
+  tag: ['@VQA-430', '@VUE-296'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-427' },
+    { type: 'vulyk', description: 'VQA-430' },
     { type: 'vulyk', description: 'VUE-296' },
   ],
 }, async ({ page }) => {
