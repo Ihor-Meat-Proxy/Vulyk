@@ -417,7 +417,7 @@
     },
     {
       "id": "import-wizard-walks-steps-then-succeeds-for-import-role",
-      "key": "VUE-294",
+      "key": "VUE-299",
       "title": "import wizard walks steps then succeeds for import role",
       "type": "positive",
       "priority": "high",
@@ -432,7 +432,7 @@
       "test": "import wizard walks steps then succeeds for import role",
       "external_key": "e2e:import-wizard.spec.ts import wizard walks steps then succeeds for import role",
       "automation_link": "e2e/tests/import-wizard.spec.ts :: import wizard walks steps then succeeds for import role",
-      "vqa_key": "VQA-431",
+      "vqa_key": "VQA-437",
       "tags": [
         "e2e",
         "playwright",
