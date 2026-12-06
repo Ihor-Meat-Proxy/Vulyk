@@ -71,6 +71,26 @@ function isAbandonableStatus(status: string): boolean {
   return s === 'in_progress' || s === 'running'
 }
 
+/** Focus the visible queue row for a run item (list button or desktop table row). */
+function focusRunCaseRow(itemId: string) {
+  const rows = document.querySelectorAll(
+    `[data-testid="${TestIds.runDetailCaseRow}"][data-entity-id="${CSS.escape(itemId)}"]`,
+  )
+  for (const row of rows) {
+    const el = row as HTMLElement
+    if (el.getClientRects().length === 0) continue
+    const openBtn = el.querySelector(
+      `[data-testid="${TestIds.runDetailCaseRow}-open"]`,
+    ) as HTMLElement | null
+    if (openBtn && openBtn.getClientRects().length > 0) {
+      openBtn.focus()
+      return
+    }
+    el.focus()
+    return
+  }
+}
+
 export function RunDetail({ projectId, onEnsureProject }: Props) {
   const { runId } = useParams()
   const navigate = useNavigate()
@@ -87,6 +107,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   const [active, setActive] = useState<RunItemExecution | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [resultAnnounce, setResultAnnounce] = useState('')
   const [fromCache, setFromCache] = useState(false)
   const [loading, setLoading] = useState(true)
   const [assignee, setAssignee] = useState('')
@@ -269,8 +290,8 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
     }
   }
 
-  const advanceAfterSave = async (currentItemId: string) => {
-    if (!projectId || !runId) return
+  const advanceAfterSave = async (currentItemId: string): Promise<string> => {
+    if (!projectId || !runId) return currentItemId
     const data = await api.getRun(projectId, runId)
     setDetail(data)
     setFromCache(false)
@@ -282,9 +303,28 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
     )
     if (next) {
       await openItem(next.item.id)
-    } else {
-      setActive(null)
+      return next.item.id
     }
+    setActive(null)
+    return currentItemId
+  }
+
+  /** Announce result and restore focus to the recorded row or next case (#589). */
+  const confirmResultRecorded = (
+    caseKey: string,
+    status: string,
+    focusItemId: string,
+  ) => {
+    const message = t('runs.resultMarked', {
+      key: caseKey,
+      status: statusLabel(t, status),
+    })
+    // Clear first so polite live regions re-announce identical text.
+    setResultAnnounce('')
+    window.setTimeout(() => {
+      setResultAnnounce(message)
+      focusRunCaseRow(focusItemId)
+    }, 0)
   }
 
   const submitStatus = async (status: string) => {
@@ -294,6 +334,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
     setSaving(true)
     setNotice(null)
     const currentId = active.item.item.id
+    const caseKey = active.item.case_key
     try {
       const offline = typeof navigator !== 'undefined' && !navigator.onLine
       if (offline) {
@@ -314,11 +355,13 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
         })
         setActive(null)
         setError(null)
+        confirmResultRecorded(caseKey, status, currentId)
         return
       }
       await api.createResult(projectId, runId, body)
-      await advanceAfterSave(currentId)
+      const focusItemId = await advanceAfterSave(currentId)
       setError(null)
+      confirmResultRecorded(caseKey, status, focusItemId)
     } catch (err) {
       // Network / 5xx mid-flight → queue for later. Permanent 4xx stays an error.
       if (!isRetryableOfflineError(err)) {
@@ -331,6 +374,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
         setNotice(t('runs.queuedForSync'))
         setActive(null)
         setError(null)
+        confirmResultRecorded(caseKey, status, currentId)
       } catch {
         setError(err instanceof Error ? err.message : String(err))
       }
@@ -554,6 +598,14 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
           </p>
         )}
         {notice && <p className="notice">{notice}</p>}
+        <p
+          className="sr-only"
+          role="status"
+          aria-live="polite"
+          {...testIdProps(TestIds.runDetailResultAnnounce)}
+        >
+          {resultAnnounce}
+        </p>
 
         {configOptions.length > 0 && (
           <div className="form-row" style={{ marginBottom: '0.75rem' }}>
@@ -653,12 +705,19 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                 return (
                   <tr
                     key={row.item.id}
+                    tabIndex={0}
                     className={
                       active?.item.item.id === row.item.id
                         ? 'row-active'
                         : undefined
                     }
                     onClick={() => void openItem(row.item.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        void openItem(row.item.id)
+                      }
+                    }}
                     {...listItemProps(TestIds.runDetailCaseRow, {
                       entityId: row.item.id,
                       entityKey: row.case_key,

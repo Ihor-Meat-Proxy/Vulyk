@@ -1474,6 +1474,7 @@ const fr: Dict = {
   'runs.cachedOffline': "Affichage de l’exécution en cache (hors ligne).",
   'runs.savedOffline': "Enregistré hors ligne — synchronisation lorsque vous serez de nouveau en ligne.",
   'runs.queuedForSync': "Erreur réseau — résultat mis en file pour synchronisation.",
+  'runs.resultMarked': "{key} marqué {status}",
   'runs.noteAttached': "Note jointe.",
   'runs.photoNeedResult': "Enregistrez d’abord un résultat, puis joignez une photo.",
   'runs.photoAttached': "Photo jointe.",

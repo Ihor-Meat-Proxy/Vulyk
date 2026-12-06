@@ -1474,6 +1474,7 @@ const es: Dict = {
   'runs.cachedOffline': "Mostrando ejecución en caché (sin conexión).",
   'runs.savedOffline': "Guardado sin conexión — se sincronizará cuando vuelva a estar en línea.",
   'runs.queuedForSync': "Error de red — resultado en cola para sincronizar.",
+  'runs.resultMarked': "{key} marcado como {status}",
   'runs.noteAttached': "Nota adjunta.",
   'runs.photoNeedResult': "Registre primero un resultado y luego adjunte una foto.",
   'runs.photoAttached': "Foto adjunta.",

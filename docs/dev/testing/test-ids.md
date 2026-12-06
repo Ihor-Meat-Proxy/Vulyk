@@ -1137,6 +1137,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `run-detail-back-link` | `runDetailBackLink` |
 | `run-detail-case-priority` | `runDetailCasePriority` |
 | `run-detail-case-row` | `runDetailCaseRow` |
+| `run-detail-result-announce` | `runDetailResultAnnounce` |
 | `run-detail-cases` | `runDetailCases` |
 | `run-detail-complete-button` | `runDetailCompleteButton` |
 | `run-detail-config-filter` | `runDetailConfigFilter` |

@@ -1474,6 +1474,7 @@ const uk: Dict = {
   'runs.cachedOffline': "Показано кешований прогін (офлайн).",
   'runs.savedOffline': "Збережено офлайн — синхронізується, коли знову будете онлайн.",
   'runs.queuedForSync': "Помилка мережі — результат у черзі на синхронізацію.",
+  'runs.resultMarked': "{key} позначено як {status}",
   'runs.noteAttached': "Нотатку додано.",
   'runs.photoNeedResult': "Спочатку збережіть результат, потім додайте фото.",
   'runs.photoAttached': "Фото додано.",
