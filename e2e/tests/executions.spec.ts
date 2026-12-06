@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { TestIds } from '../../frontend/src/testing/testIds'
 import {
@@ -13,6 +14,8 @@ test.describe.configure({ mode: 'serial' })
 let projectId = ''
 let projectKey = ''
 let adminToken = ''
+let plannedOnlyKey = ''
+let unplannedKey = ''
 test.beforeAll(async ({ request }) => {
   const admin = await ensureAdminSession(request)
   adminToken = admin.token
@@ -40,6 +43,34 @@ test.beforeAll(async ({ request }) => {
   const caseDetail = await caseRes.json()
   const caseBody = caseDetail.case ?? caseDetail
 
+  const plannedOnlyRes = await request.post(
+    `${API_URL}/api/v1/projects/${projectId}/cases`,
+    {
+      headers: { Authorization: `Bearer ${adminToken}` },
+      data: {
+        title: `${projectKey}-2 planned only`,
+        status: 'ready',
+      },
+    },
+  )
+  expect(plannedOnlyRes.ok()).toBeTruthy()
+  const plannedOnlyBody = (await plannedOnlyRes.json()).case
+  plannedOnlyKey = plannedOnlyBody.key as string
+
+  const unplannedRes = await request.post(
+    `${API_URL}/api/v1/projects/${projectId}/cases`,
+    {
+      headers: { Authorization: `Bearer ${adminToken}` },
+      data: {
+        title: `${projectKey}-3 unplanned run`,
+        status: 'ready',
+      },
+    },
+  )
+  expect(unplannedRes.ok()).toBeTruthy()
+  const unplannedBody = (await unplannedRes.json()).case
+  unplannedKey = unplannedBody.key as string
+
   const campaign = await request.post(
     `${API_URL}/api/v1/projects/${projectId}/campaigns`,
     {
@@ -57,9 +88,9 @@ test.beforeAll(async ({ request }) => {
       data: {
         name: 'Daily - e2e',
         reference: 'Daily',
-        mode: 'automated',
+        mode: 'mixed',
         cadence: 'daily',
-        case_ids: [caseBody.id],
+        case_ids: [caseBody.id, plannedOnlyBody.id],
       },
     },
   )
@@ -68,8 +99,9 @@ test.beforeAll(async ({ request }) => {
 
   const caseKey = caseBody.key as string
   const junit = `<?xml version="1.0"?>
-<testsuite name="pw" tests="2" failures="1">
+<testsuite name="pw" tests="3" failures="1">
   <testcase classname="a.spec.ts" name="${caseKey} landing loads" time="1.2"/>
+  <testcase classname="a.spec.ts" name="${unplannedKey} unplanned run" time="0.5"/>
   <testcase classname="a.spec.ts" name="orphan fail" time="0.3">
     <failure message="boom">stack</failure>
   </testcase>
@@ -123,8 +155,68 @@ test('executions tree, dashboard, suites drawer', {
   await expect(
     page.getByTestId(TestIds.automatedSuitesTable).getByText('WALL-E-rror'),
   ).toBeVisible()
+  await expect(
+    page.getByTestId(TestIds.iterationRunsManualHint),
+  ).toBeVisible()
   await executions.openFirstSuiteDetails()
 })
+
+test(
+  'iteration dashboard shows planned vs executed drift',
+  {
+    tag: ['@VQA-439', '@VUE-301'],
+    annotation: [
+      { type: 'vulyk', description: 'VQA-439' },
+      { type: 'vulyk', description: 'VUE-301' },
+    ],
+  },
+  async ({ page }) => {
+    await loginAsAdmin(page)
+    await dismissPwaToasts(page)
+
+    const select = page.locator('.project-select')
+    await expect
+      .poll(async () => select.locator('option').count())
+      .toBeGreaterThan(0)
+    const options = await select.locator('option').allTextContents()
+    const idx = options.findIndex((o) => o.includes(projectKey))
+    if (idx >= 0) await select.selectOption({ index: idx })
+
+    const executions = new ExecutionsPage(page)
+    await executions.open()
+    await executions.selectIteration(/Daily - e2e/)
+    await executions.expectPlannedVsExecuted()
+
+    await expect(
+      page.getByTestId(TestIds.iterationPlannedNotExecutedItem).filter({
+        hasText: plannedOnlyKey,
+      }),
+    ).toBeVisible()
+    await expect(
+      page.getByTestId(TestIds.iterationExecutedNotPlannedItem).filter({
+        hasText: unplannedKey,
+      }),
+    ).toBeVisible()
+    await expect(
+      page.getByTestId(TestIds.iterationRunsManualHint),
+    ).toBeVisible()
+
+    const axe = await new AxeBuilder({ page })
+      .include(`[data-testid="${TestIds.iterationPlannedVsExecuted}"]`)
+      .withTags(['wcag2a', 'wcag2aa'])
+      .disableRules(['color-contrast'])
+      .analyze()
+    const serious = axe.violations.filter(
+      (v) => v.impact === 'critical' || v.impact === 'serious',
+    )
+    expect(
+      serious,
+      `axe serious/critical on planned vs executed: ${JSON.stringify(
+        serious.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+      )}`,
+    ).toEqual([])
+  },
+)
 
 test(
   'executions campaigns tree keeps long names on one line with tooltip',

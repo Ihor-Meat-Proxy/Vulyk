@@ -86,7 +86,7 @@ test('empty case executions show dash pass rate and 0 of 0 pager', {
   await loginAsAdmin(page)
   await selectProject(page, key)
   await page.goto(`/cases/${created.case.id}`)
-  await page.getByRole('tab', { name: /Executions|Виконання|Ausführungen|Ejecuciones|Exécutions/i }).click()
+  await page.getByTestId(TestIds.caseDetailTabExecutions).click()
   await expect(page.getByTestId(TestIds.caseDetailExecutionsPassRate)).toHaveText(
     '—',
     { timeout: 20_000 },
@@ -159,7 +159,7 @@ test('CI lifecycle run is labeled CI run on case executions tab', {
   await loginAsAdmin(page)
   await selectProject(page, key)
   await page.goto(`/cases/${created.case.id}`)
-  await page.getByRole('tab', { name: /Executions|Виконання|Ausführungen|Ejecuciones|Exécutions/i }).click()
+  await page.getByTestId(TestIds.caseDetailTabExecutions).click()
   await expect(page.locator('table.table')).toBeVisible({ timeout: 20_000 })
   await expect(page.locator('table.table')).toContainText(
     /CI run|CI-прогін|Exécution CI|Ejecución CI|CI-Lauf/i,

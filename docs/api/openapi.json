@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Vulyk API",
-    "description": "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, automation executions (campaigns/iterations/pipeline ingest), ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.\n\n## Auth in /api/docs (Scalar)\n\n1. **Bearer** — open **Auth**, select `bearer_auth`, paste a JWT from `POST /api/v1/auth/login` (`token` field) or a personal API token from Settings → Tokens. Scalar sends `Authorization: Bearer …`.\n2. **Session cookie** — if you are already signed in on this origin, the browser sends the HttpOnly `vulyk_session` cookie with Test Request automatically (no paste). Cookie auth is not editable in Scalar; use Bearer when calling from another tool.\n3. Search uses the sidebar search box (Ctrl/⌘+K). Test Request runs against the same-origin server (`/`).\n\n## Errors (RFC 9457)\n\nError responses use `Content-Type: application/problem+json` with fields `type`, `title`, `status`, `detail`, and extension `code` (stable machine code). A nested `error: { code, message }` object is dual-written for older clients. See shared response components `ProblemBadRequest`, `ProblemUnauthorized`, `ProblemForbidden`, and `ProblemNotFound`.",
+    "description": "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, cycles / campaigns / iterations / pipeline ingest, ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.\n\n## Auth in /api/docs (Scalar)\n\n1. **Bearer** — open **Auth**, select `bearer_auth`, paste a JWT from `POST /api/v1/auth/login` (`token` field) or a personal API token from Settings → Tokens. Scalar sends `Authorization: Bearer …`.\n2. **Session cookie** — if you are already signed in on this origin, the browser sends the HttpOnly `vulyk_session` cookie with Test Request automatically (no paste). Cookie auth is not editable in Scalar; use Bearer when calling from another tool.\n3. Search uses the sidebar search box (Ctrl/⌘+K). Test Request runs against the same-origin server (`/`).\n\n## Errors (RFC 9457)\n\nError responses use `Content-Type: application/problem+json` with fields `type`, `title`, `status`, `detail`, and extension `code` (stable machine code). A nested `error: { code, message }` object is dual-written for older clients. See shared response components `ProblemBadRequest`, `ProblemUnauthorized`, `ProblemForbidden`, and `ProblemNotFound`.",
     "license": {
       "name": "AGPL-3.0"
     },
@@ -10910,7 +10910,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Iteration dashboard including planned vs executed drift",
             "content": {
               "application/json": {
                 "schema": {
@@ -11023,7 +11023,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Filter by suite status",
+            "description": "Filter by run status",
             "required": false,
             "schema": {
               "type": "string"
@@ -16278,7 +16278,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Execution view",
+            "description": "Result view",
             "content": {
               "application/json": {
                 "schema": {
@@ -16638,7 +16638,7 @@
         },
         "responses": {
           "200": {
-            "description": "Manual execution result",
+            "description": "Manual result",
             "content": {
               "application/json": {
                 "schema": {
@@ -17175,7 +17175,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Rerun stub / new suite shell",
+            "description": "Rerun stub / new run shell",
             "content": {
               "application/json": {
                 "schema": {
@@ -27411,7 +27411,8 @@
           "status_counts",
           "pass_rate_trend",
           "flaky_tests",
-          "slowest_tests"
+          "slowest_tests",
+          "planned_vs_executed"
         ],
         "properties": {
           "campaign_name": {
@@ -27437,6 +27438,10 @@
             "items": {
               "$ref": "#/components/schemas/PassRatePoint"
             }
+          },
+          "planned_vs_executed": {
+            "$ref": "#/components/schemas/PlannedVsExecuted",
+            "description": "Planned items vs cases seen in runs under this iteration."
           },
           "slowest_tests": {
             "type": "array",
@@ -29672,7 +29677,7 @@
                     "null"
                   ],
                   "format": "int32",
-                  "description": "Case version at the time of execution."
+                  "description": "Case version at the time of the result."
                 },
                 "configuration_id": {
                   "type": [
@@ -30328,7 +30333,7 @@
               "string",
               "null"
             ],
-            "description": "Display name for the automated suite / run."
+            "description": "Display name for the run (iteration-linked)."
           },
           "source": {
             "type": "string"
@@ -30412,6 +30417,69 @@
               "null"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "PlannedVsExecuted": {
+        "type": "object",
+        "description": "Planned iteration items vs cases actually present in iteration runs (#654).",
+        "required": [
+          "planned_count",
+          "executed_count",
+          "planned_not_executed_count",
+          "executed_not_planned_count",
+          "planned_not_executed",
+          "executed_not_planned"
+        ],
+        "properties": {
+          "executed_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "executed_not_planned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedVsExecutedCase"
+            }
+          },
+          "executed_not_planned_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planned_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planned_not_executed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedVsExecutedCase"
+            }
+          },
+          "planned_not_executed_count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PlannedVsExecutedCase": {
+        "type": "object",
+        "description": "Case row for planned-vs-executed drift on an iteration dashboard (#654).",
+        "required": [
+          "case_id",
+          "case_key",
+          "case_title"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "case_key": {
+            "type": "string"
+          },
+          "case_title": {
+            "type": "string"
           }
         }
       },
@@ -33973,7 +34041,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Case version at the time of execution."
+            "description": "Case version at the time of the result."
           },
           "configuration_id": {
             "type": [

@@ -3,12 +3,12 @@
 In-app help pages for the Vulyk test management system. Open topics in order, or jump from the docs viewer sidebar.
 
 1. [Overview](overview.md) — product overview and first-time setup
-2. [Concepts](concepts.md) — projects, folders, cases, keys, tags, fields, requirements, runs, executions, reports
+2. [Concepts](concepts.md) — projects, folders, cases, keys, tags, fields, requirements, runs, cycles, reports
 3. [Cases](cases.md) — create, organise, search, import/export, versioning
 4. [Requirements](requirements.md) — requirements and traceability
 5. [Import](import.md) — supported import formats
 6. [AI assist](ai.md) — LLM providers, Generate, Chat
-7. [Runs and executions](runs.md) — manual runs, CI suites
+7. [Runs and cycles](runs.md) — manual runs, Cycles workspace
 8. [Reports](reports.md) — run report, flakes, categories, CTRF path
 9. [CI/CD integration](cicd.md) — tokens, reporters, GitHub/GitLab/Jenkins examples ([framework samples](../guides/framework-examples.md))
 10. [Admin](admin.md) — users, appearance, updates, backups, upgrade

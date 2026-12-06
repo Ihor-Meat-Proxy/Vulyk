@@ -28,6 +28,12 @@ export class ExecutionsPage {
     );
   }
 
+  async expectPlannedVsExecuted() {
+    await expect(
+      this.page.getByTestId(TestIds.iterationPlannedVsExecuted),
+    ).toBeVisible({ timeout: 20_000 });
+  }
+
   async expectSuites() {
     await expect(
       this.page.getByTestId(TestIds.automatedSuitesTable),

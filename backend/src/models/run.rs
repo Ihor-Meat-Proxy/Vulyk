@@ -203,7 +203,7 @@ pub struct TestResult {
     pub elapsed_ms: Option<i32>,
     /// User who recorded this result (nullable for anonymous / CI ingest).
     pub executed_by: Option<Uuid>,
-    /// Case version at the time of execution.
+    /// Case version at the time of the result.
     pub case_version: Option<i32>,
     pub executed_at: DateTime<Utc>,
     pub created_at: DateTime<Utc>,

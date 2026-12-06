@@ -1,0 +1,76 @@
+{
+  "feature": "case-conflict-compare",
+  "suites": [
+    {
+      "name": {
+        "en": "Case conflict compare",
+        "uk": "Порівняння конфлікту кейсу",
+        "fr": "Comparaison de conflit de cas",
+        "es": "Comparación de conflicto de caso",
+        "de": "Fall-Konfliktvergleich"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-438",
+          "title": {
+            "en": "case save 409 opens compare UI; keep local without losing text",
+            "uk": "case save 409 opens compare UI; keep local without losing text",
+            "fr": "case save 409 opens compare UI; keep local without losing text",
+            "es": "case save 409 opens compare UI; keep local without losing text",
+            "de": "case save 409 opens compare UI; keep local without losing text"
+          },
+          "description": {
+            "en": "Narrative: mocked PUT 409 opens the case conflict compare dialog; Keep mine and retry preserves unsaved title until reload/discard. Part of #451 / Closes #529.",
+            "uk": "Narrative: mocked PUT 409 opens the case conflict compare dialog; Keep mine and retry preserves unsaved title until reload/discard. Part of #451 / Closes #529.",
+            "fr": "Narrative: mocked PUT 409 opens the case conflict compare dialog; Keep mine and retry preserves unsaved title until reload/discard. Part of #451 / Closes #529.",
+            "es": "Narrative: mocked PUT 409 opens the case conflict compare dialog; Keep mine and retry preserves unsaved title until reload/discard. Part of #451 / Closes #529.",
+            "de": "Narrative: mocked PUT 409 opens the case conflict compare dialog; Keep mine and retry preserves unsaved title until reload/discard. Part of #451 / Closes #529."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "cases",
+            "conflict"
+          ],
+          "external_key": "e2e:case-conflict-compare.spec.ts case save 409 opens compare UI; keep local without losing text",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test case-conflict-compare.spec.ts -g \"case save 409 opens compare UI; keep local without losing text\"",
+                "uk": "Run Playwright: npx playwright test case-conflict-compare.spec.ts -g \"case save 409 opens compare UI; keep local without losing text\"",
+                "fr": "Run Playwright: npx playwright test case-conflict-compare.spec.ts -g \"case save 409 opens compare UI; keep local without losing text\"",
+                "es": "Run Playwright: npx playwright test case-conflict-compare.spec.ts -g \"case save 409 opens compare UI; keep local without losing text\"",
+                "de": "Run Playwright: npx playwright test case-conflict-compare.spec.ts -g \"case save 409 opens compare UI; keep local without losing text\""
+              },
+              "expected_result": {
+                "en": "Compare dialog opens on mocked 409; keep-local path preserves the unsaved title; reload discards it.",
+                "uk": "Compare dialog opens on mocked 409; keep-local path preserves the unsaved title; reload discards it.",
+                "fr": "Compare dialog opens on mocked 409; keep-local path preserves the unsaved title; reload discards it.",
+                "es": "Compare dialog opens on mocked 409; keep-local path preserves the unsaved title; reload discards it.",
+                "de": "Compare dialog opens on mocked 409; keep-local path preserves the unsaved title; reload discards it."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
