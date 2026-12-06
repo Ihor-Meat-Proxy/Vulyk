@@ -112,7 +112,7 @@ const PROJECT_KEY = 'vulyk.selectedProjectId'
 export default function App() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const { status, loading: authLoading, user } = useAuth()
   const { t } = useI18n()
   const [projects, setProjects] = useState<Project[]>([])
