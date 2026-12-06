@@ -9,9 +9,9 @@ test.describe.configure({ mode: 'serial' })
 test(
   'command palette opens with Control+K and navigates to Cases and Reports',
   {
-    tag: ['@VQA-402', '@VUE-283'],
+    tag: ['@VQA-427', '@VUE-283'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-402' },
+      { type: 'vulyk', description: 'VQA-427' },
       { type: 'vulyk', description: 'VUE-283' },
     ],
   },

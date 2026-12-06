@@ -5,11 +5,13 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useSearchParams,
 } from 'react-router-dom'
 import { ApiError, api, type Project, type Suite } from './api'
 import { useAuth } from './auth'
 import { Layout } from './components/Layout'
 import { useI18n } from './i18n'
+import { PROJECT_QUERY, resolveProjectId } from './lib/projectFromUrl'
 import { seedDemoProject } from './lib/seedDemoProject'
 import { Admin } from './pages/Admin'
 import { Appearance } from './pages/Appearance'
@@ -40,12 +42,14 @@ import { RunReportDetail } from './pages/RunReportDetail'
 import { RunsPage } from './pages/RunsPage'
 import { Settings } from './pages/Settings'
 import { SetupWizard } from './pages/SetupWizard'
+import { DocumentTitleProvider } from './documentTitle'
 
 const PROJECT_KEY = 'vulyk.selectedProjectId'
 
 export default function App() {
   const navigate = useNavigate()
   const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { status, loading: authLoading, user } = useAuth()
   const { t } = useI18n()
   const [projects, setProjects] = useState<Project[]>([])
@@ -59,6 +63,7 @@ export default function App() {
   const project =
     projects.find((p) => p.id === projectId) ?? projects[0] ?? null
   const activeProjectId = project?.id ?? null
+  const urlProject = searchParams.get(PROJECT_QUERY)
 
   const needsSetup = Boolean(status?.setup_required) && !status?.authenticated
 
@@ -96,9 +101,12 @@ export default function App() {
       list = await api.listProjects()
     }
     setProjects(list)
+    // URL ?project= wins over localStorage (share / bookmark).
+    const fromUrl = new URLSearchParams(window.location.search).get(
+      PROJECT_QUERY,
+    )
     const stored = localStorage.getItem(PROJECT_KEY)
-    const initial = list.find((p) => p.id === stored)?.id ?? list[0]?.id ?? null
-    setProjectId(initial)
+    setProjectId(resolveProjectId(list, fromUrl, stored))
   }, [status?.auth_required, status?.authenticated, t])
 
   useEffect(() => {
@@ -144,6 +152,32 @@ export default function App() {
     }
   }, [activeProjectId])
 
+  // Open / back-forward: URL project overrides selection when valid.
+  // Depend on urlProject (not projectId) so onEnsureProject deep-links are
+  // not reverted before the sync effect rewrites ?project=.
+  useEffect(() => {
+    if (projects.length === 0 || !urlProject) return
+    const match = projects.find(
+      (p) => p.key === urlProject || p.id === urlProject,
+    )
+    if (!match) return
+    setProjectId((prev) => (prev === match.id ? prev : match.id))
+  }, [urlProject, projects])
+
+  // Keep ?project= in the URL (preserve suite/q/…); rewrite invalid/missing.
+  useEffect(() => {
+    if (!project?.key) return
+    setSearchParams(
+      (prev) => {
+        if (prev.get(PROJECT_QUERY) === project.key) return prev
+        const next = new URLSearchParams(prev)
+        next.set(PROJECT_QUERY, project.key)
+        return next
+      },
+      { replace: true },
+    )
+  }, [project?.key, setSearchParams])
+
   const refreshSuites = useCallback(async () => {
     if (!activeProjectId) {
       setSuites([])
@@ -163,31 +197,50 @@ export default function App() {
   const onSelectProject = (id: string) => {
     setProjectId(id)
     setSelectedSuiteId(null)
-    navigate('/')
+    const key = projects.find((p) => p.id === id)?.key
+    navigate(key ? `/?${PROJECT_QUERY}=${encodeURIComponent(key)}` : '/')
   }
 
   if (authLoading) {
     return (
-      <p className="muted" style={{ margin: '2rem' }}>
-        {t('common.loading')}
-      </p>
+      <DocumentTitleProvider authPageLabel={t('common.loading')}>
+        <p className="muted" style={{ margin: '2rem' }}>
+          {t('common.loading')}
+        </p>
+      </DocumentTitleProvider>
     )
   }
 
   if (needsSetup) {
-    return <SetupWizard />
+    return (
+      <DocumentTitleProvider authPageLabel={t('setup.title')}>
+        <SetupWizard />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsLogin) {
-    return <Login />
+    return (
+      <DocumentTitleProvider authPageLabel={t('nav.signIn')}>
+        <Login />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsPasswordChange) {
-    return <ChangePassword />
+    return (
+      <DocumentTitleProvider authPageLabel={t('password.title')}>
+        <ChangePassword />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsMfaEnrollment) {
-    return <Settings activeProjectId={null} forceMfaEnrollment />
+    return (
+      <DocumentTitleProvider authPageLabel={t('nav.mySettings')}>
+        <Settings activeProjectId={null} forceMfaEnrollment />
+      </DocumentTitleProvider>
+    )
   }
 
   if (wantsLoginPage && status?.authenticated) {
@@ -195,7 +248,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <DocumentTitleProvider projectName={project?.name}>
       {bootError && (
         <p className="error" style={{ margin: '0.75rem 1rem' }}>
           {t('common.apiUnavailable', { error: bootError })}
@@ -370,6 +423,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </>
+    </DocumentTitleProvider>
   )
 }

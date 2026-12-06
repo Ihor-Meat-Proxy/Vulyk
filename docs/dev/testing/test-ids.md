@@ -109,6 +109,7 @@ Additional ids used by `e2e/tests/ux-polish-f13-f22.spec.ts`:
 ## Recent additions (case list density)
 
 - Case list virtual scrollport: `case-list-virtual-scroll` (sticky header lives inside)
+- Case list virtual row status (sr-only live region): `case-list-row-status`
 
 ## Recent additions (F8–F12)
 
@@ -597,6 +598,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-list-folders-toggle` | `caseListFoldersToggle` |
 | `case-list-generate-button` | `caseListGenerateButton` |
 | `case-list-head` | `caseListHead` |
+| `case-list-link-first-page-only` | `caseListLinkFirstPageOnly` |
 | `case-list-load-more-button` | `caseListLoadMoreButton` |
 | `case-list-loading` | `caseListLoading` |
 | `case-list-mark-ready-button` | `caseListMarkReadyButton` |
@@ -608,6 +610,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-list-table` | `caseListTable` |
 | `case-list-tag-input` | `caseListTagInput` |
 | `case-list-virtual-scroll` | `caseListVirtualScroll` |
+| `case-list-row-status` | `caseListRowStatus` |
 | `case-picker` | `casePicker` |
 | `case-picker-all-folders` | `casePickerAllFolders` |
 | `case-picker-chip` | `casePickerChip` |
@@ -1006,6 +1009,10 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `not-found-page` | `notFoundPage` |
 | `not-found-title` | `notFoundTitle` |
 | `password-requirements` | `passwordRequirements` |
+| `permission-empty-ask-admin` | `permissionEmptyAskAdmin` |
+| `permission-empty-message` | `permissionEmptyMessage` |
+| `permission-empty-role` | `permissionEmptyRole` |
+| `permission-empty-state` | `permissionEmptyState` |
 | `primary-nav` | `primaryNav` |
 | `prompt-dialog-cancel` | `promptDialogCancel` |
 | `prompt-dialog-confirm` | `promptDialogConfirm` |
@@ -1119,6 +1126,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `reports-trend-seg-other` | `reportsTrendSegOther` |
 | `reports-trend-seg-passed` | `reportsTrendSegPassed` |
 | `reports-trends` | `reportsTrends` |
+| `reports-trends-table` | `reportsTrendsTable` |
 | `req-folder-all` | `reqFolderAll` |
 | `req-folder-node` | `reqFolderNode` |
 | `req-folder-node-add-child` | `reqFolderNodeAddChild` |
@@ -1173,6 +1181,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `run-detail-abandon-button` | `runDetailAbandonButton` |
 | `run-detail-add-cases-button` | `runDetailAddCasesButton` |
 | `run-detail-back-link` | `runDetailBackLink` |
+| `run-detail-case-priority` | `runDetailCasePriority` |
 | `run-detail-case-row` | `runDetailCaseRow` |
 | `run-detail-cases` | `runDetailCases` |
 | `run-detail-complete-button` | `runDetailCompleteButton` |

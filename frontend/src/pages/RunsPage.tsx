@@ -673,6 +673,9 @@ export function RunsPage({ projectId, suites }: Props) {
             <span
               className="badge run-live-badge"
               style={{ marginLeft: '0.5rem', fontWeight: 500 }}
+              role="status"
+              aria-label={t('runs.updatesLiveAria')}
+              data-live-state="live"
               {...testIdProps(TestIds.runsLiveBadge)}
             >
               {t('runs.live')}
