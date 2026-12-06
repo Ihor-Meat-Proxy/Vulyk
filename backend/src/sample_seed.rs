@@ -223,6 +223,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/virtual-list-aria.json"),
     ),
     (
+        "case-list-aria-sort",
+        include_str!("../seed/vulyk-qa.d/case-list-aria-sort.json"),
+    ),
+    (
         "e2e-seed-hygiene",
         include_str!("../seed/vulyk-qa.d/e2e-seed-hygiene.json"),
     ),

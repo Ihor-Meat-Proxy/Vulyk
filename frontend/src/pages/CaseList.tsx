@@ -1183,11 +1183,12 @@ export function CaseList({
                 }
                 header={
                   <div
+                    role="row"
                     className="table-head case-list-head"
                     style={{ gridTemplateColumns: gridTemplate }}
                     {...testIdProps(TestIds.caseListHead)}
                   >
-                    {showCheckbox ? <span /> : null}
+                    {showCheckbox ? <span role="columnheader" /> : null}
                     {visibleCols.map((col, colIndex) => {
                       const label = columnLabel(col)
                       const sorted = sort === col.id
@@ -1200,9 +1201,22 @@ export function CaseList({
                               index: colIndex,
                             })
                           : testIdProps(headerId)
+                      // aria-sort belongs on columnheader (APG); inactive sortable → none.
+                      const ariaSort = col.sortable
+                        ? sorted
+                          ? order === 'asc'
+                            ? 'ascending'
+                            : 'descending'
+                          : 'none'
+                        : undefined
                       return (
                         <div
                           key={col.id}
+                          role="columnheader"
+                          aria-sort={ariaSort}
+                          // Focus stays on the sort button child; -1 satisfies
+                          // jsx-a11y/interactive-supports-focus for columnheader.
+                          tabIndex={-1}
                           className={`case-col-head${sorted ? ' is-sorted' : ''}`}
                           draggable
                           onDragStart={() => setDragColId(col.id)}
@@ -1241,7 +1255,7 @@ export function CaseList({
                         </div>
                       )
                     })}
-                    {canExport ? <span /> : null}
+                    {canExport ? <span role="columnheader" /> : null}
                   </div>
                 }
                 renderRow={(c, index) => (
