@@ -1,0 +1,63 @@
+{
+  "feature": "execution-keyboard-loop",
+  "suites": [
+    {
+      "name": {
+        "en": "Execution keyboard loop",
+        "uk": "Клавіатурний цикл виконання",
+        "fr": "Boucle clavier d’exécution",
+        "es": "Bucle de teclado de ejecución",
+        "de": "Ausführungs-Tastaturloop"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-435",
+          "title": {
+            "en": "execution keyboard result loop records Pass then Fail",
+            "uk": "execution keyboard result loop records Pass then Fail",
+            "fr": "execution keyboard result loop records Pass then Fail",
+            "es": "execution keyboard result loop records Pass then Fail",
+            "de": "execution keyboard result loop records Pass then Fail"
+          },
+          "description": {
+            "en": "Playwright: open a run with ≥2 untested cases, press P then F; assert Passed/Failed and current advances.",
+            "uk": "Playwright: open a run with ≥2 untested cases, press P then F; assert Passed/Failed and current advances.",
+            "fr": "Playwright: open a run with ≥2 untested cases, press P then F; assert Passed/Failed and current advances.",
+            "es": "Playwright: open a run with ≥2 untested cases, press P then F; assert Passed/Failed and current advances.",
+            "de": "Playwright: open a run with ≥2 untested cases, press P then F; assert Passed/Failed and current advances."
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "runs",
+            "keyboard",
+            "a11y"
+          ],
+          "external_key": "e2e:execution-keyboard-loop.spec.ts execution keyboard result loop records Pass then Fail",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test execution-keyboard-loop.spec.ts -g \"execution keyboard result loop records Pass then Fail\"",
+                "uk": "Run Playwright: npx playwright test execution-keyboard-loop.spec.ts -g \"execution keyboard result loop records Pass then Fail\"",
+                "fr": "Run Playwright: npx playwright test execution-keyboard-loop.spec.ts -g \"execution keyboard result loop records Pass then Fail\"",
+                "es": "Run Playwright: npx playwright test execution-keyboard-loop.spec.ts -g \"execution keyboard result loop records Pass then Fail\"",
+                "de": "Run Playwright: npx playwright test execution-keyboard-loop.spec.ts -g \"execution keyboard result loop records Pass then Fail\""
+              },
+              "expected_result": {
+                "en": "First case Passed; current moves to next; second case Failed after F; axe serious/critical clean.",
+                "uk": "First case Passed; current moves to next; second case Failed after F; axe serious/critical clean.",
+                "fr": "First case Passed; current moves to next; second case Failed after F; axe serious/critical clean.",
+                "es": "First case Passed; current moves to next; second case Failed after F; axe serious/critical clean.",
+                "de": "First case Passed; current moves to next; second case Failed after F; axe serious/critical clean."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

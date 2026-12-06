@@ -271,6 +271,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
     ),
     (
+        "execution-keyboard-loop",
+        include_str!("../seed/vulyk-qa.d/execution-keyboard-loop.json"),
+    ),
+    (
         "shortcut-prefs",
         include_str!("../seed/vulyk-qa.d/shortcut-prefs.json"),
     ),

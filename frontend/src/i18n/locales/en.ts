@@ -1539,6 +1539,7 @@ const en: Dict = {
   'runs.loading': "Loading run…",
   'runs.notFound': "Run not found.",
   'runs.selectCase': "Select a case to execute step by step.",
+  'runs.resultShortcutTitle': "{status} ({key})",
   'runs.backToQueue': "← Queue",
   'runs.stepOf': "Step {n} of {total}",
   'runs.stepStatus': "Step {n} status",
