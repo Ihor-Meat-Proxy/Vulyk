@@ -1932,7 +1932,9 @@ input[type='radio'] {
 }
 
 .row-active td {
-  background: color-mix(in srgb, var(--accent-soft) 65%, transparent);
+  /* Mix against --bg (opaque) so table borders keep ≥3:1 non-text contrast when
+     keyboard loop auto-selects a row (dark theme). */
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg));
 }
 
 .status-btn {

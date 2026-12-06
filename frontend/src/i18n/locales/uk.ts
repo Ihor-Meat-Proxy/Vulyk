@@ -1539,6 +1539,7 @@ const uk: Dict = {
   'runs.loading': "Завантаження прогону…",
   'runs.notFound': "Прогін не знайдено.",
   'runs.selectCase': "Оберіть кейс для покрокового виконання.",
+  'runs.resultShortcutTitle': "{status} (клавіша {key})",
   'runs.backToQueue': "← Черга",
   'runs.stepOf': "Крок {n} з {total}",
   'runs.stepStatus': "Статус кроку {n}",

@@ -1541,6 +1541,7 @@ const es: Dict = {
   'runs.loading': "Cargando ejecución…",
   'runs.notFound': "Ejecución no encontrada.",
   'runs.selectCase': "Seleccione un caso para ejecutar paso a paso.",
+  'runs.resultShortcutTitle': "{status} (tecla {key})",
   'runs.backToQueue': "← Cola",
   'runs.stepOf': "Paso {n} de {total}",
   'runs.stepStatus': "Estado del paso {n}",
