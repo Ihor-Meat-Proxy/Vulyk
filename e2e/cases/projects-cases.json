@@ -746,23 +746,23 @@
       ]
     },
     {
-      "id": "case-conflict-compare-409-keep-local",
-      "key": "VUE-276",
-      "title": "case save 409 opens compare UI; keep local without losing text",
+      "id": "bulk-update-shows-preview-confirm-and-count-toast",
+      "key": "VUE-272",
+      "title": "bulk update shows preview, confirm, and count toast",
       "type": "positive",
       "priority": "high",
       "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
       "steps": [
         {
-          "action": "Run Playwright: npx playwright test case-conflict-compare.spec.ts -g \"case save 409 opens compare UI; keep local without losing text\"",
+          "action": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, confirm, and count toast\"",
           "expected": "Test passes; reporter posts result by VUE case key when configured."
         }
       ],
-      "spec": "case-conflict-compare.spec.ts",
-      "test": "case save 409 opens compare UI; keep local without losing text",
-      "external_key": "e2e:case-conflict-compare.spec.ts case save 409 opens compare UI; keep local without losing text",
-      "automation_link": "e2e/tests/case-conflict-compare.spec.ts :: case save 409 opens compare UI; keep local without losing text",
-      "vqa_key": "VQA-430",
+      "spec": "bulk-update-preview.spec.ts",
+      "test": "bulk update shows preview, confirm, and count toast",
+      "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, confirm, and count toast",
+      "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, confirm, and count toast",
+      "vqa_key": "VQA-428",
       "tags": [
         "e2e",
         "playwright",
@@ -817,6 +817,30 @@
         "type:positive",
         "cases",
         "pagination"
+      ]
+    },
+    {
+      "id": "case-conflict-compare-409-keep-local",
+      "key": "VUE-276",
+      "title": "case save 409 opens compare UI; keep local without losing text",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test case-conflict-compare.spec.ts -g \"case save 409 opens compare UI; keep local without losing text\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "case-conflict-compare.spec.ts",
+      "test": "case save 409 opens compare UI; keep local without losing text",
+      "external_key": "e2e:case-conflict-compare.spec.ts case save 409 opens compare UI; keep local without losing text",
+      "automation_link": "e2e/tests/case-conflict-compare.spec.ts :: case save 409 opens compare UI; keep local without losing text",
+      "vqa_key": "VQA-430",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
       ]
     }
   ]
