@@ -1,7 +1,8 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { Project } from '../api'
 import { useAuth } from '../auth'
+import { pageLabelForPath } from '../documentTitle'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
 import { isCasesSectionPath, isRunsSectionPath } from '../lib/sectionNav'
@@ -32,10 +33,41 @@ export function Layout({ projects, project, onSelectProject }: Props) {
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawerTitleId = useId()
+  const prevPathRef = useRef<string | null>(null)
+  const [routeAnnouncement, setRouteAnnouncement] = useState('')
 
   useEffect(() => {
     setDrawerOpen(false)
   }, [location.pathname])
+
+  // After in-app navigation: move focus into main (or its h1) and announce the page.
+  useEffect(() => {
+    const prev = prevPathRef.current
+    prevPathRef.current = location.pathname
+    if (prev === null || prev === location.pathname) return
+
+    const label = pageLabelForPath(location.pathname, t) ?? ''
+    const frame = window.requestAnimationFrame(() => {
+      const main = document.getElementById('content')
+      if (!main) return
+      const heading = main.querySelector('h1')
+      const target = (heading as HTMLElement | null) ?? main
+      if (heading && !heading.hasAttribute('tabindex')) {
+        heading.tabIndex = -1
+      }
+      target.focus()
+    })
+
+    setRouteAnnouncement('')
+    const timer = window.setTimeout(() => {
+      setRouteAnnouncement(label)
+    }, 0)
+
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+    }
+  }, [location.pathname, t])
 
   useEffect(() => {
     if (!drawerOpen) return
@@ -74,6 +106,14 @@ export function Layout({ projects, project, onSelectProject }: Props) {
       >
         {t('a11y.skipToContent')}
       </a>
+      <div
+        className="sr-only"
+        aria-live="polite"
+        aria-atomic="true"
+        {...testIdProps(TestIds.routeAnnouncer)}
+      >
+        {routeAnnouncement}
+      </div>
       <PwaToasts />
 
       {drawerOpen && (

@@ -41,7 +41,8 @@ export function useDocumentTitleEntity(label: string | null | undefined) {
   }, [ctx, label])
 }
 
-function pageLabelForPath(
+/** Nav / document-title page label for a pathname (null if unknown). */
+export function pageLabelForPath(
   pathname: string,
   t: (key: string) => string,
 ): string | null {
