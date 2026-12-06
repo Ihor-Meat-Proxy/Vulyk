@@ -29,7 +29,7 @@
     {
       "name": "Executions",
       "file": "executions.json",
-      "count": 7
+      "count": 8
     },
     {
       "name": "Imports & reports",
@@ -54,12 +54,12 @@
     {
       "name": "Projects & cases",
       "file": "projects-cases.json",
-      "count": 33
+      "count": 34
     },
     {
       "name": "PWA & a11y",
       "file": "pwa-a11y.json",
-      "count": 25
+      "count": 26
     },
     {
       "name": "RBAC",
@@ -79,7 +79,7 @@
     {
       "name": "Settings",
       "file": "settings.json",
-      "count": 17
+      "count": 18
     },
     {
       "name": "Shell",

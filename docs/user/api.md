@@ -105,7 +105,7 @@ curl/CLI.
 | Runs / ingest | `/api/v1/projects/{id}/runs`, `/ingest`, `/api/v1/runs/{id}/ingest` |
 | CI reporting | `/api/v1/projects/{id}/ci/runs`, project CI tokens |
 | Outbound webhooks | `/api/v1/projects/{id}/outbound-webhooks` (tag `outbound-webhooks`) — see [outbound webhooks](../guides/outbound-webhooks.md) |
-| Executions | `/api/v1/projects/{id}/executions/…` |
+| Cycles | `/api/v1/projects/{id}/executions/…` (path kept) |
 | Reports | `/api/v1/projects/{id}/reports/*` |
 | Requirements | `/requirements` |
 | Importers | `/api/v1/importers`, `/imports` |

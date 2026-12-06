@@ -725,7 +725,7 @@ async fn load_item(pool: &sqlx::PgPool, run_id: Uuid, item_id: Uuid) -> AppResul
         ("item_id" = Uuid, Path)
     ),
     responses(
-        (status = 200, description = "Execution view", body = RunItemExecution),
+        (status = 200, description = "Result view", body = RunItemExecution),
         (status = 401, description = "Unauthorized"),
         (status = 403, description = "Forbidden"),
         (status = 404, description = "Run or item not found")
@@ -1203,7 +1203,7 @@ pub async fn ingest_results(
     params(("project_id" = Uuid, Path), ("run_id" = String, Path, description = "Run UUID, display_id, or slug")),
     request_body = CreateResult,
     responses(
-        (status = 200, description = "Manual execution result", body = TestResultDetail),
+        (status = 200, description = "Manual result", body = TestResultDetail),
         (status = 400, description = "Invalid request"),
         (status = 401, description = "Unauthorized"),
         (status = 403, description = "Forbidden"),

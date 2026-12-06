@@ -580,6 +580,8 @@ export function Settings({
           font_size: user.preferences.font_size,
           density: user.preferences.density,
           reduced_motion: user.preferences.reduced_motion,
+          character_key_shortcuts:
+            user.preferences.character_key_shortcuts ?? true,
           notify_email: notify.notify_email,
           notify_in_app: notify.notify_in_app,
           notify_run_updates: notify.notify_run_updates,

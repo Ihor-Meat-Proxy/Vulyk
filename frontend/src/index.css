@@ -1377,6 +1377,14 @@ input[type='radio'] {
   width: 100%;
 }
 
+/* WCAG 2.5.8: case-list row checkboxes ≥24×24 CSS px in both densities (#521). */
+.case-list-row input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+}
+
 .case-col,
 .case-col-head {
   min-width: 0;
@@ -3191,12 +3199,16 @@ button.trend-seg.clickable:focus-visible {
   background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
 }
 
+/* WCAG 2.5.8: ≥24×24 CSS px target; glyph may stay smaller (#521). */
 .folder-tree-twistie {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
   border: 1px solid var(--line);
   border-radius: 0.2rem;
   font-size: 0.75rem;
@@ -4064,6 +4076,22 @@ button.trend-seg.clickable:focus-visible {
 .exec-dash-panel h3 {
   margin: 0 0 0.65rem;
   font-size: 0.95rem;
+}
+
+.exec-planned-vs-executed {
+  grid-column: 1 / -1;
+}
+
+.exec-pve-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.85rem;
+}
+
+.exec-pve-columns h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .exec-donut {
@@ -4966,4 +4994,70 @@ button.trend-seg.clickable:focus-visible {
 .app-dialog-hint {
   margin: 0;
   font-size: 0.85rem;
+}
+
+.case-conflict-dialog {
+  max-width: min(52rem, 96vw);
+}
+
+.case-conflict-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: min(50vh, 28rem);
+  overflow: auto;
+}
+
+.case-conflict-row {
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+.case-conflict-row-head {
+  margin-bottom: var(--space-2);
+}
+
+.case-conflict-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .case-conflict-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.case-conflict-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.case-conflict-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.case-conflict-value {
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: 0.35rem;
+  background: var(--surface-muted, var(--surface-input));
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  font-size: 0.85rem;
+  max-height: 8rem;
+  overflow: auto;
 }

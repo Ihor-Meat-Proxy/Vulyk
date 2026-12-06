@@ -407,6 +407,113 @@ export function IterationDashboard({
             </ul>
           )}
         </div>
+
+        <div
+          className="panel exec-dash-panel exec-planned-vs-executed"
+          {...testIdProps(TestIds.iterationPlannedVsExecuted)}
+        >
+          <h3>{t('executions.plannedVsExecuted')}</h3>
+          <p className="muted" style={{ margin: '0 0 0.65rem' }}>
+            {t('executions.plannedVsExecutedSummary', {
+              planned: String(dashboard.planned_vs_executed.planned_count),
+              executed: String(dashboard.planned_vs_executed.executed_count),
+            })}
+          </p>
+          <div className="exec-pve-columns">
+            <div {...testIdProps(TestIds.iterationPlannedNotExecuted)}>
+              <h4>
+                {t('executions.plannedNotExecuted')} (
+                {dashboard.planned_vs_executed.planned_not_executed_count})
+              </h4>
+              {dashboard.planned_vs_executed.planned_not_executed.length ===
+              0 ? (
+                <p
+                  className="muted"
+                  {...testIdProps(TestIds.iterationPlannedNotExecutedEmpty)}
+                >
+                  {t('executions.plannedNotExecutedEmpty')}
+                </p>
+              ) : (
+                <ul className="exec-mini-list">
+                  {dashboard.planned_vs_executed.planned_not_executed.map(
+                    (row, index) => (
+                      <li
+                        key={row.case_id}
+                        {...listItemProps(
+                          TestIds.iterationPlannedNotExecutedItem,
+                          {
+                            entityId: row.case_id,
+                            entityKey: isSafeEntityKey(row.case_key)
+                              ? row.case_key
+                              : undefined,
+                            index,
+                          },
+                        )}
+                      >
+                        <Link
+                          to={`/cases/${encodeURIComponent(row.case_key || row.case_id)}`}
+                          {...listChildProps(
+                            TestIds.iterationPlannedNotExecutedItem,
+                            'link',
+                          )}
+                        >
+                          <span className="badge">{row.case_key}</span>{' '}
+                          {row.case_title}
+                        </Link>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              )}
+            </div>
+            <div {...testIdProps(TestIds.iterationExecutedNotPlanned)}>
+              <h4>
+                {t('executions.executedNotPlanned')} (
+                {dashboard.planned_vs_executed.executed_not_planned_count})
+              </h4>
+              {dashboard.planned_vs_executed.executed_not_planned.length ===
+              0 ? (
+                <p
+                  className="muted"
+                  {...testIdProps(TestIds.iterationExecutedNotPlannedEmpty)}
+                >
+                  {t('executions.executedNotPlannedEmpty')}
+                </p>
+              ) : (
+                <ul className="exec-mini-list">
+                  {dashboard.planned_vs_executed.executed_not_planned.map(
+                    (row, index) => (
+                      <li
+                        key={row.case_id}
+                        {...listItemProps(
+                          TestIds.iterationExecutedNotPlannedItem,
+                          {
+                            entityId: row.case_id,
+                            entityKey: isSafeEntityKey(row.case_key)
+                              ? row.case_key
+                              : undefined,
+                            index,
+                          },
+                        )}
+                      >
+                        <Link
+                          to={`/cases/${encodeURIComponent(row.case_key || row.case_id)}`}
+                          {...listChildProps(
+                            TestIds.iterationExecutedNotPlannedItem,
+                            'link',
+                          )}
+                        >
+                          <span className="badge">{row.case_key}</span>{' '}
+                          {row.case_title}
+                        </Link>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )

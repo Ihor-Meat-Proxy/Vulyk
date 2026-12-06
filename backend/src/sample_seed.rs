@@ -131,6 +131,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/playwright-e2e.json"),
     ),
     (
+        "case-conflict-compare",
+        include_str!("../seed/vulyk-qa.d/case-conflict-compare.json"),
+    ),
+    (
         "api-docs-self-hosted",
         include_str!("../seed/vulyk-qa.d/api-docs-self-hosted.json"),
     ),
@@ -255,8 +259,16 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/bulk-preview-toast.json"),
     ),
     (
+        "planned-vs-executed",
+        include_str!("../seed/vulyk-qa.d/planned-vs-executed.json"),
+    ),
+    (
         "bulk-undo",
         include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
+    ),
+    (
+        "shortcut-prefs",
+        include_str!("../seed/vulyk-qa.d/shortcut-prefs.json"),
     ),
     (
         "target-size-24px",
@@ -1434,7 +1446,7 @@ async fn ensure_sample_executions(pool: &PgPool, project_id: Uuid) -> AppResult<
         .await?;
     }
 
-    tracing::info!("Seeded sample executions tree with 15 automated suites (varied outcomes)");
+    tracing::info!("Seeded sample cycles tree with 15 runs (varied outcomes)");
     Ok(())
 }
 

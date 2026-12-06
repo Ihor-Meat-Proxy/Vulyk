@@ -1,6 +1,6 @@
 # CI/CD integration
 
-Publish automated results into Vulyk and optionally start pipelines from **Executions → Run in CI**. Preferred lifecycle: **open run → upload results → close run** (including on failure).
+Publish automated results into Vulyk and optionally start pipelines from **Cycles → Run in CI**. Preferred lifecycle: **open run → upload results → close run** (including on failure).
 
 Runnable samples (Selenide / Maven, pytest, Playwright) with CI configs for every
 supported provider: see the [`examples/`](../../examples/) folder and the
@@ -156,7 +156,7 @@ Use `--provider other` (or `VULYK_CI_PROVIDER=other`) for bespoke runners and an
 CI without a dedicated adapter. Vulyk does **not** dispatch these pipelines from
 **CI triggers** — only **ingest** (open → upload → close) via `vulyk-upload.sh`
 or raw `curl`. Pass `--pipeline-url` when you want a clickable link on
-**Executions**.
+**Cycles**.
 
 ```bash
 export VULYK_API_URL=https://vulyk.example.com
@@ -223,7 +223,7 @@ Full field mapping: [ingest-and-ci.md](../guides/ingest-and-ci.md).
 | Pipeline opens the run | Omit `VULYK_RUN_ID`; use `--open-run` / action `open-run: true` | Standard CI job that owns the suite lifecycle |
 | Attach to existing run | Set `VULYK_RUN_ID` (or action `run-id`) from **Run in CI** | Vulyk dispatched the workflow; keep one run id end-to-end |
 | Legacy create | `--create-run` / CLI `--create-run` | Older one-shot uploads into a plain run |
-| Pipeline ingest | `--pipeline` + campaign/iteration | Auto-create Executions tree nodes |
+| Pipeline ingest | `--pipeline` + campaign/iteration | Auto-create Cycles tree nodes |
 
 Always **close** the run (`--close-run` or action `close: true`, with `if: always()` / `when: always`) so failed jobs still finalize status. Use `--cancelled` when the job was interrupted.
 
@@ -524,7 +524,7 @@ Statuses: `passed`, `failed`, `skipped`, `error`, `blocked` (aliases like `pass`
 2. Set **Actions write token** (`actions:write`) — separate from the read/index token.
 3. Set **CI workflow file** (for example `.github/workflows/vulyk-dispatch-example.yml`) and **ref**.
 4. Copy the example workflow that declares `workflow_dispatch` inputs `vulyk_run_id` and `case_keys`.
-5. From **Executions**, click **Run in CI**. Set `VULYK_RUN_ID` in the job from the input so results attach to the queued run.
+5. From **Cycles**, click **Run in CI**. Set `VULYK_RUN_ID` in the job from the input so results attach to the queued run.
 
 Localhost Vulyk is not reachable from GitHub-hosted runners — use a public tunnel or a self-hosted runner and set `VULYK_API_URL` accordingly.
 

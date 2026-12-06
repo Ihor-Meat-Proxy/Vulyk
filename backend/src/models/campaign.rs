@@ -180,6 +180,25 @@ pub struct SlowTestSummary {
     pub status: String,
 }
 
+/// Case row for planned-vs-executed drift on an iteration dashboard (#654).
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct PlannedVsExecutedCase {
+    pub case_id: Uuid,
+    pub case_key: String,
+    pub case_title: String,
+}
+
+/// Planned iteration items vs cases actually present in iteration runs (#654).
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct PlannedVsExecuted {
+    pub planned_count: i64,
+    pub executed_count: i64,
+    pub planned_not_executed_count: i64,
+    pub executed_not_planned_count: i64,
+    pub planned_not_executed: Vec<PlannedVsExecutedCase>,
+    pub executed_not_planned: Vec<PlannedVsExecutedCase>,
+}
+
 #[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct IterationDashboard {
     pub iteration: Iteration,
@@ -189,6 +208,8 @@ pub struct IterationDashboard {
     pub pass_rate_trend: Vec<PassRatePoint>,
     pub flaky_tests: Vec<FlakyTestSummary>,
     pub slowest_tests: Vec<SlowTestSummary>,
+    /// Planned items vs cases seen in runs under this iteration.
+    pub planned_vs_executed: PlannedVsExecuted,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -343,7 +364,7 @@ pub struct PipelineIngestRequest {
     pub iteration: Option<String>,
     pub iteration_reference: Option<String>,
     pub cadence: Option<String>,
-    /// Display name for the automated suite / run.
+    /// Display name for the run (iteration-linked).
     pub run_name: Option<String>,
     /// CI bot / token / actor name shown in the suites table.
     pub created_by_name: Option<String>,
