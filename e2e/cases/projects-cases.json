@@ -762,7 +762,7 @@
       "test": "bulk update shows preview, count toast, and undo restores values",
       "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, count toast, and undo restores values",
       "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, count toast, and undo restores values",
-      "vqa_key": "VQA-406",
+      "vqa_key": "VQA-428",
       "tags": [
         "e2e",
         "playwright",
@@ -786,7 +786,7 @@
       "test": "bulk update shows preview, count toast, and undo restores values",
       "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, count toast, and undo restores values",
       "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, count toast, and undo restores values",
-      "vqa_key": "VQA-413",
+      "vqa_key": "VQA-429",
       "tags": [
         "e2e",
         "playwright",
@@ -815,6 +815,32 @@
         "e2e",
         "playwright",
         "type:positive"
+      ]
+    },
+    {
+      "id": "case-list-load-more-increases-loaded-count-status-accurate",
+      "key": "VUE-289",
+      "title": "case list Load more increases loaded count; status text stays accurate",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test case-list-load-more.spec.ts -g \"Load more increases loaded count; status text stays accurate\"",
+          "expected": "Showing N of M matching updates after Load more; first-page-only note hides when all loaded."
+        }
+      ],
+      "spec": "case-list-load-more.spec.ts",
+      "test": "Load more increases loaded count; status text stays accurate",
+      "external_key": "e2e:case-list-load-more.spec.ts Load more increases loaded count; status text stays accurate",
+      "automation_link": "e2e/tests/case-list-load-more.spec.ts :: Load more increases loaded count; status text stays accurate",
+      "vqa_key": "VQA-420",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "cases",
+        "pagination"
       ]
     }
   ]

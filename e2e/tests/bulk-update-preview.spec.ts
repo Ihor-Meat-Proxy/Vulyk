@@ -23,11 +23,11 @@ async function selectProject(
 test(
   "bulk update shows preview, count toast, and undo restores values",
   {
-    tag: ["@VQA-406", "@VUE-272", "@VQA-413", "@VUE-279"],
+    tag: ["@VQA-428", "@VUE-272", "@VQA-429", "@VUE-279"],
     annotation: [
-      { type: "vulyk", description: "VQA-406" },
+      { type: "vulyk", description: "VQA-428" },
       { type: "vulyk", description: "VUE-272" },
-      { type: "vulyk", description: "VQA-413" },
+      { type: "vulyk", description: "VQA-429" },
       { type: "vulyk", description: "VUE-279" },
     ],
   },
