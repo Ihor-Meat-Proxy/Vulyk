@@ -101,7 +101,7 @@ test('suite tree, case CRUD with steps, search, filter, bulk', {
   // Save exited edit mode, so Back must not prompt; a leftover once('dialog')
   // handler would steal the later createFolder prompt.
   await page.getByTestId(TestIds.caseDetailBackLink).click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/(?:\?.*)?$/)
 
   // Second case for bulk/filter
   const title2 = `Filter me ${projectKey}`

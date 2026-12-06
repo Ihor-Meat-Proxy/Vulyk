@@ -5802,6 +5802,44 @@ async fn authenticated_resource_crud_credits_round_two() {
         credit(op, 404);
     }
 
+    {
+        let op = "POST /api/v1/projects/{project_id}/reports/runs/{run_id}/classify-by-signature";
+        let body = serde_json::json!({
+            "signature": "sig",
+            "category": "Known flake"
+        });
+        let resp = app
+            .clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!(
+                    "/api/v1/projects/{project_id}/reports/runs/{run_items_id}/classify-by-signature"
+                ),
+                &member_token,
+                Some(body.clone()),
+            ))
+            .await
+            .expect("classify-by-signature as non-member");
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN, "{op}");
+        credit(op, 403);
+
+        let missing = uuid::Uuid::new_v4();
+        let resp_404 = app
+            .clone()
+            .oneshot(json_request(
+                Method::POST,
+                format!(
+                    "/api/v1/projects/{project_id}/reports/runs/{missing}/classify-by-signature"
+                ),
+                &token,
+                Some(body),
+            ))
+            .await
+            .expect("classify-by-signature missing run");
+        assert_eq!(resp_404.status(), StatusCode::NOT_FOUND, "{op} 404");
+        credit(op, 404);
+    }
+
     // CI configs / dispatches / run-in-ci 4xx docs.
     let ci_cfg = read_json(
         app.clone()

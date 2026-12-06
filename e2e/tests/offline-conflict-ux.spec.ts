@@ -71,10 +71,10 @@ test.describe('Offline queue conflict UX', () => {
   })
 
   test('conflict toast names the case and exposes resolve actions', {
-    tag: ['@VQA-407', '@VUE-273'],
+    tag: ['@VQA-426', '@VUE-292'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-407' },
-      { type: 'vulyk', description: 'VUE-273' },
+      { type: 'vulyk', description: 'VQA-426' },
+      { type: 'vulyk', description: 'VUE-292' },
     ],
   }, async ({ page }) => {
     await loginAsAdmin(page)
