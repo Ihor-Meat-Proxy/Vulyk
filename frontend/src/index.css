@@ -2727,10 +2727,87 @@ button.trend-seg.clickable:focus-visible {
   font-size: 0.85rem;
 }
 
-.step-message {
+.step-message,
+.step-trace {
   margin-top: 0.2rem;
-  white-space: pre-wrap;
   font-size: 0.9rem;
+}
+
+.step-trace {
+  margin-top: 0.35rem;
+}
+
+/* Log / stack-trace deep links (#526) */
+.log-trace-view {
+  margin-top: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  max-width: 100%;
+}
+
+.log-trace-view.is-preview {
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.log-trace-view.is-full {
+  max-height: min(70vh, 36rem);
+  overflow: auto;
+}
+
+.log-trace-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem 0;
+}
+
+.log-trace-line {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  gap: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.log-trace-view.is-preview .log-trace-line {
+  grid-template-columns: 1fr;
+}
+
+.log-trace-line.is-target {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.log-trace-gutter {
+  text-align: right;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.log-trace-gutter:hover,
+.log-trace-gutter:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.log-trace-text {
+  min-width: 0;
+}
+
+.log-trace-actions {
+  padding: 0.35rem 0.55rem 0.55rem;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 }
 
 .attachment-list {

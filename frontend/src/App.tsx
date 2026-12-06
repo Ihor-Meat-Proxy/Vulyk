@@ -112,7 +112,7 @@ const PROJECT_KEY = 'vulyk.selectedProjectId'
 export default function App() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const { status, loading: authLoading, user } = useAuth()
   const { t } = useI18n()
   const [projects, setProjects] = useState<Project[]>([])
@@ -226,19 +226,23 @@ export default function App() {
     setProjectId((prev) => (prev === match.id ? prev : match.id))
   }, [urlProject, projects])
 
-  // Keep ?project= in the URL (preserve suite/q/…); rewrite invalid/missing.
+  // Keep ?project= in the URL (preserve suite/q/… and #L hash); rewrite invalid/missing.
   useEffect(() => {
     if (!project?.key) return
-    setSearchParams(
-      (prev) => {
-        if (prev.get(PROJECT_QUERY) === project.key) return prev
-        const next = new URLSearchParams(prev)
-        next.set(PROJECT_QUERY, project.key)
-        return next
+    if (searchParams.get(PROJECT_QUERY) === project.key) return
+    const next = new URLSearchParams(searchParams)
+    next.set(PROJECT_QUERY, project.key)
+    const qs = next.toString()
+    // navigate() keeps location.hash; setSearchParams can drop #L deep links.
+    navigate(
+      {
+        pathname: location.pathname,
+        search: qs ? `?${qs}` : '',
+        hash: location.hash,
       },
       { replace: true },
     )
-  }, [project?.key, setSearchParams])
+  }, [project?.key, searchParams, location.pathname, location.hash, navigate])
 
   const refreshSuites = useCallback(async () => {
     if (!activeProjectId) {
@@ -257,9 +261,11 @@ export default function App() {
   }, [refreshSuites])
 
   const onSelectProject = (id: string) => {
+    // Re-selecting the same project must not navigate — that wipes ?suite=&q=&…
+    if (id === projectId) return
     setProjectId(id)
     const key = projects.find((p) => p.id === id)?.key
-    // Suite filter lives in URL search params on CaseList; clearing project route drops it.
+    // Switching project drops case-list filters (suite/q/status belong to the old project).
     navigate(key ? `/?${PROJECT_QUERY}=${encodeURIComponent(key)}` : '/')
   }
 

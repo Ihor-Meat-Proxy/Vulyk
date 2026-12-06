@@ -12,6 +12,8 @@ import {
 } from '../api'
 import { CiPipelineLink, CiSourceBadge } from '../components/CiRunBadges'
 import { LiveRunUpdateControls } from '../components/LiveRunUpdateControls'
+import { LogTraceView } from '../components/LogTraceView'
+
 import { StatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
@@ -473,12 +475,9 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
                           <StatusBadge status={status} />
                         </div>
                         {actual ? (
-                          <pre
-                            className="exec-pre"
-                            style={{ marginTop: '0.35rem' }}
-                          >
-                            {actual}
-                          </pre>
+                          <div style={{ marginTop: '0.35rem' }}>
+                            <LogTraceView text={actual} />
+                          </div>
                         ) : null}
                       </div>
                     </div>
@@ -504,9 +503,13 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
 
         <section style={{ marginTop: '1rem' }}>
           <h3>{t('executions.comments')}</h3>
-          <p style={{ whiteSpace: 'pre-wrap' }}>
-            {latest?.result.message || active.item.item.comment || '—'}
-          </p>
+          {latest?.result.message || active.item.item.comment ? (
+            <LogTraceView
+              text={latest?.result.message || active.item.item.comment || ''}
+            />
+          ) : (
+            <p className="muted">—</p>
+          )}
         </section>
 
         <section style={{ marginTop: '1rem' }}>

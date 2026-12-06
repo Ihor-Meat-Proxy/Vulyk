@@ -1,0 +1,76 @@
+{
+  "feature": "log-trace-deeplinks",
+  "suites": [
+    {
+      "name": {
+        "en": "Log / trace deep links",
+        "uk": "Deep links логів / трейсів",
+        "fr": "Liens profonds journal / trace",
+        "es": "Enlaces profundos de log / traza",
+        "de": "Log-/Trace-Deep-Links"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "run report log line deep link scrolls and highlights target",
+            "uk": "run report log line deep link scrolls and highlights target",
+            "fr": "run report log line deep link scrolls and highlights target",
+            "es": "run report log line deep link scrolls and highlights target",
+            "de": "run report log line deep link scrolls and highlights target"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target",
+            "uk": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target",
+            "fr": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target",
+            "es": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target",
+            "de": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:positive",
+            "reports",
+            "a11y"
+          ],
+          "external_key": "e2e:log-trace-deeplinks.spec.ts run report log line deep link scrolls and highlights target",
+          "key": "VQA-434",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test log-trace-deeplinks.spec.ts -g \"run report log line deep link scrolls and highlights target\"",
+                "uk": "Run Playwright: npx playwright test log-trace-deeplinks.spec.ts -g \"run report log line deep link scrolls and highlights target\"",
+                "fr": "Run Playwright: npx playwright test log-trace-deeplinks.spec.ts -g \"run report log line deep link scrolls and highlights target\"",
+                "es": "Run Playwright: npx playwright test log-trace-deeplinks.spec.ts -g \"run report log line deep link scrolls and highlights target\"",
+                "de": "Run Playwright: npx playwright test log-trace-deeplinks.spec.ts -g \"run report log line deep link scrolls and highlights target\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
