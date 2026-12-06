@@ -78,6 +78,8 @@ type ButtonProps = {
   disabled?: boolean
   onClick?: () => void
   className?: string
+  title?: string
+  'aria-keyshortcuts'?: string
   'data-testid'?: string
 }
 
@@ -86,6 +88,8 @@ export function StatusActionButton({
   disabled,
   onClick,
   className,
+  title,
+  'aria-keyshortcuts': ariaKeyshortcuts,
   'data-testid': dataTestId,
 }: ButtonProps) {
   const { t } = useI18n()
@@ -100,6 +104,8 @@ export function StatusActionButton({
       disabled={disabled}
       onClick={onClick}
       data-status={status}
+      title={title}
+      aria-keyshortcuts={ariaKeyshortcuts}
       {...(dataTestId
         ? testIdProps(dataTestId)
         : listItemProps(TestIds.statusBadge, {

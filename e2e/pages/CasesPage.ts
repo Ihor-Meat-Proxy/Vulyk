@@ -80,6 +80,18 @@ export class CasesPage {
     return this.page.getByTestId(TestIds.appToast);
   }
 
+  selectAllCheckbox() {
+    return this.page.getByTestId(TestIds.caseListSelectAll);
+  }
+
+  async selectAllVisible() {
+    await this.selectAllCheckbox().check();
+  }
+
+  async clearSelection() {
+    await this.page.getByTestId(TestIds.caseListClearSelectionButton).click();
+  }
+
   columnsButton() {
     return this.page.getByTestId(TestIds.caseListColumnsButton);
   }
