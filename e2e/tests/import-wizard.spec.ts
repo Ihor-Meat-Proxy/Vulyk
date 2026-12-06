@@ -39,10 +39,20 @@ async function selectProject(
   key: string,
 ) {
   const select = page.getByTestId(TestIds.headerProjectSelect)
-  await expect.poll(async () => select.locator('option').count()).toBeGreaterThan(0)
+  await expect
+    .poll(async () => select.locator('option').count())
+    .toBeGreaterThan(0)
   const options = await select.locator('option').allTextContents()
   const idx = options.findIndex((o) => o.includes(key))
-  if (idx >= 0) await select.selectOption({ index: idx })
+  expect(idx, `project option for ${key}`).toBeGreaterThanOrEqual(0)
+  await select.selectOption({ index: idx })
+  await expect
+    .poll(async () => {
+      const value = await select.inputValue()
+      const label = await select.locator(`option[value="${value}"]`).textContent()
+      return label ?? ''
+    })
+    .toContain(key)
 }
 
 test('import wizard walks steps then succeeds for import role', {

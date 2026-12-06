@@ -203,12 +203,14 @@ export function ImportPage({ projectId }: Props) {
 
   if (!canImport) {
     return (
-      <PermissionEmptyState
-        message={t('import.noPermission')}
-        permission="import_cases"
-        docsTo="/docs/import"
-        docsTestIdSuffix="import"
-      />
+      <div {...testIdProps(TestIds.importNoPermission)}>
+        <PermissionEmptyState
+          message={t('import.noPermission')}
+          permission="import_cases"
+          docsTo="/docs/import"
+          docsTestIdSuffix="import"
+        />
+      </div>
     )
   }
 
