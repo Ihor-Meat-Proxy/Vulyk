@@ -1442,7 +1442,7 @@ async fn ensure_sample_executions(pool: &PgPool, project_id: Uuid) -> AppResult<
         .await?;
     }
 
-    tracing::info!("Seeded sample executions tree with 15 automated suites (varied outcomes)");
+    tracing::info!("Seeded sample cycles tree with 15 runs (varied outcomes)");
     Ok(())
 }
 
