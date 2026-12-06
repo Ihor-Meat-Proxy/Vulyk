@@ -18,16 +18,23 @@ export function modKeyLabel(apple = isApplePlatform()): string {
   return apple ? '⌘' : 'Ctrl'
 }
 
-/**
- * True when the event target is (or is inside) an editable field or dialog.
- * Used so Backspace-to-parent and similar nav shortcuts never fire while typing.
- */
-export function isEditableTarget(target: EventTarget | null): boolean {
+/** True when focus is in a text/select field (not merely inside a dialog). */
+export function isTextInputTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   const tag = target.tagName
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
   if (target.isContentEditable) return true
   if (target.closest('[contenteditable="true"]')) return true
+  return false
+}
+
+/**
+ * True when the event target is (or is inside) an editable field or dialog.
+ * Used so Backspace-to-parent and similar nav shortcuts never fire while typing.
+ */
+export function isEditableTarget(target: EventTarget | null): boolean {
+  if (isTextInputTarget(target)) return true
+  if (!(target instanceof HTMLElement)) return false
   if (target.closest('[role="dialog"]')) return true
   if (target.closest('dialog')) return true
   return false

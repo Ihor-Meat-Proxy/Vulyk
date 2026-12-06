@@ -1427,6 +1427,9 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `shared-steps-list` | `sharedStepsList` |
 | `shared-steps-loading` | `sharedStepsLoading` |
 | `shared-steps-page` | `sharedStepsPage` |
+| `shortcut-cheat-sheet` | `shortcutCheatSheet` |
+| `shortcut-cheat-sheet-close` | `shortcutCheatSheetClose` |
+| `shortcut-cheat-sheet-list` | `shortcutCheatSheetList` |
 | `status-badge` | `statusBadge` |
 | `tag-row` | `tagRow` |
 | `tag-row-color` | `tagRowColor` |

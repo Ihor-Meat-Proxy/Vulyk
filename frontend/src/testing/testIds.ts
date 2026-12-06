@@ -1362,6 +1362,11 @@ export const TestIds = {
   runDetailsNextButton: 'run-details-next-button',
   executionsPipelineLink: 'executions-pipeline-link',
 
+  // —— Shortcut cheat sheet ——
+  shortcutCheatSheet: 'shortcut-cheat-sheet',
+  shortcutCheatSheetList: 'shortcut-cheat-sheet-list',
+  shortcutCheatSheetClose: 'shortcut-cheat-sheet-close',
+
   // —— In-app dialogs ——
   dialogOverlay: 'dialog-overlay',
   dialogBackdrop: 'dialog-backdrop',
