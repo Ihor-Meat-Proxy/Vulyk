@@ -420,6 +420,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `api-docs-menu-link` | `headerGearDocs` |
 | `app-shell` | `appShell` |
 | `app-toast` | `appToast` |
+| `app-toast-undo` | `appToastUndo` |
 | `app-toasts` | `appToasts` |
 | `app-version` | `appVersion` |
 | `appearance-density-select` | `appearanceDensitySelect` |
