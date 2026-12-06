@@ -439,8 +439,12 @@ pub async fn seed_sample_project(pool: &PgPool, locale: &str) -> AppResult<Optio
 }
 
 /// Admin re-seed: always attempt (ignores `VULYK_SEED_SAMPLE=0`). Still idempotent
-/// per project key — missing samples are created; existing ones are left alone.
+/// per project key — missing samples are created; existing ones backfill
+/// custom fields / executions / memberships as needed.
 pub async fn seed_sample_projects_forced(pool: &PgPool, locale: &str) -> AppResult<Option<Uuid>> {
+    // Demo password can lag docs on upgrades; reconcile before membership grants (#543).
+    crate::seed::reconcile_demo_user(pool).await?;
+
     let mut first_id: Option<Uuid> = None;
     for (project_key, json) in STANDALONE_SAMPLE_SEEDS {
         let id = seed_one_sample(pool, locale, project_key, json).await?;
@@ -646,6 +650,9 @@ async fn seed_one_sample(
             let _ = ensure_sample_executions(pool, id).await;
         }
         let _ = ensure_sample_custom_fields(pool, id).await;
+        // Always (re)grant demo/admin memberships — seed order can create the
+        // project before the demo user exists (#543).
+        let _ = ensure_sample_memberships(pool, id).await;
         return Ok(Some(id));
     }
 
@@ -732,7 +739,18 @@ async fn seed_one_sample(
     .execute(pool)
     .await?;
 
-    // Grant admin membership to all system admins so the sample is visible.
+    ensure_sample_memberships(pool, project_id).await?;
+
+    tracing::info!(
+        "Seeded sample project {project_key} with {} cases",
+        case_ids.len()
+    );
+    Ok(Some(project_id))
+}
+
+/// Grant system admins + the documented demo user membership on a sample project.
+/// Idempotent via ON CONFLICT DO NOTHING; safe when the demo user does not exist yet.
+async fn ensure_sample_memberships(pool: &PgPool, project_id: Uuid) -> AppResult<()> {
     sqlx::query(
         r#"INSERT INTO memberships (project_id, user_id, role)
            SELECT $1, id, 'admin'
@@ -744,7 +762,6 @@ async fn seed_one_sample(
     .execute(pool)
     .await?;
 
-    // Demo user gets test_automation_engineer on the sample project when present.
     sqlx::query(
         r#"INSERT INTO memberships (project_id, user_id, role)
            SELECT $1, id, 'test_automation_engineer'
@@ -761,11 +778,7 @@ async fn seed_one_sample(
     .execute(pool)
     .await?;
 
-    tracing::info!(
-        "Seeded sample project {project_key} with {} cases",
-        case_ids.len()
-    );
-    Ok(Some(project_id))
+    Ok(())
 }
 
 async fn insert_project(
