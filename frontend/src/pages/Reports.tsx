@@ -207,7 +207,7 @@ export function Reports({ projectId }: Props) {
     <div className="reports-page" {...testIdProps(TestIds.reportsPage)}>
       <div className="panel-header">
         <div>
-          <h2 {...testIdProps(TestIds.reportsTitle)}>{t('reports.title')}</h2>
+          <h1 {...testIdProps(TestIds.reportsTitle)}>{t('reports.title')}</h1>
           <p className="muted">{t('reports.subtitle')}</p>
         </div>
         <div className="topbar-actions">

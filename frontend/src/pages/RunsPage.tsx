@@ -361,6 +361,7 @@ export function RunsPage({ projectId, suites }: Props) {
   if (!projectId) {
     return (
       <div className="runs-page empty" {...testIdProps(TestIds.runsPage)}>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('nav.runs')}</h1>
         {t('runs.selectProject')}
       </div>
     )
@@ -368,6 +369,9 @@ export function RunsPage({ projectId, suites }: Props) {
 
   return (
     <div className="runs-page" {...testIdProps(TestIds.runsPage)}>
+      <h1 className="page-heading" {...testIdProps(TestIds.pageHeading)}>
+        {t('nav.runs')}
+      </h1>
       <RunsSectionNav
         showLibraries={can('create_edit_cases') || can('view_project')}
       />

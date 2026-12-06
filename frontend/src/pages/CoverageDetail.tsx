@@ -68,9 +68,9 @@ export function CoverageDetail({ projectId }: Props) {
 
       <div className="panel-header">
         <div>
-          <h2 {...testIdProps(TestIds.reportsCoverageTitle)}>
+          <h1 {...testIdProps(TestIds.reportsCoverageTitle)}>
             {t('reports.coverageTitle')}
-          </h2>
+          </h1>
           <p className="muted">{t('reports.coverageSubtitle')}</p>
         </div>
         <div className="topbar-actions">

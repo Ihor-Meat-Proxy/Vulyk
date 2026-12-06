@@ -353,7 +353,7 @@ export function RequirementsPage({ projectId }: Props) {
           </button>
         </div>
 
-        <h2>{t('nav.requirements')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('nav.requirements')}</h1>
         <p className="muted" style={{ marginTop: 0 }}>
           {t('requirements.help')}
         </p>

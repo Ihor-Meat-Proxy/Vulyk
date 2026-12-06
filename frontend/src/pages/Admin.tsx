@@ -178,7 +178,7 @@ export function Admin({ projects, project, onProjectsChanged }: Props) {
   return (
     <div className="admin" {...testIdProps(TestIds.adminPage)}>
       <div className="panel">
-        <h2>{t('admin.title')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('admin.title')}</h1>
         <p className="muted">{t('admin.subtitle')}</p>
         {showAuthOffBanner && (
           <p

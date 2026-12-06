@@ -672,6 +672,31 @@
         "type:positive",
         "a11y"
       ]
+    },
+    {
+      "id": "page-h1-authenticated-routes-expose-exactly-one-page-named-h1",
+      "key": "VUE-287",
+      "title": "authenticated routes expose exactly one page-named h1",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test page-h1.spec.ts -g \"authenticated routes expose exactly one page-named h1\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "page-h1.spec.ts",
+      "test": "authenticated routes expose exactly one page-named h1",
+      "external_key": "e2e:page-h1.spec.ts authenticated routes expose exactly one page-named h1",
+      "automation_link": "e2e/tests/page-h1.spec.ts :: authenticated routes expose exactly one page-named h1",
+      "vqa_key": "VQA-421",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "a11y"
+      ]
     }
   ]
 }

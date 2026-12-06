@@ -333,7 +333,7 @@ export function ConfigurationsPage({ projectId }: Props) {
       />
       <RunsSectionNav showLibraries={showLibraries} />
       <div className="detail-header">
-        <h2>{t('nav.configurations')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('nav.configurations')}</h1>
         {canManage && (
           <button
             type="button"

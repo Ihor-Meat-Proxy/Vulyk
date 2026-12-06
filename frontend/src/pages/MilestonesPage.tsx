@@ -172,7 +172,7 @@ export function MilestonesPage({ projectId }: Props) {
   return (
     <div className="panel" {...testIdProps(TestIds.milestonesPage)}>
       <div className="detail-header">
-        <h2>{t('nav.milestones')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('nav.milestones')}</h1>
         {canManage && (
           <button
             type="button"

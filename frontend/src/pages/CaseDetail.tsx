@@ -959,7 +959,7 @@ export function CaseDetail({
         className="panel case-detail case-deleted"
         {...testIdProps(TestIds.caseDetailDeleted)}
       >
-        <h2>{t('cases.deletedTitle')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('cases.deletedTitle')}</h1>
         <p className="muted">
           {t('cases.deletedBody', { key: caseRef ?? '' })}
         </p>
@@ -1048,7 +1048,7 @@ export function CaseDetail({
         </p>
       )}
       <div className="detail-header">
-        <h2 {...testIdProps(TestIds.caseDetailTitle)}>
+        <h1 {...testIdProps(TestIds.caseDetailTitle)}>
           <CaseKeyBadge caseKey={c.key} />{' '}
           {editing ? (
             <input
@@ -1060,7 +1060,7 @@ export function CaseDetail({
           ) : (
             <span {...testIdProps(TestIds.caseDetailTitleText)}>{c.title}</span>
           )}
-        </h2>
+        </h1>
         <div
           className="detail-actions"
           {...testIdProps(TestIds.caseDetailActions)}

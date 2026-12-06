@@ -328,10 +328,10 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
         </p>
         {error ? <p className="error">{error}</p> : null}
         <div className="detail-header">
-          <h2 style={{ margin: 0 }}>
+          <h1 style={{ margin: 0 }} {...testIdProps(TestIds.pageHeading)}>
             {t('executions.executionView')} #{execNumber}{' '}
             <StatusBadge status={active.item.item.status} />
-          </h2>
+          </h1>
         </div>
         <div className="meta-row">
           <span className="badge">{active.item.case_key}</span>
@@ -495,7 +495,9 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
       </p>
       {error ? <p className="error">{error}</p> : null}
       <div className="detail-header">
-        <h2 style={{ margin: 0 }}>{suiteShell.name}</h2>
+        <h1 style={{ margin: 0 }} {...testIdProps(TestIds.pageHeading)}>
+          {suiteShell.name}
+        </h1>
         <StatusBadge status={suiteShell.status} />
         {isLive && (
           <span

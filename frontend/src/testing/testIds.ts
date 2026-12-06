@@ -23,6 +23,10 @@ export const TestIds = {
   brandLogoLinkTopbar: 'brand-logo-link-topbar',
   headerBrandLogo: 'header-brand-logo',
   headerMenuToggle: 'header-menu-toggle',
+  /** Project name in the topbar banner (not an h1). */
+  headerProjectBanner: 'header-project-banner',
+  /** Primary page landmark heading (exactly one h1 per route). */
+  pageHeading: 'page-heading',
   headerProjectSelect: 'header-project-select',
   headerLanguageMenu: 'header-language-menu',
   headerLanguageMenuPanel: 'header-language-menu-panel',

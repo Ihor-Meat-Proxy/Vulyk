@@ -449,9 +449,9 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
 
       <div className="panel-header">
         <div>
-          <h2 {...testIdProps(TestIds.reportsRunTitle)}>
+          <h1 {...testIdProps(TestIds.reportsRunTitle)}>
             {detail?.name ?? t('reports.runDetail')}
-          </h2>
+          </h1>
           <p className="muted">{t('reports.runDetailSubtitle')}</p>
         </div>
         <div className="topbar-actions">

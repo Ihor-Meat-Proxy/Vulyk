@@ -205,7 +205,7 @@ export function SharedStepsPage({ projectId }: Props) {
       />
       <CasesSectionNav showLibraries={showLibraries} />
       <div className="detail-header">
-        <h2>{t('nav.sharedSteps')}</h2>
+        <h1 {...testIdProps(TestIds.pageHeading)}>{t('nav.sharedSteps')}</h1>
         {canManage && (
           <button
             type="button"
