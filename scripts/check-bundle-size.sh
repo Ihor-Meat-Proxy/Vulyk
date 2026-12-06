@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# Fail if the main frontend JS bundle grows more than 10% vs a base ref.
+# Fail if the main frontend JS bundle grows more than 10% vs a base ref,
+# or exceeds absolute raw/gzip ceilings (post route-level code splitting).
 #
 # Env:
 #   BUNDLE_BASE_REF   git ref to compare (default: origin/main)
 #   BUNDLE_GROWTH_MAX fraction allowed growth (default: 0.10)
+#   BUNDLE_MAX_BYTES  absolute raw ceiling for main index-*.js (default below)
+#   BUNDLE_MAX_GZIP_BYTES absolute gzip ceiling (default below)
 #   BUNDLE_SKIP_BASE_BUILD=1  compare against BUNDLE_BASE_BYTES instead
 #   BUNDLE_BASE_BYTES         baseline raw byte size (when skipping rebuild)
+#   BUNDLE_SKIP_ABSOLUTE=1    skip absolute ceilings (growth-only)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,6 +17,11 @@ cd "${ROOT}"
 
 BASE_REF="${BUNDLE_BASE_REF:-origin/main}"
 MAX_GROWTH="${BUNDLE_GROWTH_MAX:-0.10}"
+# After React.lazy route splitting (#536): main entry must stay far below the
+# pre-split ~1.67 MB / ~450 KB gzip monolith. Measured ~366 KB / ~103 KB gzip;
+# defaults leave ~60-90% headroom for shared deps without allowing a monolith.
+MAX_BYTES="${BUNDLE_MAX_BYTES:-700000}"
+MAX_GZIP_BYTES="${BUNDLE_MAX_GZIP_BYTES:-200000}"
 
 need_cmd() {
   if ! command -v "$1" >/dev/null 2>&1; then
@@ -30,6 +39,7 @@ measure_main_bundle() {
   node - "$dist_dir" <<'NODE'
 const fs = require('fs')
 const path = require('path')
+const zlib = require('zlib')
 const dir = path.join(process.argv[2], 'assets')
 if (!fs.existsSync(dir)) {
   console.error('missing assets dir:', dir)
@@ -39,7 +49,12 @@ const files = fs.readdirSync(dir)
   .filter((f) => /^index-.*\.js$/.test(f))
   .map((f) => {
     const p = path.join(dir, f)
-    return { f, bytes: fs.statSync(p).size }
+    const buf = fs.readFileSync(p)
+    return {
+      f,
+      bytes: buf.length,
+      gzip: zlib.gzipSync(buf, { level: 9 }).length,
+    }
   })
   .sort((a, b) => b.bytes - a.bytes)
 if (!files.length) {
@@ -47,8 +62,10 @@ if (!files.length) {
   process.exit(1)
 }
 const main = files[0]
-process.stdout.write(String(main.bytes))
-process.stderr.write(`main bundle ${main.f}: ${main.bytes} bytes\n`)
+process.stdout.write(`${main.bytes} ${main.gzip}`)
+process.stderr.write(
+  `main bundle ${main.f}: ${main.bytes} bytes raw / ${main.gzip} bytes gzip\n`,
+)
 NODE
 }
 
@@ -65,8 +82,34 @@ build_frontend() {
 
 echo "==> build current frontend"
 build_frontend "${ROOT}"
-CURRENT_BYTES="$(measure_main_bundle "${ROOT}/frontend/dist")"
-echo "current: ${CURRENT_BYTES} bytes"
+read -r CURRENT_BYTES CURRENT_GZIP <<<"$(measure_main_bundle "${ROOT}/frontend/dist")"
+echo "current: ${CURRENT_BYTES} bytes raw / ${CURRENT_GZIP} bytes gzip"
+
+if [[ "${BUNDLE_SKIP_ABSOLUTE:-}" != "1" ]]; then
+  python3 - "${CURRENT_BYTES}" "${CURRENT_GZIP}" "${MAX_BYTES}" "${MAX_GZIP_BYTES}" <<'PY'
+import sys
+cur, gzip_b, max_raw, max_gzip = (int(x) for x in sys.argv[1:])
+ok = True
+if cur > max_raw:
+    print(
+        f"error: main JS raw size {cur} exceeds absolute budget {max_raw} bytes",
+        file=sys.stderr,
+    )
+    ok = False
+if gzip_b > max_gzip:
+    print(
+        f"error: main JS gzip size {gzip_b} exceeds absolute budget {max_gzip} bytes",
+        file=sys.stderr,
+    )
+    ok = False
+if not ok:
+    raise SystemExit(1)
+print(
+    f"OK: absolute budget "
+    f"(raw <={max_raw}, gzip <={max_gzip})"
+)
+PY
+fi
 
 if [[ "${BUNDLE_SKIP_BASE_BUILD:-}" == "1" ]]; then
   if [[ -z "${BUNDLE_BASE_BYTES:-}" ]]; then
@@ -100,7 +143,7 @@ else
     ln -s "${ROOT}/frontend/node_modules" "${WORKTREE}/frontend/node_modules"
   fi
   build_frontend "${WORKTREE}"
-  BASE_BYTES="$(measure_main_bundle "${WORKTREE}/frontend/dist")"
+  read -r BASE_BYTES _BASE_GZIP <<<"$(measure_main_bundle "${WORKTREE}/frontend/dist")"
   echo "base: ${BASE_BYTES} bytes"
 fi
 
