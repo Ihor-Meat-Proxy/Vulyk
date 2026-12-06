@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "VQA-426",
+          "key": "VQA-427",
           "title": {
             "en": "case list sort headers expose aria-sort and update with the indicator",
             "uk": "case list sort headers expose aria-sort and update with the indicator",

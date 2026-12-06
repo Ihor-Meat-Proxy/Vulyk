@@ -665,7 +665,7 @@
       "test": "case list sort headers expose aria-sort and update with the indicator",
       "external_key": "e2e:case-list-aria-sort.spec.ts case list sort headers expose aria-sort and update with the indicator",
       "automation_link": "e2e/tests/case-list-aria-sort.spec.ts :: case list sort headers expose aria-sort and update with the indicator",
-      "vqa_key": "VQA-426",
+      "vqa_key": "VQA-427",
       "tags": [
         "e2e",
         "playwright",

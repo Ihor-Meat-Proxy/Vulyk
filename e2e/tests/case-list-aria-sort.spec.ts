@@ -17,9 +17,9 @@ async function selectProject(page: Page, projectKey: string) {
 }
 
 test('case list sort headers expose aria-sort and update with the indicator', {
-  tag: ['@VQA-426', '@VUE-292'],
+  tag: ['@VQA-427', '@VUE-292'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-426' },
+    { type: 'vulyk', description: 'VQA-427' },
     { type: 'vulyk', description: 'VUE-292' },
   ],
 }, async ({ page, request }) => {
