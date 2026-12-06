@@ -59,7 +59,7 @@
     {
       "name": "PWA & a11y",
       "file": "pwa-a11y.json",
-      "count": 25
+      "count": 26
     },
     {
       "name": "RBAC",
@@ -79,7 +79,7 @@
     {
       "name": "Settings",
       "file": "settings.json",
-      "count": 17
+      "count": 18
     },
     {
       "name": "Shell",

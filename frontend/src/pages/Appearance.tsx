@@ -1,4 +1,5 @@
 import { StatusBadge } from '../components/StatusBadge'
+import { useResultShortcutPrefs } from '../hooks/useResultShortcutPrefs'
 import { useI18n } from '../i18n'
 import { TestIds, listItemProps, testIdProps } from '../testing'
 import { useAppearance } from '../theme/appearance'
@@ -29,6 +30,8 @@ export function Appearance() {
     setDensity,
     setReducedMotion,
   } = useAppearance()
+  const { prefs: shortcutPrefs, setEnabled: setShortcutsEnabled } =
+    useResultShortcutPrefs()
 
   return (
     <div className="appearance-page" {...testIdProps(TestIds.appearancePage)}>
@@ -170,6 +173,24 @@ export function Appearance() {
           style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}
         >
           {t('appearance.reducedMotion.hint')}
+        </p>
+      </section>
+
+      <section className="panel">
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={shortcutPrefs.enabled}
+            onChange={(e) => void setShortcutsEnabled(e.target.checked)}
+            {...testIdProps(TestIds.appearanceCharacterKeyShortcutsCheckbox)}
+          />
+          <span>{t('appearance.characterKeyShortcuts')}</span>
+        </label>
+        <p
+          className="muted"
+          style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}
+        >
+          {t('appearance.characterKeyShortcuts.hint')}
         </p>
       </section>
 

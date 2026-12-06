@@ -430,6 +430,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `appearance-font-size-select` | `appearanceFontSizeSelect` |
 | `appearance-page` | `appearancePage` |
 | `appearance-reduced-motion-checkbox` | `appearanceReducedMotionCheckbox` |
+| `appearance-character-key-shortcuts-checkbox` | `appearanceCharacterKeyShortcutsCheckbox` |
 | `appearance-save-button` | `appearanceSaveButton` |
 | `appearance-theme-select` | `appearanceThemeSelect` |
 | `automated-suite-delete-button` | `automatedSuiteDeleteButton` |

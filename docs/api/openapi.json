@@ -35663,6 +35663,12 @@
       "UpdatePreferences": {
         "type": "object",
         "properties": {
+          "character_key_shortcuts": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "density": {
             "type": [
               "string",
@@ -36387,6 +36393,10 @@
       "UserPreferences": {
         "type": "object",
         "properties": {
+          "character_key_shortcuts": {
+            "type": "boolean",
+            "description": "Character-key result shortcuts (P/F/B/S). Default on; WCAG SC 2.1.4."
+          },
           "density": {
             "type": "string",
             "description": "`compact` | `comfortable`"
