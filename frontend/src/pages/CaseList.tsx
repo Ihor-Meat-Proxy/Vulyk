@@ -1026,7 +1026,12 @@ export function CaseList({
             onReset={() => void resetColumns()}
           />
           <span className="muted" {...testIdProps(TestIds.caseListCount)}>
-            {formatNumber(total)} {t('cases.count')}
+            {cases.length < total
+              ? t('cases.showingLoaded', {
+                  loaded: formatNumber(cases.length),
+                  total: formatNumber(total),
+                })
+              : `${formatNumber(total)} ${t('cases.count', { count: total })}`}
             {pending || loading ? ` · ${t('common.loading')}` : ''}
           </span>
         </div>
@@ -1298,6 +1303,13 @@ export function CaseList({
                   {t('cases.loadMore')} ({formatNumber(cases.length)} /{' '}
                   {formatNumber(total)})
                 </button>
+                {/* Cases route does not sync offset into the URL. */}
+                <p
+                  className="muted pager-link-note"
+                  {...testIdProps(TestIds.caseListLinkFirstPageOnly)}
+                >
+                  {t('cases.linkFirstPageOnly')}
+                </p>
               </div>
             )}
           </>

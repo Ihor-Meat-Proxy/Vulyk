@@ -8,6 +8,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+    types: [checks_requested]
   schedule:
     # Mondays 06:17 UTC — offset from Dependabot Monday runs
     - cron: "17 6 * * 1"
@@ -18,7 +20,7 @@ permissions:
 
 concurrency:
   group: security-${{ github.workflow }}-${{ github.ref }}
-  # Keep main pushes (and schedule) running; only cancel superseded PR runs.
+  # Keep main / merge_group / schedule running; only cancel superseded PR runs.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
