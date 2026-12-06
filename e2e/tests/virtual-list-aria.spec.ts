@@ -16,9 +16,9 @@ async function selectProject(page: Page, projectKey: string) {
 }
 
 test('virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows', {
-  tag: ['@VQA-420', '@VUE-286'],
+  tag: ['@VQA-425', '@VUE-286'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-420' },
+    { type: 'vulyk', description: 'VQA-425' },
     { type: 'vulyk', description: 'VUE-286' },
   ],
 }, async ({ page, request }) => {

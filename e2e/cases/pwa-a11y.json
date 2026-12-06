@@ -640,7 +640,7 @@
       "test": "virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
       "external_key": "e2e:virtual-list-aria.spec.ts virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
       "automation_link": "e2e/tests/virtual-list-aria.spec.ts :: virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows",
-      "vqa_key": "VQA-420",
+      "vqa_key": "VQA-425",
       "tags": [
         "e2e",
         "playwright",
