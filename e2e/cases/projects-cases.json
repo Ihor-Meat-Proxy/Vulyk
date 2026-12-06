@@ -724,21 +724,45 @@
     {
       "id": "save-as-shared-step-accept-dismiss-dont-show-again",
       "key": "VUE-257",
-      "title": "save as shared step: accept, dismiss, and don\u2019t-show-again",
+      "title": "save as shared step: accept, dismiss, and don’t-show-again",
       "type": "positive",
       "priority": "high",
       "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
       "steps": [
         {
-          "action": "Run Playwright: npx playwright test save-as-shared-step.spec.ts -g \"save as shared step: accept, dismiss, and don\u2019t-show-again\"",
+          "action": "Run Playwright: npx playwright test save-as-shared-step.spec.ts -g \"save as shared step: accept, dismiss, and don’t-show-again\"",
           "expected": "Test passes; reporter posts result by VUE case key when configured."
         }
       ],
       "spec": "save-as-shared-step.spec.ts",
-      "test": "save as shared step: accept, dismiss, and don\u2019t-show-again",
-      "external_key": "e2e:save-as-shared-step.spec.ts save as shared step: accept, dismiss, and don\u2019t-show-again",
-      "automation_link": "e2e/tests/save-as-shared-step.spec.ts :: save as shared step: accept, dismiss, and don\u2019t-show-again",
+      "test": "save as shared step: accept, dismiss, and don’t-show-again",
+      "external_key": "e2e:save-as-shared-step.spec.ts save as shared step: accept, dismiss, and don’t-show-again",
+      "automation_link": "e2e/tests/save-as-shared-step.spec.ts :: save as shared step: accept, dismiss, and don’t-show-again",
       "vqa_key": "VQA-391",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
+      ]
+    },
+    {
+      "id": "bulk-update-shows-preview-confirm-and-count-toast",
+      "key": "VUE-272",
+      "title": "bulk update shows preview, confirm, and count toast",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, confirm, and count toast\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "bulk-update-preview.spec.ts",
+      "test": "bulk update shows preview, confirm, and count toast",
+      "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, confirm, and count toast",
+      "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, confirm, and count toast",
+      "vqa_key": "VQA-428",
       "tags": [
         "e2e",
         "playwright",
