@@ -69,6 +69,7 @@ const LIST_BASE_IDS = new Set([
   'reports-run-summary-item',
   'reports-trend-item',
   'reports-flaky-item',
+  'run-report-flaky-item',
   'reports-coverage-req',
   'reports-run-group-row',
   'reports-run-row',

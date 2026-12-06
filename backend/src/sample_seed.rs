@@ -275,6 +275,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/execution-keyboard-loop.json"),
     ),
     (
+        "import-wizard",
+        include_str!("../seed/vulyk-qa.d/import-wizard.json"),
+    ),
+    (
         "shortcut-prefs",
         include_str!("../seed/vulyk-qa.d/shortcut-prefs.json"),
     ),
@@ -295,8 +299,8 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/generate-results-focus.json"),
     ),
     (
-        "import-wizard",
-        include_str!("../seed/vulyk-qa.d/import-wizard.json"),
+        "run-report-flaky",
+        include_str!("../seed/vulyk-qa.d/run-report-flaky.json"),
     ),
 ];
 
