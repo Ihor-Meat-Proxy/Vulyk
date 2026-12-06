@@ -3,6 +3,7 @@ import {
   useDeferredValue,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from 'react'
@@ -497,6 +498,57 @@ export function CaseList({
       else next.add(id)
       return next
     })
+  }
+
+  const visibleIds = useMemo(() => cases.map((c) => c.id), [cases])
+  const allVisibleSelected = useMemo(
+    () => visibleIds.length > 0 && visibleIds.every((id) => selected.has(id)),
+    [visibleIds, selected],
+  )
+  const someVisibleSelected = useMemo(
+    () => visibleIds.some((id) => selected.has(id)),
+    [visibleIds, selected],
+  )
+  const allMatchingSelected =
+    total > 0 && selected.size >= total && allVisibleSelected
+  const showSelectMatching =
+    showCheckbox &&
+    cases.length > 0 &&
+    cases.length < total &&
+    allVisibleSelected &&
+    !allMatchingSelected
+
+  const selectAllRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const el = selectAllRef.current
+    if (!el) return
+    el.indeterminate = someVisibleSelected && !allVisibleSelected
+  }, [someVisibleSelected, allVisibleSelected])
+
+  const toggleSelectVisible = () => {
+    if (allVisibleSelected) {
+      setSelected(new Set())
+      return
+    }
+    setSelected(new Set(visibleIds))
+  }
+
+  const selectAllMatching = async () => {
+    if (!projectId || total === 0) return
+    try {
+      const ids: string[] = []
+      let pageOffset = 0
+      while (pageOffset < total) {
+        const page = await api.listCases(projectId, listParams(pageOffset))
+        for (const item of page.items) ids.push(item.id)
+        if (page.items.length === 0) break
+        pageOffset += page.items.length
+        if (ids.length >= page.total) break
+      }
+      setSelected(new Set(ids))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
   }
 
   const bumpTree = () => setTreeReloadToken((n) => n + 1)
@@ -1143,6 +1195,29 @@ export function CaseList({
           </span>
         </div>
 
+        {showSelectMatching && (
+          <div
+            className="notice"
+            role="status"
+            {...testIdProps(TestIds.caseListSelectMatchingBanner)}
+          >
+            <span>
+              {t('cases.selectVisibleSelected', {
+                visible: formatNumber(cases.length),
+                total: formatNumber(total),
+              })}
+            </span>{' '}
+            <button
+              type="button"
+              className="linkish"
+              onClick={() => void selectAllMatching()}
+              {...testIdProps(TestIds.caseListSelectAllMatching)}
+            >
+              {t('cases.selectAllMatching', { total: formatNumber(total) })}
+            </button>
+          </div>
+        )}
+
         {(canBulkEdit || canLlm || canExport) && selected.size > 0 && (
           <div className="bulk-bar" {...testIdProps(TestIds.caseListBulkBar)}>
             <span>
@@ -1294,7 +1369,18 @@ export function CaseList({
                     style={{ gridTemplateColumns: gridTemplate }}
                     {...testIdProps(TestIds.caseListHead)}
                   >
-                    {showCheckbox ? <span /> : null}
+                    {showCheckbox ? (
+                      <span className="case-list-select-all">
+                        <input
+                          ref={selectAllRef}
+                          type="checkbox"
+                          checked={allVisibleSelected}
+                          onChange={toggleSelectVisible}
+                          aria-label={t('cases.selectAllVisible')}
+                          {...testIdProps(TestIds.caseListSelectAll)}
+                        />
+                      </span>
+                    ) : null}
                     {visibleCols.map((col, colIndex) => {
                       const label = columnLabel(col)
                       const sorted = sort === col.id
