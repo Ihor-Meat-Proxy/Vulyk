@@ -385,6 +385,8 @@ export const TestIds = {
   runDetailAbandonButton: 'run-detail-abandon-button',
   runDetailProgress: 'run-detail-progress',
   runDetailLiveBadge: 'run-detail-live-badge',
+  runDetailEffectiveMilestone: 'run-detail-effective-milestone',
+  runDetailMilestoneConflict: 'run-detail-milestone-conflict',
   /** Pause / resume automatic live-run updates on run detail. */
   runDetailPauseUpdates: 'run-detail-pause-updates',
   /** Apply buffered live results while updates are paused. */
@@ -925,6 +927,14 @@ export const TestIds = {
   runReportCategoryResultLink: 'run-report-category-result-link',
   runReportCategoryClusterClose: 'run-report-category-cluster-close',
   runReportCategoryClusterRunLink: 'run-report-category-cluster-run-link',
+  runReportFlaky: 'run-report-flaky',
+  runReportFlakyEmpty: 'run-report-flaky-empty',
+  runReportFlakyList: 'run-report-flaky-list',
+  runReportFlakyItem: 'run-report-flaky-item',
+  runReportFlakyBadge: 'run-report-flaky-badge',
+  runReportFlakyFilter: 'run-report-flaky-filter',
+  runReportFlakyReportsLink: 'run-report-flaky-reports-link',
+  runReportFlakyHistoryLink: 'run-report-flaky-history-link',
   reportsCategories: 'reports-categories',
   reportsCategoriesItem: 'reports-categories-item',
   // Coverage drill-down
