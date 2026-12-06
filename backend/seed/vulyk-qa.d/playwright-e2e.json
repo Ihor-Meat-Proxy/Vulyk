@@ -10264,18 +10264,18 @@
         },
         {
           "title": {
-            "en": "iteration dashboard shows planned vs executed drift",
-            "uk": "iteration dashboard shows planned vs executed drift",
-            "fr": "iteration dashboard shows planned vs executed drift",
-            "es": "iteration dashboard shows planned vs executed drift",
-            "de": "iteration dashboard shows planned vs executed drift"
+            "en": "command palette opens with Control+K and navigates to Cases and Reports",
+            "uk": "command palette opens with Control+K and navigates to Cases and Reports",
+            "fr": "command palette opens with Control+K and navigates to Cases and Reports",
+            "es": "command palette opens with Control+K and navigates to Cases and Reports",
+            "de": "command palette opens with Control+K and navigates to Cases and Reports"
           },
           "description": {
-            "en": "Playwright e2e coverage: executions.spec.ts — iteration dashboard shows planned vs executed drift",
-            "uk": "Покриття Playwright e2e: executions.spec.ts — iteration dashboard shows planned vs executed drift",
-            "fr": "Playwright e2e coverage: executions.spec.ts — iteration dashboard shows planned vs executed drift",
-            "es": "Playwright e2e coverage: executions.spec.ts — iteration dashboard shows planned vs executed drift",
-            "de": "Playwright e2e coverage: executions.spec.ts — iteration dashboard shows planned vs executed drift"
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
           },
           "priority": "high",
           "tags": [
@@ -10283,18 +10283,18 @@
             "playwright",
             "type:functional",
             "vulyk-qa",
-            "executions",
-            "iteration"
+            "shortcuts",
+            "command-palette"
           ],
-          "external_key": "e2e:executions.spec.ts iteration dashboard shows planned vs executed drift",
+          "external_key": "e2e:command-palette.spec.ts command palette opens with Control+K and navigates to Cases and Reports",
           "steps": [
             {
               "action": {
-                "en": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\"",
-                "uk": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\"",
-                "fr": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\"",
-                "es": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\"",
-                "de": "Run Playwright: npx playwright test executions.spec.ts -g \"iteration dashboard shows planned vs executed drift\""
+                "en": "Run Playwright: npx playwright test command-palette.spec.ts -g \"command palette opens with Control+K\"",
+                "uk": "Run Playwright: npx playwright test command-palette.spec.ts -g \"command palette opens with Control+K\"",
+                "fr": "Run Playwright: npx playwright test command-palette.spec.ts -g \"command palette opens with Control+K\"",
+                "es": "Run Playwright: npx playwright test command-palette.spec.ts -g \"command palette opens with Control+K\"",
+                "de": "Run Playwright: npx playwright test command-palette.spec.ts -g \"command palette opens with Control+K\""
               },
               "expected_result": {
                 "en": "Test passes; reporter posts result by case key when configured.",

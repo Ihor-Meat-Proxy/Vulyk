@@ -259,6 +259,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/planned-vs-executed.json"),
     ),
     (
+        "bulk-undo",
+        include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
+    ),
+    (
         "target-size-24px",
         include_str!("../seed/vulyk-qa.d/target-size-24px.json"),
     ),

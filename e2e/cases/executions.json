@@ -171,7 +171,7 @@
     },
     {
       "id": "executions-iteration-dashboard-shows-planned-vs-executed-drift",
-      "key": "VUE-267",
+      "key": "VUE-296",
       "title": "iteration dashboard shows planned vs executed drift",
       "type": "positive",
       "priority": "high",
@@ -186,7 +186,7 @@
       "test": "iteration dashboard shows planned vs executed drift",
       "external_key": "e2e:executions.spec.ts iteration dashboard shows planned vs executed drift",
       "automation_link": "e2e/tests/executions.spec.ts :: iteration dashboard shows planned vs executed drift",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-433",
       "tags": [
         "e2e",
         "playwright",
