@@ -6,12 +6,27 @@ import {
   type QueuedStepResult,
 } from './offlineDb'
 
+/** Permanent offline-queue failure awaiting operator action (#541). */
+export type OfflineQueueConflict = {
+  id: string
+  projectId: string
+  runId: string
+  body: Record<string, unknown>
+  caseKey?: string
+  caseTitle?: string
+  caseId?: string
+  status: number
+  code: string | null
+  message: string
+}
+
 export type SyncState = {
   online: boolean
   pending: number
   syncing: boolean
   lastError: string | null
   lastSyncedAt: number | null
+  conflicts: OfflineQueueConflict[]
 }
 
 type Listener = (state: SyncState) => void
@@ -24,6 +39,7 @@ let state: SyncState = {
   syncing: false,
   lastError: null,
   lastSyncedAt: null,
+  conflicts: [],
 }
 
 function emit() {
@@ -57,13 +73,110 @@ export function isRetryableOfflineError(err: unknown): boolean {
   return true
 }
 
+function conflictFromItem(
+  item: QueuedStepResult,
+  err: unknown,
+): OfflineQueueConflict {
+  const status =
+    err instanceof ApiError
+      ? err.status
+      : typeof item.conflictStatus === 'number'
+        ? item.conflictStatus
+        : 0
+  const code =
+    err instanceof ApiError ? err.code || null : (item.conflictCode ?? null)
+  const message =
+    err instanceof Error
+      ? err.message
+      : item.lastError ||
+        (typeof err === 'string' ? err : String(err ?? 'error'))
+  return {
+    id: item.id,
+    projectId: item.projectId,
+    runId: item.runId,
+    body: item.body,
+    caseKey: item.caseKey,
+    caseTitle: item.caseTitle,
+    caseId: item.caseId,
+    status,
+    code,
+    message,
+  }
+}
+
+function conflictsFromQueue(items: QueuedStepResult[]): OfflineQueueConflict[] {
+  return items
+    .filter((item) => Boolean(item.permanentError))
+    .map((item) => conflictFromItem(item, null))
+}
+
 async function refreshPendingCount() {
   try {
     const items = await listQueuedStepResults()
-    state = { ...state, pending: items.length }
+    const pending = items.filter((item) => !item.permanentError).length
+    state = {
+      ...state,
+      pending,
+      conflicts: conflictsFromQueue(items),
+    }
     emit()
   } catch {
     /* ignore */
+  }
+}
+
+export function dismissOfflineConflict(id: string): void {
+  void (async () => {
+    await removeQueuedStepResult(id)
+    await refreshPendingCount()
+  })()
+}
+
+/** Manual retry from the conflict toast — never auto-loops. */
+export async function retryOfflineConflict(id: string): Promise<void> {
+  const conflict = state.conflicts.find((c) => c.id === id)
+  if (!conflict) return
+  try {
+    await api.createResult(conflict.projectId, conflict.runId, conflict.body)
+    await removeQueuedStepResult(id)
+    await refreshPendingCount()
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    if (!isRetryableOfflineError(err)) {
+      const status = err instanceof ApiError ? err.status : 0
+      const code = err instanceof ApiError ? err.code || null : null
+      await updateQueuedStepResult({
+        id: conflict.id,
+        projectId: conflict.projectId,
+        runId: conflict.runId,
+        body: conflict.body,
+        createdAt: Date.now(),
+        attempts: 0,
+        caseKey: conflict.caseKey,
+        caseTitle: conflict.caseTitle,
+        caseId: conflict.caseId,
+        lastError: message,
+        permanentError: true,
+        conflictStatus: status,
+        conflictCode: code ?? undefined,
+      })
+      await refreshPendingCount()
+      return
+    }
+    // Transient again — clear permanent flag so the normal sweep can retry.
+    await updateQueuedStepResult({
+      id: conflict.id,
+      projectId: conflict.projectId,
+      runId: conflict.runId,
+      body: conflict.body,
+      createdAt: Date.now(),
+      attempts: 0,
+      caseKey: conflict.caseKey,
+      caseTitle: conflict.caseTitle,
+      caseId: conflict.caseId,
+      lastError: message,
+    })
+    await refreshPendingCount()
   }
 }
 
@@ -93,14 +206,25 @@ export async function syncOfflineQueue(): Promise<void> {
 
   let lastError: string | null = null
   for (const item of items) {
+    if (item.permanentError) continue
     try {
       await api.createResult(item.projectId, item.runId, item.body)
       await removeQueuedStepResult(item.id)
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       if (!isRetryableOfflineError(err)) {
-        // Permanent client error — drop and continue so one bad item cannot stall the queue.
-        await removeQueuedStepResult(item.id)
+        // Keep the payload in IndexedDB (reload still shows the toast) but
+        // mark it permanent so the sweep never tight-loops on it.
+        const status = err instanceof ApiError ? err.status : 0
+        const code = err instanceof ApiError ? err.code || null : null
+        await updateQueuedStepResult({
+          ...item,
+          attempts: item.attempts + 1,
+          lastError: message,
+          permanentError: true,
+          conflictStatus: status,
+          conflictCode: code ?? undefined,
+        })
         lastError = message
         continue
       }
@@ -152,4 +276,17 @@ export function startOfflineSyncWatch(): () => void {
 
 export async function bumpPendingCount(): Promise<void> {
   await refreshPendingCount()
+}
+
+/** Test helper — clears module sync state between vitest cases. */
+export function resetOfflineSyncStateForTests(): void {
+  state = {
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    pending: 0,
+    syncing: false,
+    lastError: null,
+    lastSyncedAt: null,
+    conflicts: [],
+  }
+  emit()
 }

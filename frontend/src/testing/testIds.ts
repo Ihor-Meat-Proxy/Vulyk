@@ -1404,11 +1404,16 @@ export const TestIds = {
   pwaToastUpdate: 'pwa-toast-update',
   pwaToastOfflineReady: 'pwa-toast-offline-ready',
   pwaToastInstall: 'pwa-toast-install',
+  pwaToastConflict: 'pwa-toast-conflict',
   pwaSyncNowButton: 'pwa-sync-now-button',
   pwaUpdateButton: 'pwa-update-button',
   pwaDismissButton: 'pwa-dismiss-button',
   pwaInstallButton: 'pwa-install-button',
   pwaInstallDismissButton: 'pwa-install-dismiss-button',
+  pwaConflictRetryButton: 'pwa-conflict-retry-button',
+  pwaConflictDiscardButton: 'pwa-conflict-discard-button',
+  pwaConflictOpenCaseButton: 'pwa-conflict-open-case-button',
+  pwaConflictResolveButton: 'pwa-conflict-resolve-button',
 } as const
 
 export type TestId = (typeof TestIds)[keyof typeof TestIds]

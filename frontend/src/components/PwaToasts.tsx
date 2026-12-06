@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ApiError } from '../api'
+import { friendlyErrorMessage } from '../friendlyError'
+import { casePath } from '../lib/caseUrls'
+import { executionRunPath } from '../lib/runUrls'
 import {
   getPwaState,
   subscribePwa,
   type PwaUpdateApi,
 } from '../pwa/registerPwa'
 import {
+  dismissOfflineConflict,
   getSyncState,
+  retryOfflineConflict,
   subscribeSync,
   syncOfflineQueue,
+  type OfflineQueueConflict,
   type SyncState,
 } from '../pwa/offlineSync'
 import { useI18n } from '../i18n'
@@ -20,8 +28,31 @@ type BeforeInstallPromptEvent = Event & {
 
 const INSTALL_DISMISS_KEY = 'vulyk.pwa.installDismissed'
 
+function conflictCaseLabel(
+  conflict: OfflineQueueConflict,
+  fallback: string,
+): string {
+  const key = conflict.caseKey?.trim()
+  const title = conflict.caseTitle?.trim()
+  if (key && title) return `${key}: ${title}`
+  if (key) return key
+  if (title) return title
+  return fallback
+}
+
+function conflictReason(
+  conflict: OfflineQueueConflict,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+): string {
+  return friendlyErrorMessage(
+    new ApiError(conflict.message, conflict.status, conflict.code ?? undefined),
+    t,
+  )
+}
+
 export function PwaToasts() {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const [pwa, setPwa] = useState<PwaUpdateApi>(getPwaState)
   const [sync, setSync] = useState<SyncState>(getSyncState)
   const [installEvent, setInstallEvent] =
@@ -52,13 +83,15 @@ export function PwaToasts() {
   const showOfflineReady = pwa.offlineReady && !offlineReadyAck
   const showOffline = !sync.online
   const showPending = sync.pending > 0
+  const showConflicts = sync.conflicts.length > 0
 
   if (
     !showInstall &&
     !showUpdate &&
     !showOfflineReady &&
     !showOffline &&
-    !showPending
+    !showPending &&
+    !showConflicts
   ) {
     return null
   }
@@ -100,6 +133,68 @@ export function PwaToasts() {
           )}
         </div>
       )}
+      {sync.conflicts.map((conflict) => {
+        const caseLabel = conflictCaseLabel(
+          conflict,
+          t('pwa.queueConflictUnknownCase'),
+        )
+        const reason = conflictReason(conflict, t)
+        const caseRef =
+          conflict.caseKey?.trim() || conflict.caseId?.trim() || null
+        const isConflict = conflict.status === 409
+        return (
+          <div
+            key={conflict.id}
+            className="pwa-toast pwa-toast-warn"
+            {...testIdProps(TestIds.pwaToastConflict)}
+          >
+            <span>{t('pwa.queueConflict', { case: caseLabel, reason })}</span>
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={() => void retryOfflineConflict(conflict.id)}
+              {...testIdProps(TestIds.pwaConflictRetryButton)}
+            >
+              {t('pwa.retry')}
+            </button>
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={() => dismissOfflineConflict(conflict.id)}
+              {...testIdProps(TestIds.pwaConflictDiscardButton)}
+            >
+              {t('pwa.discard')}
+            </button>
+            {caseRef && (
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={() => navigate(casePath(caseRef))}
+                {...testIdProps(TestIds.pwaConflictOpenCaseButton)}
+              >
+                {t('pwa.openCase')}
+              </button>
+            )}
+            {isConflict && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() =>
+                  navigate(
+                    executionRunPath(
+                      { id: conflict.runId },
+                      conflict.caseId?.trim() || caseRef || undefined,
+                    ),
+                  )
+                }
+                {...testIdProps(TestIds.pwaConflictResolveButton)}
+              >
+                {t('pwa.resolveConflict')}
+              </button>
+            )}
+          </div>
+        )
+      })}
       {showUpdate && (
         <div
           className="pwa-toast pwa-toast-accent"
