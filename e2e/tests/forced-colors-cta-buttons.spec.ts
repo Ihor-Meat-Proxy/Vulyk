@@ -119,9 +119,9 @@ async function runForcedColorsCta(page: Page, request: APIRequestContext) {
 test(
   'forced-colors: Create case uses system button colours',
   {
-    tag: ['@VQA-427', '@VUE-293'],
+    tag: ['@VQA-426', '@VUE-293'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-427' },
+      { type: 'vulyk', description: 'VQA-426' },
       { type: 'vulyk', description: 'VUE-293' },
     ],
   },
