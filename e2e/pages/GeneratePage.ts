@@ -22,6 +22,14 @@ export class GeneratePage {
     await this.page.getByTestId(TestIds.generateSubmitButton).click()
   }
 
+  statusRegion() {
+    return this.page.getByTestId(TestIds.generateStatus)
+  }
+
+  casesResults() {
+    return this.page.getByTestId(TestIds.generateCasesResults)
+  }
+
   async previewContextBudget() {
     await this.page.getByTestId(TestIds.generateContextPreviewButton).click()
     await expect(

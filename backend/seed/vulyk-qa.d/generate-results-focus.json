@@ -1,0 +1,79 @@
+{
+  "feature": "generate-results-focus",
+  "suites": [
+    {
+      "name": {
+        "en": "Generate results focus",
+        "uk": "Фокус результатів генерації",
+        "fr": "Focus des résultats Generate",
+        "es": "Foco de resultados Generate",
+        "de": "Generate-Ergebnis-Fokus"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-422",
+          "title": {
+            "en": "Generate scrolls to and focuses results after mock LLM drafts",
+            "uk": "Generate scrolls to and focuses results after mock LLM drafts",
+            "fr": "Generate scrolls to and focuses results after mock LLM drafts",
+            "es": "Generate scrolls to and focuses results after mock LLM drafts",
+            "de": "Generate scrolls to and focuses results after mock LLM drafts"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: generate-results-focus.spec.ts — sticky status live region + scroll/focus on generated draft results (mock LLM).",
+            "uk": "Покриття Playwright e2e: generate-results-focus.spec.ts — sticky status live region + scroll/focus на результати чернеток (mock LLM).",
+            "fr": "Playwright e2e coverage: generate-results-focus.spec.ts — sticky status live region + scroll/focus on generated draft results (mock LLM).",
+            "es": "Playwright e2e coverage: generate-results-focus.spec.ts — sticky status live region + scroll/focus on generated draft results (mock LLM).",
+            "de": "Playwright e2e coverage: generate-results-focus.spec.ts — sticky status live region + scroll/focus on generated draft results (mock LLM)."
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1 or project mock LLM config.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1 або mock LLM config проєкту.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1 ou config mock LLM du projet.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1 o config mock LLM del proyecto.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1 oder Projekt-Mock-LLM-Config."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "ai",
+            "generate",
+            "a11y"
+          ],
+          "external_key": "e2e:generate-results-focus.spec.ts Generate scrolls to and focuses results after mock LLM drafts",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test generate-results-focus.spec.ts -g \"Generate scrolls to and focuses results\"",
+                "uk": "Run npx playwright test generate-results-focus.spec.ts -g \"Generate scrolls to and focuses results\"",
+                "fr": "Run npx playwright test generate-results-focus.spec.ts -g \"Generate scrolls to and focuses results\"",
+                "es": "Run npx playwright test generate-results-focus.spec.ts -g \"Generate scrolls to and focuses results\"",
+                "de": "Run npx playwright test generate-results-focus.spec.ts -g \"Generate scrolls to and focuses results\""
+              },
+              "expected_result": {
+                "en": "Status live region announces success; draft results are in viewport and focused.",
+                "uk": "Status live region announces success; draft results are in viewport and focused.",
+                "fr": "Status live region announces success; draft results are in viewport and focused.",
+                "es": "Status live region announces success; draft results are in viewport and focused.",
+                "de": "Status live region announces success; draft results are in viewport and focused."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
