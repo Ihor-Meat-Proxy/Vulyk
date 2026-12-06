@@ -1174,6 +1174,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `review-queue-similar-link` | `reviewQueueSimilarLink` |
 | `review-queue-similar-panel` | `reviewQueueSimilarPanel` |
 | `review-queue-source-filter` | `reviewQueueSourceFilter` |
+| `route-fallback` | `routeFallback` |
 | `run-detail-abandon-button` | `runDetailAbandonButton` |
 | `run-detail-add-cases-button` | `runDetailAddCasesButton` |
 | `run-detail-back-link` | `runDetailBackLink` |
@@ -1434,6 +1435,9 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `shared-steps-list` | `sharedStepsList` |
 | `shared-steps-loading` | `sharedStepsLoading` |
 | `shared-steps-page` | `sharedStepsPage` |
+| `shortcut-cheat-sheet` | `shortcutCheatSheet` |
+| `shortcut-cheat-sheet-close` | `shortcutCheatSheetClose` |
+| `shortcut-cheat-sheet-list` | `shortcutCheatSheetList` |
 | `status-badge` | `statusBadge` |
 | `tag-row` | `tagRow` |
 | `tag-row-color` | `tagRowColor` |
