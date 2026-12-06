@@ -246,6 +246,31 @@
         "keyboard",
         "a11y"
       ]
+    },
+    {
+      "id": "run-detail-shortcuts-p-f-b-record-status-ignored-in-comment",
+      "key": "VUE-302",
+      "title": "run detail P/F/B shortcuts record status; ignored in comment",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test run-detail-shortcuts.spec.ts -g \"run detail P/F/B shortcuts record status; ignored in comment\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "run-detail-shortcuts.spec.ts",
+      "test": "run detail P/F/B shortcuts record status; ignored in comment",
+      "external_key": "e2e:run-detail-shortcuts.spec.ts run detail P/F/B shortcuts record status; ignored in comment",
+      "automation_link": "e2e/tests/run-detail-shortcuts.spec.ts :: run detail P/F/B shortcuts record status; ignored in comment",
+      "vqa_key": "VQA-431",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "keyboard"
+      ]
     }
   ]
 }
