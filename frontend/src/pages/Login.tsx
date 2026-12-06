@@ -294,7 +294,7 @@ export function Login() {
         (passwordError && passwordInputRef.current) ||
         (inviteTokenError && inviteTokenInputRef.current)
       if (displayNameError || emailError || passwordError || inviteTokenError) {
-        firstInvalid?.focus()
+        if (firstInvalid instanceof HTMLElement) firstInvalid.focus()
         return
       }
     }

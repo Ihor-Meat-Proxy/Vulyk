@@ -472,8 +472,8 @@ export function CaseFolderTree({
                 type="button"
                 className="icon-btn"
                 tabIndex={-1}
-                title={t('folders.addChild')}
-                aria-label={t('folders.addChild')}
+                title={t('folders.addChildNamed', { name: node.name })}
+                aria-label={t('folders.addChildNamed', { name: node.name })}
                 onClick={(e) => {
                   e.stopPropagation()
                   onCreateFolder(node.id)
@@ -486,8 +486,8 @@ export function CaseFolderTree({
                 type="button"
                 className="icon-btn"
                 tabIndex={-1}
-                title={t('folders.rename')}
-                aria-label={t('folders.rename')}
+                title={t('folders.renameNamed', { name: node.name })}
+                aria-label={t('folders.renameNamed', { name: node.name })}
                 onClick={(e) => {
                   e.stopPropagation()
                   onRenameFolder(node)
@@ -500,8 +500,8 @@ export function CaseFolderTree({
                 type="button"
                 className="icon-btn danger"
                 tabIndex={-1}
-                title={t('folders.delete')}
-                aria-label={t('folders.delete')}
+                title={t('folders.deleteNamed', { name: node.name })}
+                aria-label={t('folders.deleteNamed', { name: node.name })}
                 onClick={(e) => {
                   e.stopPropagation()
                   onDeleteFolder(node)
