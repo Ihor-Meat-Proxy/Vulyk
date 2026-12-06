@@ -2474,16 +2474,36 @@ export type RunCaseResultExpand = {
   attempts?: ResultAttemptDetail[]
 }
 
+export type RunResultGroupMember = {
+  case_id: string
+  case_key: string
+  case_title: string
+  result_id: string | null
+  status: string
+  message: string
+}
+
 export type RunResultGroup = {
   key: string
   label: string
   counts: StatusCounts
   pass_rate: number
+  signature?: string | null
+  members?: RunResultGroupMember[]
 }
 
 export type RunResultGroups = {
   group_by: string
   groups: RunResultGroup[]
+}
+
+export type ClassifyBySignatureResponse = {
+  signature: string
+  category: string
+  matched: number
+  updated: number
+  unchanged: number
+  result_ids: string[]
 }
 
 export type CoverageLinkedCase = {
@@ -4585,7 +4605,7 @@ export const api = {
     projectId: string,
     runId: string,
     params: Omit<RunResultsParams, 'sort' | 'limit' | 'offset'> & {
-      group_by?: 'folder' | 'status' | 'behaviour'
+      group_by?: 'folder' | 'status' | 'behaviour' | 'error_signature'
     } = {},
   ) => {
     const qs = new URLSearchParams()
@@ -4600,6 +4620,15 @@ export const api = {
       `/api/v1/projects/${projectId}/reports/runs/${runId}/groups?${qs}`,
     )
   },
+  classifyBySignature: (
+    projectId: string,
+    runId: string,
+    body: { signature: string; category: string },
+  ) =>
+    request<ClassifyBySignatureResponse>(
+      `/api/v1/projects/${projectId}/reports/runs/${runId}/classify-by-signature`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
   getTrends: (
     projectId: string,
     granularity: 'run' | 'day' = 'run',

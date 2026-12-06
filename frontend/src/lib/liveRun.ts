@@ -31,3 +31,22 @@ export function isLiveRunStatus(status: string | null | undefined): boolean {
 export function hasLiveRuns(runs: ReadonlyArray<{ status: string }>): boolean {
   return runs.some((r) => isLiveRunStatus(r.status))
 }
+
+type StatusRow = { id: string; status: string }
+
+/**
+ * Count rows whose status differs from the currently displayed snapshot
+ * (used for “N new results — Apply” while live updates are paused).
+ */
+export function countChangedStatuses(
+  displayed: ReadonlyArray<StatusRow>,
+  incoming: ReadonlyArray<StatusRow>,
+): number {
+  const prev = new Map(displayed.map((r) => [r.id, r.status]))
+  let n = 0
+  for (const row of incoming) {
+    const before = prev.get(row.id)
+    if (before === undefined || before !== row.status) n += 1
+  }
+  return n
+}
