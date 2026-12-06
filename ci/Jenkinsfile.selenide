@@ -63,26 +63,24 @@ pipeline {
               COMMIT="$(git rev-parse HEAD 2>/dev/null || true)"
             fi
 
-            project_flag() {
-              if [ -n "${VULYK_PROJECT_ID:-}" ]; then
-                printf '%s\n' --project-id "${VULYK_PROJECT_ID}"
-              else
-                printf '%s\n' --project-key "${VULYK_PROJECT_KEY}"
-              fi
-            }
+            if [ -n "${VULYK_PROJECT_ID:-}" ]; then
+              project_args=(--project-id "${VULYK_PROJECT_ID}")
+            else
+              project_args=(--project-key "${VULYK_PROJECT_KEY}")
+            fi
 
             if [ -z "${VULYK_RUN_ID:-}" ]; then
               VULYK_RUN_ID="$("$UPLOADER" --open-run --print-run-id \
                 --suite-name "Jenkins Selenide #${BUILD_NUMBER}" \
                 --provider jenkins --branch "${BRANCH}" --commit "${COMMIT}" \
                 --pipeline-url "${BUILD_URL}" \
-                $(project_flag))"
+                "${project_args[@]}")"
               export VULYK_RUN_ID
             else
               "$UPLOADER" --start-run --run-id "${VULYK_RUN_ID}" \
                 --branch "${BRANCH}" --commit "${COMMIT}" \
                 --pipeline-url "${BUILD_URL}" \
-                $(project_flag)
+                "${project_args[@]}"
             fi
 
             FILE="$(ls target/surefire-reports/TEST-*.xml 2>/dev/null | head -n1 || true)"
@@ -92,8 +90,8 @@ pipeline {
             test -n "${FILE}"
 
             "$UPLOADER" --file "${FILE}" --format junit \
-              --run-id "${VULYK_RUN_ID}" $(project_flag)
-            "$UPLOADER" --close-run --run-id "${VULYK_RUN_ID}" $(project_flag)
+              --run-id "${VULYK_RUN_ID}" "${project_args[@]}"
+            "$UPLOADER" --close-run --run-id "${VULYK_RUN_ID}" "${project_args[@]}"
           '''
         }
       }
