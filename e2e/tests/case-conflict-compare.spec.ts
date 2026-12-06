@@ -56,10 +56,10 @@ async function openCaseEditor(page: Page) {
 test(
   'case save 409 opens compare UI; keep local without losing text',
   {
-    tag: ['@VQA-430', '@VUE-276'],
+    tag: ['@VQA-432', '@VUE-295'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-430' },
-      { type: 'vulyk', description: 'VUE-276' },
+      { type: 'vulyk', description: 'VQA-432' },
+      { type: 'vulyk', description: 'VUE-295' },
     ],
   },
   async ({ page }) => {
