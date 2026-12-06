@@ -22,6 +22,8 @@ import {
   type PassFailTrends,
   type CategoriesReport,
   type ClustersReport,
+  type FlakyCase,
+  type FlakyReport,
 } from '../api'
 import { StatusBadge } from '../components/StatusBadge'
 import { LogTraceView } from '../components/LogTraceView'
@@ -125,6 +127,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const qFilter = searchParams.get('q') ?? ''
   const configurationFilter = searchParams.get('configuration_id') ?? ''
   const expandCaseId = searchParams.get('expand') ?? ''
+  const flakyOnly = searchParams.get('flaky') === '1'
   const sort = searchParams.get('sort') ?? 'key_asc'
   const groupBy =
     (searchParams.get('group_by') as
@@ -160,6 +163,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const [clustersReport, setClustersReport] = useState<ClustersReport | null>(
     null,
   )
+  const [flakyReport, setFlakyReport] = useState<FlakyReport | null>(null)
   const [attachmentPreview, setAttachmentPreview] = useState<{
     id: string
     url: string
@@ -260,7 +264,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
         )
         setGroups([])
       }
-      const [tr, cats, cl] = await Promise.all([
+      const [tr, cats, cl, flaky] = await Promise.all([
         api.getTrends(projectId, 'run', 20).catch(() => null),
         api
           .getCategories(projectId, { run_id: runId, lookback_runs: 20 })
@@ -272,10 +276,12 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
             limit: 50,
           })
           .catch(() => null),
+        api.getFlaky(projectId, 20, 100).catch(() => null),
       ])
       setTrends(tr)
       setCategoriesReport(cats)
       setClustersReport(cl)
+      setFlakyReport(flaky)
       setError(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -435,6 +441,30 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
     const v = s.toLowerCase()
     return v === 'in_progress' || v === 'running'
   }
+
+  const flakyByCaseId = useMemo(() => {
+    const map = new Map<string, FlakyCase>()
+    for (const c of flakyReport?.cases ?? []) {
+      map.set(c.case_id, c)
+    }
+    return map
+  }, [flakyReport])
+
+  const flakyInRun = useMemo(() => {
+    if (!runId || !flakyReport?.cases.length) return [] as FlakyCase[]
+    const rowIds = new Set(rows.map((r) => r.case_id))
+    return flakyReport.cases.filter(
+      (c) =>
+        rowIds.has(c.case_id) ||
+        (c.history ?? []).some((h) => h.run_id === runId),
+    )
+  }, [flakyReport, runId, rows])
+
+  // shortcut: filters the current results page only, add a server flaky= query when runs exceed PAGE_SIZE
+  const visibleRows = useMemo(() => {
+    if (!flakyOnly) return rows
+    return rows.filter((r) => flakyByCaseId.has(r.case_id))
+  }, [rows, flakyOnly, flakyByCaseId])
 
   if (!projectId) {
     return <p className="muted">{t('reports.selectProject')}</p>
@@ -816,7 +846,82 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
           >
             {t('reports.groupErrorSignature')}
           </button>
+          <button
+            type="button"
+            className={`btn secondary${flakyOnly ? ' active' : ''}`}
+            onClick={() =>
+              patchParams({
+                flaky: flakyOnly ? null : '1',
+                group_by: null,
+              })
+            }
+            {...testIdProps(TestIds.runReportFlakyFilter)}
+          >
+            {t('reports.runFlakyFilter')}
+            {flakyInRun.length > 0 ? ` (${flakyInRun.length})` : ''}
+          </button>
         </div>
+      </section>
+
+      <section
+        className="panel run-report-flaky"
+        {...testIdProps(TestIds.runReportFlaky)}
+      >
+        <div className="panel-header compact">
+          <h3>{t('reports.runFlaky')}</h3>
+          <Link
+            to="/reports"
+            {...testIdProps(TestIds.runReportFlakyReportsLink)}
+          >
+            {t('reports.runFlakyOpenReports')}
+          </Link>
+        </div>
+        <p className="muted">{t('reports.runFlakyHelp')}</p>
+        {flakyInRun.length === 0 ? (
+          <p className="muted" {...testIdProps(TestIds.runReportFlakyEmpty)}>
+            {t('reports.runFlakyEmpty')}
+          </p>
+        ) : (
+          <ul
+            className="report-list flaky-list"
+            {...testIdProps(TestIds.runReportFlakyList)}
+          >
+            {flakyInRun.map((c, idx) => (
+              <li
+                key={`${c.case_id}-${c.identity_key ?? idx}`}
+                {...listItemProps(TestIds.runReportFlakyItem, {
+                  entityId: c.case_id,
+                  entityKey: c.case_key,
+                  index: idx,
+                })}
+              >
+                <strong>
+                  <Link
+                    to={`/cases/${encodeURIComponent(c.case_key)}`}
+                    {...listChildProps(TestIds.runReportFlakyItem, 'link')}
+                  >
+                    {c.case_key}
+                  </Link>{' '}
+                  — {c.title}
+                </strong>
+                <span className="muted">
+                  {t('reports.flakyScore', {
+                    score: c.flake_score.toFixed(2),
+                    stability: (1 - (c.instability_score ?? 0)).toFixed(2),
+                  })}
+                </span>
+                <div className="muted flaky-meta">
+                  <Link
+                    to={`/cases/${encodeURIComponent(c.case_key)}`}
+                    {...testIdProps(TestIds.runReportFlakyHistoryLink)}
+                  >
+                    {t('reports.runFlakyOpenHistory')}
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {runId && projectId && (
@@ -1130,10 +1235,14 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
           <div className="panel-header compact">
             <h3>
               {t('reports.caseResults')}{' '}
-              <span className="muted">({total})</span>
+              <span className="muted">
+                ({flakyOnly ? visibleRows.length : total})
+              </span>
             </h3>
           </div>
-          {!rows.length && <p className="muted">{t('reports.noResults')}</p>}
+          {!visibleRows.length && (
+            <p className="muted">{t('reports.noResults')}</p>
+          )}
           <div className="table-wrap">
             <table
               className="data-table run-results-table"
@@ -1154,9 +1263,10 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row, rowIdx) => {
+                {visibleRows.map((row, rowIdx) => {
                   const exp = expanded[row.case_id]
                   const open = Boolean(exp)
+                  const knownFlaky = flakyByCaseId.get(row.case_id)
                   return (
                     <Fragment key={row.case_id}>
                       <tr
@@ -1196,6 +1306,20 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                         <td className="muted">{row.folder_path}</td>
                         <td>
                           <StatusBadge status={row.status} />
+                          {knownFlaky && (
+                            <span
+                              className="comparison-pill comparison-flaky"
+                              title={t('reports.flakyScore', {
+                                score: knownFlaky.flake_score.toFixed(2),
+                                stability: (
+                                  1 - (knownFlaky.instability_score ?? 0)
+                                ).toFixed(2),
+                              })}
+                              {...testIdProps(TestIds.runReportFlakyBadge)}
+                            >
+                              {t('reports.runFlakyBadge')}
+                            </span>
+                          )}
                         </td>
                         <td>{row.executed_by_name ?? row.assignee ?? '—'}</td>
                         <td>{formatDuration(row.duration_ms)}</td>
