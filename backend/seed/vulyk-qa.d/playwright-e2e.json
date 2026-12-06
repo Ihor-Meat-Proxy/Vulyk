@@ -10251,7 +10251,7 @@
               }
             }
           ],
-          "key": "VQA-425",
+          "key": "VQA-427",
           "precondition": {
             "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
             "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
