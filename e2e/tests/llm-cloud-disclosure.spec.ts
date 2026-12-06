@@ -29,9 +29,9 @@ async function openChat(page: import('@playwright/test').Page) {
 test(
   'cloud LLM disclosure shows for cloud provider and hides for mock',
   {
-    tag: ['@VQA-425', '@VUE-293'],
+    tag: ['@VQA-426', '@VUE-293'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-425' },
+      { type: 'vulyk', description: 'VQA-426' },
       { type: 'vulyk', description: 'VUE-293' },
     ],
   },
