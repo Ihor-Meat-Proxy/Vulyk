@@ -1,0 +1,2 @@
+key,title,description,precondition,priority,status,suite,steps
+WIZ-1,Import wizard sample case,Small fixture for wizard e2e,,medium,ready,WizardImport,Open import page

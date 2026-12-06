@@ -1,0 +1,76 @@
+{
+  "feature": "import-wizard",
+  "suites": [
+    {
+      "name": {
+        "en": "Import wizard",
+        "uk": "Import wizard",
+        "fr": "Import wizard",
+        "es": "Import wizard",
+        "de": "Import wizard"
+      },
+      "children": [],
+      "cases": [
+        {
+          "title": {
+            "en": "import wizard walks steps then succeeds; viewer sees permission empty state",
+            "uk": "import wizard walks steps then succeeds; viewer sees permission empty state",
+            "fr": "import wizard walks steps then succeeds; viewer sees permission empty state",
+            "es": "import wizard walks steps then succeeds; viewer sees permission empty state",
+            "de": "import wizard walks steps then succeeds; viewer sees permission empty state"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: import-wizard.spec.ts — multi-step import wizard for import role; permission empty state without import",
+            "uk": "Покриття Playwright e2e: import-wizard.spec.ts — multi-step import wizard for import role; permission empty state without import",
+            "fr": "Playwright e2e coverage: import-wizard.spec.ts — multi-step import wizard for import role; permission empty state without import",
+            "es": "Playwright e2e coverage: import-wizard.spec.ts — multi-step import wizard for import role; permission empty state without import",
+            "de": "Playwright e2e coverage: import-wizard.spec.ts — multi-step import wizard for import role; permission empty state without import"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "import"
+          ],
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+                "uk": "Run npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+                "fr": "Run npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+                "es": "Run npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+                "de": "Run npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Тест проходить; Vulyk reporter надсилає результат за ключем кейсу, якщо налаштовано.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-437"
+        }
+      ]
+    }
+  ]
+}

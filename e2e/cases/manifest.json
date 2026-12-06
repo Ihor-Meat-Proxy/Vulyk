@@ -34,7 +34,7 @@
     {
       "name": "Imports & reports",
       "file": "imports-reports.json",
-      "count": 19
+      "count": 20
     },
     {
       "name": "LLM & chat",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 201,
+  "case_count": 202,
   "generated": "2026-11-15T17:55:00.000Z"
 }

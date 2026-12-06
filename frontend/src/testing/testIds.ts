@@ -681,6 +681,13 @@ export const TestIds = {
   importImporterSelect: 'import-importer-select',
   importMappingInput: 'import-mapping-input',
   importPreviewButton: 'import-preview-button',
+  importPreviewPanel: 'import-preview-panel',
+  importConfirmSummary: 'import-confirm-summary',
+  importWizardSteps: 'import-wizard-steps',
+  importWizardStep: 'import-wizard-step',
+  importWizardNext: 'import-wizard-next',
+  importWizardBack: 'import-wizard-back',
+  importNoPermission: 'import-no-permission',
   importError: 'import-error',
   importSuccess: 'import-success',
 

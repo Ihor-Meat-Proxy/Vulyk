@@ -91,16 +91,39 @@ test('import TestLink, Xray, Squash TM samples', {
   await nav.getByRole('link', { name: /Import|Імпорт|Importer|Importar/i }).click()
   await expect(page.getByTestId(TestIds.importPage)).toBeVisible()
 
+  async function restartWizard() {
+    // After success the nav stays on Import; reload to reset wizard state.
+    await page.getByTestId(TestIds.navLinkImport).click()
+    await expect(page.getByTestId(TestIds.importPage)).toBeVisible()
+    if (await page.getByTestId(TestIds.importSuccess).isVisible().catch(() => false)) {
+      await page.reload()
+      await expect(page.getByTestId(TestIds.importPage)).toBeVisible()
+    }
+  }
+
+  /** Caller is on the upload step with file/content already set. */
+  async function walkToConfirm() {
+    await page.getByTestId(TestIds.importWizardNext).click() // → map
+    await page.getByTestId(TestIds.importWizardNext).click() // → preview (dry-run)
+    await expect(page.getByTestId(TestIds.importPreviewPanel)).toBeVisible({
+      timeout: 30_000,
+    })
+    await page.getByTestId(TestIds.importWizardNext).click() // → confirm
+  }
+
   async function importWith(
     importerLabel: string,
     format: string,
     content: string,
   ) {
+    await restartWizard()
     await page.getByTestId(TestIds.importImporterSelect).selectOption({
       label: importerLabel,
     })
     await page.getByTestId(TestIds.importFormatSelect).selectOption(format)
+    await page.getByTestId(TestIds.importWizardNext).click()
     await page.getByTestId(TestIds.importFileInput).fill(content)
+    await walkToConfirm()
     await page.getByTestId(TestIds.importSubmitButton).click()
     await expect(page.getByTestId(TestIds.importSuccess)).toBeVisible({
       timeout: 30_000,
@@ -119,16 +142,19 @@ test('import TestLink, Xray, Squash TM samples', {
   )
 
   // Squash is binary XLSX — use the Import page file drop zone.
+  await restartWizard()
   await page.getByTestId(TestIds.importImporterSelect).selectOption({
     label: 'Squash TM',
   })
   await page.getByTestId(TestIds.importFormatSelect).selectOption('xlsx')
+  await page.getByTestId(TestIds.importWizardNext).click()
   await page
     .getByTestId(TestIds.importUploadInput)
     .setInputFiles(path.join(fixtures, 'squash-sample.xlsx'))
   await expect(page.getByTestId(TestIds.importFileName)).toContainText(
     'squash-sample.xlsx',
   )
+  await walkToConfirm()
   await page.getByTestId(TestIds.importSubmitButton).click()
   await expect(page.getByTestId(TestIds.importSuccess)).toBeVisible({
     timeout: 30_000,
