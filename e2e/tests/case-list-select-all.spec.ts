@@ -18,9 +18,9 @@ async function selectProject(page: Page, projectKey: string) {
 }
 
 test('case list select-all on filtered rows then clear', {
-  tag: ['@VQA-430', '@VUE-298'],
+  tag: ['@VQA-435', '@VUE-298'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-430' },
+    { type: 'vulyk', description: 'VQA-435' },
     { type: 'vulyk', description: 'VUE-298' },
   ],
 }, async ({ page, request }) => {

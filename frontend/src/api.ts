@@ -1204,6 +1204,8 @@ export type UserPreferences = {
   notify_email?: boolean
   notify_in_app?: boolean
   notify_run_updates?: boolean
+  /** Character-key result shortcuts (P/F/B/S). Default true. */
+  character_key_shortcuts?: boolean
 }
 
 export type UpdatePreferences = {
@@ -1215,6 +1217,7 @@ export type UpdatePreferences = {
   notify_email?: boolean
   notify_in_app?: boolean
   notify_run_updates?: boolean
+  character_key_shortcuts?: boolean
 }
 
 export type UserPublic = {
