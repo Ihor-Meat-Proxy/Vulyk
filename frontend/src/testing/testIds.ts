@@ -259,6 +259,7 @@ export const TestIds = {
   caseDetailCopyLink: 'case-detail-copy-link',
   appToasts: 'app-toasts',
   appToast: 'app-toast',
+  appToastUndo: 'app-toast-undo',
   caseDetailActions: 'case-detail-actions',
   caseDetailExportPdf: 'case-detail-export-pdf',
   caseDetailCloneButton: 'case-detail-clone-button',
@@ -1368,6 +1369,12 @@ export const TestIds = {
   shortcutCheatSheet: 'shortcut-cheat-sheet',
   shortcutCheatSheetList: 'shortcut-cheat-sheet-list',
   shortcutCheatSheetClose: 'shortcut-cheat-sheet-close',
+
+  // —— Command palette ——
+  commandPalette: 'command-palette',
+  commandPaletteSearch: 'command-palette-search',
+  commandPaletteList: 'command-palette-list',
+  commandPaletteItem: 'command-palette-item',
 
   // —— In-app dialogs ——
   dialogOverlay: 'dialog-overlay',

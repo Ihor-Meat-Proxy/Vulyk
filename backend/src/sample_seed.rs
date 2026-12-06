@@ -255,6 +255,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/bulk-preview-toast.json"),
     ),
     (
+        "bulk-undo",
+        include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
+    ),
+    (
         "shortcut-prefs",
         include_str!("../seed/vulyk-qa.d/shortcut-prefs.json"),
     ),
