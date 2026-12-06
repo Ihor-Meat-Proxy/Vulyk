@@ -136,7 +136,7 @@
       "test": "command palette opens with Control+K and navigates to Cases and Reports",
       "external_key": "e2e:command-palette.spec.ts command palette opens with Control+K and navigates to Cases and Reports",
       "automation_link": "e2e/tests/command-palette.spec.ts :: command palette opens with Control+K and navigates to Cases and Reports",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-426",
       "tags": [
         "e2e",
         "playwright",
