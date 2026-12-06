@@ -126,15 +126,17 @@ test('run report log line deep link scrolls and highlights target', {
     .click()
   await expect(page.getByTestId(TestIds.runReportSteps)).toBeVisible()
 
-  const logViews = page.getByTestId(TestIds.logTraceView)
-  await expect(logViews.first()).toBeVisible()
-  await expect(page.getByTestId(TestIds.logTraceOpenFull).first()).toBeVisible()
+  const msgView = page.locator(
+    `[data-testid="${TestIds.logTraceView}"][data-log-id="attempt-msg"]`,
+  )
+  await expect(msgView).toBeVisible({ timeout: 20_000 })
+  await expect(msgView.getByTestId(TestIds.logTraceOpenFull)).toBeVisible()
 
   // Truncated preview → open full without losing a future line target.
-  await page.getByTestId(TestIds.logTraceOpenFull).first().click()
-  await expect(page.getByTestId(TestIds.logTraceCollapse).first()).toBeVisible()
+  await msgView.getByTestId(TestIds.logTraceOpenFull).click()
+  await expect(msgView.getByTestId(TestIds.logTraceCollapse)).toBeVisible()
 
-  const anchors = page.getByTestId(TestIds.logTraceLineAnchor)
+  const anchors = msgView.getByTestId(TestIds.logTraceLineAnchor)
   await expect(anchors).toHaveCount(12)
   await anchors.nth(TARGET_LINE - 1).click()
 
