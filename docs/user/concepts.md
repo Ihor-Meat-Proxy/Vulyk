@@ -45,8 +45,11 @@ flowchart LR
   Configuration --> Run
 ```
 
-Milestone can be set on a campaign, a plan, or a run. Later work derives one
-**effective milestone** (with source) when more than one is present.
+Milestone can be set on a campaign, a plan, or a run. A run’s **effective
+milestone** is campaign (via its iteration) → plan → the run’s own value, and
+the UI shows that value with its source. Creating or updating a run with an
+explicit `milestone_id` that disagrees with the plan/campaign is rejected;
+legacy conflicting rows are flagged on read (`milestone_conflict`).
 
 ## Projects
 
