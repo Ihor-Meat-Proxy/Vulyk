@@ -17,10 +17,10 @@ async function selectProject(page: Page, projectKey: string) {
 }
 
 test('case list sort headers expose aria-sort and update with the indicator', {
-  tag: ['@VQA-416', '@VUE-282'],
+  tag: ['@VQA-426', '@VUE-292'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-416' },
-    { type: 'vulyk', description: 'VUE-282' },
+    { type: 'vulyk', description: 'VQA-426' },
+    { type: 'vulyk', description: 'VUE-292' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)

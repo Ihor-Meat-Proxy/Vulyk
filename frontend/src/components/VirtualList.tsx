@@ -131,17 +131,14 @@ export function VirtualList<T>({
       ? rowStatusText(focusedIndex, items.length)
       : ''
 
+  // Live region + sticky header stay outside role=grid so axe
+  // aria-required-children stays happy (only row/rowgroup children).
   return (
     <div
       ref={ref}
-      role="grid"
-      aria-rowcount={items.length}
-      aria-label={ariaLabel}
-      tabIndex={0}
       className={className}
       data-testid={scrollTestId}
       style={{ height, overflow: 'auto', position: 'relative' }}
-      onKeyDown={onKeyDown}
     >
       {rowStatusText ? (
         <div className="sr-only" aria-live="polite" data-testid={statusTestId}>
@@ -151,31 +148,39 @@ export function VirtualList<T>({
       {header ? (
         <div className="virtual-list-sticky-header">{header}</div>
       ) : null}
-      <div style={{ height: items.length * rowHeight, position: 'relative' }}>
-        <div style={{ transform: `translateY(${offsetY}px)` }}>
-          {slice.map((item, i) => {
-            const index = start + i
-            // aria-rowindex is 1-based.
-            const rowIndex = index + 1
-            return (
-              <div
-                key={index}
-                role="row"
-                aria-rowindex={rowIndex}
-                tabIndex={-1}
-                ref={(node) => {
-                  if (node) rowRefs.current.set(index, node)
-                  else rowRefs.current.delete(index)
-                }}
-                style={rowStyle}
-                data-focused={focusedIndex === index ? 'true' : undefined}
-              >
-                <div role="gridcell" style={{ height: '100%' }}>
-                  {renderRow(item, index)}
+      <div
+        role="grid"
+        aria-rowcount={items.length}
+        aria-label={ariaLabel}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+      >
+        <div style={{ height: items.length * rowHeight, position: 'relative' }}>
+          <div style={{ transform: `translateY(${offsetY}px)` }}>
+            {slice.map((item, i) => {
+              const index = start + i
+              // aria-rowindex is 1-based.
+              const rowIndex = index + 1
+              return (
+                <div
+                  key={index}
+                  role="row"
+                  aria-rowindex={rowIndex}
+                  tabIndex={-1}
+                  ref={(node) => {
+                    if (node) rowRefs.current.set(index, node)
+                    else rowRefs.current.delete(index)
+                  }}
+                  style={rowStyle}
+                  data-focused={focusedIndex === index ? 'true' : undefined}
+                >
+                  <div role="gridcell" style={{ height: '100%' }}>
+                    {renderRow(item, index)}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
       </div>
     </div>

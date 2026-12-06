@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   api,
@@ -11,10 +11,15 @@ import {
   type TestRunDetail,
 } from '../api'
 import { CiPipelineLink, CiSourceBadge } from '../components/CiRunBadges'
+import { LiveRunUpdateControls } from '../components/LiveRunUpdateControls'
 import { StatusBadge } from '../components/StatusBadge'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
-import { isLiveRunStatus, LIVE_RUN_POLL_MS } from '../lib/liveRun'
+import {
+  countChangedStatuses,
+  isLiveRunStatus,
+  LIVE_RUN_POLL_MS,
+} from '../lib/liveRun'
 import {
   executionRunPath,
   isEntityUuid,
@@ -46,6 +51,14 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
   const { user, status: authStatus } = useAuth()
   const [runDetail, setRunDetail] = useState<TestRunDetail | null>(null)
   const [results, setResults] = useState<SuiteResultRow[]>([])
+  const [updatesPaused, setUpdatesPaused] = useState(false)
+  const [pendingRunDetail, setPendingRunDetail] =
+    useState<TestRunDetail | null>(null)
+  const [pendingResults, setPendingResults] = useState<SuiteResultRow[] | null>(
+    null,
+  )
+  const updatesPausedRef = useRef(false)
+  updatesPausedRef.current = updatesPaused
   const [active, setActive] = useState<RunItemExecution | null>(null)
   const [requirements, setRequirements] = useState<Requirement[]>([])
   const [attachments, setAttachments] = useState<AttachmentMeta[]>([])
@@ -241,6 +254,13 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
           ])
           if (guard.isCancelled()) return
           applyUnlessCancelled(guard, () => {
+            if (updatesPausedRef.current) {
+              setPendingRunDetail(detail)
+              setPendingResults(page.items)
+              return
+            }
+            setPendingRunDetail(null)
+            setPendingResults(null)
             setRunDetail(detail)
             setResults(page.items)
           })
@@ -255,6 +275,35 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
       window.clearInterval(id)
     }
   }, [projectId, runId, isLive])
+
+  useEffect(() => {
+    if (!isLive) {
+      setUpdatesPaused(false)
+      setPendingRunDetail(null)
+      setPendingResults(null)
+    }
+  }, [isLive])
+
+  const pendingUpdateCount =
+    pendingResults != null
+      ? countChangedStatuses(
+          results.map((row) => ({
+            id: row.result_id || row.case_id || row.case_key || '',
+            status: row.status,
+          })),
+          pendingResults.map((row) => ({
+            id: row.result_id || row.case_id || row.case_key || '',
+            status: row.status,
+          })),
+        )
+      : 0
+
+  const applyPendingUpdates = () => {
+    if (pendingRunDetail) setRunDetail(pendingRunDetail)
+    if (pendingResults) setResults(pendingResults)
+    setPendingRunDetail(null)
+    setPendingResults(null)
+  }
 
   if (!projectId) return <p className="muted">{t('cases.selectProject')}</p>
   if (loading) {
@@ -498,12 +547,22 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
         <h2 style={{ margin: 0 }}>{suiteShell.name}</h2>
         <StatusBadge status={suiteShell.status} />
         {isLive && (
-          <span
-            className="badge run-live-badge"
-            {...testIdProps(TestIds.executionLiveBadge)}
-          >
-            {t('runs.live')}
-          </span>
+          <LiveRunUpdateControls
+            paused={updatesPaused}
+            pendingCount={pendingUpdateCount}
+            onTogglePause={() => {
+              if (updatesPaused) {
+                applyPendingUpdates()
+                setUpdatesPaused(false)
+              } else {
+                setUpdatesPaused(true)
+              }
+            }}
+            onApply={applyPendingUpdates}
+            badgeTestId={TestIds.executionLiveBadge}
+            pauseTestId={TestIds.executionPauseUpdates}
+            applyTestId={TestIds.executionApplyUpdates}
+          />
         )}
       </div>
       <div className="meta-row">

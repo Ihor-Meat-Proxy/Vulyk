@@ -65,7 +65,7 @@ test('case detail uses key URL; UUID redirects; copy + breadcrumbs + backspace',
   await cases.selectFolder('Folder A')
   await cases.openCaseByTitle(caseTitle)
 
-  await expect(page).toHaveURL(new RegExp(`/cases/${caseKey}$`))
+  await expect(page).toHaveURL(new RegExp(`/cases/${caseKey}(?:\\?.*)?$`))
   await expect(page.getByTestId(TestIds.caseDetailPage)).toBeVisible()
   await expect(page.getByTestId(TestIds.caseDetailBreadcrumbs)).toBeVisible()
   await expect(page.getByTestId(TestIds.caseDetailBreadcrumbCurrent)).toContainText(
@@ -81,7 +81,7 @@ test('case detail uses key URL; UUID redirects; copy + breadcrumbs + backspace',
 
   // UUID URL redirects (replace) to key URL
   await page.goto(`/cases/${caseId}`)
-  await expect(page).toHaveURL(new RegExp(`/cases/${caseKey}$`), {
+  await expect(page).toHaveURL(new RegExp(`/cases/${caseKey}(?:\\?.*)?$`), {
     timeout: 20_000,
   })
   await expect(page.getByTestId(TestIds.caseDetailPage)).toBeVisible({

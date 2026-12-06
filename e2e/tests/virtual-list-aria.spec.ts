@@ -16,10 +16,10 @@ async function selectProject(page: Page, projectKey: string) {
 }
 
 test('virtualized case list exposes aria-rowcount and keyboard reaches unmounted rows', {
-  tag: ['@VQA-415', '@VUE-281'],
+  tag: ['@VQA-425', '@VUE-286'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-415' },
-    { type: 'vulyk', description: 'VUE-281' },
+    { type: 'vulyk', description: 'VQA-425' },
+    { type: 'vulyk', description: 'VUE-286' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
@@ -45,26 +45,29 @@ test('virtualized case list exposes aria-rowcount and keyboard reaches unmounted
 
   const scroll = page.getByTestId(TestIds.caseListVirtualScroll)
   await expect(scroll).toBeVisible({ timeout: 20_000 })
-  await expect(scroll).toHaveAttribute('role', 'grid')
-  await expect(scroll).toHaveAttribute('aria-rowcount', String(total))
+  // Live region + sticky header sit on the scrollport; role=grid is nested.
+  const grid = scroll.locator('[role="grid"]')
+  await expect(grid).toBeVisible()
+  await expect(grid).toHaveAttribute('aria-rowcount', String(total))
+  await expect(grid.locator('[aria-live]')).toHaveCount(0)
 
-  const mountedBefore = await scroll.locator('[role="row"]').count()
+  const mountedBefore = await grid.locator('[role="row"]').count()
   expect(mountedBefore).toBeGreaterThan(0)
   expect(mountedBefore).toBeLessThan(total)
 
-  await scroll.focus()
+  await grid.focus()
   await page.keyboard.press('End')
 
   const status = page.getByTestId(TestIds.caseListRowStatus)
   await expect(status).toHaveText(`Row ${total} of ${total}`)
 
-  const focused = scroll.locator('[role="row"][data-focused="true"]')
+  const focused = grid.locator('[role="row"][data-focused="true"]')
   await expect(focused).toHaveAttribute('aria-rowindex', String(total))
   await expect(focused).toBeVisible()
 
   await page.keyboard.press('Home')
   await expect(status).toHaveText(`Row 1 of ${total}`)
-  await expect(scroll.locator('[role="row"][data-focused="true"]')).toHaveAttribute(
+  await expect(grid.locator('[role="row"][data-focused="true"]')).toHaveAttribute(
     'aria-rowindex',
     '1',
   )
