@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { Suspense, useEffect, useId, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { Project } from '../api'
 import { useAuth } from '../auth'
@@ -13,6 +13,7 @@ import { BottomNav } from './BottomNav'
 import { CommandPalette, type CommandPaletteItem } from './CommandPalette'
 import { LanguageMenu } from './LanguageMenu'
 import { PwaToasts } from './PwaToasts'
+import { RouteFallback } from './RouteFallback'
 import { SampleBadge } from './SampleBadge'
 import { ShortcutCheatSheet } from './ShortcutCheatSheet'
 import { UserMenu } from './UserMenu'
@@ -62,6 +63,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
       }
       if (!shouldOpenShortcutCheatSheet(e)) return
       e.preventDefault()
+      setPaletteOpen(false)
       setCheatSheetOpen(true)
     }
     window.addEventListener('keydown', onKey)
@@ -386,7 +388,9 @@ export function Layout({ projects, project, onSelectProject }: Props) {
           </div>
         </header>
         <main id="content" className="content" tabIndex={-1}>
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
         <BottomNav showReports={showReports} />
       </div>

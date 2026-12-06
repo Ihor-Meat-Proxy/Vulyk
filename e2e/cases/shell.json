@@ -112,7 +112,7 @@
       "test": "shortcut cheat sheet opens with ? and closes with Escape",
       "external_key": "e2e:shortcut-cheatsheet.spec.ts shortcut cheat sheet opens with ? and closes with Escape",
       "automation_link": "e2e/tests/shortcut-cheatsheet.spec.ts :: shortcut cheat sheet opens with ? and closes with Escape",
-      "vqa_key": "VQA-433",
+      "vqa_key": "VQA-426",
       "tags": [
         "e2e",
         "playwright",
@@ -121,7 +121,7 @@
     },
     {
       "id": "command-palette-opens-with-control-k-and-navigates-to-cases-and-reports",
-      "key": "VUE-283",
+      "key": "VUE-292",
       "title": "command palette opens with Control+K and navigates to Cases and Reports",
       "type": "positive",
       "priority": "high",
@@ -136,7 +136,7 @@
       "test": "command palette opens with Control+K and navigates to Cases and Reports",
       "external_key": "e2e:command-palette.spec.ts command palette opens with Control+K and navigates to Cases and Reports",
       "automation_link": "e2e/tests/command-palette.spec.ts :: command palette opens with Control+K and navigates to Cases and Reports",
-      "vqa_key": "VQA-426",
+      "vqa_key": "VQA-427",
       "tags": [
         "e2e",
         "playwright",

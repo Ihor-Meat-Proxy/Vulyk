@@ -9,9 +9,9 @@ test.describe.configure({ mode: 'serial' })
 test(
   'shortcut cheat sheet opens with ? and closes with Escape',
   {
-    tag: ['@VQA-401', '@VUE-282'],
+    tag: ['@VQA-426', '@VUE-282'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-401' },
+      { type: 'vulyk', description: 'VQA-426' },
       { type: 'vulyk', description: 'VUE-282' },
     ],
   },
