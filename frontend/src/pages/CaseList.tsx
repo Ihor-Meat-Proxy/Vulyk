@@ -37,6 +37,7 @@ import {
   FolderDeleteDialog,
   type FolderDeleteStrategy,
 } from '../components/FolderDeleteDialog'
+import { useToast } from '../components/ToastProvider'
 import { VirtualList } from '../components/VirtualList'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
@@ -102,6 +103,7 @@ export function CaseList({
   const [exporting, setExporting] = useState(false)
   const { confirmAsync, confirmDialog } = useConfirmDialog()
   const { promptAsync, promptDialog } = usePromptDialog()
+  const { toast } = useToast()
   const [deleteFolderTarget, setDeleteFolderTarget] = useState<Suite | null>(
     null,
   )
@@ -561,13 +563,33 @@ export function CaseList({
 
   const bulkStatus = async (nextStatus: string) => {
     if (!projectId || selected.size === 0) return
-    await api.bulkCases(projectId, {
-      action: 'set_status',
-      case_ids: [...selected],
-      status: nextStatus,
+    const count = selected.size
+    const statusLabel = enumLabel(t, 'status', nextStatus)
+    const destructive = nextStatus === 'deprecated'
+    const ok = await confirmAsync({
+      title: destructive ? t('cases.deprecate') : t('cases.markReady'),
+      message: destructive
+        ? t('cases.bulkConfirmStatusPreview', {
+            count,
+            status: statusLabel,
+          })
+        : t('cases.bulkConfirmStatus', { count, status: statusLabel }),
+      confirmLabel: destructive ? t('cases.deprecate') : t('cases.markReady'),
+      variant: destructive ? 'danger' : 'default',
     })
-    setSelected(new Set())
-    await reloadList()
+    if (!ok) return
+    try {
+      const res = await api.bulkCases(projectId, {
+        action: 'set_status',
+        case_ids: [...selected],
+        status: nextStatus,
+      })
+      toast(t('cases.bulkUpdated', { count: res.affected }))
+      setSelected(new Set())
+      await reloadList()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
   }
 
   const bulkCustomField = async () => {
@@ -575,8 +597,10 @@ export function CaseList({
     const field = customFields.find((f) => f.id === bulkFieldId)
     if (!field) return
     let value: unknown = bulkFieldValue
+    let valueLabel = bulkFieldValue
     if (field.field_type === 'checkbox') {
       value = bulkFieldValue === 'true'
+      valueLabel = bulkFieldValue === 'true' ? t('common.yes') : t('common.no')
     } else if (field.field_type === 'number') {
       value = bulkFieldValue === '' ? null : Number(bulkFieldValue)
     } else if (field.field_type === 'multi_select') {
@@ -585,12 +609,23 @@ export function CaseList({
         .map((s) => s.trim())
         .filter(Boolean)
     }
+    const count = selected.size
+    const ok = await confirmAsync({
+      title: t('cases.bulkApply'),
+      message: t('cases.bulkConfirmCustomField', {
+        count,
+        field: field.name,
+        value: valueLabel || '—',
+      }),
+    })
+    if (!ok) return
     try {
-      await api.bulkCases(projectId, {
+      const res = await api.bulkCases(projectId, {
         action: 'set_custom_fields',
         case_ids: [...selected],
         custom_field_values: [{ field_id: bulkFieldId, value }],
       })
+      toast(t('cases.bulkUpdated', { count: res.affected }))
       setSelected(new Set())
       setBulkFieldValue('')
       await reloadList()
@@ -1026,7 +1061,12 @@ export function CaseList({
             onReset={() => void resetColumns()}
           />
           <span className="muted" {...testIdProps(TestIds.caseListCount)}>
-            {formatNumber(total)} {t('cases.count')}
+            {cases.length < total
+              ? t('cases.showingLoaded', {
+                  loaded: formatNumber(cases.length),
+                  total: formatNumber(total),
+                })
+              : `${formatNumber(total)} ${t('cases.count', { count: total })}`}
             {pending || loading ? ` · ${t('common.loading')}` : ''}
           </span>
         </div>
@@ -1171,6 +1211,11 @@ export function CaseList({
                 height={520}
                 className="case-virtual"
                 scrollTestId={TestIds.caseListVirtualScroll}
+                aria-label={t('cases.listGrid')}
+                statusTestId={TestIds.caseListRowStatus}
+                rowStatusText={(index, total) =>
+                  t('cases.rowStatus', { row: index + 1, total })
+                }
                 header={
                   <div
                     className="table-head case-list-head"
@@ -1293,6 +1338,13 @@ export function CaseList({
                   {t('cases.loadMore')} ({formatNumber(cases.length)} /{' '}
                   {formatNumber(total)})
                 </button>
+                {/* Cases route does not sync offset into the URL. */}
+                <p
+                  className="muted pager-link-note"
+                  {...testIdProps(TestIds.caseListLinkFirstPageOnly)}
+                >
+                  {t('cases.linkFirstPageOnly')}
+                </p>
               </div>
             )}
           </>
