@@ -59,13 +59,10 @@ export function LogTraceView({
     return readTargetLine()
   })
 
-  const scrollToLine = useCallback(
-    (line: number) => {
-      const el = document.getElementById(`L${line}`)
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    },
-    [],
-  )
+  const scrollToLine = useCallback((line: number) => {
+    const el = document.getElementById(`L${line}`)
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [])
 
   const applyHashTarget = useCallback(() => {
     if (!ownsHash()) {

@@ -38,4 +38,3 @@ describe('logTraceAnchors', () => {
     expect(u.searchParams.get('status')).toBe('failed')
   })
 })
-

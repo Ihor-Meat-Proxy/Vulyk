@@ -1645,9 +1645,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                                           <>
                                             {lastAttempt?.attempt.message ? (
                                               <div className="step-section">
-                                                <h5>
-                                                  {t('logTrace.message')}
-                                                </h5>
+                                                <h5>{t('logTrace.message')}</h5>
                                                 <LogTraceView
                                                   text={
                                                     lastAttempt.attempt.message
@@ -1684,10 +1682,10 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                                             {!steps.length &&
                                               !lastAttempt?.attempt.message &&
                                               !lastAttempt?.attempt.trace && (
-                                              <p className="muted">
-                                                {t('reports.noSteps')}
-                                              </p>
-                                            )}
+                                                <p className="muted">
+                                                  {t('reports.noSteps')}
+                                                </p>
+                                              )}
                                           </>
                                         )
                                       })()}

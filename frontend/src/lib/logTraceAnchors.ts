@@ -25,9 +25,7 @@ export function buildLogLineUrl(opts: {
 }): string {
   const base =
     opts.href ??
-    (typeof window !== 'undefined'
-      ? window.location.href
-      : 'http://localhost/')
+    (typeof window !== 'undefined' ? window.location.href : 'http://localhost/')
   const u = new URL(base)
   if (opts.expandCaseId) u.searchParams.set('expand', opts.expandCaseId)
   if (opts.logId) u.searchParams.set('log', opts.logId)

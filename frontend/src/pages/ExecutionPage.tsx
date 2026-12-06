@@ -505,9 +505,7 @@ export function ExecutionPage({ projectId, onEnsureProject }: Props) {
           <h3>{t('executions.comments')}</h3>
           {latest?.result.message || active.item.item.comment ? (
             <LogTraceView
-              text={
-                latest?.result.message || active.item.item.comment || ''
-              }
+              text={latest?.result.message || active.item.item.comment || ''}
             />
           ) : (
             <p className="muted">—</p>
