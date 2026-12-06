@@ -25,6 +25,7 @@ Token source of truth for tests: [`frontend/src/theme/tokens.ts`](../../frontend
 | `--line` | Borders / dividers |
 | `--accent`, `--accent-soft`, `--accent-on` | Brand actions |
 | `--warn`, `--danger` | Non-status warnings / errors |
+| `--sample-badge-fg`, `--sample-badge-bg` | SAMPLE / demo badge (≥4.5:1; not `--warn`) |
 | `--focus-ring` | Focus outline |
 | `--theme-color` | PWA / `theme-color` meta |
 | `--code-bg`, `--code-ink` | Code blocks |
@@ -55,6 +56,8 @@ Per-theme badge pairs: `--status-*-fg` / `--status-*-bg` / solid `--status-*` fo
 
 - All themes: body and badge text pairs ≥ **4.5:1** (WCAG AA).
 - `high_contrast`: ≥ **7:1** (AAA).
+- Dark / high-contrast `--line` (borders, row rules, pane splits): ≥ **3:1**
+  against `--bg` and `--bg-elevated` (WCAG non-text / UI component contrast).
 - Enforced by unit test: `frontend/src/theme/contrast.test.ts`.
 
 ## Brand palette (bee / hive)

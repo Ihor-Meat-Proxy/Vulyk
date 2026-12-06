@@ -426,7 +426,7 @@
       "test": "character-key shortcuts preference can be disabled and persists",
       "external_key": "e2e:shortcut-prefs.spec.ts character-key shortcuts preference can be disabled and persists",
       "automation_link": "e2e/tests/shortcut-prefs.spec.ts :: character-key shortcuts preference can be disabled and persists",
-      "vqa_key": "VQA-414",
+      "vqa_key": "VQA-432",
       "tags": [
         "e2e",
         "playwright",

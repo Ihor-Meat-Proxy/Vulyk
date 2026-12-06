@@ -34,9 +34,9 @@ test.describe('Character-key shortcut preferences', () => {
   })
 
   test('character-key shortcuts preference can be disabled and persists', {
-    tag: ['@VQA-414', '@VUE-280'],
+    tag: ['@VQA-432', '@VUE-280'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-414' },
+      { type: 'vulyk', description: 'VQA-432' },
       { type: 'vulyk', description: 'VUE-280' },
     ],
   }, async ({ page }) => {

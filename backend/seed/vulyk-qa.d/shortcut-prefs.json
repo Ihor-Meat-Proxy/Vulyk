@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "VQA-414",
+          "key": "VQA-432",
           "title": {
             "en": "character-key shortcuts preference can be disabled and persists",
             "uk": "character-key shortcuts preference can be disabled and persists",

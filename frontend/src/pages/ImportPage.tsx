@@ -8,6 +8,7 @@ import {
 } from '../api'
 import { DocsLink } from '../components/DocsLink'
 import { FileDropZone } from '../components/FileDropZone'
+import { PermissionEmptyState } from '../components/PermissionEmptyState'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
 import { TestIds, listItemProps, testIdProps } from '../testing'
@@ -174,9 +175,12 @@ export function ImportPage({ projectId }: Props) {
 
   if (!canImport) {
     return (
-      <div className="panel">
-        <p className="muted">{t('import.noPermission')}</p>
-      </div>
+      <PermissionEmptyState
+        message={t('import.noPermission')}
+        permission="import_cases"
+        docsTo="/docs/import"
+        docsTestIdSuffix="import"
+      />
     )
   }
 
