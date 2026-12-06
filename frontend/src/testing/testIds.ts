@@ -385,6 +385,8 @@ export const TestIds = {
   runDetailAbandonButton: 'run-detail-abandon-button',
   runDetailProgress: 'run-detail-progress',
   runDetailLiveBadge: 'run-detail-live-badge',
+  runDetailEffectiveMilestone: 'run-detail-effective-milestone',
+  runDetailMilestoneConflict: 'run-detail-milestone-conflict',
   /** Pause / resume automatic live-run updates on run detail. */
   runDetailPauseUpdates: 'run-detail-pause-updates',
   /** Apply buffered live results while updates are paused. */

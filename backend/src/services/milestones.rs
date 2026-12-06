@@ -3,7 +3,10 @@
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
-use crate::models::{CreateMilestone, Milestone, MilestoneReport, UpdateMilestone, MILESTONE_COLS};
+use crate::models::{
+    CreateMilestone, EffectiveMilestone, Milestone, MilestoneReport, TestRun, UpdateMilestone,
+    MILESTONE_COLS,
+};
 
 const NAME_UNIQUE: &str = "milestones_project_id_name_key";
 
@@ -124,6 +127,95 @@ pub async fn ensure_milestone_in_project(
         ));
     }
     Ok(())
+}
+
+/// Milestone derived from iteration→campaign or plan (excludes the run's explicit id).
+async fn derived_milestone_id(
+    pool: &sqlx::PgPool,
+    plan_id: Option<Uuid>,
+    iteration_id: Option<Uuid>,
+) -> AppResult<Option<(Uuid, &'static str)>> {
+    if let Some(it) = iteration_id {
+        let campaign_ms: Option<Uuid> = sqlx::query_scalar(
+            r#"SELECT c.milestone_id
+               FROM iterations i
+               INNER JOIN campaigns c ON c.id = i.campaign_id
+               WHERE i.id = $1"#,
+        )
+        .bind(it)
+        .fetch_optional(pool)
+        .await?
+        .flatten();
+        if let Some(id) = campaign_ms {
+            return Ok(Some((id, "campaign")));
+        }
+    }
+    if let Some(pid) = plan_id {
+        let plan_ms: Option<Uuid> =
+            sqlx::query_scalar(r#"SELECT milestone_id FROM test_plans WHERE id = $1"#)
+                .bind(pid)
+                .fetch_optional(pool)
+                .await?
+                .flatten();
+        if let Some(id) = plan_ms {
+            return Ok(Some((id, "plan")));
+        }
+    }
+    Ok(None)
+}
+
+/// Reject writes where explicit `milestone_id` disagrees with campaign/plan derivation (#654).
+pub async fn ensure_milestone_compatible(
+    pool: &sqlx::PgPool,
+    plan_id: Option<Uuid>,
+    iteration_id: Option<Uuid>,
+    explicit: Option<Uuid>,
+) -> AppResult<()> {
+    let Some(exp) = explicit else {
+        return Ok(());
+    };
+    let Some((der, _)) = derived_milestone_id(pool, plan_id, iteration_id).await? else {
+        return Ok(());
+    };
+    if exp != der {
+        return Err(AppError::BadRequest(
+            "milestone_id conflicts with the plan or campaign milestone".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// Effective milestone: campaign (via iteration) → plan → run explicit (#654).
+pub async fn resolve_effective_milestone(
+    pool: &sqlx::PgPool,
+    run: &TestRun,
+) -> AppResult<(Option<EffectiveMilestone>, bool)> {
+    let derived = derived_milestone_id(pool, run.plan_id, run.iteration_id).await?;
+    let conflict = matches!(
+        (run.milestone_id, derived.as_ref().map(|(id, _)| *id)),
+        (Some(exp), Some(der)) if exp != der
+    );
+    let chosen = if let Some((id, source)) = derived {
+        Some((id, source))
+    } else {
+        run.milestone_id.map(|id| (id, "run"))
+    };
+    let Some((id, source)) = chosen else {
+        return Ok((None, conflict));
+    };
+    let name: String = sqlx::query_scalar(r#"SELECT name FROM milestones WHERE id = $1"#)
+        .bind(id)
+        .fetch_optional(pool)
+        .await?
+        .unwrap_or_else(|| id.to_string());
+    Ok((
+        Some(EffectiveMilestone {
+            id,
+            name,
+            source: source.to_string(),
+        }),
+        conflict,
+    ))
 }
 
 pub async fn update_milestone(
