@@ -10263,15 +10263,64 @@
           "status": "ready"
         },
         {
-          "key": "VQA-427",
-          "external_key": "e2e:import-wizard.spec.ts import wizard walks steps then succeeds for import role",
           "title": {
             "en": "import wizard walks steps then succeeds for import role",
             "uk": "import wizard walks steps then succeeds for import role",
             "fr": "import wizard walks steps then succeeds for import role",
             "es": "import wizard walks steps then succeeds for import role",
             "de": "import wizard walks steps then succeeds for import role"
-          }
+          },
+          "description": {
+            "en": "Playwright e2e coverage: import-wizard.spec.ts — import wizard walks steps then succeeds for import role",
+            "uk": "Playwright e2e coverage: import-wizard.spec.ts — import wizard walks steps then succeeds for import role",
+            "fr": "Playwright e2e coverage: import-wizard.spec.ts — import wizard walks steps then succeeds for import role",
+            "es": "Playwright e2e coverage: import-wizard.spec.ts — import wizard walks steps then succeeds for import role",
+            "de": "Playwright e2e coverage: import-wizard.spec.ts — import wizard walks steps then succeeds for import role"
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "shortcuts",
+            "a11y"
+          ],
+          "external_key": "e2e:import-wizard.spec.ts import wizard walks steps then succeeds for import role",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+                "uk": "Run Playwright: npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+                "fr": "Run Playwright: npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+                "es": "Run Playwright: npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\"",
+                "de": "Run Playwright: npx playwright test import-wizard.spec.ts -g \"import wizard walks steps then succeeds for import role\""
+              },
+              "expected_result": {
+                "en": "Spec passes.",
+                "uk": "Spec passes.",
+                "fr": "Spec passes.",
+                "es": "Spec passes.",
+                "de": "Spec passes."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-427",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }
