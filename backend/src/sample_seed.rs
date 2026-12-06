@@ -215,6 +215,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/case-list-density.json"),
     ),
     (
+        "case-list-select-all",
+        include_str!("../seed/vulyk-qa.d/case-list-select-all.json"),
+    ),
+    (
         "run-counters-sot",
         include_str!("../seed/vulyk-qa.d/run-counters-sot.json"),
     ),
@@ -265,6 +269,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
     (
         "bulk-undo",
         include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
+    ),
+    (
+        "execution-keyboard-loop",
+        include_str!("../seed/vulyk-qa.d/execution-keyboard-loop.json"),
     ),
     (
         "log-trace-deeplinks",
@@ -1512,8 +1520,8 @@ mod seed_file_tests {
             }
             if key == "VULYK_QA" {
                 assert!(
-                    (120..=450).contains(&cases.len()),
-                    "Vulyk QA expected 120–450 cases, got {}",
+                    (120..=500).contains(&cases.len()),
+                    "Vulyk QA expected 120–500 cases, got {}",
                     cases.len()
                 );
                 assert_eq!(
