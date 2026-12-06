@@ -85,6 +85,39 @@ async fn campaigns_iterations_pipeline_ingest() {
     let case_key = case["key"].as_str().unwrap();
     let case_id = case["id"].as_str().unwrap();
 
+    let planned_only: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/cases"))
+        .json(&json!({
+            "title": format!("{key}-2 planned only"),
+            "status": "ready",
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let planned_only_id = planned_only["case"]["id"].as_str().unwrap();
+    let planned_only_key = planned_only["case"]["key"].as_str().unwrap();
+
+    let unplanned: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/cases"))
+        .json(&json!({
+            "title": format!("{key}-3 unplanned run"),
+            "status": "ready",
+        }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let unplanned_key = unplanned["case"]["key"].as_str().unwrap();
+
     let campaign: Value = client
         .post(format!("{base}/api/v1/projects/{project_id}/campaigns"))
         .json(&json!({ "name": "Integration_Automation", "description": "ci" }))
@@ -107,7 +140,7 @@ async fn campaigns_iterations_pipeline_ingest() {
             "reference": "Daily",
             "mode": "automated",
             "cadence": "daily",
-            "case_ids": [case_id],
+            "case_ids": [case_id, planned_only_id],
         }))
         .send()
         .await
@@ -139,8 +172,9 @@ async fn campaigns_iterations_pipeline_ingest() {
 
     let junit = format!(
         r#"<?xml version="1.0"?>
-<testsuite name="pytest" tests="2" failures="1" skipped="0">
+<testsuite name="pytest" tests="3" failures="1" skipped="0">
   <testcase classname="tests.api" name="{case_key} health" time="0.4"/>
+  <testcase classname="tests.api" name="{unplanned_key} unplanned run" time="0.2"/>
   <testcase classname="tests.api" name="unmapped boom" time="0.1">
     <failure message="assert false">stack</failure>
   </testcase>
@@ -211,6 +245,18 @@ async fn campaigns_iterations_pipeline_ingest() {
         .unwrap();
     assert!(dash["status_counts"]["total"].as_i64().unwrap() >= 1);
     assert!(!dash["pass_rate_trend"].as_array().unwrap().is_empty());
+
+    let pve = &dash["planned_vs_executed"];
+    assert_eq!(pve["planned_count"].as_i64().unwrap(), 2);
+    assert!(pve["executed_count"].as_i64().unwrap() >= 2);
+    assert_eq!(pve["planned_not_executed_count"].as_i64().unwrap(), 1);
+    assert_eq!(pve["executed_not_planned_count"].as_i64().unwrap(), 1);
+    let planned_gap = pve["planned_not_executed"].as_array().unwrap();
+    assert_eq!(planned_gap.len(), 1);
+    assert_eq!(planned_gap[0]["case_key"], planned_only_key);
+    let unplanned_gap = pve["executed_not_planned"].as_array().unwrap();
+    assert_eq!(unplanned_gap.len(), 1);
+    assert_eq!(unplanned_gap[0]["case_key"], unplanned_key);
 
     let suites: Value = client
         .get(format!(
