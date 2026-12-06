@@ -7,7 +7,7 @@ import {
   useState,
   useTransition,
 } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   api,
   isAbortError,
@@ -50,9 +50,7 @@ import { TestIds, listItemProps, testIdProps } from '../testing'
 
 type Props = {
   projectId: string | null
-  suiteId: string | null
   suites: Suite[]
-  onSelectSuite: (id: string | null) => void
   onSuitesChanged: () => void
 }
 
@@ -83,16 +81,19 @@ function colHeaderTestId(colId: string): string {
   return COL_HEADER_TEST_IDS[colId] ?? TestIds.caseListColCustomField
 }
 
-export function CaseList({
-  projectId,
-  suiteId,
-  suites,
-  onSelectSuite,
-  onSuitesChanged,
-}: Props) {
+function cfFiltersFromParams(params: URLSearchParams): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [key, value] of params.entries()) {
+    if (key.startsWith('cf.') && value !== '') out[key.slice(3)] = value
+  }
+  return out
+}
+
+export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
   const { t, formatNumber, formatDate, locale } = useI18n()
   const { user, status: authStatus } = useAuth()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { can } = useProjectPermissions(projectId)
   const canCreate = can('create_edit_cases')
   const canBulkEdit = can('create_edit_cases')
@@ -109,6 +110,35 @@ export function CaseList({
     null,
   )
   const [folderBusy, setFolderBusy] = useState(false)
+
+  const patchParams = useCallback(
+    (patch: Record<string, string | null>) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev)
+        for (const [k, v] of Object.entries(patch)) {
+          if (v == null || v === '') next.delete(k)
+          else next.set(k, v)
+        }
+        return next
+      })
+    },
+    [setSearchParams],
+  )
+
+  const query = searchParams.get('q') ?? ''
+  const tag = searchParams.get('tag') ?? ''
+  const status = searchParams.get('status') ?? ''
+  const automatedFilter = searchParams.get('automated') ?? ''
+  const directOnly =
+    searchParams.get('direct_only') === '1' ||
+    searchParams.get('direct_only') === 'true'
+  const urlSort = searchParams.get('sort')
+  const urlOrder = searchParams.get('order')
+  const cfFilters = useMemo(
+    () => cfFiltersFromParams(searchParams),
+    [searchParams],
+  )
+  const activeSuiteId = searchParams.get('suite')
 
   const exportSelected = async () => {
     if (!projectId || selected.size === 0) return
@@ -144,11 +174,6 @@ export function CaseList({
   const [offset, setOffset] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [query, setQuery] = useState('')
-  const [tag, setTag] = useState('')
-  const [status, setStatus] = useState('')
-  const [automatedFilter, setAutomatedFilter] = useState('')
-  const [directOnly, setDirectOnly] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [pending, startTransition] = useTransition()
   const deferredQuery = useDeferredValue(query)
@@ -161,10 +186,13 @@ export function CaseList({
     useState<CaseListColumnsConfig>(defaultConfig)
   /** Gate list fetches until column prefs settle (avoids duplicate limit=200). */
   const [listReady, setListReady] = useState(false)
-  const [sort, setSort] = useState<string>('default')
-  const [order, setOrder] = useState<'asc' | 'desc'>('asc')
+  /** Prefs fallback when URL has no sort/order (URL wins when present). */
+  const [prefSort, setPrefSort] = useState<string>('default')
+  const [prefOrder, setPrefOrder] = useState<'asc' | 'desc'>('asc')
+  const sort = urlSort ?? prefSort
+  const order: 'asc' | 'desc' =
+    urlOrder === 'asc' || urlOrder === 'desc' ? urlOrder : prefOrder
   const [dragColId, setDragColId] = useState<string | null>(null)
-  const [cfFilters, setCfFilters] = useState<Record<string, string>>({})
   const [bulkFieldId, setBulkFieldId] = useState('')
   const [bulkFieldValue, setBulkFieldValue] = useState('')
 
@@ -230,8 +258,8 @@ export function CaseList({
 
   const listParams = useCallback(
     (pageOffset: number) => ({
-      suiteId,
-      directOnly: suiteId != null && directOnly ? true : undefined,
+      suiteId: activeSuiteId,
+      directOnly: activeSuiteId != null && directOnly ? true : undefined,
       q: deferredQuery || undefined,
       tag: tag || undefined,
       status: status || undefined,
@@ -249,7 +277,7 @@ export function CaseList({
       offset: pageOffset,
     }),
     [
-      suiteId,
+      activeSuiteId,
       directOnly,
       deferredQuery,
       tag,
@@ -301,8 +329,9 @@ export function CaseList({
     if (!projectId) return
     const defaults = sanitizeConfig(defaultConfig(), registry)
     setColumnConfig(defaults)
-    setSort('default')
-    setOrder('asc')
+    setPrefSort('default')
+    setPrefOrder('asc')
+    patchParams({ sort: null, order: null })
     clearLocalConfig(projectId)
     if (user) {
       try {
@@ -312,7 +341,7 @@ export function CaseList({
         /* ignore */
       }
     }
-  }, [projectId, registry, user])
+  }, [projectId, registry, user, patchParams])
 
   useEffect(() => {
     if (!treeDrawerOpen) return
@@ -348,7 +377,10 @@ export function CaseList({
   }, [])
 
   const selectSuite = (id: string | null) => {
-    onSelectSuite(id)
+    patchParams({
+      suite: id,
+      ...(id == null ? { direct_only: null } : {}),
+    })
     setTreeDrawerOpen(false)
   }
 
@@ -365,6 +397,10 @@ export function CaseList({
     let cancelled = false
     setListReady(false)
     const local = readLocalConfig(projectId)
+    // Snapshot URL at load start — prefs must not overwrite a shared ?sort= link.
+    const bootParams = new URLSearchParams(window.location.search)
+    const urlHasSort = bootParams.has('sort')
+    const urlHasOrder = bootParams.has('order')
     api
       .listCustomFields(projectId, 'test_case')
       .then((fields) => {
@@ -380,9 +416,14 @@ export function CaseList({
         const apply = (cfg: CaseListColumnsConfig) => {
           const sanitized = sanitizeConfig(cfg, reg)
           setColumnConfig(sanitized)
-          if (sanitized.sort) setSort(sanitized.sort)
-          if (sanitized.order === 'asc' || sanitized.order === 'desc') {
-            setOrder(sanitized.order)
+          if (!urlHasSort && sanitized.sort) {
+            setPrefSort(sanitized.sort)
+          }
+          if (
+            !urlHasOrder &&
+            (sanitized.order === 'asc' || sanitized.order === 'desc')
+          ) {
+            setPrefOrder(sanitized.order)
           }
           setListReady(true)
         }
@@ -424,7 +465,7 @@ export function CaseList({
     setSelected(new Set())
   }, [
     projectId,
-    suiteId,
+    activeSuiteId,
     deferredQuery,
     tag,
     status,
@@ -437,8 +478,10 @@ export function CaseList({
   ])
 
   useEffect(() => {
-    if (suiteId == null) setDirectOnly(false)
-  }, [suiteId])
+    if (activeSuiteId == null && searchParams.has('direct_only')) {
+      patchParams({ direct_only: null })
+    }
+  }, [activeSuiteId, searchParams, patchParams])
 
   useEffect(() => {
     if (!projectId) {
@@ -557,7 +600,7 @@ export function CaseList({
     if (!projectId) return
     // Optional suiteId override: after deleting the selected folder, React
     // state may still hold the old id until the next render.
-    const sid = opts && 'suiteId' in opts ? opts.suiteId : suiteId
+    const sid = opts && 'suiteId' in opts ? opts.suiteId : activeSuiteId
     const page = await api.listCases(projectId, {
       ...listParams(0),
       suiteId: sid,
@@ -577,13 +620,18 @@ export function CaseList({
     const nextSort = colId
     const nextOrder =
       sort === colId ? (order === 'asc' ? 'desc' : 'asc') : 'asc'
-    setSort(nextSort)
-    setOrder(nextOrder)
+    setPrefSort(nextSort)
+    setPrefOrder(nextOrder)
+    patchParams({ sort: nextSort, order: nextOrder })
     void persistColumns({
       ...columnConfig,
       sort: nextSort,
       order: nextOrder,
     })
+  }
+
+  const setCfFilter = (fieldId: string, value: string) => {
+    patchParams({ [`cf.${fieldId}`]: value || null })
   }
 
   const createCase = async () => {
@@ -592,7 +640,7 @@ export function CaseList({
     try {
       await api.createCase(projectId, {
         title: newTitle.trim(),
-        suite_id: suiteId,
+        suite_id: activeSuiteId,
         status: 'ready',
         priority: 'medium',
         steps: [
@@ -803,7 +851,7 @@ export function CaseList({
     setFolderBusy(true)
     try {
       await api.deleteSuite(projectId, suite.id, onNonempty)
-      const clearingSelection = suiteId === suite.id
+      const clearingSelection = activeSuiteId === suite.id
       if (clearingSelection) selectSuite(null)
       onSuitesChanged()
       await reloadList(clearingSelection ? { suiteId: null } : undefined)
@@ -1013,7 +1061,7 @@ export function CaseList({
           projectId={projectId}
           suites={suites}
           projectCaseTotal={projectCaseTotal}
-          selectedSuiteId={suiteId}
+          selectedSuiteId={activeSuiteId}
           canManage={canManageFolders}
           canEditCases={canBulkEdit}
           onSelectSuite={selectSuite}
@@ -1071,7 +1119,7 @@ export function CaseList({
             className="search-input"
             placeholder={t('cases.search')}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => patchParams({ q: e.target.value || null })}
             aria-label={t('cases.search')}
             {...testIdProps(TestIds.caseListSearchInput)}
           />
@@ -1079,13 +1127,13 @@ export function CaseList({
             className="filter-input"
             placeholder={t('cases.tag')}
             value={tag}
-            onChange={(e) => setTag(e.target.value)}
+            onChange={(e) => patchParams({ tag: e.target.value || null })}
             {...testIdProps(TestIds.caseListTagInput)}
           />
           <select
             className="filter-input"
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => patchParams({ status: e.target.value || null })}
             aria-label={t('cases.statusFilter')}
             {...testIdProps(TestIds.caseListStatusFilter)}
           >
@@ -1097,7 +1145,7 @@ export function CaseList({
           <select
             className="filter-input"
             value={automatedFilter}
-            onChange={(e) => setAutomatedFilter(e.target.value)}
+            onChange={(e) => patchParams({ automated: e.target.value || null })}
             aria-label={t('cases.automatedFilter')}
             {...testIdProps(TestIds.caseListAutomatedFilter)}
           >
@@ -1111,9 +1159,7 @@ export function CaseList({
                 key={f.id}
                 className="filter-input"
                 value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
+                onChange={(e) => setCfFilter(f.id, e.target.value)}
                 aria-label={f.name}
                 {...listItemProps(TestIds.caseListCustomFieldFilter, {
                   entityId: f.id,
@@ -1129,9 +1175,7 @@ export function CaseList({
                 key={f.id}
                 className="filter-input"
                 value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
+                onChange={(e) => setCfFilter(f.id, e.target.value)}
                 aria-label={f.name}
                 {...listItemProps(TestIds.caseListCustomFieldFilter, {
                   entityId: f.id,
@@ -1156,9 +1200,7 @@ export function CaseList({
                 className="filter-input"
                 placeholder={f.name}
                 value={cfFilters[f.id] ?? ''}
-                onChange={(e) =>
-                  setCfFilters((prev) => ({ ...prev, [f.id]: e.target.value }))
-                }
+                onChange={(e) => setCfFilter(f.id, e.target.value)}
                 aria-label={f.name}
                 {...listItemProps(TestIds.caseListCustomFieldFilter, {
                   entityId: f.id,
@@ -1167,12 +1209,16 @@ export function CaseList({
               />
             ),
           )}
-          {suiteId != null && (
+          {activeSuiteId != null && (
             <label className="direct-only-toggle">
               <input
                 type="checkbox"
                 checked={directOnly}
-                onChange={(e) => setDirectOnly(e.target.checked)}
+                onChange={(e) =>
+                  patchParams({
+                    direct_only: e.target.checked ? '1' : null,
+                  })
+                }
                 {...testIdProps(TestIds.caseListDirectOnlyCheckbox)}
               />
               {t('folders.directOnly')}
