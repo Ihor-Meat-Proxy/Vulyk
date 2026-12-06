@@ -281,6 +281,19 @@ async fn effective_milestone_sources_and_conflict() {
     let a = ms_a["id"].as_str().unwrap();
     let b = ms_b["id"].as_str().unwrap();
 
+    // Plan-scoped runs need at least one project case (include_all fills after empty plan match).
+    let _case: Value = client
+        .post(format!("{base}/api/v1/projects/{project_id}/cases"))
+        .json(&json!({ "title": "Effective MS case", "status": "ready" }))
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+
     // Run-explicit only → source=run
     let run_explicit: Value = client
         .post(format!("{base}/api/v1/projects/{project_id}/runs"))
