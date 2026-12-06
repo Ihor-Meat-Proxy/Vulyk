@@ -439,6 +439,32 @@
         "type:positive",
         "reports"
       ]
+    },
+    {
+      "id": "run-report-log-line-deep-link-scrolls-and-highlights-target",
+      "key": "VUE-294",
+      "title": "run report log line deep link scrolls and highlights target",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test log-trace-deeplinks.spec.ts -g \"run report log line deep link scrolls and highlights target\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "log-trace-deeplinks.spec.ts",
+      "test": "run report log line deep link scrolls and highlights target",
+      "external_key": "e2e:log-trace-deeplinks.spec.ts run report log line deep link scrolls and highlights target",
+      "automation_link": "e2e/tests/log-trace-deeplinks.spec.ts :: run report log line deep link scrolls and highlights target",
+      "vqa_key": "VQA-434",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "reports",
+        "a11y"
+      ]
     }
   ]
 }

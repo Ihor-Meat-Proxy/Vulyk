@@ -283,6 +283,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/run-detail-shortcuts.json"),
     ),
     (
+        "log-trace-deeplinks",
+        include_str!("../seed/vulyk-qa.d/log-trace-deeplinks.json"),
+    ),
+    (
         "shortcut-prefs",
         include_str!("../seed/vulyk-qa.d/shortcut-prefs.json"),
     ),

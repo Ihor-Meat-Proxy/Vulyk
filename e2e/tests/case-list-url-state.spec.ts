@@ -99,7 +99,13 @@ test('case-list filters, sort, and suite restore from URL', {
     .toBe(suiteId)
 
   await cases.search('UrlMatch')
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('suite'))
+    .toBe(suiteId)
   await cases.filterStatus('ready')
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get('suite'))
+    .toBe(suiteId)
   await cases.sortByColumn('title')
 
   await expect

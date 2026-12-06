@@ -943,6 +943,11 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `iteration-scheduled-start-input` | `iterationScheduledStartInput` |
 | `iteration-slow-empty` | `iterationSlowEmpty` |
 | `iteration-slow-item` | `iterationSlowItem` |
+| `log-trace-collapse` | `logTraceCollapse` |
+| `log-trace-line` | `logTraceLine` |
+| `log-trace-line-anchor` | `logTraceLineAnchor` |
+| `log-trace-open-full` | `logTraceOpenFull` |
+| `log-trace-view` | `logTraceView` |
 | `login-brand-tag` | `loginBrandTag` |
 | `login-display-name-input` | `loginDisplayNameInput` |
 | `login-email-input` | `loginEmailInput` |

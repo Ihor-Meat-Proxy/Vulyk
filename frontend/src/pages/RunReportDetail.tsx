@@ -26,6 +26,7 @@ import {
   type FlakyReport,
 } from '../api'
 import { StatusBadge } from '../components/StatusBadge'
+import { LogTraceView } from '../components/LogTraceView'
 import { RunReportTimeline } from '../components/RunReportTimeline'
 import { RunReportCategories } from '../components/RunReportCategories'
 import { useBackspaceNavigate } from '../hooks/useBackspaceNavigate'
@@ -125,6 +126,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const assigneeFilter = searchParams.get('assignee') ?? ''
   const qFilter = searchParams.get('q') ?? ''
   const configurationFilter = searchParams.get('configuration_id') ?? ''
+  const expandCaseId = searchParams.get('expand') ?? ''
   const flakyOnly = searchParams.get('flaky') === '1'
   const sort = searchParams.get('sort') ?? 'key_asc'
   const groupBy =
@@ -360,6 +362,13 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
       setExpanded((prev) => ({ ...prev, [caseId]: 'error' }))
     }
   }
+
+  useEffect(() => {
+    if (!expandCaseId || !projectId || !runId) return
+    void openCaseExpand(expandCaseId)
+    // Deep-link reopen only; openCaseExpand closes over latest expand cache.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- expandCaseId / project / run only
+  }, [expandCaseId, projectId, runId])
 
   const loadCaseHistory = async (caseId: string) => {
     if (!projectId) return
@@ -1610,11 +1619,31 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                                                     status={s.status}
                                                   />{' '}
                                                   <strong>{s.name}</strong>
-                                                  {s.message && (
+                                                  {s.message ? (
                                                     <div className="step-message">
-                                                      {s.message}
+                                                      <LogTraceView
+                                                        text={s.message}
+                                                        expandCaseId={
+                                                          row.case_id
+                                                        }
+                                                        logId={`retry-${s.id}-msg`}
+                                                      />
                                                     </div>
-                                                  )}
+                                                  ) : null}
+                                                  {s.trace ? (
+                                                    <div className="step-trace">
+                                                      <div className="muted">
+                                                        {t('logTrace.trace')}
+                                                      </div>
+                                                      <LogTraceView
+                                                        text={s.trace}
+                                                        expandCaseId={
+                                                          row.case_id
+                                                        }
+                                                        logId={`retry-${s.id}-trace`}
+                                                      />
+                                                    </div>
+                                                  ) : null}
                                                 </li>
                                               ))}
                                             </ol>
@@ -1663,6 +1692,18 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                                       <h4>{t('reports.steps')}</h4>
                                       {(() => {
                                         const { steps } = finalAttemptSteps(exp)
+                                        const attempts = exp.attempts ?? []
+                                        const lastAttempt =
+                                          attempts.length > 0
+                                            ? attempts.reduce(
+                                                (best, cur) =>
+                                                  cur.attempt.attempt_index >=
+                                                  best.attempt.attempt_index
+                                                    ? cur
+                                                    : best,
+                                                attempts[0],
+                                              )
+                                            : null
                                         const { setup, body, teardown } =
                                           stepsByKind(steps)
                                         const renderSteps = (
@@ -1694,11 +1735,31 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                                                         )
                                                       </span>
                                                     )}
-                                                    {s.message && (
+                                                    {s.message ? (
                                                       <div className="step-message">
-                                                        {s.message}
+                                                        <LogTraceView
+                                                          text={s.message}
+                                                          expandCaseId={
+                                                            row.case_id
+                                                          }
+                                                          logId={`step-${s.id || s.position}-msg`}
+                                                        />
                                                       </div>
-                                                    )}
+                                                    ) : null}
+                                                    {s.trace ? (
+                                                      <div className="step-trace">
+                                                        <div className="muted">
+                                                          {t('logTrace.trace')}
+                                                        </div>
+                                                        <LogTraceView
+                                                          text={s.trace}
+                                                          expandCaseId={
+                                                            row.case_id
+                                                          }
+                                                          logId={`step-${s.id || s.position}-trace`}
+                                                        />
+                                                      </div>
+                                                    ) : null}
                                                   </li>
                                                 ))}
                                               </ol>
@@ -1706,6 +1767,30 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                                           ) : null
                                         return (
                                           <>
+                                            {lastAttempt?.attempt.message ? (
+                                              <div className="step-section">
+                                                <h5>{t('logTrace.message')}</h5>
+                                                <LogTraceView
+                                                  text={
+                                                    lastAttempt.attempt.message
+                                                  }
+                                                  expandCaseId={row.case_id}
+                                                  logId="attempt-msg"
+                                                />
+                                              </div>
+                                            ) : null}
+                                            {lastAttempt?.attempt.trace ? (
+                                              <div className="step-section">
+                                                <h5>{t('logTrace.trace')}</h5>
+                                                <LogTraceView
+                                                  text={
+                                                    lastAttempt.attempt.trace
+                                                  }
+                                                  expandCaseId={row.case_id}
+                                                  logId="attempt-trace"
+                                                />
+                                              </div>
+                                            ) : null}
                                             {renderSteps(
                                               t('reports.stepSetup'),
                                               setup,
@@ -1718,11 +1803,13 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                                               t('reports.stepTeardown'),
                                               teardown,
                                             )}
-                                            {!steps.length && (
-                                              <p className="muted">
-                                                {t('reports.noSteps')}
-                                              </p>
-                                            )}
+                                            {!steps.length &&
+                                              !lastAttempt?.attempt.message &&
+                                              !lastAttempt?.attempt.trace && (
+                                                <p className="muted">
+                                                  {t('reports.noSteps')}
+                                                </p>
+                                              )}
                                           </>
                                         )
                                       })()}

@@ -1,8 +1,8 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, type To } from 'react-router-dom'
 import { testIdProps } from '../testing'
 
 export type SectionSubnavItem = {
-  to: string
+  to: To
   label: string
   testId: string
   end?: boolean
@@ -12,6 +12,11 @@ type Props = {
   ariaLabel: string
   items: SectionSubnavItem[]
   testId?: string
+}
+
+function toKey(to: To): string {
+  if (typeof to === 'string') return to
+  return `${to.pathname ?? ''}${to.search ?? ''}${to.hash ?? ''}`
 }
 
 /** Tab-like links under a primary sidebar section (Cases, Runs, …). */
@@ -26,7 +31,7 @@ export function SectionSubnav({ ariaLabel, items, testId }: Props) {
     >
       {items.map((item) => (
         <NavLink
-          key={item.to}
+          key={toKey(item.to)}
           to={item.to}
           end={item.end}
           className={({ isActive }) => (isActive ? 'active' : undefined)}
