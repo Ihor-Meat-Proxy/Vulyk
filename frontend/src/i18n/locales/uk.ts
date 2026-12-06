@@ -617,6 +617,15 @@ const uk: Dict = {
   'executions.passRate': "Відсоток проходження",
   'executions.passRateTrend': "Тренд проходження",
   'executions.path': "Шлях",
+  'executions.plannedNotExecuted': "Заплановано, ще не виконано",
+  'executions.plannedNotExecutedEmpty': "Усі заплановані кейси є в запуску.",
+  'executions.plannedVsExecuted': "План і виконання",
+  'executions.plannedVsExecutedSummary':
+    "{planned} у плані · {executed} виконано в запусках",
+  'executions.executedNotPlanned': "Виконано поза планом",
+  'executions.executedNotPlannedEmpty': "Немає кейсів поза планом у запусках.",
+  'executions.runsManualHint':
+    "Запуски в цій ітерації можуть бути автоматизованими або ручними.",
   'executions.planType': "Тип плану",
   'executions.report': "Звіт",
   'executions.requirements': "Вимоги",

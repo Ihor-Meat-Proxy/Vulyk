@@ -10910,7 +10910,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Iteration dashboard including planned vs executed drift",
             "content": {
               "application/json": {
                 "schema": {
@@ -27411,7 +27411,8 @@
           "status_counts",
           "pass_rate_trend",
           "flaky_tests",
-          "slowest_tests"
+          "slowest_tests",
+          "planned_vs_executed"
         ],
         "properties": {
           "campaign_name": {
@@ -27437,6 +27438,10 @@
             "items": {
               "$ref": "#/components/schemas/PassRatePoint"
             }
+          },
+          "planned_vs_executed": {
+            "$ref": "#/components/schemas/PlannedVsExecuted",
+            "description": "Planned items vs cases seen in runs under this iteration."
           },
           "slowest_tests": {
             "type": "array",
@@ -30412,6 +30417,69 @@
               "null"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "PlannedVsExecuted": {
+        "type": "object",
+        "description": "Planned iteration items vs cases actually present in iteration runs (#654).",
+        "required": [
+          "planned_count",
+          "executed_count",
+          "planned_not_executed_count",
+          "executed_not_planned_count",
+          "planned_not_executed",
+          "executed_not_planned"
+        ],
+        "properties": {
+          "executed_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "executed_not_planned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedVsExecutedCase"
+            }
+          },
+          "executed_not_planned_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planned_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planned_not_executed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedVsExecutedCase"
+            }
+          },
+          "planned_not_executed_count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PlannedVsExecutedCase": {
+        "type": "object",
+        "description": "Case row for planned-vs-executed drift on an iteration dashboard (#654).",
+        "required": [
+          "case_id",
+          "case_key",
+          "case_title"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "case_key": {
+            "type": "string"
+          },
+          "case_title": {
+            "type": "string"
           }
         }
       },

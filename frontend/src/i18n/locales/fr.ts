@@ -617,6 +617,17 @@ const fr: Dict = {
   'executions.passRate': "Taux de réussite",
   'executions.passRateTrend': "Tendance du taux de réussite",
   'executions.path': "Chemin",
+  'executions.plannedNotExecuted': "Planifiés, non exécutés",
+  'executions.plannedNotExecutedEmpty':
+    "Chaque cas planifié apparaît dans une exécution.",
+  'executions.plannedVsExecuted': "Planifié vs exécuté",
+  'executions.plannedVsExecutedSummary':
+    "{planned} planifiés · {executed} exécutés dans les exécutions",
+  'executions.executedNotPlanned': "Exécutés hors plan",
+  'executions.executedNotPlannedEmpty':
+    "Aucun cas hors plan dans les exécutions.",
+  'executions.runsManualHint':
+    "Les exécutions liées à cette itération peuvent être automatisées ou manuelles.",
   'executions.planType': "Type de plan",
   'executions.report': "Rapport",
   'executions.requirements': "Exigences",
