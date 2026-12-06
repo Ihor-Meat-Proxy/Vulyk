@@ -46,9 +46,9 @@ async function selectProject(
 }
 
 test('import wizard walks steps then succeeds for import role', {
-  tag: ['@VQA-426', '@VUE-292'],
+  tag: ['@VQA-427', '@VUE-292'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-426' },
+    { type: 'vulyk', description: 'VQA-427' },
     { type: 'vulyk', description: 'VUE-292' },
   ],
 }, async ({ page, request }) => {
@@ -125,9 +125,9 @@ test('import wizard walks steps then succeeds for import role', {
 })
 
 test('viewer without import sees permission empty state not wizard', {
-  tag: ['@VQA-426', '@VUE-292'],
+  tag: ['@VQA-427', '@VUE-292'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-426' },
+    { type: 'vulyk', description: 'VQA-427' },
     { type: 'vulyk', description: 'VUE-292' },
   ],
 }, async ({ page, request }) => {

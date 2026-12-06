@@ -10203,7 +10203,67 @@
           "key": "VQA-424"
         },
         {
+          "title": {
+            "en": "shortcut cheat sheet opens with ? and closes with Escape",
+            "uk": "shortcut cheat sheet opens with ? and closes with Escape",
+            "fr": "shortcut cheat sheet opens with ? and closes with Escape",
+            "es": "shortcut cheat sheet opens with ? and closes with Escape",
+            "de": "shortcut cheat sheet opens with ? and closes with Escape"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "shortcuts",
+            "a11y"
+          ],
+          "external_key": "e2e:shortcut-cheatsheet.spec.ts shortcut cheat sheet opens with ? and closes with Escape",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test shortcut-cheatsheet.spec.ts -g \"shortcut cheat sheet opens with ? and closes with Escape\"",
+                "uk": "Run Playwright: npx playwright test shortcut-cheatsheet.spec.ts -g \"shortcut cheat sheet opens with ? and closes with Escape\"",
+                "fr": "Run Playwright: npx playwright test shortcut-cheatsheet.spec.ts -g \"shortcut cheat sheet opens with ? and closes with Escape\"",
+                "es": "Run Playwright: npx playwright test shortcut-cheatsheet.spec.ts -g \"shortcut cheat sheet opens with ? and closes with Escape\"",
+                "de": "Run Playwright: npx playwright test shortcut-cheatsheet.spec.ts -g \"shortcut cheat sheet opens with ? and closes with Escape\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
           "key": "VQA-426",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
+        },
+        {
+          "key": "VQA-427",
           "external_key": "e2e:import-wizard.spec.ts import wizard walks steps then succeeds for import role",
           "title": {
             "en": "import wizard walks steps then succeeds for import role",
