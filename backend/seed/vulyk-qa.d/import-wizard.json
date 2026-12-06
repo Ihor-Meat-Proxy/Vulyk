@@ -43,7 +43,6 @@
             "vulyk-qa",
             "import"
           ],
-          "external_key": "e2e:import-wizard.spec.ts import wizard walks steps then succeeds for import role",
           "steps": [
             {
               "action": {
@@ -69,7 +68,7 @@
               }
             }
           ],
-          "key": "VQA-417"
+          "key": ""
         }
       ]
     }

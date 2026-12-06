@@ -163,5 +163,22 @@ export const PROJECT_ROLES: ProjectRole[] = [
   'viewer',
 ]
 
+/** Least-privileged project role that includes `permission` (for empty-state copy). */
+const ROLE_PRIVILEGE_ASC: readonly ProjectRole[] = [
+  'viewer',
+  'developer',
+  'test_automation_engineer',
+  'test_architect',
+  'admin',
+]
+
+export function minimumRoleFor(permission: Permission): ProjectRole | null {
+  if (isSystemOnlyPermission(permission)) return null
+  for (const role of ROLE_PRIVILEGE_ASC) {
+    if (ROLE_PERMISSIONS[role].includes(permission)) return role
+  }
+  return null
+}
+
 /** All project-scoped permissions (excludes system-only). Used for API token UI. */
 export const PROJECT_PERMISSIONS: readonly Permission[] = ROLE_PERMISSIONS.admin

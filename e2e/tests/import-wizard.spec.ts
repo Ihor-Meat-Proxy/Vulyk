@@ -46,10 +46,10 @@ async function selectProject(
 }
 
 test('import wizard walks steps then succeeds for import role', {
-  tag: ['@VQA-417', '@VUE-283'],
+  tag: ['@VQA-426', '@VUE-292'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-417' },
-    { type: 'vulyk', description: 'VUE-283' },
+    { type: 'vulyk', description: 'VQA-426' },
+    { type: 'vulyk', description: 'VUE-292' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
@@ -125,10 +125,10 @@ test('import wizard walks steps then succeeds for import role', {
 })
 
 test('viewer without import sees permission empty state not wizard', {
-  tag: ['@VQA-417', '@VUE-283'],
+  tag: ['@VQA-426', '@VUE-292'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-417' },
-    { type: 'vulyk', description: 'VUE-283' },
+    { type: 'vulyk', description: 'VQA-426' },
+    { type: 'vulyk', description: 'VUE-292' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
