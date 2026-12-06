@@ -120,7 +120,6 @@ export default function App() {
     localStorage.getItem(PROJECT_KEY),
   )
   const [suites, setSuites] = useState<Suite[]>([])
-  const [selectedSuiteId, setSelectedSuiteId] = useState<string | null>(null)
   const [bootError, setBootError] = useState<string | null>(null)
 
   const project =
@@ -259,8 +258,8 @@ export default function App() {
 
   const onSelectProject = (id: string) => {
     setProjectId(id)
-    setSelectedSuiteId(null)
     const key = projects.find((p) => p.id === id)?.key
+    // Suite filter lives in URL search params on CaseList; clearing project route drops it.
     navigate(key ? `/?${PROJECT_QUERY}=${encodeURIComponent(key)}` : '/')
   }
 
@@ -332,9 +331,7 @@ export default function App() {
             element={
               <CaseList
                 projectId={activeProjectId}
-                suiteId={selectedSuiteId}
                 suites={suites}
-                onSelectSuite={setSelectedSuiteId}
                 onSuitesChanged={() => {
                   void refreshSuites()
                 }}
@@ -352,8 +349,9 @@ export default function App() {
                   if (id !== projectId) setProjectId(id)
                 }}
                 onBackToList={(suiteId) => {
-                  setSelectedSuiteId(suiteId)
-                  navigate('/')
+                  navigate(
+                    suiteId ? `/?suite=${encodeURIComponent(suiteId)}` : '/',
+                  )
                 }}
               />
             }
