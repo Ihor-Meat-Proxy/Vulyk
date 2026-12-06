@@ -19,10 +19,7 @@ type Props = {
   t: (key: string, vars?: Record<string, string | number>) => string
 }
 
-function fieldLabel(
-  diff: ConflictFieldDiff,
-  t: Props['t'],
-): string {
+function fieldLabel(diff: ConflictFieldDiff, t: Props['t']): string {
   if (diff.label) return diff.label
   if (diff.labelKey) return t(diff.labelKey)
   return String(diff.id)
@@ -119,7 +116,9 @@ export function CaseConflictDialog({
                       />
                       {t('cases.conflictYours')}
                     </span>
-                    <pre className="case-conflict-value">{diff.local || '—'}</pre>
+                    <pre className="case-conflict-value">
+                      {diff.local || '—'}
+                    </pre>
                   </label>
                   <label className="case-conflict-col">
                     <span className="case-conflict-choice">
