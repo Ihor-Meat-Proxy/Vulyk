@@ -21,11 +21,27 @@ use crate::models::{
 use crate::routes::AppState;
 use crate::services::cases::ensure_project;
 use crate::services::display_ids::{allocate_run_ids, normalize_run_source, resolve_run_id};
+use crate::services::milestones::{
+    ensure_milestone_compatible, ensure_milestone_in_project, resolve_effective_milestone,
+};
 use crate::services::results::{list_run_item_history, list_run_results_history, RESULT_COLS};
 use crate::services::runs::{
     all_project_case_ids, collect_case_ids_for_run, load_run, load_run_items, load_run_items_page,
     run_progress,
 };
+
+async fn run_detail(pool: &sqlx::PgPool, run: TestRun) -> AppResult<TestRunDetail> {
+    let progress = run_progress(pool, run.id).await?;
+    let items = load_run_items(pool, run.id).await?;
+    let (effective_milestone, milestone_conflict) = resolve_effective_milestone(pool, &run).await?;
+    Ok(TestRunDetail {
+        run,
+        progress,
+        items,
+        effective_milestone,
+        milestone_conflict,
+    })
+}
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -245,12 +261,8 @@ pub async fn create_run(
         body.source.trim().to_string()
     };
 
-    crate::services::milestones::ensure_milestone_in_project(
-        &state.pool,
-        project_id,
-        body.milestone_id,
-    )
-    .await?;
+    ensure_milestone_in_project(&state.pool, project_id, body.milestone_id).await?;
+    ensure_milestone_compatible(&state.pool, body.plan_id, None, body.milestone_id).await?;
 
     let created_at = chrono::Utc::now();
     let src = normalize_run_source(None, Some(&source), None);
@@ -333,13 +345,7 @@ pub async fn create_run(
     .await?;
     tx.commit().await?;
 
-    let progress = run_progress(&state.pool, run.id).await?;
-    let items = load_run_items(&state.pool, run.id).await?;
-    let detail = TestRunDetail {
-        run: run.clone(),
-        progress,
-        items,
-    };
+    let detail = run_detail(&state.pool, run.clone()).await?;
     crate::services::outbound_webhooks::enqueue_event(
         &state.pool,
         project_id,
@@ -386,13 +392,7 @@ pub async fn get_run(
     // Lazy cancel on a coarse timer only — not a full sweep on every GET (#426).
     let _ = crate::jobs::maybe_expire_stale_runs(&state.pool).await;
     let run = load_run(&state.pool, project_id, run_id).await?;
-    let progress = run_progress(&state.pool, run.id).await?;
-    let items = load_run_items(&state.pool, run.id).await?;
-    Ok(Json(TestRunDetail {
-        run,
-        progress,
-        items,
-    }))
+    Ok(Json(run_detail(&state.pool, run).await?))
 }
 
 #[utoipa::path(
@@ -447,8 +447,14 @@ pub async fn update_run(
         Some(v) => *v,
         None => existing.milestone_id,
     };
-    crate::services::milestones::ensure_milestone_in_project(&state.pool, project_id, milestone_id)
-        .await?;
+    ensure_milestone_in_project(&state.pool, project_id, milestone_id).await?;
+    ensure_milestone_compatible(
+        &state.pool,
+        existing.plan_id,
+        existing.iteration_id,
+        milestone_id,
+    )
+    .await?;
 
     let run = sqlx::query_as::<_, TestRun>(sqlx::AssertSqlSafe(format!(
         r#"UPDATE test_runs
@@ -471,13 +477,7 @@ pub async fn update_run(
     .fetch_one(&state.pool)
     .await?;
 
-    let progress = run_progress(&state.pool, run.id).await?;
-    let items = load_run_items(&state.pool, run.id).await?;
-    let detail = TestRunDetail {
-        run: run.clone(),
-        progress,
-        items,
-    };
+    let detail = run_detail(&state.pool, run.clone()).await?;
     crate::services::outbound_webhooks::enqueue_run_updated(
         &state.pool,
         project_id,
@@ -1525,9 +1525,11 @@ pub async fn update_run_by_id(
         Some(v) => *v,
         None => existing.milestone_id,
     };
-    crate::services::milestones::ensure_milestone_in_project(
+    ensure_milestone_in_project(&state.pool, existing.project_id, milestone_id).await?;
+    ensure_milestone_compatible(
         &state.pool,
-        existing.project_id,
+        existing.plan_id,
+        existing.iteration_id,
         milestone_id,
     )
     .await?;
