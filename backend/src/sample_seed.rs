@@ -131,6 +131,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/playwright-e2e.json"),
     ),
     (
+        "case-conflict-compare",
+        include_str!("../seed/vulyk-qa.d/case-conflict-compare.json"),
+    ),
+    (
         "api-docs-self-hosted",
         include_str!("../seed/vulyk-qa.d/api-docs-self-hosted.json"),
     ),
@@ -253,6 +257,18 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
     (
         "bulk-preview-toast",
         include_str!("../seed/vulyk-qa.d/bulk-preview-toast.json"),
+    ),
+    (
+        "planned-vs-executed",
+        include_str!("../seed/vulyk-qa.d/planned-vs-executed.json"),
+    ),
+    (
+        "bulk-undo",
+        include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
+    ),
+    (
+        "shortcut-prefs",
+        include_str!("../seed/vulyk-qa.d/shortcut-prefs.json"),
     ),
     (
         "target-size-24px",

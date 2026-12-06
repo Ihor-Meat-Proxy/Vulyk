@@ -259,6 +259,7 @@ export const TestIds = {
   caseDetailCopyLink: 'case-detail-copy-link',
   appToasts: 'app-toasts',
   appToast: 'app-toast',
+  appToastUndo: 'app-toast-undo',
   caseDetailActions: 'case-detail-actions',
   caseDetailExportPdf: 'case-detail-export-pdf',
   caseDetailCloneButton: 'case-detail-clone-button',
@@ -828,6 +829,14 @@ export const TestIds = {
   caseDetailFlaky: 'case-detail-flaky',
   caseDetailFlakyScore: 'case-detail-flaky-score',
   caseDetailFlakyHistoryStrip: 'case-detail-flaky-history-strip',
+  caseConflictDialog: 'case-conflict-dialog',
+  caseConflictField: 'case-conflict-field',
+  caseConflictChooseLocal: 'case-conflict-choose-local',
+  caseConflictChooseServer: 'case-conflict-choose-server',
+  caseConflictReload: 'case-conflict-reload',
+  caseConflictKeepLocal: 'case-conflict-keep-local',
+  caseConflictApplyMerge: 'case-conflict-apply-merge',
+  caseConflictDismiss: 'case-conflict-dismiss',
   reportsExportRunButton: 'reports-export-run-button',
   reportsExportTrendsButton: 'reports-export-trends-button',
   reportsExportCoverageButton: 'reports-export-coverage-button',
@@ -938,6 +947,8 @@ export const TestIds = {
   appearanceFontSizeItem: 'appearance-font-size-item',
   appearanceDensitySelect: 'appearance-density-select',
   appearanceReducedMotionCheckbox: 'appearance-reduced-motion-checkbox',
+  appearanceCharacterKeyShortcutsCheckbox:
+    'appearance-character-key-shortcuts-checkbox',
   appearanceSaveButton: 'appearance-save-button',
 
   // —— Status badge (interactive) ——
@@ -1358,6 +1369,14 @@ export const TestIds = {
   iterationSlowItem: 'iteration-slow-item',
   iterationFlakyEmpty: 'iteration-flaky-empty',
   iterationSlowEmpty: 'iteration-slow-empty',
+  iterationPlannedVsExecuted: 'iteration-planned-vs-executed',
+  iterationPlannedNotExecuted: 'iteration-planned-not-executed',
+  iterationPlannedNotExecutedEmpty: 'iteration-planned-not-executed-empty',
+  iterationPlannedNotExecutedItem: 'iteration-planned-not-executed-item',
+  iterationExecutedNotPlanned: 'iteration-executed-not-planned',
+  iterationExecutedNotPlannedEmpty: 'iteration-executed-not-planned-empty',
+  iterationExecutedNotPlannedItem: 'iteration-executed-not-planned-item',
+  iterationRunsManualHint: 'iteration-runs-manual-hint',
   runDetailsDrawerLink: 'run-details-drawer-link',
   runDetailsResultToggle: 'run-details-result-toggle',
   runDetailsPrevButton: 'run-details-prev-button',
@@ -1368,6 +1387,12 @@ export const TestIds = {
   shortcutCheatSheet: 'shortcut-cheat-sheet',
   shortcutCheatSheetList: 'shortcut-cheat-sheet-list',
   shortcutCheatSheetClose: 'shortcut-cheat-sheet-close',
+
+  // —— Command palette ——
+  commandPalette: 'command-palette',
+  commandPaletteSearch: 'command-palette-search',
+  commandPaletteList: 'command-palette-list',
+  commandPaletteItem: 'command-palette-item',
 
   // —— In-app dialogs ——
   dialogOverlay: 'dialog-overlay',

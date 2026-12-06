@@ -552,7 +552,11 @@ pub async fn delete_iteration(
     tag = "executions",
     params(("project_id" = Uuid, Path), ("iteration_id" = String, Path, description = "Iteration UUID or display_id")),
     responses(
-        (status = 200, body = IterationDashboard),
+        (
+            status = 200,
+            description = "Iteration dashboard including planned vs executed drift",
+            body = IterationDashboard
+        ),
         (status = 401, description = "Unauthorized"),
         (status = 403, description = "Forbidden"),
         (status = 404, description = "Project or iteration not found")
