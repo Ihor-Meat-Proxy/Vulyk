@@ -66,7 +66,7 @@
       "test": "case executions tab shows history sparkline",
       "external_key": "e2e:executions.spec.ts case executions tab shows history sparkline",
       "automation_link": "e2e/tests/executions.spec.ts :: case executions tab shows history sparkline",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-262",
       "tags": [
         "e2e",
         "playwright",
@@ -90,7 +90,7 @@
       "test": "executions tree, dashboard, suites drawer",
       "external_key": "e2e:executions.spec.ts executions tree, dashboard, suites drawer",
       "automation_link": "e2e/tests/executions.spec.ts :: executions tree, dashboard, suites drawer",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-261",
       "tags": [
         "e2e",
         "playwright",
@@ -138,7 +138,7 @@
       "test": "CI lifecycle run is labeled CI run on case executions tab",
       "external_key": "e2e:ux-polish-f13-f22.spec.ts CI lifecycle run is labeled CI run on case executions tab",
       "automation_link": "e2e/tests/ux-polish-f13-f22.spec.ts :: CI lifecycle run is labeled CI run on case executions tab",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-348",
       "tags": [
         "e2e",
         "playwright",
@@ -162,7 +162,7 @@
       "test": "executions campaigns tree keeps long names on one line with tooltip",
       "external_key": "e2e:executions.spec.ts executions campaigns tree keeps long names on one line with tooltip",
       "automation_link": "e2e/tests/executions.spec.ts :: executions campaigns tree keeps long names on one line with tooltip",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-388",
       "tags": [
         "e2e",
         "playwright",

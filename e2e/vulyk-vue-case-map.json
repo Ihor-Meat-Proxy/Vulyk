@@ -486,7 +486,7 @@
       "type": "positive",
       "folder": "Executions",
       "external_key": "e2e:executions.spec.ts case executions tab shows history sparkline",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-262",
       "automation_link": "e2e/tests/executions.spec.ts :: case executions tab shows history sparkline"
     },
     {
@@ -499,7 +499,7 @@
       "type": "positive",
       "folder": "Executions",
       "external_key": "e2e:executions.spec.ts executions tree, dashboard, suites drawer",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-261",
       "automation_link": "e2e/tests/executions.spec.ts :: executions tree, dashboard, suites drawer"
     },
     {
@@ -1145,12 +1145,12 @@
       "key": "VUE-191",
       "case_id": "dd05f440-c771-4baa-b228-f430458afd19",
       "file": "result-history.spec.ts",
-      "title": "mark Passed→Failed→Blocked→Skipped; timeline and case History tab",
+      "title": "mark Passed\u2192Failed\u2192Blocked\u2192Skipped; timeline and case History tab",
       "type": "positive",
       "folder": "Executions",
-      "external_key": "e2e:result-history.spec.ts mark Passed→Failed→Blocked→Skipped; timeline and case History tab",
+      "external_key": "e2e:result-history.spec.ts mark Passed\u2192Failed\u2192Blocked\u2192Skipped; timeline and case History tab",
       "vqa_key": "VQA-312",
-      "automation_link": "e2e/tests/result-history.spec.ts :: mark Passed→Failed→Blocked→Skipped; timeline and case History tab"
+      "automation_link": "e2e/tests/result-history.spec.ts :: mark Passed\u2192Failed\u2192Blocked\u2192Skipped; timeline and case History tab"
     },
     {
       "id": "sample-project-kyiv-concert-sample-project-suites-cases-and-two-runs-exist",
@@ -1249,12 +1249,12 @@
       "key": "VUE-199",
       "case_id": "1a34bda9-15a7-4fdb-9b8a-a7387c35aa94",
       "file": "smoke.spec.ts",
-      "title": "smoke: login → case → run → junit → import → report",
+      "title": "smoke: login \u2192 case \u2192 run \u2192 junit \u2192 import \u2192 report",
       "type": "positive",
       "folder": "Smoke",
-      "external_key": "e2e:smoke.spec.ts smoke: login → case → run → junit → import → report",
+      "external_key": "e2e:smoke.spec.ts smoke: login \u2192 case \u2192 run \u2192 junit \u2192 import \u2192 report",
       "vqa_key": "VQA-320",
-      "automation_link": "e2e/tests/smoke.spec.ts :: smoke: login → case → run → junit → import → report"
+      "automation_link": "e2e/tests/smoke.spec.ts :: smoke: login \u2192 case \u2192 run \u2192 junit \u2192 import \u2192 report"
     },
     {
       "id": "status-sample-admin-sample-data-section-is-visible-under-settings",
@@ -1383,7 +1383,7 @@
       "type": "positive",
       "folder": "Projects & cases",
       "external_key": "e2e:ux-polish-f13-f22.spec.ts empty case executions show dash pass rate and 0 of 0 pager",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-347",
       "automation_link": "e2e/tests/ux-polish-f13-f22.spec.ts :: empty case executions show dash pass rate and 0 of 0 pager"
     },
     {
@@ -1396,7 +1396,7 @@
       "type": "positive",
       "folder": "Executions",
       "external_key": "e2e:ux-polish-f13-f22.spec.ts CI lifecycle run is labeled CI run on case executions tab",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-348",
       "automation_link": "e2e/tests/ux-polish-f13-f22.spec.ts :: CI lifecycle run is labeled CI run on case executions tab"
     },
     {
