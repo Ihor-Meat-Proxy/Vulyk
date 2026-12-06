@@ -1214,6 +1214,9 @@ export function CaseList({
                           key={col.id}
                           role="columnheader"
                           aria-sort={ariaSort}
+                          // Focus stays on the sort button child; -1 satisfies
+                          // jsx-a11y/interactive-supports-focus for columnheader.
+                          tabIndex={-1}
                           className={`case-col-head${sorted ? ' is-sorted' : ''}`}
                           draggable
                           onDragStart={() => setDragColId(col.id)}
