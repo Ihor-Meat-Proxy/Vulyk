@@ -13,6 +13,8 @@ export const TestIds = {
   // —— App shell / header / nav ——
   appShell: 'app-shell',
   skipToContent: 'skip-to-content',
+  /** Lazy route chunk loading status (Suspense fallback). */
+  routeFallback: 'route-fallback',
   appVersion: 'app-version',
   brandLogo: 'brand-logo',
   /** @deprecated Prefer brandLogoLinkSidebar / brandLogoLinkTopbar (unique per shell). */
@@ -1360,6 +1362,11 @@ export const TestIds = {
   runDetailsPrevButton: 'run-details-prev-button',
   runDetailsNextButton: 'run-details-next-button',
   executionsPipelineLink: 'executions-pipeline-link',
+
+  // —— Shortcut cheat sheet ——
+  shortcutCheatSheet: 'shortcut-cheat-sheet',
+  shortcutCheatSheetList: 'shortcut-cheat-sheet-list',
+  shortcutCheatSheetClose: 'shortcut-cheat-sheet-close',
 
   // —— In-app dialogs ——
   dialogOverlay: 'dialog-overlay',

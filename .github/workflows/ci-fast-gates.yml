@@ -317,7 +317,7 @@ jobs:
             git fetch --no-tags --depth=1 origin main || true
             echo "BUNDLE_BASE_REF=origin/main" >> "$GITHUB_ENV"
           fi
-      - name: check-bundle-size.sh (≤10% vs base)
+      - name: check-bundle-size.sh (≤10% vs base + absolute raw/gzip)
         run: |
           chmod +x scripts/check-bundle-size.sh
           ./scripts/check-bundle-size.sh
