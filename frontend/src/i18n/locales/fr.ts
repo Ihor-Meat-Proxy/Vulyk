@@ -1663,6 +1663,8 @@ const fr: Dict = {
   'cases.defaultStepExpected': "Résultat attendu observé",
   'cases.noProjectsHint': "Créez un projet via l’API pour commencer, puis actualisez.",
   'cases.selectRow': "Sélectionner {key}",
+  'cases.listGrid': "Cas de test",
+  'cases.rowStatus': "Ligne {row} sur {total}",
   'cases.editedInUi': "modifié dans l’UI",
   'cases.folderDirectCount': "{recursive} ({direct} directs)",
   'runs.manualSmoke': "Smoke manuel",
