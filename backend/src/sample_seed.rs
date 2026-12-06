@@ -195,6 +195,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/live-run-ui-polling.json"),
     ),
     (
+        "live-run-pause-updates",
+        include_str!("../seed/vulyk-qa.d/live-run-pause-updates.json"),
+    ),
+    (
         "auth-off-admin-warning",
         include_str!("../seed/vulyk-qa.d/auth-off-admin-warning.json"),
     ),
@@ -217,6 +221,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
     (
         "a11y-pass",
         include_str!("../seed/vulyk-qa.d/a11y-pass.json"),
+    ),
+    (
+        "virtual-list-aria",
+        include_str!("../seed/vulyk-qa.d/virtual-list-aria.json"),
     ),
     (
         "e2e-seed-hygiene",
@@ -247,8 +255,20 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/bdd-gherkin-ui.json"),
     ),
     (
+        "target-size-24px",
+        include_str!("../seed/vulyk-qa.d/target-size-24px.json"),
+    ),
+    (
         "project-in-url",
         include_str!("../seed/vulyk-qa.d/project-in-url.json"),
+    ),
+    (
+        "case-picker-label-name",
+        include_str!("../seed/vulyk-qa.d/case-picker-label-name.json"),
+    ),
+    (
+        "generate-results-focus",
+        include_str!("../seed/vulyk-qa.d/generate-results-focus.json"),
     ),
 ];
 

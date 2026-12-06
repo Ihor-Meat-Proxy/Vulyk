@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "VQA-410",
+          "key": "VQA-426",
           "title": {
             "en": "case save 409 opens compare UI; keep local without losing text",
             "uk": "case save 409 opens compare UI; keep local without losing text",
@@ -29,7 +29,13 @@
           },
           "priority": "high",
           "status": "ready",
-          "tags": ["e2e", "playwright", "type:functional", "cases", "conflict"],
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "cases",
+            "conflict"
+          ],
           "external_key": "e2e:case-conflict-compare.spec.ts case save 409 opens compare UI; keep local without losing text",
           "precondition": {
             "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
