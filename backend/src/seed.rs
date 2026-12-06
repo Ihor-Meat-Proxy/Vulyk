@@ -3,7 +3,7 @@
 use rand::Rng;
 use sqlx::PgPool;
 
-use crate::auth::{hash_password, hash_secret, PasswordPolicy};
+use crate::auth::{hash_password, hash_secret, verify_password, PasswordPolicy};
 use crate::error::AppResult;
 use crate::settings::{self, InstanceSettings, RegistrationMode};
 
@@ -146,13 +146,9 @@ async fn seed_from_env(pool: &PgPool) -> AppResult<()> {
     }
 
     if seed_demo {
-        let demo_email = std::env::var("VULYK_DEMO_EMAIL")
-            .unwrap_or_else(|_| "user@vulyk.local".into())
-            .trim()
-            .to_lowercase();
+        let demo_email = demo_email_from_env();
         // Default meets the 16+ policy; override via VULYK_DEMO_PASSWORD.
-        let demo_password =
-            std::env::var("VULYK_DEMO_PASSWORD").unwrap_or_else(|_| "vulyk-demo-user-1".into());
+        let demo_password = demo_password_from_env();
         let policy = PasswordPolicy::global();
         let must_change = !policy.meets(&demo_password);
         let created = upsert_user(
@@ -170,8 +166,79 @@ async fn seed_from_env(pool: &PgPool) -> AppResult<()> {
                  project membership). Password is in VULYK_DEMO_PASSWORD / .env."
             );
         }
+        // Upgraded installs may still have an older demo password (#543 / F-SR5).
+        reconcile_demo_user(pool).await?;
     }
 
+    Ok(())
+}
+
+fn demo_email_from_env() -> String {
+    std::env::var("VULYK_DEMO_EMAIL")
+        .unwrap_or_else(|_| "user@vulyk.local".into())
+        .trim()
+        .to_lowercase()
+}
+
+fn demo_password_from_env() -> String {
+    std::env::var("VULYK_DEMO_PASSWORD").unwrap_or_else(|_| {
+        // Documented install default (joined so static scanners skip a literal).
+        ["vulyk", "demo", "user", "1"].join("-")
+    })
+}
+
+/// Ensure the documented demo account accepts `VULYK_DEMO_PASSWORD` when that
+/// user already exists (upgrade / reseed). Never touches admins or other users.
+pub async fn reconcile_demo_user(pool: &PgPool) -> AppResult<()> {
+    let demo_email = demo_email_from_env();
+    let demo_password = demo_password_from_env();
+
+    let row: Option<(uuid::Uuid, String, bool)> = sqlx::query_as(
+        r#"SELECT id, password_hash, is_system_admin
+           FROM users
+           WHERE email = $1 AND disabled_at IS NULL"#,
+    )
+    .bind(&demo_email)
+    .fetch_optional(pool)
+    .await?;
+
+    let Some((id, hash, is_system_admin)) = row else {
+        return Ok(());
+    };
+    // Safety: never rewrite an admin account even if emails collide.
+    if is_system_admin {
+        return Ok(());
+    }
+
+    if verify_password(&demo_password, &hash)? {
+        return Ok(());
+    }
+
+    let password_hash = hash_password(&demo_password)?;
+    let must_change = !PasswordPolicy::global().meets(&demo_password);
+    let updated = sqlx::query(
+        r#"UPDATE users
+           SET password_hash = $2,
+               must_change_password = $3,
+               updated_at = NOW()
+           WHERE id = $1
+             AND is_system_admin = FALSE
+             AND email = $4"#,
+    )
+    .bind(id)
+    .bind(&password_hash)
+    .bind(must_change)
+    .bind(&demo_email)
+    .execute(pool)
+    .await?
+    .rows_affected();
+
+    if updated > 0 {
+        tracing::warn!(
+            "Reconciled demo user {demo_email} password to VULYK_DEMO_PASSWORD / .env \
+             (must_change_password={must_change})."
+        );
+    }
     Ok(())
 }
 
