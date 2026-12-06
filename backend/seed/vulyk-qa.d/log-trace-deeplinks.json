@@ -4,7 +4,7 @@
     {
       "name": {
         "en": "Log / trace deep links",
-        "uk": "Deep links \u043b\u043e\u0433\u0456\u0432 / \u0442\u0440\u0435\u0439\u0441\u0456\u0432",
+        "uk": "Deep links логів / трейсів",
         "fr": "Liens profonds journal / trace",
         "es": "Enlaces profundos de log / traza",
         "de": "Log-/Trace-Deep-Links"
@@ -20,16 +20,16 @@
             "de": "run report log line deep link scrolls and highlights target"
           },
           "description": {
-            "en": "Playwright e2e coverage: log-trace-deeplinks.spec.ts \u2014 run report log line deep link scrolls and highlights target",
-            "uk": "Playwright e2e coverage: log-trace-deeplinks.spec.ts \u2014 run report log line deep link scrolls and highlights target",
-            "fr": "Playwright e2e coverage: log-trace-deeplinks.spec.ts \u2014 run report log line deep link scrolls and highlights target",
-            "es": "Playwright e2e coverage: log-trace-deeplinks.spec.ts \u2014 run report log line deep link scrolls and highlights target",
-            "de": "Playwright e2e coverage: log-trace-deeplinks.spec.ts \u2014 run report log line deep link scrolls and highlights target"
+            "en": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target",
+            "uk": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target",
+            "fr": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target",
+            "es": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target",
+            "de": "Playwright e2e coverage: log-trace-deeplinks.spec.ts — run report log line deep link scrolls and highlights target"
           },
           "precondition": {
             "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
-            "uk": "\u041f\u0456\u0434\u043d\u044f\u0442\u0438\u0439 \u0456\u0437\u043e\u043b\u044c\u043e\u0432\u0430\u043d\u0438\u0439 e2e \u0441\u0442\u0435\u043a (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
-            "fr": "Stack e2e isol\u00e9 (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
             "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
@@ -43,7 +43,7 @@
             "a11y"
           ],
           "external_key": "e2e:log-trace-deeplinks.spec.ts run report log line deep link scrolls and highlights target",
-          "key": "VQA-408",
+          "key": "VQA-434",
           "steps": [
             {
               "action": {

@@ -112,7 +112,11 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const { can } = useProjectPermissions(projectId)
   const canExport = can('export_reports')
   const canAbandon = can('delete_project')
+  const canClassify = can('execute_runs')
   const [abandoning, setAbandoning] = useState(false)
+  const [expandedSig, setExpandedSig] = useState<string | null>(null)
+  const [classifyCategory, setClassifyCategory] = useState('Product defects')
+  const [classifying, setClassifying] = useState(false)
 
   const statusFilter = searchParams.get('status') ?? ''
   const folderFilter = searchParams.get('folder') ?? ''
@@ -124,7 +128,7 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
   const sort = searchParams.get('sort') ?? 'key_asc'
   const groupBy =
     (searchParams.get('group_by') as
-      'folder' | 'status' | 'behaviour' | null) ?? null
+      'folder' | 'status' | 'behaviour' | 'error_signature' | null) ?? null
   const offset = Number(searchParams.get('offset') ?? '0') || 0
 
   const deferredQ = useDeferredValue(qFilter)
@@ -804,6 +808,14 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
           >
             {t('reports.groupStatus')}
           </button>
+          <button
+            type="button"
+            className={`btn secondary${groupBy === 'error_signature' ? ' active' : ''}`}
+            onClick={() => patchParams({ group_by: 'error_signature' })}
+            {...testIdProps(TestIds.reportsRunGroupErrorSignature)}
+          >
+            {t('reports.groupErrorSignature')}
+          </button>
         </div>
       </section>
 
@@ -954,6 +966,10 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                     index: idx,
                   })}
                   onClick={() => {
+                    if (groupBy === 'error_signature') {
+                      setExpandedSig((prev) => (prev === g.key ? null : g.key))
+                      return
+                    }
                     if (groupBy === 'status') {
                       patchParams({ group_by: null, status: g.key })
                     } else if (groupBy === 'behaviour') {
@@ -973,6 +989,138 @@ export function RunReportDetail({ projectId, onEnsureProject }: Props) {
                     {g.counts.passed}P / {g.counts.failed}F
                   </span>
                 </button>
+                {groupBy === 'error_signature' && expandedSig === g.key && (
+                  <div
+                    className="group-members"
+                    {...testIdProps(TestIds.reportsRunGroupMembers)}
+                  >
+                    <ul>
+                      {(g.members ?? []).map((m, mIdx) => (
+                        <li
+                          key={m.result_id ?? m.case_id}
+                          {...listItemProps(TestIds.reportsRunGroupMember, {
+                            entityId: m.case_id,
+                            index: mIdx,
+                          })}
+                        >
+                          <button
+                            type="button"
+                            className="linkish"
+                            onClick={() => void openCaseExpand(m.case_id)}
+                            {...listChildProps(
+                              TestIds.reportsRunGroupMember,
+                              'link',
+                            )}
+                          >
+                            {m.case_key}
+                          </button>{' '}
+                          <span className="muted">
+                            {m.case_title} · {m.status}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    {canClassify && projectId && runId && (
+                      <div className="group-classify-bar">
+                        <select
+                          className="filter-input"
+                          aria-label={t('reports.classifyCategoryPlaceholder')}
+                          value={classifyCategory}
+                          onChange={(e) => setClassifyCategory(e.target.value)}
+                          {...testIdProps(
+                            TestIds.reportsRunGroupClassifyCategory,
+                          )}
+                        >
+                          {(
+                            categoriesReport?.categories.map((c) => c.name) ?? [
+                              'Product defects',
+                              'Test defects',
+                              'Infrastructure',
+                              'Timeout',
+                              'Assertion',
+                            ]
+                          ).map((name) => (
+                            <option key={name} value={name}>
+                              {name}
+                            </option>
+                          ))}
+                          {!categoriesReport?.categories.some(
+                            (c) => c.name === classifyCategory,
+                          ) && (
+                            <option value={classifyCategory}>
+                              {classifyCategory}
+                            </option>
+                          )}
+                        </select>
+                        <button
+                          type="button"
+                          className="btn"
+                          disabled={classifying || !classifyCategory.trim()}
+                          {...testIdProps(TestIds.reportsRunGroupClassify)}
+                          onClick={() => {
+                            void (async () => {
+                              const category = classifyCategory.trim()
+                              if (!category || !projectId || !runId) return
+                              const ok = await confirmAsync({
+                                title: t('reports.classifyBySignature'),
+                                message: t(
+                                  'reports.classifyBySignatureConfirm',
+                                  {
+                                    count: g.counts.total,
+                                    category,
+                                  },
+                                ),
+                                confirmLabel: t('common.confirm'),
+                              })
+                              if (!ok) return
+                              setClassifying(true)
+                              try {
+                                await api.classifyBySignature(
+                                  projectId,
+                                  runId,
+                                  {
+                                    signature: g.signature ?? g.key,
+                                    category,
+                                  },
+                                )
+                                setError(null)
+                                // Refresh categories + groups.
+                                const [cats, clusters, nextGroups] =
+                                  await Promise.all([
+                                    api.getCategories(projectId, {
+                                      run_id: runId,
+                                      lookback_runs: 20,
+                                    }),
+                                    api.getClusters(projectId, {
+                                      run_id: runId,
+                                      lookback_runs: 20,
+                                      limit: 50,
+                                    }),
+                                    api.getRunResultGroups(projectId, runId, {
+                                      group_by: 'error_signature',
+                                    }),
+                                  ])
+                                setCategoriesReport(cats)
+                                setClustersReport(clusters)
+                                setGroups(nextGroups.groups)
+                              } catch (err) {
+                                setError(
+                                  err instanceof Error
+                                    ? err.message
+                                    : String(err),
+                                )
+                              } finally {
+                                setClassifying(false)
+                              }
+                            })()
+                          }}
+                        >
+                          {t('reports.classifyBySignature')}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

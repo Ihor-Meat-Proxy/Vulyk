@@ -105,10 +105,10 @@ async function selectProject(page: import('@playwright/test').Page) {
 }
 
 test('run report log line deep link scrolls and highlights target', {
-  tag: ['@VQA-408', '@VUE-274'],
+  tag: ['@VQA-434', '@VUE-294'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-408' },
-    { type: 'vulyk', description: 'VUE-274' },
+    { type: 'vulyk', description: 'VQA-434' },
+    { type: 'vulyk', description: 'VUE-294' },
   ],
 }, async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {
