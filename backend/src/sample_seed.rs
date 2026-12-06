@@ -215,6 +215,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/case-list-density.json"),
     ),
     (
+        "case-list-select-all",
+        include_str!("../seed/vulyk-qa.d/case-list-select-all.json"),
+    ),
+    (
         "run-counters-sot",
         include_str!("../seed/vulyk-qa.d/run-counters-sot.json"),
     ),
