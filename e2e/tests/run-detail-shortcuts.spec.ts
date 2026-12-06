@@ -37,10 +37,10 @@ async function openFirstRunCase(page: Page) {
 }
 
 test('run detail P/F/B shortcuts record status; ignored in comment', {
-  tag: ['@VQA-431', '@VUE-302'],
+  tag: ['@VQA-441', '@VUE-303'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-431' },
-    { type: 'vulyk', description: 'VUE-302' },
+    { type: 'vulyk', description: 'VQA-441' },
+    { type: 'vulyk', description: 'VUE-303' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
