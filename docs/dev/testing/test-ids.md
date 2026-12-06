@@ -1174,6 +1174,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `review-queue-similar-link` | `reviewQueueSimilarLink` |
 | `review-queue-similar-panel` | `reviewQueueSimilarPanel` |
 | `review-queue-source-filter` | `reviewQueueSourceFilter` |
+| `route-fallback` | `routeFallback` |
 | `run-detail-abandon-button` | `runDetailAbandonButton` |
 | `run-detail-add-cases-button` | `runDetailAddCasesButton` |
 | `run-detail-back-link` | `runDetailBackLink` |

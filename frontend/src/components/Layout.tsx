@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { Suspense, useEffect, useId, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { Project } from '../api'
 import { useAuth } from '../auth'
@@ -10,6 +10,7 @@ import { AppVersion } from './AppVersion'
 import { BottomNav } from './BottomNav'
 import { LanguageMenu } from './LanguageMenu'
 import { PwaToasts } from './PwaToasts'
+import { RouteFallback } from './RouteFallback'
 import { SampleBadge } from './SampleBadge'
 import { UserMenu } from './UserMenu'
 import { VulykLogo } from './VulykLogo'
@@ -296,7 +297,9 @@ export function Layout({ projects, project, onSelectProject }: Props) {
           </div>
         </header>
         <main id="content" className="content" tabIndex={-1}>
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
         <BottomNav showReports={can('view_reports')} />
       </div>
