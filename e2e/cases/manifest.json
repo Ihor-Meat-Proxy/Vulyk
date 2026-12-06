@@ -54,12 +54,12 @@
     {
       "name": "Projects & cases",
       "file": "projects-cases.json",
-      "count": 35
+      "count": 33
     },
     {
       "name": "PWA & a11y",
       "file": "pwa-a11y.json",
-      "count": 26
+      "count": 25
     },
     {
       "name": "RBAC",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 202,
+  "case_count": 199,
   "generated": "2026-11-15T17:55:00.000Z"
 }

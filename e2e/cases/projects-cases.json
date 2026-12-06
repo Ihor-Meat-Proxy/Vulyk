@@ -746,47 +746,23 @@
       ]
     },
     {
-      "id": "bulk-update-shows-preview-count-toast-and-undo-restores-values",
+      "id": "bulk-update-shows-preview-confirm-and-count-toast",
       "key": "VUE-272",
-      "title": "bulk update shows preview, count toast, and undo restores values",
+      "title": "bulk update shows preview, confirm, and count toast",
       "type": "positive",
       "priority": "high",
       "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
       "steps": [
         {
-          "action": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
+          "action": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, confirm, and count toast\"",
           "expected": "Test passes; reporter posts result by VUE case key when configured."
         }
       ],
       "spec": "bulk-update-preview.spec.ts",
-      "test": "bulk update shows preview, count toast, and undo restores values",
-      "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, count toast, and undo restores values",
-      "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, count toast, and undo restores values",
+      "test": "bulk update shows preview, confirm, and count toast",
+      "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, confirm, and count toast",
+      "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, confirm, and count toast",
       "vqa_key": "VQA-428",
-      "tags": [
-        "e2e",
-        "playwright",
-        "type:positive"
-      ]
-    },
-    {
-      "id": "bulk-update-undo-restores-previous-values",
-      "key": "VUE-279",
-      "title": "bulk update shows preview, count toast, and undo restores values",
-      "type": "positive",
-      "priority": "high",
-      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
-      "steps": [
-        {
-          "action": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
-          "expected": "Test passes; reporter posts result by VUE case key when configured."
-        }
-      ],
-      "spec": "bulk-update-preview.spec.ts",
-      "test": "bulk update shows preview, count toast, and undo restores values",
-      "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, count toast, and undo restores values",
-      "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, count toast, and undo restores values",
-      "vqa_key": "VQA-429",
       "tags": [
         "e2e",
         "playwright",
@@ -841,6 +817,54 @@
         "type:positive",
         "cases",
         "pagination"
+      ]
+    },
+    {
+      "id": "bulk-update-shows-preview-count-toast-and-undo-restores-values",
+      "key": "VUE-272",
+      "title": "bulk update shows preview, count toast, and undo restores values",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "bulk-update-preview.spec.ts",
+      "test": "bulk update shows preview, count toast, and undo restores values",
+      "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, count toast, and undo restores values",
+      "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, count toast, and undo restores values",
+      "vqa_key": "VQA-428",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
+      ]
+    },
+    {
+      "id": "bulk-update-undo-restores-previous-values",
+      "key": "VUE-279",
+      "title": "bulk update shows preview, count toast, and undo restores values",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "bulk-update-preview.spec.ts",
+      "test": "bulk update shows preview, count toast, and undo restores values",
+      "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, count toast, and undo restores values",
+      "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, count toast, and undo restores values",
+      "vqa_key": "VQA-429",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
       ]
     }
   ]
