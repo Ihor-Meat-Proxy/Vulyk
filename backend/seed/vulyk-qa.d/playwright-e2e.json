@@ -10142,6 +10142,65 @@
             "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
           },
           "status": "ready"
+        },
+        {
+          "title": {
+            "en": "run report groups by error signature and bulk classifies",
+            "uk": "run report groups by error signature and bulk classifies",
+            "fr": "run report groups by error signature and bulk classifies",
+            "es": "run report groups by error signature and bulk classifies",
+            "de": "run report groups by error signature and bulk classifies"
+          },
+          "description": {
+            "en": "Playwright e2e coverage: run-report-error-signature.spec.ts — run report groups by error signature and bulk classifies",
+            "uk": "Покриття Playwright e2e: run-report-error-signature.spec.ts — run report groups by error signature and bulk classifies",
+            "fr": "Playwright e2e coverage: run-report-error-signature.spec.ts — run report groups by error signature and bulk classifies",
+            "es": "Playwright e2e coverage: run-report-error-signature.spec.ts — run report groups by error signature and bulk classifies",
+            "de": "Playwright e2e coverage: run-report-error-signature.spec.ts — run report groups by error signature and bulk classifies"
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa"
+          ],
+          "external_key": "e2e:run-report-error-signature.spec.ts run report groups by error signature and bulk classifies",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test run-report-error-signature.spec.ts -g \"run report groups by error signature and bulk classifies\"",
+                "uk": "Run npx playwright test run-report-error-signature.spec.ts -g \"run report groups by error signature and bulk classifies\"",
+                "fr": "Run npx playwright test run-report-error-signature.spec.ts -g \"run report groups by error signature and bulk classifies\"",
+                "es": "Run npx playwright test run-report-error-signature.spec.ts -g \"run report groups by error signature and bulk classifies\"",
+                "de": "Run npx playwright test run-report-error-signature.spec.ts -g \"run report groups by error signature and bulk classifies\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-424"
         }
       ]
     }
