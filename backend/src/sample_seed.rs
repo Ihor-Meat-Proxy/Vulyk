@@ -266,6 +266,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "generate-results-focus",
         include_str!("../seed/vulyk-qa.d/generate-results-focus.json"),
     ),
+    (
+        "llm-cloud-disclosure",
+        include_str!("../seed/vulyk-qa.d/llm-cloud-disclosure.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]

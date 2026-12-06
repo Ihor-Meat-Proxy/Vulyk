@@ -33,6 +33,10 @@ Configured providers are never silently replaced by mock. Provider failures (for
 
 Optional env: `VULYK_LLM_MOCK=1` keeps Compose/CI compatibility but does **not** override a saved provider config.
 
+### Cloud data disclosure
+
+When the active provider is a **cloud** vendor (not `mock`, `ollama`, or `openai_compatible`), **Generate**, **Chat**, and **Review** show a persistent notice that prompts may include case text, requirements, documents, attachments, and other selected context, with a link to this guide. Admins (`manage_llm_config`) also see which provider id is in use.
+
 ## Generate page
 
 Open **Generate** (`/generate`).

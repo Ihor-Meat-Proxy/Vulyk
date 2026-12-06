@@ -2,15 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   api,
+  type LlmConfig,
   type ReviewQueueItem,
   type SimilarCaseNeighbor,
   type SimilarCasesResponse,
 } from '../api'
 import { DocsLink } from '../components/DocsLink'
+import { LlmCloudDisclosure } from '../components/LlmCloudDisclosure'
 import { PermissionEmptyState } from '../components/PermissionEmptyState'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
+import { resolveLlmConfig } from '../llm/providers'
 import { TestIds, listItemProps, testIdProps } from '../testing'
 
 type Props = {
@@ -47,6 +50,7 @@ export function ReviewQueue({ projectId }: Props) {
   const { t } = useI18n()
   const { can } = useProjectPermissions(projectId)
   const canLlm = can('llm_assist')
+  const canManageLlm = can('manage_llm_config')
   const canEdit = can('create_edit_cases')
   const canDelete = can('delete_cases')
   const { confirmAsync, confirmDialog } = useConfirmDialog()
@@ -64,6 +68,7 @@ export function ReviewQueue({ projectId }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [configs, setConfigs] = useState<LlmConfig[]>([])
 
   const refresh = useCallback(async () => {
     if (!projectId) {
@@ -98,6 +103,17 @@ export function ReviewQueue({ projectId }: Props) {
   useEffect(() => {
     void refresh()
   }, [refresh])
+
+  useEffect(() => {
+    if (!projectId) {
+      setConfigs([])
+      return
+    }
+    void api
+      .listLlmConfigs(projectId)
+      .then(setConfigs)
+      .catch(() => setConfigs([]))
+  }, [projectId])
 
   const allSelected = useMemo(
     () => items.length > 0 && items.every((it) => selected.has(it.case.id)),
@@ -217,6 +233,7 @@ export function ReviewQueue({ projectId }: Props) {
 
   const activeNeighbors: SimilarCaseNeighbor[] = similar?.neighbors ?? []
   const hasDuplicate = activeNeighbors.some((n) => n.duplicate_warning)
+  const activeProvider = resolveLlmConfig(configs, projectId)?.provider ?? null
 
   return (
     <div className="panel" {...testIdProps(TestIds.reviewQueuePage)}>
@@ -244,6 +261,11 @@ export function ReviewQueue({ projectId }: Props) {
           </select>
         </label>
       </div>
+
+      <LlmCloudDisclosure
+        provider={activeProvider}
+        showProvider={canManageLlm}
+      />
 
       {error && (
         <p className="error" {...testIdProps(TestIds.reviewQueueError)}>

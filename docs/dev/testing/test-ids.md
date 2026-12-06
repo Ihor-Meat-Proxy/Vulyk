@@ -937,6 +937,8 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `iteration-scheduled-start-input` | `iterationScheduledStartInput` |
 | `iteration-slow-empty` | `iterationSlowEmpty` |
 | `iteration-slow-item` | `iterationSlowItem` |
+| `llm-cloud-disclosure` | `llmCloudDisclosure` |
+| `llm-cloud-disclosure-provider` | `llmCloudDisclosureProvider` |
 | `login-brand-tag` | `loginBrandTag` |
 | `login-display-name-input` | `loginDisplayNameInput` |
 | `login-email-input` | `loginEmailInput` |

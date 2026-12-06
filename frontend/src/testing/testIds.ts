@@ -737,6 +737,10 @@ export const TestIds = {
   generateCasesResults: 'generate-cases-results',
   generateDiffResults: 'generate-diff-results',
 
+  // —— LLM cloud disclosure (#630) ——
+  llmCloudDisclosure: 'llm-cloud-disclosure',
+  llmCloudDisclosureProvider: 'llm-cloud-disclosure-provider',
+
   // —— Review queue ——
   reviewQueuePage: 'review-queue-page',
   reviewQueueSourceFilter: 'review-queue-source-filter',

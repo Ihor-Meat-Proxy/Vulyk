@@ -30,9 +30,11 @@ import {
   type PickedCase,
 } from '../components/CasePicker'
 import { DocsLink } from '../components/DocsLink'
+import { LlmCloudDisclosure } from '../components/LlmCloudDisclosure'
 import { PermissionEmptyState } from '../components/PermissionEmptyState'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
+import { isCloudLlmProvider, resolveLlmConfig } from '../llm/providers'
 import { TestIds, listItemProps, testIdProps } from '../testing'
 
 type Props = {
@@ -75,6 +77,7 @@ export function Generate({ projectId }: Props) {
   const { t } = useI18n()
   const { can } = useProjectPermissions(projectId)
   const canLlm = can('llm_assist')
+  const canManageLlm = can('manage_llm_config')
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [requirements, setRequirements] = useState('')
@@ -764,6 +767,17 @@ export function Generate({ projectId }: Props) {
     )
   }
 
+  const caseProvider =
+    resolveLlmConfig(configs, projectId, caseConfigId)?.provider ?? null
+  const codeProvider =
+    resolveLlmConfig(configs, projectId, codeConfigId)?.provider ?? null
+  // Prefer whichever selected model is cloud so the banner stays visible.
+  const activeProvider =
+    (isCloudLlmProvider(caseProvider) ? caseProvider : null) ??
+    (isCloudLlmProvider(codeProvider) ? codeProvider : null) ??
+    caseProvider ??
+    codeProvider
+
   return (
     <div className="generate-page" {...testIdProps(TestIds.generatePage)}>
       <header className="panel-header">
@@ -773,6 +787,11 @@ export function Generate({ projectId }: Props) {
           <DocsLink to="/docs/ai" testIdSuffix="generate" />
         </p>
       </header>
+
+      <LlmCloudDisclosure
+        provider={activeProvider}
+        showProvider={canManageLlm}
+      />
 
       <div
         className="generate-status"

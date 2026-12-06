@@ -835,6 +835,8 @@ const de: Dict = {
   'docs.toc': "Inhaltsverzeichnis",
   'docs.empty': "Dokumentationsseite nicht gefunden.",
   'docs.detailedGuide': "Ausführliche Anleitung",
+  'llm.cloudDisclosure': "Cloud-LLM: Anfragen können Falltexte, Anforderungen, Dokumente, Anhänge und anderen gewählten Kontext enthalten.",
+  'llm.cloudDisclosureProvider': "Aktiver Anbieter: {provider}.",
   'nav.import': "Importieren",
   'nav.locale': "Sprache",
   'nav.menu': "Menü",
