@@ -18,6 +18,7 @@ infrastructure — Docker Compose or Helm, Postgres, your network — under the
 - Importers from TestRail, Xray, Zephyr, Squash TM, TestLink, qTest, Qase, Kiwi, CSV
 - Auth: email/password, SSO (OIDC + SAML SP), optional TOTP MFA + passkeys, RBAC, personal & project CI tokens
 - React PWA UI (offline result queue), OpenAPI, CLI reporter, MCP server, optional LLM
+- Accessibility: UI work targets WCAG 2.2 AA (contrast, keyboard, names); ongoing — not a formal certification
 - Locales: English, Українська, Français, Español, Deutsch
 
 ## Quick start
