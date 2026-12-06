@@ -1048,19 +1048,27 @@ export function CaseDetail({
         </p>
       )}
       <div className="detail-header">
-        <h1 {...testIdProps(TestIds.caseDetailTitle)}>
-          <CaseKeyBadge caseKey={c.key} />{' '}
-          {editing ? (
-            <input
-              className="title-input"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              {...testIdProps(TestIds.caseDetailTitleInput)}
-            />
-          ) : (
-            <span {...testIdProps(TestIds.caseDetailTitleText)}>{c.title}</span>
-          )}
-        </h1>
+        <div className="detail-title-row">
+          <h1 {...testIdProps(TestIds.caseDetailTitle)}>
+            <span
+              className="badge case-key-label"
+              {...testIdProps(TestIds.caseDetailKeyBadge)}
+            >
+              {c.key}
+            </span>{' '}
+            {editing ? (
+              <input
+                className="title-input"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                {...testIdProps(TestIds.caseDetailTitleInput)}
+              />
+            ) : (
+              <span {...testIdProps(TestIds.caseDetailTitleText)}>{c.title}</span>
+            )}
+          </h1>
+          <CaseKeyBadge caseKey={c.key} />
+        </div>
         <div
           className="detail-actions"
           {...testIdProps(TestIds.caseDetailActions)}

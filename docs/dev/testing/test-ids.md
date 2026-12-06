@@ -459,6 +459,7 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `case-detail-call-to-test-row` | `caseDetailCallToTestRow` |
 | `case-detail-cancel-button` | `caseDetailCancelButton` |
 | `case-detail-clone-button` | `caseDetailCloneButton` |
+| `case-detail-copy-key` | `caseDetailCopyKey` |
 | `case-detail-copy-link` | `caseDetailCopyLink` |
 | `case-detail-custom-field-input` | `caseDetailCustomFieldInput` |
 | `case-detail-custom-fields` | `caseDetailCustomFields` |
