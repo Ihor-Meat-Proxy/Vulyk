@@ -18,10 +18,10 @@ async function selectProject(page: Page, projectKey: string) {
 }
 
 test('case list select-all on filtered rows then clear', {
-  tag: ['@VQA-430', '@VUE-293'],
+  tag: ['@VQA-436', '@VUE-298'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-430' },
-    { type: 'vulyk', description: 'VUE-293' },
+    { type: 'vulyk', description: 'VQA-436' },
+    { type: 'vulyk', description: 'VUE-298' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)
