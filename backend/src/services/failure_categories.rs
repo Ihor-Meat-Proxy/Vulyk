@@ -12,8 +12,8 @@ use crate::error::{AppError, AppResult};
 use crate::models::status::{normalize_result_status, BROKEN, FAILED, PASSED, SKIPPED, UNKNOWN};
 use crate::models::{
     CategoriesReport, CategoryMessageNode, CategoryResultRef, CategoryStatusCounts,
-    CategoryTreeNode, ClustersReport, FailureCategoryRule, FailureCategoryRulesReport,
-    FailureCluster, FailureClusterOccurrence,
+    CategoryTreeNode, ClassifyBySignatureResponse, ClustersReport, FailureCategoryRule,
+    FailureCategoryRulesReport, FailureCluster, FailureClusterOccurrence,
 };
 
 pub const DEFAULT_PRODUCT: &str = "Product defects";
@@ -224,7 +224,7 @@ async fn load_classified(
     rules: &[FailureCategoryRule],
 ) -> AppResult<Vec<ClassifiedRow>> {
     #[derive(sqlx::FromRow)]
-    struct Raw {
+    struct RawWithOverride {
         result_id: Uuid,
         run_id: Uuid,
         case_id: Option<Uuid>,
@@ -233,9 +233,10 @@ async fn load_classified(
         trace: String,
         flaky_marker: bool,
         executed_at: DateTime<Utc>,
+        override_category: Option<String>,
     }
 
-    let rows = sqlx::query_as::<_, Raw>(
+    let rows = sqlx::query_as::<_, RawWithOverride>(
         r#"
         WITH recent_runs AS (
             SELECT id
@@ -262,9 +263,11 @@ async fn load_classified(
                    COALESCE(tr.raw->>'trace', tr.raw->>'stack', '')
                ) AS trace,
                tr.flaky_marker,
-               tr.executed_at
+               tr.executed_at,
+               o.category AS override_category
         FROM test_results tr
         JOIN recent_runs rr ON rr.id = tr.run_id
+        LEFT JOIN result_category_overrides o ON o.result_id = tr.id
         ORDER BY tr.executed_at DESC
         "#,
     )
@@ -276,14 +279,24 @@ async fn load_classified(
 
     let mut out = Vec::with_capacity(rows.len());
     for row in rows {
-        let Some(category) = classify_result(
-            &row.status,
-            &row.message,
-            &row.trace,
-            row.flaky_marker,
-            rules,
-        ) else {
-            continue;
+        let category = if let Some(over) = row
+            .override_category
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            over.to_string()
+        } else {
+            let Some(c) = classify_result(
+                &row.status,
+                &row.message,
+                &row.trace,
+                row.flaky_marker,
+                rules,
+            ) else {
+                continue;
+            };
+            c
         };
         let signature = normalize_error_signature(&row.message);
         out.push(ClassifiedRow {
@@ -434,6 +447,111 @@ pub async fn put_category_rules(
         return Err(AppError::NotFound("project".into()));
     }
     get_category_rules(pool, project_id).await
+}
+
+/// Apply a category override to every result in `run_id` whose normalised message
+/// equals `signature` (#525).
+pub async fn classify_by_signature(
+    pool: &PgPool,
+    project_id: Uuid,
+    run_id: Uuid,
+    signature: &str,
+    category: &str,
+    set_by: Option<Uuid>,
+) -> AppResult<ClassifyBySignatureResponse> {
+    let signature = signature.trim();
+    let category = category.trim();
+    if signature.is_empty() {
+        return Err(AppError::BadRequest("signature is required".into()));
+    }
+    if category.is_empty() {
+        return Err(AppError::BadRequest("category is required".into()));
+    }
+    if category.len() > 200 {
+        return Err(AppError::BadRequest("category is too long".into()));
+    }
+
+    let exists: Option<(Uuid,)> =
+        sqlx::query_as(r#"SELECT id FROM test_runs WHERE id = $1 AND project_id = $2"#)
+            .bind(run_id)
+            .bind(project_id)
+            .fetch_optional(pool)
+            .await?;
+    if exists.is_none() {
+        return Err(AppError::NotFound(format!("run {run_id}")));
+    }
+
+    #[derive(sqlx::FromRow)]
+    struct Row {
+        result_id: Uuid,
+        message: String,
+        current_override: Option<String>,
+    }
+
+    let rows = sqlx::query_as::<_, Row>(
+        r#"
+        SELECT tr.id AS result_id,
+               COALESCE(
+                   (SELECT ra.message FROM result_attempts ra
+                    WHERE ra.result_id = tr.id
+                    ORDER BY ra.attempt_index DESC LIMIT 1),
+                   tr.message
+               ) AS message,
+               o.category AS current_override
+        FROM test_results tr
+        LEFT JOIN result_category_overrides o ON o.result_id = tr.id
+        WHERE tr.run_id = $1
+        "#,
+    )
+    .bind(run_id)
+    .fetch_all(pool)
+    .await?;
+
+    let mut matched_ids: Vec<Uuid> = Vec::new();
+    let mut to_write: Vec<Uuid> = Vec::new();
+    let mut unchanged: i64 = 0;
+    for row in rows {
+        if normalize_error_signature(&row.message) != signature {
+            continue;
+        }
+        matched_ids.push(row.result_id);
+        if row.current_override.as_deref().map(str::trim) == Some(category) {
+            unchanged += 1;
+        } else {
+            to_write.push(row.result_id);
+        }
+    }
+
+    if !to_write.is_empty() {
+        // shortcut: one round-trip per result; batch upsert when groups get huge
+        for result_id in &to_write {
+            sqlx::query(
+                r#"
+                INSERT INTO result_category_overrides (result_id, category, set_by, set_at)
+                VALUES ($1, $2, $3, NOW())
+                ON CONFLICT (result_id) DO UPDATE
+                  SET category = EXCLUDED.category,
+                      set_by = EXCLUDED.set_by,
+                      set_at = NOW()
+                "#,
+            )
+            .bind(result_id)
+            .bind(category)
+            .bind(set_by)
+            .execute(pool)
+            .await?;
+        }
+    }
+
+    let updated = to_write.len() as i64;
+    Ok(ClassifyBySignatureResponse {
+        signature: signature.to_string(),
+        category: category.to_string(),
+        matched: matched_ids.len() as i64,
+        updated,
+        unchanged,
+        result_ids: matched_ids,
+    })
 }
 
 pub async fn categories_report(
