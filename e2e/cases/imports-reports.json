@@ -414,6 +414,31 @@
         "playwright",
         "type:positive"
       ]
+    },
+    {
+      "id": "run-report-shows-flaky-affordance-with-and-without-known-flakes",
+      "key": "VUE-296",
+      "title": "run report shows flaky affordance with and without known flakes",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test run-report-flaky.spec.ts -g \"run report shows flaky affordance with and without known flakes\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "run-report-flaky.spec.ts",
+      "test": "run report shows flaky affordance with and without known flakes",
+      "external_key": "e2e:run-report-flaky.spec.ts run report shows flaky affordance with and without known flakes",
+      "automation_link": "e2e/tests/run-report-flaky.spec.ts :: run report shows flaky affordance with and without known flakes",
+      "vqa_key": "VQA-433",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "reports"
+      ]
     }
   ]
 }

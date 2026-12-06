@@ -1227,6 +1227,14 @@ run `npm run check:test-ids -- --write-catalog` (from `frontend/`).
 | `run-report-expand-tab-history` | `runReportExpandTabHistory` |
 | `run-report-expand-tab-overview` | `runReportExpandTabOverview` |
 | `run-report-expand-tab-retries` | `runReportExpandTabRetries` |
+| `run-report-flaky` | `runReportFlaky` |
+| `run-report-flaky-badge` | `runReportFlakyBadge` |
+| `run-report-flaky-empty` | `runReportFlakyEmpty` |
+| `run-report-flaky-filter` | `runReportFlakyFilter` |
+| `run-report-flaky-history-link` | `runReportFlakyHistoryLink` |
+| `run-report-flaky-item` | `runReportFlakyItem` |
+| `run-report-flaky-list` | `runReportFlakyList` |
+| `run-report-flaky-reports-link` | `runReportFlakyReportsLink` |
 | `run-report-graphs` | `runReportGraphs` |
 | `run-report-group-by` | `runReportGroupBy` |
 | `run-report-history` | `runReportHistory` |

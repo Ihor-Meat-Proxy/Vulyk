@@ -294,6 +294,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "generate-results-focus",
         include_str!("../seed/vulyk-qa.d/generate-results-focus.json"),
     ),
+    (
+        "run-report-flaky",
+        include_str!("../seed/vulyk-qa.d/run-report-flaky.json"),
+    ),
 ];
 
 #[derive(Debug, Default, Deserialize, Serialize, Clone)]
