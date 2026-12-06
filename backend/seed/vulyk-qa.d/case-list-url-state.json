@@ -1,0 +1,71 @@
+{
+  "feature": "case-list-url-state",
+  "suites": [
+    {
+      "name": {
+        "en": "Case list URL state",
+        "uk": "Case list URL state",
+        "fr": "Case list URL state",
+        "es": "Case list URL state",
+        "de": "Case list URL state"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-440",
+          "title": {
+            "en": "case-list filters, sort, and suite restore from URL",
+            "uk": "case-list filters, sort, and suite restore from URL",
+            "fr": "case-list filters, sort, and suite restore from URL",
+            "es": "case-list filters, sort, and suite restore from URL",
+            "de": "case-list filters, sort, and suite restore from URL"
+          },
+          "description": {
+            "en": "Playwright: case-list filters, sort, and suite restore from URL.",
+            "uk": "Playwright: case-list filters, sort, and suite restore from URL.",
+            "fr": "Playwright: case-list filters, sort, and suite restore from URL.",
+            "es": "Playwright: case-list filters, sort, and suite restore from URL.",
+            "de": "Playwright: case-list filters, sort, and suite restore from URL."
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "cases",
+            "url-state"
+          ],
+          "external_key": "e2e:case-list-url-state.spec.ts case-list filters, sort, and suite restore from URL",
+          "precondition": {
+            "en": "Isolated e2e stack; seeded admin.",
+            "uk": "Isolated e2e stack; seeded admin.",
+            "fr": "Isolated e2e stack; seeded admin.",
+            "es": "Isolated e2e stack; seeded admin.",
+            "de": "Isolated e2e stack; seeded admin."
+          },
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\"",
+                "uk": "Run Playwright: npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\"",
+                "fr": "Run Playwright: npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\"",
+                "es": "Run Playwright: npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\"",
+                "de": "Run Playwright: npx playwright test case-list-url-state.spec.ts -g \"case-list filters, sort, and suite restore from URL\""
+              },
+              "expected_result": {
+                "en": "Test passes; filters/sort/suite restore from URL.",
+                "uk": "Test passes; filters/sort/suite restore from URL.",
+                "fr": "Test passes; filters/sort/suite restore from URL.",
+                "es": "Test passes; filters/sort/suite restore from URL.",
+                "de": "Test passes; filters/sort/suite restore from URL."
+              }
+            }
+          ],
+          "status": "ready",
+          "type": "functional"
+        }
+      ]
+    }
+  ]
+}
