@@ -38,6 +38,7 @@ import { useBackspaceNavigate } from '../hooks/useBackspaceNavigate'
 import { useCaseEditorSaveShortcut } from '../hooks/useCaseEditorSaveShortcut'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
+import { useDocumentTitleEntity } from '../documentTitle'
 import { useI18n } from '../i18n'
 import { enumLabel } from '../i18n/enumLabel'
 import {
@@ -163,6 +164,7 @@ export function CaseDetail({
   const [exporting, setExporting] = useState(false)
   const [cloning, setCloning] = useState(false)
   const [detail, setDetail] = useState<TestCaseDetail | null>(null)
+  useDocumentTitleEntity(detail?.case.key)
   const [versions, setVersions] = useState<CaseVersionSummary[]>([])
   const [fields, setFields] = useState<CustomField[]>([])
   const [linked, setLinked] = useState<Requirement[]>([])
@@ -1291,6 +1293,7 @@ export function CaseDetail({
                   value={datasetSelectId}
                   onChange={(e) => setDatasetSelectId(e.target.value)}
                   disabled={datasetBusy}
+                  aria-label={t('cases.dataset')}
                   {...testIdProps(TestIds.caseDetailDatasetSelect)}
                 >
                   <option value="">{t('cases.datasetSelect')}</option>

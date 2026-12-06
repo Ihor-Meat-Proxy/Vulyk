@@ -166,6 +166,11 @@ export function CasePicker({
 
   const renderNode = (node: SuiteNode, depth: number, index: number) => {
     const label = folderLabel(node)
+    const visibleFolder =
+      typeof node.case_count === 'number'
+        ? `${label} (${node.case_count})`
+        : label
+    const selectFolderLabel = t('generate.selectFolder')
     const selectedFolder = activeSuite === node.id
     return (
       <li key={node.id} style={{ marginLeft: depth * 12 }}>
@@ -177,25 +182,24 @@ export function CasePicker({
               setActiveSuite((cur) => (cur === node.id ? null : node.id))
             }
             aria-pressed={selectedFolder}
-            aria-label={t('a11y.filterFolder', { folder: label })}
+            aria-label={t('a11y.filterFolder', { folder: visibleFolder })}
             {...listItemProps(ids.folder, {
               entityId: node.id,
               index,
               depth,
             })}
           >
-            {label}
-            {typeof node.case_count === 'number' ? ` (${node.case_count})` : ''}
+            {visibleFolder}
           </button>
           <button
             type="button"
             className="btn secondary tiny"
             onClick={() => selectFolder(node.id)}
-            title={t('generate.selectFolder')}
-            aria-label={t('a11y.selectAllInFolder', { folder: label })}
+            title={selectFolderLabel}
+            aria-label={`${selectFolderLabel}: ${label}`}
             {...listChildProps(ids.folder, 'select')}
           >
-            {t('generate.selectFolder')}
+            {selectFolderLabel}
           </button>
         </div>
         {node.children.length > 0 && (

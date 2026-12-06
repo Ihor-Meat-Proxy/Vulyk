@@ -164,9 +164,9 @@ test('executions tree, dashboard, suites drawer', {
 test(
   'iteration dashboard shows planned vs executed drift',
   {
-    tag: ['@VQA-401', '@VUE-267'],
+    tag: ['@VQA-426', '@VUE-267'],
     annotation: [
-      { type: 'vulyk', description: 'VQA-401' },
+      { type: 'vulyk', description: 'VQA-426' },
       { type: 'vulyk', description: 'VUE-267' },
     ],
   },

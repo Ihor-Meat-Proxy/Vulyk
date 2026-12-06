@@ -35,7 +35,11 @@
           },
           "priority": "high",
           "status": "ready",
-          "tags": ["iteration", "planned-vs-executed", "dashboard"],
+          "tags": [
+            "iteration",
+            "planned-vs-executed",
+            "dashboard"
+          ],
           "steps": [
             {
               "action": {
@@ -52,7 +56,13 @@
                 "es": "La lista planificado-no-ejecutado muestra la clave del caso",
                 "de": "Liste „geplant, nicht ausgeführt“ zeigt den Fall-Schlüssel"
               },
-              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
             }
           ]
         },
@@ -80,7 +90,11 @@
           },
           "priority": "high",
           "status": "ready",
-          "tags": ["iteration", "planned-vs-executed", "dashboard"],
+          "tags": [
+            "iteration",
+            "planned-vs-executed",
+            "dashboard"
+          ],
           "steps": [
             {
               "action": {
@@ -97,7 +111,13 @@
                 "es": "La lista ejecutado-fuera-del-plan muestra la clave del caso",
                 "de": "Liste „ausgeführt, nicht im Plan“ zeigt den Fall-Schlüssel"
               },
-              "data": { "en": "", "uk": "", "fr": "", "es": "", "de": "" }
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
             }
           ]
         }
