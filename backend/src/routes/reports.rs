@@ -5,7 +5,7 @@ use axum::{
     extract::{Path, Query, State},
     http::{header, HeaderMap, HeaderValue, StatusCode},
     response::IntoResponse,
-    routing::get,
+    routing::{get, post},
     Json, Router,
 };
 use uuid::Uuid;
@@ -13,11 +13,12 @@ use uuid::Uuid;
 use crate::auth::{require_permission, OptionalAuthUser, Permission};
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    CategoriesQuery, CategoriesReport, ClustersQuery, ClustersReport, ExportQuery,
-    FailureCategoryRulesReport, FlakyQuery, FlakyReport, PassFailTrends, ProjectDashboard,
-    PutFailureCategoryRules, RequirementCoverageDetail, RequirementCoverageReport,
-    RunCaseResultExpand, RunCaseResultsPage, RunGroupsQuery, RunReportDetail, RunResultGroups,
-    RunResultsQuery, RunSummaryReport, RunTimelineQuery, RunTimelineReport, TrendsQuery,
+    CategoriesQuery, CategoriesReport, ClassifyBySignatureRequest, ClassifyBySignatureResponse,
+    ClustersQuery, ClustersReport, ExportQuery, FailureCategoryRulesReport, FlakyQuery,
+    FlakyReport, PassFailTrends, ProjectDashboard, PutFailureCategoryRules,
+    RequirementCoverageDetail, RequirementCoverageReport, RunCaseResultExpand, RunCaseResultsPage,
+    RunGroupsQuery, RunReportDetail, RunResultGroups, RunResultsQuery, RunSummaryReport,
+    RunTimelineQuery, RunTimelineReport, TrendsQuery,
 };
 use crate::routes::AppState;
 use crate::services::cases::ensure_project;
@@ -75,6 +76,10 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/v1/projects/{project_id}/reports/category-rules",
             get(get_category_rules).put(put_category_rules),
+        )
+        .route(
+            "/api/v1/projects/{project_id}/reports/runs/{run_id}/classify-by-signature",
+            post(classify_by_signature),
         )
         .route(
             "/api/v1/projects/{project_id}/reports/export",
@@ -630,6 +635,54 @@ pub async fn put_category_rules(
     ensure_project(&state.pool, project_id).await?;
     Ok(Json(
         failure_categories::put_category_rules(&state.pool, project_id, body.rules).await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/projects/{project_id}/reports/runs/{run_id}/classify-by-signature",
+    tag = "reports",
+    params(
+        ("project_id" = Uuid, Path, description = "Project id"),
+        ("run_id" = Uuid, Path, description = "Run id"),
+    ),
+    request_body = ClassifyBySignatureRequest,
+    responses(
+        (status = 200, description = "Category overrides applied for matching signatures", body = ClassifyBySignatureResponse),
+        (status = 400, description = "Invalid signature or category"),
+        (status = 401, description = "Unauthorized"),
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Project or run not found")
+    ),
+    security(("bearer_auth" = []))
+)]
+pub async fn classify_by_signature(
+    State(state): State<AppState>,
+    OptionalAuthUser(auth): OptionalAuthUser,
+    Path((project_id, run_id_param)): Path<(Uuid, String)>,
+    Json(body): Json<ClassifyBySignatureRequest>,
+) -> AppResult<Json<ClassifyBySignatureResponse>> {
+    let run_id = resolve_run_id(&state.pool, Some(project_id), &run_id_param).await?;
+    require_permission(
+        &state.pool,
+        &auth,
+        state.auth.required,
+        project_id,
+        Permission::ExecuteRuns,
+    )
+    .await?;
+    ensure_project(&state.pool, project_id).await?;
+    let set_by = auth.as_ref().map(|u| u.id());
+    Ok(Json(
+        failure_categories::classify_by_signature(
+            &state.pool,
+            project_id,
+            run_id,
+            &body.signature,
+            &body.category,
+            set_by,
+        )
+        .await?,
     ))
 }
 

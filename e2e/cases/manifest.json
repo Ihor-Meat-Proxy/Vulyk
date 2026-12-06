@@ -14,7 +14,7 @@
     {
       "name": "Auth",
       "file": "auth.json",
-      "count": 18
+      "count": 19
     },
     {
       "name": "Automation & CI",
@@ -34,12 +34,12 @@
     {
       "name": "Imports & reports",
       "file": "imports-reports.json",
-      "count": 16
+      "count": 17
     },
     {
       "name": "LLM & chat",
       "file": "llm-chat.json",
-      "count": 8
+      "count": 10
     },
     {
       "name": "Meta",
@@ -49,17 +49,17 @@
     {
       "name": "Plans & runs",
       "file": "plans-runs.json",
-      "count": 8
+      "count": 9
     },
     {
       "name": "Projects & cases",
       "file": "projects-cases.json",
-      "count": 31
+      "count": 33
     },
     {
       "name": "PWA & a11y",
       "file": "pwa-a11y.json",
-      "count": 7
+      "count": 25
     },
     {
       "name": "RBAC",
@@ -92,6 +92,6 @@
       "count": 1
     }
   ],
-  "case_count": 176,
+  "case_count": 201,
   "generated": "2026-11-15T17:55:00.000Z"
 }

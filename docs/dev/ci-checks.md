@@ -12,12 +12,20 @@ Frontend: `npm run check:i18n` / `npm run check:test-ids`.
 
 | Workflow | File | When | Role |
 | --- | --- | --- | --- |
-| **CI** | `.github/workflows/ci.yml` | PR + push `main` | Required product gates (fmt, clippy, tests, API coverage, **Migration integrity** verify/lint/upgrade-from-release, upgrade base→PR, frontend, Docker, Playwright, doc links, …) |
-| **Fast CI gates** | `.github/workflows/ci-fast-gates.yml` | PR + push `main` | Required **fast** checks (≤~2 min each, parallel + cached): PR hygiene, shellcheck/hadolint, machete, knip, cargo deny, npm audit, gitleaks |
-| **Security** | `.github/workflows/security.yml` | PR + push `main` + **weekly** Monday | Deeper CVE/deps, containers, SAST, secrets (complements fast gates) |
-| **Quality** | `.github/workflows/quality.yml` | PR + push `main` + weekly | Coverage floors, ESLint/Prettier, pedantic clippy, llvm-cov; knip also mirrored as a fast required job. **cargo machete** runs only in Fast CI gates (#434). Seed/e2e-key uniqueness runs once on Backend in `ci.yml`. |
+| **CI** | `.github/workflows/ci.yml` | PR + **merge queue** + push `main` | Required product gates (fmt, clippy, tests, API coverage, **Migration integrity** verify/lint/upgrade-from-release, upgrade base→PR, frontend, …). Slow suites (Docker, Playwright, macOS install, Dogfood ingest, Lighthouse) run on **merge queue** and `main`, and report **SKIPPED** on PRs. |
+| **Fast CI gates** | `.github/workflows/ci-fast-gates.yml` | PR + **merge queue** + push `main` | Required **fast** checks (≤~2 min each, parallel + cached): PR hygiene, shellcheck/hadolint, machete, knip, cargo deny, npm audit, gitleaks |
+| **Security** | `.github/workflows/security.yml` | PR + **merge queue** + push `main` + **weekly** Monday | Deeper CVE/deps, containers, SAST, secrets (complements fast gates) |
+| **Quality** | `.github/workflows/quality.yml` | PR + **merge queue** + push `main` + weekly | Coverage floors, ESLint/Prettier, pedantic clippy, llvm-cov; knip also mirrored as a fast required job. **cargo machete** runs only in Fast CI gates (#434). Seed/e2e-key uniqueness runs once on Backend in `ci.yml`. |
 | **Dependabot auto-merge** | `.github/workflows/dependabot-auto-merge.yml` | `pull_request_target` (Dependabot only) | Enables squash auto-merge for **patch** + **≥1.x minor** only; **0.x minor treated as breaking**; majors stay manual |
 | **Release** | `.github/workflows/release.yml` | tags / release | Publish images |
+
+**Merge queue:** workflows listen for `merge_group` (`checks_requested`) so required checks
+exist for the GitHub merge queue. Concurrency groups use `github.ref` (the
+`gh-readonly-queue/…` ref) and only cancel superseded **pull_request** runs.
+Slow CI jobs use `if: github.event_name != 'pull_request'` so they stay required-check-safe
+(SKIPPED on PRs, green on queue/main). **Upgrade (base → PR)** still runs on every PR
+and resolves `merge_group.base_sha` in the queue. Supply-chain / Dependabot cargo gates
+skip cleanly on `merge_group` (already enforced on the PR).
 
 Lighthouse remains **advisory** (`continue-on-error`) inside `ci.yml` — see [ci-failures.md](ci-failures.md).
 
