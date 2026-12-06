@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { writeClipboard } from '../lib/clipboard'
 import {
@@ -43,20 +43,31 @@ export function LogTraceView({
   const { toast } = useToast()
   const lines = useMemo(() => splitLogLines(text), [text])
   const needsTruncate = lines.length > previewLines
+  // Survive setSearchParams / project sync wiping location.hash before mount effects.
+  const stickyTarget = useRef<number | null>(readTargetLine())
+
+  const resolveTarget = useCallback((): number | null => {
+    const live = readTargetLine()
+    if (live != null) {
+      stickyTarget.current = live
+      return live
+    }
+    return stickyTarget.current
+  }, [])
 
   const ownsHash = useCallback(() => {
-    const target = readTargetLine()
+    const target = resolveTarget()
     if (target == null || target > lines.length) return false
     const logParam = readLogParam()
     if (logParam != null) return logId != null && logParam === logId
     // Unscoped `#L` — only blocks without a logId claim it (execution page).
     return logId == null
-  }, [lines.length, logId])
+  }, [lines.length, logId, resolveTarget])
 
   const [full, setFull] = useState(() => ownsHash())
   const [highlight, setHighlight] = useState<number | null>(() => {
     if (!ownsHash()) return null
-    return readTargetLine()
+    return resolveTarget()
   })
 
   const scrollToLine = useCallback((line: number) => {
@@ -69,12 +80,18 @@ export function LogTraceView({
       setHighlight(null)
       return
     }
-    const target = readTargetLine()
+    const target = resolveTarget()
     if (target == null) return
+    // Restore hash if a search-param sync stripped it.
+    if (readTargetLine() == null) {
+      const url = new URL(window.location.href)
+      url.hash = `L${target}`
+      window.history.replaceState(null, '', url.toString())
+    }
     setFull(true)
     setHighlight(target)
     requestAnimationFrame(() => scrollToLine(target))
-  }, [ownsHash, scrollToLine])
+  }, [ownsHash, resolveTarget, scrollToLine])
 
   useEffect(() => {
     applyHashTarget()
@@ -87,12 +104,12 @@ export function LogTraceView({
     setFull(true)
     // Truncated preview → full must keep an existing #L target.
     if (!ownsHash()) return
-    const target = readTargetLine()
+    const target = resolveTarget()
     if (target != null && target <= lines.length) {
       setHighlight(target)
       requestAnimationFrame(() => scrollToLine(target))
     }
-  }, [lines.length, ownsHash, scrollToLine])
+  }, [lines.length, ownsHash, resolveTarget, scrollToLine])
 
   const copyLineLink = useCallback(
     async (line: number) => {
@@ -103,6 +120,7 @@ export function LogTraceView({
         const qs = next.searchParams.toString()
         const path = `${next.pathname}${qs ? `?${qs}` : ''}${formatLineHash(line)}`
         window.history.replaceState(null, '', path)
+        stickyTarget.current = line
         setFull(true)
         setHighlight(line)
         toast(t('logTrace.copiedLine', { line: String(line) }))
