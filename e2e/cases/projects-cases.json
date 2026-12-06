@@ -845,7 +845,7 @@
     },
     {
       "id": "case-conflict-compare-409-keep-local",
-      "key": "VUE-295",
+      "key": "VUE-300",
       "title": "case save 409 opens compare UI; keep local without losing text",
       "type": "positive",
       "priority": "high",
@@ -860,7 +860,7 @@
       "test": "case save 409 opens compare UI; keep local without losing text",
       "external_key": "e2e:case-conflict-compare.spec.ts case save 409 opens compare UI; keep local without losing text",
       "automation_link": "e2e/tests/case-conflict-compare.spec.ts :: case save 409 opens compare UI; keep local without losing text",
-      "vqa_key": "VQA-432",
+      "vqa_key": "VQA-438",
       "tags": [
         "e2e",
         "playwright",
