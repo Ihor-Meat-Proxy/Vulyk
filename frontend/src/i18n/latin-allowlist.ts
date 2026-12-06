@@ -139,6 +139,7 @@ export const LATIN_IN_CYRILLIC_ALLOWLIST = new Set<string>(
     'Backspace',
     'Tab',
     'Enter',
+    'Esc',
     'prefers-reduced-motion',
     'move_to_parent',
     'delete_cases',

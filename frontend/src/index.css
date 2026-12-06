@@ -4307,6 +4307,31 @@ button.trend-seg.clickable:focus-visible {
   font-weight: 500;
 }
 
+.shortcut-cheat-sheet.app-dialog-panel {
+  width: min(26rem, 100%);
+}
+
+.shortcut-cheat-sheet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.shortcut-cheat-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.shortcut-cheat-sheet-label {
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
 .case-key-badge-wrap {
   display: inline-flex;
   align-items: center;

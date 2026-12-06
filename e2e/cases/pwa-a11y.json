@@ -390,7 +390,7 @@
       "test": "report segments and mobile run-row expand meet 24px target-size",
       "external_key": "e2e:target-size-24px.spec.ts report segments and mobile run-row expand meet 24px target-size",
       "automation_link": "e2e/tests/target-size-24px.spec.ts :: report segments and mobile run-row expand meet 24px target-size",
-      "vqa_key": "VQA-409",
+      "vqa_key": "VQA-427",
       "tags": [
         "e2e",
         "playwright",
@@ -665,7 +665,7 @@
       "test": "case-list checkboxes and folder twisties meet 24px target-size in both densities",
       "external_key": "e2e:case-list-target-size.spec.ts case-list checkboxes and folder twisties meet 24px target-size in both densities",
       "automation_link": "e2e/tests/case-list-target-size.spec.ts :: case-list checkboxes and folder twisties meet 24px target-size in both densities",
-      "vqa_key": "VQA-426",
+      "vqa_key": "VQA-427",
       "tags": [
         "e2e",
         "playwright",
