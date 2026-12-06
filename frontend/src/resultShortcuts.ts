@@ -17,7 +17,8 @@ export const DEFAULT_RESULT_SHORTCUT_MAP = {
   s: 'Skipped',
 } as const satisfies Record<string, ResultStatus>
 
-export type ResultShortcutStatus = (typeof DEFAULT_RESULT_SHORTCUT_MAP)[keyof typeof DEFAULT_RESULT_SHORTCUT_MAP]
+export type ResultShortcutStatus =
+  (typeof DEFAULT_RESULT_SHORTCUT_MAP)[keyof typeof DEFAULT_RESULT_SHORTCUT_MAP]
 
 export type ResultShortcutPrefs = {
   /** When false, character keys must not record results. Default true. */
@@ -34,9 +35,7 @@ export const DEFAULT_RESULT_SHORTCUT_PREFS: ResultShortcutPrefs = {
   map: { ...DEFAULT_RESULT_SHORTCUT_MAP },
 }
 
-function normalizeMap(
-  raw: unknown,
-): Record<string, ResultShortcutStatus> {
+function normalizeMap(raw: unknown): Record<string, ResultShortcutStatus> {
   const out: Record<string, ResultShortcutStatus> = {
     ...DEFAULT_RESULT_SHORTCUT_MAP,
   }
@@ -62,11 +61,7 @@ function normalizeMap(
     }
     // status → key form: { passed: "q" }
     const statusFromField = statusFieldToResult(key)
-    if (
-      statusFromField &&
-      val.length === 1 &&
-      /^[a-z0-9]$/i.test(val)
-    ) {
+    if (statusFromField && val.length === 1 && /^[a-z0-9]$/i.test(val)) {
       const ch = val.toLowerCase()
       for (const [existingKey, status] of Object.entries(out)) {
         if (status === statusFromField && existingKey !== ch) {
@@ -116,13 +111,20 @@ export function normalizeResultShortcutPrefs(
 export function readResultShortcutPrefs(): ResultShortcutPrefs {
   try {
     const raw = localStorage.getItem(RESULT_SHORTCUTS_STORAGE_KEY)
-    if (!raw) return { ...DEFAULT_RESULT_SHORTCUT_PREFS, map: { ...DEFAULT_RESULT_SHORTCUT_MAP } }
+    if (!raw)
+      return {
+        ...DEFAULT_RESULT_SHORTCUT_PREFS,
+        map: { ...DEFAULT_RESULT_SHORTCUT_MAP },
+      }
     const parsed = JSON.parse(raw) as Partial<ResultShortcutPrefs> & {
       character_key_shortcuts?: boolean
     }
     return normalizeResultShortcutPrefs(parsed)
   } catch {
-    return { ...DEFAULT_RESULT_SHORTCUT_PREFS, map: { ...DEFAULT_RESULT_SHORTCUT_MAP } }
+    return {
+      ...DEFAULT_RESULT_SHORTCUT_PREFS,
+      map: { ...DEFAULT_RESULT_SHORTCUT_MAP },
+    }
   }
 }
 
