@@ -258,8 +258,8 @@ export default function App() {
 
   const onSelectProject = (id: string) => {
     setProjectId(id)
-    setSelectedSuiteId(null)
     const key = projects.find((p) => p.id === id)?.key
+    // Suite filter lives in URL search params on CaseList; clearing project route drops it.
     navigate(key ? `/?${PROJECT_QUERY}=${encodeURIComponent(key)}` : '/')
   }
 
