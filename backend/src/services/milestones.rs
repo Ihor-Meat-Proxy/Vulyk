@@ -191,16 +191,14 @@ pub async fn resolve_effective_milestone(
     run: &TestRun,
 ) -> AppResult<(Option<EffectiveMilestone>, bool)> {
     let derived = derived_milestone_id(pool, run.plan_id, run.iteration_id).await?;
-    let conflict = match (run.milestone_id, derived.as_ref().map(|(id, _)| *id)) {
-        (Some(exp), Some(der)) if exp != der => true,
-        _ => false,
-    };
+    let conflict = matches!(
+        (run.milestone_id, derived.as_ref().map(|(id, _)| *id)),
+        (Some(exp), Some(der)) if exp != der
+    );
     let chosen = if let Some((id, source)) = derived {
         Some((id, source))
-    } else if let Some(id) = run.milestone_id {
-        Some((id, "run"))
     } else {
-        None
+        run.milestone_id.map(|id| (id, "run"))
     };
     let Some((id, source)) = chosen else {
         return Ok((None, conflict));
