@@ -1026,7 +1026,12 @@ export function CaseList({
             onReset={() => void resetColumns()}
           />
           <span className="muted" {...testIdProps(TestIds.caseListCount)}>
-            {formatNumber(total)} {t('cases.count')}
+            {cases.length < total
+              ? t('cases.showingLoaded', {
+                  loaded: formatNumber(cases.length),
+                  total: formatNumber(total),
+                })
+              : `${formatNumber(total)} ${t('cases.count', { count: total })}`}
             {pending || loading ? ` · ${t('common.loading')}` : ''}
           </span>
         </div>
@@ -1171,6 +1176,11 @@ export function CaseList({
                 height={520}
                 className="case-virtual"
                 scrollTestId={TestIds.caseListVirtualScroll}
+                aria-label={t('cases.listGrid')}
+                statusTestId={TestIds.caseListRowStatus}
+                rowStatusText={(index, total) =>
+                  t('cases.rowStatus', { row: index + 1, total })
+                }
                 header={
                   <div
                     className="table-head case-list-head"
@@ -1293,6 +1303,13 @@ export function CaseList({
                   {t('cases.loadMore')} ({formatNumber(cases.length)} /{' '}
                   {formatNumber(total)})
                 </button>
+                {/* Cases route does not sync offset into the URL. */}
+                <p
+                  className="muted pager-link-note"
+                  {...testIdProps(TestIds.caseListLinkFirstPageOnly)}
+                >
+                  {t('cases.linkFirstPageOnly')}
+                </p>
               </div>
             )}
           </>

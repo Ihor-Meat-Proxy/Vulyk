@@ -64,10 +64,10 @@ async function expectHitAreaAtLeast24(page: Page, testId: string) {
 }
 
 test('case-list checkboxes and folder twisties meet 24px target-size in both densities', {
-  tag: ['@VQA-401', '@VUE-267'],
+  tag: ['@VQA-427', '@VUE-292'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-401' },
-    { type: 'vulyk', description: 'VUE-267' },
+    { type: 'vulyk', description: 'VQA-427' },
+    { type: 'vulyk', description: 'VUE-292' },
   ],
 }, async ({ page, request }) => {
   const admin = await ensureAdminSession(request)

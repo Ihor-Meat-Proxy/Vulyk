@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countChangedStatuses,
   DEFAULT_LIVE_RUN_POLL_MS,
   hasLiveRuns,
   isLiveRunStatus,
@@ -47,5 +48,32 @@ describe('resolveLiveRunPollMs', () => {
 
   it('honours a positive override', () => {
     expect(resolveLiveRunPollMs({ VITE_LIVE_RUN_POLL_MS: '500' })).toBe(500)
+  })
+})
+
+describe('countChangedStatuses', () => {
+  it('counts new and status-changed rows', () => {
+    expect(
+      countChangedStatuses(
+        [
+          { id: 'a', status: 'Untested' },
+          { id: 'b', status: 'Passed' },
+        ],
+        [
+          { id: 'a', status: 'Passed' },
+          { id: 'b', status: 'Passed' },
+          { id: 'c', status: 'Failed' },
+        ],
+      ),
+    ).toBe(2)
+  })
+
+  it('is zero when snapshots match', () => {
+    expect(
+      countChangedStatuses(
+        [{ id: 'a', status: 'Passed' }],
+        [{ id: 'a', status: 'Passed' }],
+      ),
+    ).toBe(0)
   })
 })
