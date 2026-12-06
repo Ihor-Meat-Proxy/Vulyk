@@ -111,7 +111,7 @@ test.describe('sample project seed', () => {
     expect(total).toBeGreaterThanOrEqual(120)
     // Upper bound grows as feature fragments add Vulyk QA cases
     // (columns, pdf, lists/CF, coverage hardening, playwright-e2e 1:1, …).
-    expect(total).toBeLessThanOrEqual(450)
+    expect(total).toBeLessThanOrEqual(500)
 
     const runs = await apiJson<{
       items: { name: string; status: string }[]
@@ -144,7 +144,8 @@ test.describe('sample project seed', () => {
     await expect(
       page
         .locator('.folder-tree')
-        .getByRole('button', { name: /01\. Setup|01\. Встановлення/i })
+        .getByTestId('folder-node-name')
+        .filter({ hasText: /01\. Setup|01\. Встановлення/i })
         .first(),
     ).toBeVisible({ timeout: 30_000 })
   })

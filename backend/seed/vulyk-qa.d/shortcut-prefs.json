@@ -1,0 +1,79 @@
+{
+  "feature": "shortcut-prefs",
+  "suites": [
+    {
+      "name": {
+        "en": "Character-key shortcut preferences",
+        "uk": "Налаштування клавіатурних скорочень",
+        "fr": "Préférences des raccourcis à une touche",
+        "es": "Preferencias de atajos de una tecla",
+        "de": "Einstellungen für Ein-Tasten-Kürzel"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-432",
+          "title": {
+            "en": "character-key shortcuts preference can be disabled and persists",
+            "uk": "character-key shortcuts preference can be disabled and persists",
+            "fr": "character-key shortcuts preference can be disabled and persists",
+            "es": "character-key shortcuts preference can be disabled and persists",
+            "de": "character-key shortcuts preference can be disabled and persists"
+          },
+          "description": {
+            "en": "Playwright e2e: Appearance toggle for character-key shortcuts (P/F/B/S) defaults on, can be turned off, persists after reload; when run-detail shortcuts exist, keys stop recording while buttons still work (WCAG SC 2.1.4 / #518).",
+            "uk": "Playwright e2e: Appearance toggle for character-key shortcuts (P/F/B/S) defaults on, can be turned off, persists after reload; when run-detail shortcuts exist, keys stop recording while buttons still work (WCAG SC 2.1.4 / #518).",
+            "fr": "Playwright e2e: Appearance toggle for character-key shortcuts (P/F/B/S) defaults on, can be turned off, persists after reload; when run-detail shortcuts exist, keys stop recording while buttons still work (WCAG SC 2.1.4 / #518).",
+            "es": "Playwright e2e: Appearance toggle for character-key shortcuts (P/F/B/S) defaults on, can be turned off, persists after reload; when run-detail shortcuts exist, keys stop recording while buttons still work (WCAG SC 2.1.4 / #518).",
+            "de": "Playwright e2e: Appearance toggle for character-key shortcuts (P/F/B/S) defaults on, can be turned off, persists after reload; when run-detail shortcuts exist, keys stop recording while buttons still work (WCAG SC 2.1.4 / #518)."
+          },
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin.",
+            "uk": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin.",
+            "fr": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin.",
+            "es": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin.",
+            "de": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin."
+          },
+          "priority": "high",
+          "status": "ready",
+          "tags": [
+            "e2e",
+            "playwright",
+            "regression",
+            "type:functional",
+            "vulyk-qa",
+            "a11y",
+            "shortcuts",
+            "appearance"
+          ],
+          "external_key": "e2e:shortcut-prefs.spec.ts character-key shortcuts preference can be disabled and persists",
+          "steps": [
+            {
+              "action": {
+                "en": "Run npx playwright test shortcut-prefs.spec.ts -g \"character-key shortcuts preference can be disabled and persists\"",
+                "uk": "Run npx playwright test shortcut-prefs.spec.ts -g \"character-key shortcuts preference can be disabled and persists\"",
+                "fr": "Run npx playwright test shortcut-prefs.spec.ts -g \"character-key shortcuts preference can be disabled and persists\"",
+                "es": "Run npx playwright test shortcut-prefs.spec.ts -g \"character-key shortcuts preference can be disabled and persists\"",
+                "de": "Run npx playwright test shortcut-prefs.spec.ts -g \"character-key shortcuts preference can be disabled and persists\""
+              },
+              "expected_result": {
+                "en": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "uk": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "fr": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "es": "Test passes; Vulyk reporter posts result by case key when configured.",
+                "de": "Test passes; Vulyk reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

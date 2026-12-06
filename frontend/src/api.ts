@@ -979,6 +979,21 @@ export type SlowTestSummary = {
   status: string
 }
 
+export type PlannedVsExecutedCase = {
+  case_id: string
+  case_key: string
+  case_title: string
+}
+
+export type PlannedVsExecuted = {
+  planned_count: number
+  executed_count: number
+  planned_not_executed_count: number
+  executed_not_planned_count: number
+  planned_not_executed: PlannedVsExecutedCase[]
+  executed_not_planned: PlannedVsExecutedCase[]
+}
+
 export type IterationDashboard = {
   iteration: Iteration
   campaign_name: string
@@ -987,6 +1002,7 @@ export type IterationDashboard = {
   pass_rate_trend: PassRatePoint[]
   flaky_tests: FlakyTestSummary[]
   slowest_tests: SlowTestSummary[]
+  planned_vs_executed: PlannedVsExecuted
 }
 
 export type ExecutionsTreeNode = {
@@ -1204,6 +1220,8 @@ export type UserPreferences = {
   notify_email?: boolean
   notify_in_app?: boolean
   notify_run_updates?: boolean
+  /** Character-key result shortcuts (P/F/B/S). Default true. */
+  character_key_shortcuts?: boolean
 }
 
 export type UpdatePreferences = {
@@ -1215,6 +1233,7 @@ export type UpdatePreferences = {
   notify_email?: boolean
   notify_in_app?: boolean
   notify_run_updates?: boolean
+  character_key_shortcuts?: boolean
 }
 
 export type UserPublic = {
@@ -2465,16 +2484,36 @@ export type RunCaseResultExpand = {
   attempts?: ResultAttemptDetail[]
 }
 
+export type RunResultGroupMember = {
+  case_id: string
+  case_key: string
+  case_title: string
+  result_id: string | null
+  status: string
+  message: string
+}
+
 export type RunResultGroup = {
   key: string
   label: string
   counts: StatusCounts
   pass_rate: number
+  signature?: string | null
+  members?: RunResultGroupMember[]
 }
 
 export type RunResultGroups = {
   group_by: string
   groups: RunResultGroup[]
+}
+
+export type ClassifyBySignatureResponse = {
+  signature: string
+  category: string
+  matched: number
+  updated: number
+  unchanged: number
+  result_ids: string[]
 }
 
 export type CoverageLinkedCase = {
@@ -4576,7 +4615,7 @@ export const api = {
     projectId: string,
     runId: string,
     params: Omit<RunResultsParams, 'sort' | 'limit' | 'offset'> & {
-      group_by?: 'folder' | 'status' | 'behaviour'
+      group_by?: 'folder' | 'status' | 'behaviour' | 'error_signature'
     } = {},
   ) => {
     const qs = new URLSearchParams()
@@ -4591,6 +4630,15 @@ export const api = {
       `/api/v1/projects/${projectId}/reports/runs/${runId}/groups?${qs}`,
     )
   },
+  classifyBySignature: (
+    projectId: string,
+    runId: string,
+    body: { signature: string; category: string },
+  ) =>
+    request<ClassifyBySignatureResponse>(
+      `/api/v1/projects/${projectId}/reports/runs/${runId}/classify-by-signature`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
   getTrends: (
     projectId: string,
     granularity: 'run' | 'day' = 'run',

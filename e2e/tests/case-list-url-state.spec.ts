@@ -78,10 +78,10 @@ async function expectNoSeriousAxe(page: Page, label: string) {
 }
 
 test('case-list filters, sort, and suite restore from URL', {
-  tag: ['@VQA-401', '@VUE-278'],
+  tag: ['@VQA-440', '@VUE-302'],
   annotation: [
-    { type: 'vulyk', description: 'VQA-401' },
-    { type: 'vulyk', description: 'VUE-278' },
+    { type: 'vulyk', description: 'VQA-440' },
+    { type: 'vulyk', description: 'VUE-302' },
   ],
 }, async ({ page }) => {
   await loginAsAdmin(page)

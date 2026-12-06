@@ -3,6 +3,7 @@ import {
   useDeferredValue,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from 'react'
@@ -37,6 +38,7 @@ import {
   FolderDeleteDialog,
   type FolderDeleteStrategy,
 } from '../components/FolderDeleteDialog'
+import { useToast } from '../components/ToastProvider'
 import { VirtualList } from '../components/VirtualList'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
@@ -103,6 +105,7 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
   const [exporting, setExporting] = useState(false)
   const { confirmAsync, confirmDialog } = useConfirmDialog()
   const { promptAsync, promptDialog } = usePromptDialog()
+  const { toast } = useToast()
   const [deleteFolderTarget, setDeleteFolderTarget] = useState<Suite | null>(
     null,
   )
@@ -540,6 +543,57 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
     })
   }
 
+  const visibleIds = useMemo(() => cases.map((c) => c.id), [cases])
+  const allVisibleSelected = useMemo(
+    () => visibleIds.length > 0 && visibleIds.every((id) => selected.has(id)),
+    [visibleIds, selected],
+  )
+  const someVisibleSelected = useMemo(
+    () => visibleIds.some((id) => selected.has(id)),
+    [visibleIds, selected],
+  )
+  const allMatchingSelected =
+    total > 0 && selected.size >= total && allVisibleSelected
+  const showSelectMatching =
+    showCheckbox &&
+    cases.length > 0 &&
+    cases.length < total &&
+    allVisibleSelected &&
+    !allMatchingSelected
+
+  const selectAllRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const el = selectAllRef.current
+    if (!el) return
+    el.indeterminate = someVisibleSelected && !allVisibleSelected
+  }, [someVisibleSelected, allVisibleSelected])
+
+  const toggleSelectVisible = () => {
+    if (allVisibleSelected) {
+      setSelected(new Set())
+      return
+    }
+    setSelected(new Set(visibleIds))
+  }
+
+  const selectAllMatching = async () => {
+    if (!projectId || total === 0) return
+    try {
+      const ids: string[] = []
+      let pageOffset = 0
+      while (pageOffset < total) {
+        const page = await api.listCases(projectId, listParams(pageOffset))
+        for (const item of page.items) ids.push(item.id)
+        if (page.items.length === 0) break
+        pageOffset += page.items.length
+        if (ids.length >= page.total) break
+      }
+      setSelected(new Set(ids))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
   const bumpTree = () => setTreeReloadToken((n) => n + 1)
 
   const reloadList = async (opts?: { suiteId?: string | null }) => {
@@ -609,13 +663,64 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
 
   const bulkStatus = async (nextStatus: string) => {
     if (!projectId || selected.size === 0) return
-    await api.bulkCases(projectId, {
-      action: 'set_status',
-      case_ids: [...selected],
-      status: nextStatus,
+    const count = selected.size
+    const caseIds = [...selected]
+    const previousByStatus = new Map<string, string[]>()
+    for (const id of caseIds) {
+      const prev = cases.find((c) => c.id === id)?.status ?? 'draft'
+      const group = previousByStatus.get(prev) ?? []
+      group.push(id)
+      previousByStatus.set(prev, group)
+    }
+    const statusLabel = enumLabel(t, 'status', nextStatus)
+    const destructive = nextStatus === 'deprecated'
+    const ok = await confirmAsync({
+      title: destructive ? t('cases.deprecate') : t('cases.markReady'),
+      message: destructive
+        ? t('cases.bulkConfirmStatusPreview', {
+            count,
+            status: statusLabel,
+          })
+        : t('cases.bulkConfirmStatus', { count, status: statusLabel }),
+      confirmLabel: destructive ? t('cases.deprecate') : t('cases.markReady'),
+      variant: destructive ? 'danger' : 'default',
     })
-    setSelected(new Set())
-    await reloadList()
+    if (!ok) return
+    try {
+      const res = await api.bulkCases(projectId, {
+        action: 'set_status',
+        case_ids: caseIds,
+        status: nextStatus,
+      })
+      const pid = projectId
+      toast(t('cases.bulkUpdated', { count: res.affected }), {
+        actionLabel: t('common.undo'),
+        durationMs: 8000,
+        onAction: () => {
+          void (async () => {
+            try {
+              let restored = 0
+              for (const [status, ids] of previousByStatus) {
+                const undoRes = await api.bulkCases(pid, {
+                  action: 'set_status',
+                  case_ids: ids,
+                  status,
+                })
+                restored += undoRes.affected
+              }
+              toast(t('cases.bulkUndone', { count: restored }))
+              await reloadList()
+            } catch (err) {
+              setError(err instanceof Error ? err.message : String(err))
+            }
+          })()
+        },
+      })
+      setSelected(new Set())
+      await reloadList()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
   }
 
   const bulkCustomField = async () => {
@@ -623,8 +728,10 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
     const field = customFields.find((f) => f.id === bulkFieldId)
     if (!field) return
     let value: unknown = bulkFieldValue
+    let valueLabel = bulkFieldValue
     if (field.field_type === 'checkbox') {
       value = bulkFieldValue === 'true'
+      valueLabel = bulkFieldValue === 'true' ? t('common.yes') : t('common.no')
     } else if (field.field_type === 'number') {
       value = bulkFieldValue === '' ? null : Number(bulkFieldValue)
     } else if (field.field_type === 'multi_select') {
@@ -633,11 +740,63 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
         .map((s) => s.trim())
         .filter(Boolean)
     }
+    const count = selected.size
+    const caseIds = [...selected]
+    const fieldId = bulkFieldId
+    // Group identical prior values so undo needs few bulk calls.
+    const previousByValue = new Map<string, { value: unknown; ids: string[] }>()
+    for (const id of caseIds) {
+      const row = cases.find((c) => c.id === id)
+      const prev =
+        row?.custom_fields?.find((cf) => cf.field_id === fieldId)?.value ?? null
+      const key = JSON.stringify(prev)
+      const group = previousByValue.get(key) ?? { value: prev, ids: [] }
+      group.ids.push(id)
+      previousByValue.set(key, group)
+    }
+    const ok = await confirmAsync({
+      title: t('cases.bulkApply'),
+      message: t('cases.bulkConfirmCustomField', {
+        count,
+        field: field.name,
+        value: valueLabel || '—',
+      }),
+    })
+    if (!ok) return
     try {
-      await api.bulkCases(projectId, {
+      const res = await api.bulkCases(projectId, {
         action: 'set_custom_fields',
-        case_ids: [...selected],
-        custom_field_values: [{ field_id: bulkFieldId, value }],
+        case_ids: caseIds,
+        custom_field_values: [{ field_id: fieldId, value }],
+      })
+      const pid = projectId
+      toast(t('cases.bulkUpdated', { count: res.affected }), {
+        actionLabel: t('common.undo'),
+        durationMs: 8000,
+        onAction: () => {
+          void (async () => {
+            try {
+              let restored = 0
+              for (const {
+                value: prevValue,
+                ids,
+              } of previousByValue.values()) {
+                const undoRes = await api.bulkCases(pid, {
+                  action: 'set_custom_fields',
+                  case_ids: ids,
+                  custom_field_values: [
+                    { field_id: fieldId, value: prevValue },
+                  ],
+                })
+                restored += undoRes.affected
+              }
+              toast(t('cases.bulkUndone', { count: restored }))
+              await reloadList()
+            } catch (err) {
+              setError(err instanceof Error ? err.message : String(err))
+            }
+          })()
+        },
       })
       setSelected(new Set())
       setBulkFieldValue('')
@@ -1072,10 +1231,38 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
             onReset={() => void resetColumns()}
           />
           <span className="muted" {...testIdProps(TestIds.caseListCount)}>
-            {formatNumber(total)} {t('cases.count')}
+            {cases.length < total
+              ? t('cases.showingLoaded', {
+                  loaded: formatNumber(cases.length),
+                  total: formatNumber(total),
+                })
+              : `${formatNumber(total)} ${t('cases.count', { count: total })}`}
             {pending || loading ? ` · ${t('common.loading')}` : ''}
           </span>
         </div>
+
+        {showSelectMatching && (
+          <div
+            className="notice"
+            role="status"
+            {...testIdProps(TestIds.caseListSelectMatchingBanner)}
+          >
+            <span>
+              {t('cases.selectVisibleSelected', {
+                visible: formatNumber(cases.length),
+                total: formatNumber(total),
+              })}
+            </span>{' '}
+            <button
+              type="button"
+              className="linkish"
+              onClick={() => void selectAllMatching()}
+              {...testIdProps(TestIds.caseListSelectAllMatching)}
+            >
+              {t('cases.selectAllMatching', { total: formatNumber(total) })}
+            </button>
+          </div>
+        )}
 
         {(canBulkEdit || canLlm || canExport) && selected.size > 0 && (
           <div className="bulk-bar" {...testIdProps(TestIds.caseListBulkBar)}>
@@ -1217,13 +1404,29 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
                 height={520}
                 className="case-virtual"
                 scrollTestId={TestIds.caseListVirtualScroll}
+                aria-label={t('cases.listGrid')}
+                statusTestId={TestIds.caseListRowStatus}
+                rowStatusText={(index, total) =>
+                  t('cases.rowStatus', { row: index + 1, total })
+                }
                 header={
                   <div
                     className="table-head case-list-head"
                     style={{ gridTemplateColumns: gridTemplate }}
                     {...testIdProps(TestIds.caseListHead)}
                   >
-                    {showCheckbox ? <span /> : null}
+                    {showCheckbox ? (
+                      <span className="case-list-select-all">
+                        <input
+                          ref={selectAllRef}
+                          type="checkbox"
+                          checked={allVisibleSelected}
+                          onChange={toggleSelectVisible}
+                          aria-label={t('cases.selectAllVisible')}
+                          {...testIdProps(TestIds.caseListSelectAll)}
+                        />
+                      </span>
+                    ) : null}
                     {visibleCols.map((col, colIndex) => {
                       const label = columnLabel(col)
                       const sorted = sort === col.id
@@ -1339,6 +1542,13 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
                   {t('cases.loadMore')} ({formatNumber(cases.length)} /{' '}
                   {formatNumber(total)})
                 </button>
+                {/* Cases route does not sync offset into the URL. */}
+                <p
+                  className="muted pager-link-note"
+                  {...testIdProps(TestIds.caseListLinkFirstPageOnly)}
+                >
+                  {t('cases.linkFirstPageOnly')}
+                </p>
               </div>
             )}
           </>

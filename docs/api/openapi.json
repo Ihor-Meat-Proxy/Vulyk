@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Vulyk API",
-    "description": "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, automation executions (campaigns/iterations/pipeline ingest), ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.\n\n## Auth in /api/docs (Scalar)\n\n1. **Bearer** — open **Auth**, select `bearer_auth`, paste a JWT from `POST /api/v1/auth/login` (`token` field) or a personal API token from Settings → Tokens. Scalar sends `Authorization: Bearer …`.\n2. **Session cookie** — if you are already signed in on this origin, the browser sends the HttpOnly `vulyk_session` cookie with Test Request automatically (no paste). Cookie auth is not editable in Scalar; use Bearer when calling from another tool.\n3. Search uses the sidebar search box (Ctrl/⌘+K). Test Request runs against the same-origin server (`/`).\n\n## Errors (RFC 9457)\n\nError responses use `Content-Type: application/problem+json` with fields `type`, `title`, `status`, `detail`, and extension `code` (stable machine code). A nested `error: { code, message }` object is dual-written for older clients. See shared response components `ProblemBadRequest`, `ProblemUnauthorized`, `ProblemForbidden`, and `ProblemNotFound`.",
+    "description": "Open-source test management system (beehive). Projects (optional key, case_key_prefix + never-reused PREFIX-N case numbers), nested folder trees with recursive counts, plans/runs, cycles / campaigns / iterations / pipeline ingest, ALM/importers/reports, LLM generate/chat (propose/create), MCP, locales en/uk/fr/es/de, deploy.\n\n## Auth in /api/docs (Scalar)\n\n1. **Bearer** — open **Auth**, select `bearer_auth`, paste a JWT from `POST /api/v1/auth/login` (`token` field) or a personal API token from Settings → Tokens. Scalar sends `Authorization: Bearer …`.\n2. **Session cookie** — if you are already signed in on this origin, the browser sends the HttpOnly `vulyk_session` cookie with Test Request automatically (no paste). Cookie auth is not editable in Scalar; use Bearer when calling from another tool.\n3. Search uses the sidebar search box (Ctrl/⌘+K). Test Request runs against the same-origin server (`/`).\n\n## Errors (RFC 9457)\n\nError responses use `Content-Type: application/problem+json` with fields `type`, `title`, `status`, `detail`, and extension `code` (stable machine code). A nested `error: { code, message }` object is dual-written for older clients. See shared response components `ProblemBadRequest`, `ProblemUnauthorized`, `ProblemForbidden`, and `ProblemNotFound`.",
     "license": {
       "name": "AGPL-3.0"
     },
@@ -10910,7 +10910,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Iteration dashboard including planned vs executed drift",
             "content": {
               "application/json": {
                 "schema": {
@@ -11023,7 +11023,7 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Filter by suite status",
+            "description": "Filter by run status",
             "required": false,
             "schema": {
               "type": "string"
@@ -14350,6 +14350,76 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/reports/runs/{run_id}/classify-by-signature": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Classify by signature",
+        "operationId": "classify_by_signature",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "description": "Project id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "description": "Run id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassifyBySignatureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Category overrides applied for matching signatures",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassifyBySignatureResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ProblemBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/ProblemUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/ProblemForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/ProblemNotFound"
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/reports/runs/{run_id}/groups": {
       "get": {
         "tags": [
@@ -14381,7 +14451,7 @@
           {
             "name": "group_by",
             "in": "query",
-            "description": "`folder` / `suite` (default), `status`, or `behaviour` (labels: feature/epic/story/tag)",
+            "description": "`folder` / `suite` (default), `status`, `behaviour` (labels: feature/epic/story/tag),\nor `error_signature` / `signature` (normalised failure message; #525).",
             "required": false,
             "schema": {
               "type": [
@@ -16208,7 +16278,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Execution view",
+            "description": "Result view",
             "content": {
               "application/json": {
                 "schema": {
@@ -16568,7 +16638,7 @@
         },
         "responses": {
           "200": {
-            "description": "Manual execution result",
+            "description": "Manual result",
             "content": {
               "application/json": {
                 "schema": {
@@ -17105,7 +17175,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Rerun stub / new suite shell",
+            "description": "Rerun stub / new run shell",
             "content": {
               "application/json": {
                 "schema": {
@@ -21546,6 +21616,62 @@
           "create_all",
           "fail_unmatched"
         ]
+      },
+      "ClassifyBySignatureRequest": {
+        "type": "object",
+        "description": "Bulk-apply a failure category to every result in a run that shares a signature (#525).",
+        "required": [
+          "signature",
+          "category"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "Category label to store as a per-result override."
+          },
+          "signature": {
+            "type": "string",
+            "description": "Normalised signature (same as clusters / group_by=error_signature `key`)."
+          }
+        }
+      },
+      "ClassifyBySignatureResponse": {
+        "type": "object",
+        "required": [
+          "signature",
+          "category",
+          "matched",
+          "updated",
+          "unchanged",
+          "result_ids"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "result_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "signature": {
+            "type": "string"
+          },
+          "unchanged": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "CloneCase": {
         "type": "object",
@@ -27285,7 +27411,8 @@
           "status_counts",
           "pass_rate_trend",
           "flaky_tests",
-          "slowest_tests"
+          "slowest_tests",
+          "planned_vs_executed"
         ],
         "properties": {
           "campaign_name": {
@@ -27311,6 +27438,10 @@
             "items": {
               "$ref": "#/components/schemas/PassRatePoint"
             }
+          },
+          "planned_vs_executed": {
+            "$ref": "#/components/schemas/PlannedVsExecuted",
+            "description": "Planned items vs cases seen in runs under this iteration."
           },
           "slowest_tests": {
             "type": "array",
@@ -29546,7 +29677,7 @@
                     "null"
                   ],
                   "format": "int32",
-                  "description": "Case version at the time of execution."
+                  "description": "Case version at the time of the result."
                 },
                 "configuration_id": {
                   "type": [
@@ -30202,7 +30333,7 @@
               "string",
               "null"
             ],
-            "description": "Display name for the automated suite / run."
+            "description": "Display name for the run (iteration-linked)."
           },
           "source": {
             "type": "string"
@@ -30286,6 +30417,69 @@
               "null"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "PlannedVsExecuted": {
+        "type": "object",
+        "description": "Planned iteration items vs cases actually present in iteration runs (#654).",
+        "required": [
+          "planned_count",
+          "executed_count",
+          "planned_not_executed_count",
+          "executed_not_planned_count",
+          "planned_not_executed",
+          "executed_not_planned"
+        ],
+        "properties": {
+          "executed_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "executed_not_planned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedVsExecutedCase"
+            }
+          },
+          "executed_not_planned_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planned_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "planned_not_executed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedVsExecutedCase"
+            }
+          },
+          "planned_not_executed_count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PlannedVsExecutedCase": {
+        "type": "object",
+        "description": "Case row for planned-vs-executed drift on an iteration dashboard (#654).",
+        "required": [
+          "case_id",
+          "case_key",
+          "case_title"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "case_key": {
+            "type": "string"
+          },
+          "case_title": {
+            "type": "string"
           }
         }
       },
@@ -32443,9 +32637,59 @@
           "label": {
             "type": "string"
           },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunResultGroupMember"
+            },
+            "description": "Expandable members for signature groups (empty for other group modes)."
+          },
           "pass_rate": {
             "type": "number",
             "format": "double"
+          },
+          "signature": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Normalised signature when `group_by=error_signature` (same as `key`)."
+          }
+        }
+      },
+      "RunResultGroupMember": {
+        "type": "object",
+        "description": "One case/result inside an error-signature group (#525).",
+        "required": [
+          "case_id",
+          "case_key",
+          "case_title",
+          "status",
+          "message"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "case_key": {
+            "type": "string"
+          },
+          "case_title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
           }
         }
       },
@@ -33797,7 +34041,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "Case version at the time of execution."
+            "description": "Case version at the time of the result."
           },
           "configuration_id": {
             "type": [
@@ -35487,6 +35731,12 @@
       "UpdatePreferences": {
         "type": "object",
         "properties": {
+          "character_key_shortcuts": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "density": {
             "type": [
               "string",
@@ -36211,6 +36461,10 @@
       "UserPreferences": {
         "type": "object",
         "properties": {
+          "character_key_shortcuts": {
+            "type": "boolean",
+            "description": "Character-key result shortcuts (P/F/B/S). Default on; WCAG SC 2.1.4."
+          },
           "density": {
             "type": "string",
             "description": "`compact` | `comfortable`"

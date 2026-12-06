@@ -131,6 +131,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/playwright-e2e.json"),
     ),
     (
+        "case-conflict-compare",
+        include_str!("../seed/vulyk-qa.d/case-conflict-compare.json"),
+    ),
+    (
         "api-docs-self-hosted",
         include_str!("../seed/vulyk-qa.d/api-docs-self-hosted.json"),
     ),
@@ -191,6 +195,10 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/live-run-ui-polling.json"),
     ),
     (
+        "live-run-pause-updates",
+        include_str!("../seed/vulyk-qa.d/live-run-pause-updates.json"),
+    ),
+    (
         "auth-off-admin-warning",
         include_str!("../seed/vulyk-qa.d/auth-off-admin-warning.json"),
     ),
@@ -207,12 +215,24 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/case-list-density.json"),
     ),
     (
+        "case-list-select-all",
+        include_str!("../seed/vulyk-qa.d/case-list-select-all.json"),
+    ),
+    (
+        "case-list-url-state",
+        include_str!("../seed/vulyk-qa.d/case-list-url-state.json"),
+    ),
+    (
         "run-counters-sot",
         include_str!("../seed/vulyk-qa.d/run-counters-sot.json"),
     ),
     (
         "a11y-pass",
         include_str!("../seed/vulyk-qa.d/a11y-pass.json"),
+    ),
+    (
+        "virtual-list-aria",
+        include_str!("../seed/vulyk-qa.d/virtual-list-aria.json"),
     ),
     (
         "e2e-seed-hygiene",
@@ -243,8 +263,40 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         include_str!("../seed/vulyk-qa.d/bdd-gherkin-ui.json"),
     ),
     (
+        "bulk-preview-toast",
+        include_str!("../seed/vulyk-qa.d/bulk-preview-toast.json"),
+    ),
+    (
+        "planned-vs-executed",
+        include_str!("../seed/vulyk-qa.d/planned-vs-executed.json"),
+    ),
+    (
+        "bulk-undo",
+        include_str!("../seed/vulyk-qa.d/bulk-undo.json"),
+    ),
+    (
+        "execution-keyboard-loop",
+        include_str!("../seed/vulyk-qa.d/execution-keyboard-loop.json"),
+    ),
+    (
+        "shortcut-prefs",
+        include_str!("../seed/vulyk-qa.d/shortcut-prefs.json"),
+    ),
+    (
+        "target-size-24px",
+        include_str!("../seed/vulyk-qa.d/target-size-24px.json"),
+    ),
+    (
         "project-in-url",
         include_str!("../seed/vulyk-qa.d/project-in-url.json"),
+    ),
+    (
+        "case-picker-label-name",
+        include_str!("../seed/vulyk-qa.d/case-picker-label-name.json"),
+    ),
+    (
+        "generate-results-focus",
+        include_str!("../seed/vulyk-qa.d/generate-results-focus.json"),
     ),
 ];
 
@@ -419,8 +471,12 @@ pub async fn seed_sample_project(pool: &PgPool, locale: &str) -> AppResult<Optio
 }
 
 /// Admin re-seed: always attempt (ignores `VULYK_SEED_SAMPLE=0`). Still idempotent
-/// per project key — missing samples are created; existing ones are left alone.
+/// per project key — missing samples are created; existing ones backfill
+/// custom fields / executions / memberships as needed.
 pub async fn seed_sample_projects_forced(pool: &PgPool, locale: &str) -> AppResult<Option<Uuid>> {
+    // Demo password can lag docs on upgrades; reconcile before membership grants (#543).
+    crate::seed::reconcile_demo_user(pool).await?;
+
     let mut first_id: Option<Uuid> = None;
     for (project_key, json) in STANDALONE_SAMPLE_SEEDS {
         let id = seed_one_sample(pool, locale, project_key, json).await?;
@@ -626,6 +682,9 @@ async fn seed_one_sample(
             let _ = ensure_sample_executions(pool, id).await;
         }
         let _ = ensure_sample_custom_fields(pool, id).await;
+        // Always (re)grant demo/admin memberships — seed order can create the
+        // project before the demo user exists (#543).
+        let _ = ensure_sample_memberships(pool, id).await;
         return Ok(Some(id));
     }
 
@@ -712,7 +771,18 @@ async fn seed_one_sample(
     .execute(pool)
     .await?;
 
-    // Grant admin membership to all system admins so the sample is visible.
+    ensure_sample_memberships(pool, project_id).await?;
+
+    tracing::info!(
+        "Seeded sample project {project_key} with {} cases",
+        case_ids.len()
+    );
+    Ok(Some(project_id))
+}
+
+/// Grant system admins + the documented demo user membership on a sample project.
+/// Idempotent via ON CONFLICT DO NOTHING; safe when the demo user does not exist yet.
+async fn ensure_sample_memberships(pool: &PgPool, project_id: Uuid) -> AppResult<()> {
     sqlx::query(
         r#"INSERT INTO memberships (project_id, user_id, role)
            SELECT $1, id, 'admin'
@@ -724,7 +794,6 @@ async fn seed_one_sample(
     .execute(pool)
     .await?;
 
-    // Demo user gets test_automation_engineer on the sample project when present.
     sqlx::query(
         r#"INSERT INTO memberships (project_id, user_id, role)
            SELECT $1, id, 'test_automation_engineer'
@@ -741,11 +810,7 @@ async fn seed_one_sample(
     .execute(pool)
     .await?;
 
-    tracing::info!(
-        "Seeded sample project {project_key} with {} cases",
-        case_ids.len()
-    );
-    Ok(Some(project_id))
+    Ok(())
 }
 
 async fn insert_project(
@@ -1389,7 +1454,7 @@ async fn ensure_sample_executions(pool: &PgPool, project_id: Uuid) -> AppResult<
         .await?;
     }
 
-    tracing::info!("Seeded sample executions tree with 15 automated suites (varied outcomes)");
+    tracing::info!("Seeded sample cycles tree with 15 runs (varied outcomes)");
     Ok(())
 }
 
@@ -1455,8 +1520,8 @@ mod seed_file_tests {
             }
             if key == "VULYK_QA" {
                 assert!(
-                    (120..=450).contains(&cases.len()),
-                    "Vulyk QA expected 120–450 cases, got {}",
+                    (120..=500).contains(&cases.len()),
+                    "Vulyk QA expected 120–500 cases, got {}",
                     cases.len()
                 );
                 assert_eq!(

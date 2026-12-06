@@ -12,6 +12,14 @@ export class CasesPage {
     return this.listPanel().getByTestId(TestIds.caseListCount);
   }
 
+  loadMoreButton() {
+    return this.listPanel().getByTestId(TestIds.caseListLoadMoreButton);
+  }
+
+  linkFirstPageOnlyNote() {
+    return this.listPanel().getByTestId(TestIds.caseListLinkFirstPageOnly);
+  }
+
   async open() {
     await this.page.getByTestId(TestIds.navLinkCases).click();
   }
@@ -49,6 +57,39 @@ export class CasesPage {
 
   async bulkMarkReady() {
     await this.page.getByTestId(TestIds.caseListMarkReadyButton).click();
+    await this.page.getByTestId(TestIds.confirmDialogConfirm).click();
+  }
+
+  async bulkDeprecate() {
+    await this.page.getByTestId(TestIds.caseListDeprecateButton).click();
+  }
+
+  bulkConfirmDialog() {
+    return this.page.getByRole("dialog");
+  }
+
+  async confirmBulk() {
+    await this.page.getByTestId(TestIds.confirmDialogConfirm).click();
+  }
+
+  appToasts() {
+    return this.page.getByTestId(TestIds.appToasts);
+  }
+
+  appToast() {
+    return this.page.getByTestId(TestIds.appToast);
+  }
+
+  selectAllCheckbox() {
+    return this.page.getByTestId(TestIds.caseListSelectAll);
+  }
+
+  async selectAllVisible() {
+    await this.selectAllCheckbox().check();
+  }
+
+  async clearSelection() {
+    await this.page.getByTestId(TestIds.caseListClearSelectionButton).click();
   }
 
   columnsButton() {
@@ -151,7 +192,7 @@ export class CasesPage {
 
   async selectFolder(name: string | RegExp) {
     await this.folderTree()
-      .getByTestId(TestIds.folderNodeButton)
+      .getByTestId(TestIds.folderNodeName)
       .filter({ hasText: name })
       .first()
       .click();

@@ -61,7 +61,7 @@ Open a case from the list or folder tree (links use the key URL):
 
 - **Details** — fields, steps, linked requirements, edit/version history snapshots
 - **History / Results** — all results across runs (filter by run, status, date, user) with latest status and pass-rate summary
-- **Executions** — cross-iteration automation history with a status sparkline
+- **Results** — cross-iteration history with a status sparkline
 
 Breadcrumbs show **Project > Folder > … > KEY title**. Press **Backspace** (when focus is not in an input/dialog) to return to the Cases list filtered to the case’s folder.
 

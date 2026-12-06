@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, useCallback, useEffect, useState } from 'react'
 import {
   Navigate,
   Route,
@@ -13,35 +13,99 @@ import { Layout } from './components/Layout'
 import { useI18n } from './i18n'
 import { PROJECT_QUERY, resolveProjectId } from './lib/projectFromUrl'
 import { seedDemoProject } from './lib/seedDemoProject'
-import { Admin } from './pages/Admin'
-import { Appearance } from './pages/Appearance'
-import { CaseDetail } from './pages/CaseDetail'
 import { CaseList } from './pages/CaseList'
 import { ChangePassword } from './pages/ChangePassword'
-import { Chat } from './pages/Chat'
-import { Generate } from './pages/Generate'
-import { ReviewQueue } from './pages/ReviewQueue'
-import { ImportPage } from './pages/ImportPage'
 import { Login } from './pages/Login'
-import { ExecutionPage } from './pages/ExecutionPage'
-import { ExecutionsPage } from './pages/ExecutionsPage'
 import { NotFound } from './pages/NotFound'
-import { Runs } from './pages/Runs'
-import { CoverageDetail } from './pages/CoverageDetail'
-import { Docs } from './pages/Docs'
-import { Reports } from './pages/Reports'
-import { RequirementsPage } from './pages/RequirementsPage'
-import { ConfigurationsPage } from './pages/ConfigurationsPage'
-import { DatasetsPage } from './pages/DatasetsPage'
-import { SharedStepsPage } from './pages/SharedStepsPage'
-import { DefectsPage } from './pages/DefectsPage'
-import { MilestonesPage } from './pages/MilestonesPage'
-import { TagsPage } from './pages/TagsPage'
-import { RunDetail } from './pages/RunDetail'
-import { RunReportDetail } from './pages/RunReportDetail'
-import { RunsPage } from './pages/RunsPage'
 import { Settings } from './pages/Settings'
 import { SetupWizard } from './pages/SetupWizard'
+import { DocumentTitleProvider } from './documentTitle'
+
+// Eager: login / setup / password / MFA settings / primary cases shell.
+// Lazy: secondary pages so first paint does not download the whole app.
+const Admin = lazy(() =>
+  import('./pages/Admin').then((m) => ({ default: m.Admin })),
+)
+const Appearance = lazy(() =>
+  import('./pages/Appearance').then((m) => ({ default: m.Appearance })),
+)
+const CaseDetail = lazy(() =>
+  import('./pages/CaseDetail').then((m) => ({ default: m.CaseDetail })),
+)
+const Chat = lazy(() =>
+  import('./pages/Chat').then((m) => ({ default: m.Chat })),
+)
+const ConfigurationsPage = lazy(() =>
+  import('./pages/ConfigurationsPage').then((m) => ({
+    default: m.ConfigurationsPage,
+  })),
+)
+const CoverageDetail = lazy(() =>
+  import('./pages/CoverageDetail').then((m) => ({
+    default: m.CoverageDetail,
+  })),
+)
+const DatasetsPage = lazy(() =>
+  import('./pages/DatasetsPage').then((m) => ({ default: m.DatasetsPage })),
+)
+const DefectsPage = lazy(() =>
+  import('./pages/DefectsPage').then((m) => ({ default: m.DefectsPage })),
+)
+const Docs = lazy(() =>
+  import('./pages/Docs').then((m) => ({ default: m.Docs })),
+)
+const ExecutionPage = lazy(() =>
+  import('./pages/ExecutionPage').then((m) => ({ default: m.ExecutionPage })),
+)
+const ExecutionsPage = lazy(() =>
+  import('./pages/ExecutionsPage').then((m) => ({
+    default: m.ExecutionsPage,
+  })),
+)
+const Generate = lazy(() =>
+  import('./pages/Generate').then((m) => ({ default: m.Generate })),
+)
+const ImportPage = lazy(() =>
+  import('./pages/ImportPage').then((m) => ({ default: m.ImportPage })),
+)
+const MilestonesPage = lazy(() =>
+  import('./pages/MilestonesPage').then((m) => ({
+    default: m.MilestonesPage,
+  })),
+)
+const Reports = lazy(() =>
+  import('./pages/Reports').then((m) => ({ default: m.Reports })),
+)
+const RequirementsPage = lazy(() =>
+  import('./pages/RequirementsPage').then((m) => ({
+    default: m.RequirementsPage,
+  })),
+)
+const ReviewQueue = lazy(() =>
+  import('./pages/ReviewQueue').then((m) => ({ default: m.ReviewQueue })),
+)
+const RunDetail = lazy(() =>
+  import('./pages/RunDetail').then((m) => ({ default: m.RunDetail })),
+)
+const RunReportDetail = lazy(() =>
+  import('./pages/RunReportDetail').then((m) => ({
+    default: m.RunReportDetail,
+  })),
+)
+const Runs = lazy(() =>
+  import('./pages/Runs').then((m) => ({ default: m.Runs })),
+)
+const RunsPage = lazy(() =>
+  import('./pages/RunsPage').then((m) => ({ default: m.RunsPage })),
+)
+const SharedStepsPage = lazy(() =>
+  import('./pages/SharedStepsPage').then((m) => ({
+    default: m.SharedStepsPage,
+  })),
+)
+const TagsPage = lazy(() =>
+  import('./pages/TagsPage').then((m) => ({ default: m.TagsPage })),
+)
 
 const PROJECT_KEY = 'vulyk.selectedProjectId'
 
@@ -201,26 +265,44 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <p className="muted" style={{ margin: '2rem' }}>
-        {t('common.loading')}
-      </p>
+      <DocumentTitleProvider authPageLabel={t('common.loading')}>
+        <p className="muted" style={{ margin: '2rem' }}>
+          {t('common.loading')}
+        </p>
+      </DocumentTitleProvider>
     )
   }
 
   if (needsSetup) {
-    return <SetupWizard />
+    return (
+      <DocumentTitleProvider authPageLabel={t('setup.title')}>
+        <SetupWizard />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsLogin) {
-    return <Login />
+    return (
+      <DocumentTitleProvider authPageLabel={t('nav.signIn')}>
+        <Login />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsPasswordChange) {
-    return <ChangePassword />
+    return (
+      <DocumentTitleProvider authPageLabel={t('password.title')}>
+        <ChangePassword />
+      </DocumentTitleProvider>
+    )
   }
 
   if (needsMfaEnrollment) {
-    return <Settings activeProjectId={null} forceMfaEnrollment />
+    return (
+      <DocumentTitleProvider authPageLabel={t('nav.mySettings')}>
+        <Settings activeProjectId={null} forceMfaEnrollment />
+      </DocumentTitleProvider>
+    )
   }
 
   if (wantsLoginPage && status?.authenticated) {
@@ -228,7 +310,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <DocumentTitleProvider projectName={project?.name}>
       {bootError && (
         <p className="error" style={{ margin: '0.75rem 1rem' }}>
           {t('common.apiUnavailable', { error: bootError })}
@@ -402,6 +484,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </>
+    </DocumentTitleProvider>
   )
 }

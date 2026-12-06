@@ -25,14 +25,28 @@ import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { cacheRun, enqueueStepResult, getCachedRun } from '../pwa/offlineDb'
 import { bumpPendingCount, isRetryableOfflineError } from '../pwa/offlineSync'
+import { useDocumentTitleEntity } from '../documentTitle'
 import { useI18n } from '../i18n'
-import { isLiveRunStatus, LIVE_RUN_POLL_MS } from '../lib/liveRun'
+import { LiveRunUpdateControls } from '../components/LiveRunUpdateControls'
+import { enumLabel } from '../i18n/enumLabel'
+import {
+  countChangedStatuses,
+  isLiveRunStatus,
+  LIVE_RUN_POLL_MS,
+} from '../lib/liveRun'
+import {
+  loadResultShortcutPrefs,
+  matchResultNavShortcut,
+  matchResultShortcut,
+  resolveResultShortcutKeys,
+} from '../lib/resultShortcuts'
 import { isEntityUuid, runPath, runRef } from '../lib/runUrls'
 import {
   applyUnlessCancelled,
   createStaleGuard,
   type StaleGuard,
 } from '../lib/staleGuard'
+import { isEditableTarget } from '../platform'
 import { TestIds, listChildProps, listItemProps, testIdProps } from '../testing'
 
 type Props = {
@@ -81,6 +95,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   const { can } = useProjectPermissions(projectId)
   const canAbandon = can('delete_project')
   const [detail, setDetail] = useState<TestRunDetail | null>(null)
+  useDocumentTitleEntity(detail?.run.display_id || detail?.run.name)
   const [active, setActive] = useState<RunItemExecution | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -103,6 +118,19 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
   /** Skip poll apply while a local save is in flight (avoids clobbering edits). */
   const savingRef = useRef(false)
   savingRef.current = saving
+  /** Auto-open first incomplete case once per run for the keyboard loop. */
+  const autoSelectRunIdRef = useRef<string | null>(null)
+  const activeItemIdRef = useRef<string | null>(null)
+  const itemsRef = useRef<TestRunDetail['items']>([])
+  const submitStatusRef = useRef<(status: string) => Promise<void>>(
+    async () => {},
+  )
+  const openItemRef = useRef<(itemId: string) => Promise<void>>(async () => {})
+  /** Buffer poll snapshots while the operator pauses automatic updates. */
+  const [updatesPaused, setUpdatesPaused] = useState(false)
+  const [pendingDetail, setPendingDetail] = useState<TestRunDetail | null>(null)
+  const updatesPausedRef = useRef(false)
+  updatesPausedRef.current = updatesPaused
 
   const reload = async (guard?: StaleGuard) => {
     if (!projectId || !runId) return
@@ -215,10 +243,17 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
           })
           if (guard.isCancelled() || savingRef.current) return
           applyUnlessCancelled(guard, () => {
+            if (updatesPausedRef.current) {
+              setPendingDetail(data)
+              return
+            }
+            setPendingDetail(null)
             setDetail(data)
             setFromCache(false)
           })
-          void cacheRun(projectId, runId, data)
+          if (!updatesPausedRef.current) {
+            void cacheRun(projectId, runId, data)
+          }
         } catch (err) {
           if (isAbortError(err) || guard.isCancelled()) return
           /* ignore transient poll errors */
@@ -230,6 +265,36 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
       window.clearInterval(id)
     }
   }, [projectId, runId, isLive])
+
+  useEffect(() => {
+    if (!isLive) {
+      setUpdatesPaused(false)
+      setPendingDetail(null)
+    }
+  }, [isLive])
+
+  const pendingUpdateCount =
+    detail && pendingDetail
+      ? countChangedStatuses(
+          detail.items.map((row) => ({
+            id: row.item.id,
+            status: row.item.status,
+          })),
+          pendingDetail.items.map((row) => ({
+            id: row.item.id,
+            status: row.item.status,
+          })),
+        )
+      : 0
+
+  const applyPendingUpdates = () => {
+    if (!pendingDetail || !projectId || !runId) return
+    const data = pendingDetail
+    setDetail(data)
+    setFromCache(false)
+    setPendingDetail(null)
+    void cacheRun(projectId, runId, data)
+  }
 
   const openItem = async (itemId: string) => {
     if (!projectId || !runId) return
@@ -245,6 +310,7 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
       setError(err instanceof Error ? err.message : String(err))
     }
   }
+  openItemRef.current = openItem
 
   const buildBody = (status: string) => {
     if (!active) return null
@@ -335,6 +401,60 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
       setSaving(false)
     }
   }
+  submitStatusRef.current = submitStatus
+
+  // Keyboard result loop: P/F/B/S record + advance; j/k or arrows move (#528).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (savingRef.current) return
+      if (isEditableTarget(e.target)) return
+      const prefs = loadResultShortcutPrefs()
+      const status = matchResultShortcut(e, prefs)
+      if (status) {
+        if (!activeItemIdRef.current) return
+        e.preventDefault()
+        void submitStatusRef.current(status)
+        return
+      }
+      const nav = matchResultNavShortcut(e)
+      if (!nav) return
+      const list = itemsRef.current
+      if (list.length === 0) return
+      e.preventDefault()
+      const currentId = activeItemIdRef.current
+      const idx = currentId
+        ? list.findIndex((row) => row.item.id === currentId)
+        : -1
+      let nextIdx: number
+      if (nav === 'next') {
+        nextIdx = idx < 0 ? 0 : Math.min(list.length - 1, idx + 1)
+      } else {
+        nextIdx = idx < 0 ? 0 : Math.max(0, idx - 1)
+      }
+      const next = list[nextIdx]
+      if (next && next.item.id !== currentId) {
+        void openItemRef.current(next.item.id)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  // Open the first incomplete case once so P/F/B/S work without a pointer click.
+  useEffect(() => {
+    if (!detail || !runId || loading) return
+    if (autoSelectRunIdRef.current === runId) return
+    if (active) {
+      autoSelectRunIdRef.current = runId
+      return
+    }
+    const firstUntested = detail.items.find(
+      (row) => row.item.status.toLowerCase() === 'untested',
+    )
+    const first = firstUntested ?? detail.items[0]
+    autoSelectRunIdRef.current = runId
+    if (first) void openItemRef.current(first.item.id)
+  }, [detail, runId, loading, active])
 
   const abandonRun = async () => {
     if (!projectId || !runId || !detail) return
@@ -428,7 +548,10 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
         (row) => row.item.configuration_id === configurationFilter,
       )
     : allItems
+  itemsRef.current = items
+  activeItemIdRef.current = active?.item.item.id ?? null
   const currentStep = active?.steps[mobileStep]
+  const shortcutKeys = resolveResultShortcutKeys(loadResultShortcutPrefs())
 
   const STATUS_ACTION_IDS = {
     Passed: TestIds.executionPassButton,
@@ -462,12 +585,22 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
         <div className="meta-row">
           <StatusBadge status={run.status} testId="run-detail-status-badge" />
           {isLive && (
-            <span
-              className="badge run-live-badge"
-              {...testIdProps(TestIds.runDetailLiveBadge)}
-            >
-              {t('runs.live')}
-            </span>
+            <LiveRunUpdateControls
+              paused={updatesPaused}
+              pendingCount={pendingUpdateCount}
+              onTogglePause={() => {
+                if (updatesPaused) {
+                  applyPendingUpdates()
+                  setUpdatesPaused(false)
+                } else {
+                  setUpdatesPaused(true)
+                }
+              }}
+              onApply={applyPendingUpdates}
+              badgeTestId={TestIds.runDetailLiveBadge}
+              pauseTestId={TestIds.runDetailPauseUpdates}
+              applyTestId={TestIds.runDetailApplyUpdates}
+            />
           )}
           <span {...testIdProps(TestIds.runDetailProgress)}>
             {t('runs.progress', {
@@ -490,29 +623,45 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
             </button>
           )}
         </div>
-        <div className="progress-track" aria-label={t('a11y.runProgress')}>
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-label={t('a11y.runProgress')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress.percent)}
+        >
           <div
             className="progress-seg passed"
             style={{ flex: progress.passed || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg failed"
             style={{ flex: progress.failed || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg blocked"
             style={{ flex: progress.blocked || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg skipped"
             style={{ flex: progress.skipped || 0.0001 }}
+            aria-hidden
           />
           <div
             className="progress-seg untested"
             style={{ flex: progress.untested || 0.0001 }}
+            aria-hidden
           />
         </div>
-        <div className="progress-legend" aria-label={t('a11y.progressLegend')}>
+        <div
+          className="progress-legend"
+          role="group"
+          aria-label={t('a11y.progressLegend')}
+        >
           {(
             [
               ['passed', progress.passed],
@@ -581,6 +730,9 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                 <button
                   type="button"
                   className={`run-item-btn${active?.item.item.id === row.item.id ? ' active' : ''}`}
+                  aria-current={
+                    active?.item.item.id === row.item.id ? 'true' : undefined
+                  }
                   onClick={() => void openItem(row.item.id)}
                   {...listChildProps(TestIds.runDetailCaseRow, 'open')}
                 >
@@ -656,7 +808,18 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
                     <td {...testIdProps(TestIds.runDetailConfiguration)}>
                       {configLabel || '—'}
                     </td>
-                    <td>{row.case_priority}</td>
+                    <td>
+                      <span
+                        className={`priority-label priority-${row.case_priority}`}
+                        {...testIdProps(TestIds.runDetailCasePriority)}
+                      >
+                        <span
+                          className={`priority-bar inline priority-${row.case_priority}`}
+                          aria-hidden
+                        />
+                        {enumLabel(t, 'priority', row.case_priority)}
+                      </span>
+                    </td>
                     <td>{row.item.assignee || '—'}</td>
                     <td>
                       <StatusBadge status={row.item.status} />
@@ -855,16 +1018,24 @@ export function RunDetail({ projectId, onEnsureProject }: Props) {
               aria-label={t('a11y.resultStatus')}
             >
               {(['Passed', 'Failed', 'Blocked', 'Skipped'] as const).map(
-                (s) => (
-                  <StatusActionButton
-                    key={s}
-                    status={s}
-                    className="thumb-btn"
-                    disabled={saving}
-                    onClick={() => void submitStatus(s)}
-                    {...testIdProps(STATUS_ACTION_IDS[s])}
-                  />
-                ),
+                (s) => {
+                  const keyChar = shortcutKeys[s].toUpperCase()
+                  return (
+                    <StatusActionButton
+                      key={s}
+                      status={s}
+                      className="thumb-btn"
+                      disabled={saving}
+                      title={t('runs.resultShortcutTitle', {
+                        status: statusLabel(t, s),
+                        key: keyChar,
+                      })}
+                      aria-keyshortcuts={keyChar}
+                      onClick={() => void submitStatus(s)}
+                      {...testIdProps(STATUS_ACTION_IDS[s])}
+                    />
+                  )
+                },
               )}
             </div>
 
