@@ -47,7 +47,7 @@ Stable job names for branch protection (workflow **Fast CI gates**):
 | `OpenAPI drift` | Committed `docs/api/openapi.json` must match `ApiDoc`; `oasdiff breaking` vs base unless `VERSION` bumped | `./scripts/generate-openapi.sh` then `./scripts/check-openapi-drift.sh` |
 | `OpenAPI Spectral` | Stoplight Spectral lint (`.spectral.yaml`): every operation has a summary; `ProblemDetails` + shared problem response components | `./scripts/check-openapi-spectral.sh` |
 | `API clients drift` | Generate `clients/{typescript,python,java}` from `docs/api/openapi.json` (OpenAPI Generator `v7.28.0`) and smoke (tsc / compileall / Maven); upload `vulyk-api-clients` artifact | `./scripts/check-clients-generate.sh` |
-| `Bundle size budget` | Main `frontend/dist/assets/index-*.js` must not grow **>10%** vs base ref | `./scripts/check-bundle-size.sh` |
+| `Bundle size budget` | Main `frontend/dist/assets/index-*.js` must not grow **>10%** vs base ref **and** must stay under absolute ceilings (`BUNDLE_MAX_BYTES` / `BUNDLE_MAX_GZIP_BYTES`, defaults 700 KB raw / 200 KB gzip) after route-level code splitting | `./scripts/check-bundle-size.sh` |
 | `Accessibility smoke` | Playwright project `a11y-smoke`: axe on login/cases/runs/docs/settings; **serious/critical** fail (`color-contrast` disabled like other a11y specs) | `(cd e2e && npx playwright test --project=a11y-smoke)` with API + preview running |
 
 Already required in **CI** (keep these names stable):
