@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "VQA-426",
+          "key": "VQA-430",
           "title": {
             "en": "case save 409 opens compare UI; keep local without losing text",
             "uk": "case save 409 opens compare UI; keep local without losing text",
