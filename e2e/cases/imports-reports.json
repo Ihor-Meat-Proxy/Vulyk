@@ -432,7 +432,7 @@
       "test": "run report shows flaky affordance with and without known flakes",
       "external_key": "e2e:run-report-flaky.spec.ts run report shows flaky affordance with and without known flakes",
       "automation_link": "e2e/tests/run-report-flaky.spec.ts :: run report shows flaky affordance with and without known flakes",
-      "vqa_key": "VQA-430",
+      "vqa_key": "VQA-433",
       "tags": [
         "e2e",
         "playwright",

@@ -66,6 +66,9 @@ pub struct UserPreferences {
     /// Notify on test-run status updates.
     #[serde(default = "default_true")]
     pub notify_run_updates: bool,
+    /// Character-key result shortcuts (P/F/B/S). Default on; WCAG SC 2.1.4.
+    #[serde(default = "default_true")]
+    pub character_key_shortcuts: bool,
 }
 
 fn default_theme() -> String {
@@ -99,6 +102,7 @@ impl Default for UserPreferences {
             notify_email: true,
             notify_in_app: true,
             notify_run_updates: true,
+            character_key_shortcuts: true,
         }
     }
 }
@@ -166,6 +170,9 @@ impl UserPreferences {
         if let Some(v) = patch.notify_run_updates {
             self.notify_run_updates = v;
         }
+        if let Some(v) = patch.character_key_shortcuts {
+            self.character_key_shortcuts = v;
+        }
         Ok(())
     }
 }
@@ -182,6 +189,7 @@ pub struct UpdatePreferences {
     pub notify_email: Option<bool>,
     pub notify_in_app: Option<bool>,
     pub notify_run_updates: Option<bool>,
+    pub character_key_shortcuts: Option<bool>,
 }
 
 fn deserialize_optional_bool<'de, D>(deserializer: D) -> Result<Option<Option<bool>>, D::Error>
@@ -227,6 +235,26 @@ mod tests {
         assert_eq!(p.font_size, 100);
         assert_eq!(p.font_family, FONT_FAMILY_INTER);
         assert_eq!(p.reduced_motion, None);
+        assert!(p.character_key_shortcuts);
+    }
+
+    #[test]
+    fn missing_character_key_shortcuts_defaults_on() {
+        let p = UserPreferences::from_value(&serde_json::json!({
+            "theme": "dark"
+        }));
+        assert!(p.character_key_shortcuts);
+    }
+
+    #[test]
+    fn merge_toggles_character_key_shortcuts() {
+        let mut p = UserPreferences::default();
+        p.merge_update(&UpdatePreferences {
+            character_key_shortcuts: Some(false),
+            ..Default::default()
+        })
+        .unwrap();
+        assert!(!p.character_key_shortcuts);
     }
 
     #[test]

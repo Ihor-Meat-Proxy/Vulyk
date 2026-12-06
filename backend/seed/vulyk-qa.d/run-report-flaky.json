@@ -12,7 +12,7 @@
       "children": [],
       "cases": [
         {
-          "key": "",
+          "key": "VQA-433",
           "title": {
             "en": "run report shows flaky affordance with and without known flakes",
             "uk": "run report shows flaky affordance with and without known flakes",
@@ -68,7 +68,8 @@
                 "de": ""
               }
             }
-          ]
+          ],
+          "external_key": "e2e:run-report-flaky.spec.ts run report shows flaky affordance with and without known flakes"
         }
       ]
     }
