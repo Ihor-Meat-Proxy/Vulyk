@@ -820,6 +820,30 @@
       ]
     },
     {
+      "id": "bulk-update-shows-preview-count-toast-and-undo-restores-values",
+      "key": "VUE-272",
+      "title": "bulk update shows preview, count toast, and undo restores values",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test bulk-update-preview.spec.ts -g \"bulk update shows preview, count toast, and undo restores values\"",
+          "expected": "Test passes; reporter posts result by VUE case key when configured."
+        }
+      ],
+      "spec": "bulk-update-preview.spec.ts",
+      "test": "bulk update shows preview, count toast, and undo restores values",
+      "external_key": "e2e:bulk-update-preview.spec.ts bulk update shows preview, count toast, and undo restores values",
+      "automation_link": "e2e/tests/bulk-update-preview.spec.ts :: bulk update shows preview, count toast, and undo restores values",
+      "vqa_key": "VQA-428",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive"
+      ]
+    },
+    {
       "id": "case-list-select-all-on-filtered-rows-then-clear",
       "key": "VUE-293",
       "title": "case list select-all on filtered rows then clear",
@@ -836,7 +860,7 @@
       "test": "case list select-all on filtered rows then clear",
       "external_key": "e2e:case-list-select-all.spec.ts case list select-all on filtered rows then clear",
       "automation_link": "e2e/tests/case-list-select-all.spec.ts :: case list select-all on filtered rows then clear",
-      "vqa_key": "VQA-427",
+      "vqa_key": "VQA-430",
       "tags": [
         "e2e",
         "playwright",
