@@ -88,15 +88,60 @@ def patch_java_api_client(path: Path) -> None:
     path.write_text(updated, encoding="utf-8")
 
 
+# typescript-fetch may import multipart-only schemas it never emits as models
+# (e.g. ImportMultipartRequest). Drop those import blocks so tsc smoke passes.
+_IMPORT_BLOCK = re.compile(
+    r"^import \{[^{}]*\} from '\.\./models/([^']+)';\n",
+    re.MULTILINE | re.DOTALL,
+)
+
+
+def strip_missing_typescript_model_imports(ts_root: Path) -> int:
+    models_dir = ts_root / "src" / "models"
+    apis_dir = ts_root / "src" / "apis"
+    if not models_dir.is_dir() or not apis_dir.is_dir():
+        print(f"error: expected src/models and src/apis under {ts_root}", file=sys.stderr)
+        return 1
+    present = {p.stem for p in models_dir.glob("*.ts")}
+    removed = 0
+    for api in sorted(apis_dir.glob("*.ts")):
+        text = api.read_text(encoding="utf-8")
+
+        def drop_if_missing(match: re.Match[str]) -> str:
+            nonlocal removed
+            name = match.group(1)
+            if name in present or name == "index":
+                return match.group(0)
+            removed += 1
+            return ""
+
+        updated = _IMPORT_BLOCK.sub(drop_if_missing, text)
+        if updated != text:
+            api.write_text(updated, encoding="utf-8")
+    if removed:
+        print(f"postprocess: dropped {removed} missing model import(s) under {apis_dir}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "kind",
-        choices=("typescript-package", "python-pyproject", "java-api-client"),
+        choices=(
+            "typescript-package",
+            "typescript-apis",
+            "python-pyproject",
+            "java-api-client",
+        ),
     )
     parser.add_argument("path", type=Path)
     parser.add_argument("version", nargs="?", default="")
     args = parser.parse_args()
+    if args.kind == "typescript-apis":
+        if not args.path.is_dir():
+            print(f"error: missing directory {args.path}", file=sys.stderr)
+            return 1
+        return strip_missing_typescript_model_imports(args.path)
     if not args.path.is_file():
         print(f"error: missing {args.path}", file=sys.stderr)
         return 1

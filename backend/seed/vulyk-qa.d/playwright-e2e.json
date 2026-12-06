@@ -10201,6 +10201,65 @@
             }
           ],
           "key": "VQA-424"
+        },
+        {
+          "title": {
+            "en": "forced-colors: Create case uses system button colours",
+            "uk": "forced-colors: Create case uses system button colours",
+            "fr": "forced-colors: Create case uses system button colours",
+            "es": "forced-colors: Create case uses system button colours",
+            "de": "forced-colors: Create case uses system button colours"
+          },
+          "description": {
+            "en": "",
+            "uk": "",
+            "fr": "",
+            "es": "",
+            "de": ""
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "a11y"
+          ],
+          "external_key": "e2e:forced-colors-cta-buttons.spec.ts forced-colors: Create case uses system button colours",
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test forced-colors-cta-buttons.spec.ts -g \"forced-colors: Create case uses system button colours\"",
+                "uk": "Run Playwright: npx playwright test forced-colors-cta-buttons.spec.ts -g \"forced-colors: Create case uses system button colours\"",
+                "fr": "Run Playwright: npx playwright test forced-colors-cta-buttons.spec.ts -g \"forced-colors: Create case uses system button colours\"",
+                "es": "Run Playwright: npx playwright test forced-colors-cta-buttons.spec.ts -g \"forced-colors: Create case uses system button colours\"",
+                "de": "Run Playwright: npx playwright test forced-colors-cta-buttons.spec.ts -g \"forced-colors: Create case uses system button colours\""
+              },
+              "expected_result": {
+                "en": "Test passes; reporter posts result by case key when configured.",
+                "uk": "Test passes; reporter posts result by case key when configured.",
+                "fr": "Test passes; reporter posts result by case key when configured.",
+                "es": "Test passes; reporter posts result by case key when configured.",
+                "de": "Test passes; reporter posts result by case key when configured."
+              },
+              "data": {
+                "en": "",
+                "uk": "",
+                "fr": "",
+                "es": "",
+                "de": ""
+              }
+            }
+          ],
+          "key": "VQA-426",
+          "precondition": {
+            "en": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "uk": "Піднятий ізольований e2e стек (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+            "fr": "Stack e2e isolé (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "es": "Stack e2e aislado (./scripts/e2e-local.sh); admin seed; VULYK_LLM_MOCK=1.",
+            "de": "Isolierter e2e-Stack (./scripts/e2e-local.sh); Seed-Admin; VULYK_LLM_MOCK=1."
+          },
+          "status": "ready"
         }
       ]
     }
