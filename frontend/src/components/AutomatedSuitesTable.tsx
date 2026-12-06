@@ -211,6 +211,13 @@ export function AutomatedSuitesTable({
     >
       <div className="panel-header">
         <h2>{t('executions.suites')}</h2>
+        <p
+          className="muted"
+          style={{ margin: '0.25rem 0 0', fontSize: '0.85rem' }}
+          {...testIdProps(TestIds.iterationRunsManualHint)}
+        >
+          {t('executions.runsManualHint')}
+        </p>
       </div>
 
       <div className="form-row" style={{ marginBottom: '0.75rem' }}>

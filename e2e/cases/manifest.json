@@ -29,7 +29,7 @@
     {
       "name": "Executions",
       "file": "executions.json",
-      "count": 7
+      "count": 8
     },
     {
       "name": "Imports & reports",
@@ -54,7 +54,7 @@
     {
       "name": "Projects & cases",
       "file": "projects-cases.json",
-      "count": 33
+      "count": 34
     },
     {
       "name": "PWA & a11y",

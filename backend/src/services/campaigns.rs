@@ -10,8 +10,9 @@ use crate::models::{
     to_dashboard_status, AutomatedSuite, Campaign, CaseExecutionHistoryItem,
     CaseExecutionHistoryPage, CreateCampaign, CreateIteration, ExecutionsTreeNode,
     FlakyTestSummary, Iteration, IterationDashboard, IterationItem, IterationItemView,
-    IterationStatusCounts, PassRatePoint, SlowTestSummary, SuiteResultRow, TestRun, UpdateCampaign,
-    UpdateIteration, BLOCKED, FAILED, PASSED, READY, RUNNING, SKIPPED, UNTESTABLE,
+    IterationStatusCounts, PassRatePoint, PlannedVsExecuted, PlannedVsExecutedCase,
+    SlowTestSummary, SuiteResultRow, TestRun, UpdateCampaign, UpdateIteration, BLOCKED, FAILED,
+    PASSED, READY, RUNNING, SKIPPED, UNTESTABLE,
 };
 use crate::services::display_ids::{
     allocate_campaign_ids, allocate_iteration_ids, allocate_run_ids, normalize_run_source,
@@ -605,6 +606,7 @@ pub async fn iteration_dashboard(
     let pass_rate_trend = pass_rate_trend(pool, iteration_id, 15).await?;
     let flaky_tests = flaky_tests(pool, iteration_id, 10).await?;
     let slowest_tests = slowest_tests(pool, iteration_id, 10).await?;
+    let planned_vs_executed = planned_vs_executed(pool, iteration_id, 50).await?;
     Ok(IterationDashboard {
         iteration,
         campaign_name: campaign.name,
@@ -613,6 +615,7 @@ pub async fn iteration_dashboard(
         pass_rate_trend,
         flaky_tests,
         slowest_tests,
+        planned_vs_executed,
     })
 }
 
@@ -760,6 +763,117 @@ async fn slowest_tests(
     items.sort_by_key(|a| std::cmp::Reverse(a.duration_ms));
     items.truncate(limit as usize);
     Ok(items)
+}
+
+async fn planned_vs_executed(
+    pool: &PgPool,
+    iteration_id: Uuid,
+    limit: i64,
+) -> AppResult<PlannedVsExecuted> {
+    let planned_count: i64 = sqlx::query_scalar(
+        r#"SELECT COUNT(*)::bigint FROM iteration_items WHERE iteration_id = $1"#,
+    )
+    .bind(iteration_id)
+    .fetch_one(pool)
+    .await?;
+
+    let executed_count: i64 = sqlx::query_scalar(
+        r#"SELECT COUNT(DISTINCT tr.case_id)::bigint
+           FROM test_results tr
+           JOIN test_runs r ON r.id = tr.run_id
+           WHERE r.iteration_id = $1 AND tr.case_id IS NOT NULL"#,
+    )
+    .bind(iteration_id)
+    .fetch_one(pool)
+    .await?;
+
+    let planned_not_executed_count: i64 = sqlx::query_scalar(
+        r#"SELECT COUNT(*)::bigint
+           FROM iteration_items ii
+           WHERE ii.iteration_id = $1
+             AND NOT EXISTS (
+               SELECT 1 FROM test_results tr
+               JOIN test_runs r ON r.id = tr.run_id
+               WHERE r.iteration_id = $1 AND tr.case_id = ii.case_id
+             )"#,
+    )
+    .bind(iteration_id)
+    .fetch_one(pool)
+    .await?;
+
+    let executed_not_planned_count: i64 = sqlx::query_scalar(
+        r#"SELECT COUNT(DISTINCT tr.case_id)::bigint
+           FROM test_results tr
+           JOIN test_runs r ON r.id = tr.run_id
+           WHERE r.iteration_id = $1 AND tr.case_id IS NOT NULL
+             AND NOT EXISTS (
+               SELECT 1 FROM iteration_items ii
+               WHERE ii.iteration_id = $1 AND ii.case_id = tr.case_id
+             )"#,
+    )
+    .bind(iteration_id)
+    .fetch_one(pool)
+    .await?;
+
+    let planned_rows = sqlx::query(
+        r#"SELECT ii.case_id, tc.key AS case_key, tc.title AS case_title
+           FROM iteration_items ii
+           JOIN test_cases tc ON tc.id = ii.case_id
+           WHERE ii.iteration_id = $1
+             AND NOT EXISTS (
+               SELECT 1 FROM test_results tr
+               JOIN test_runs r ON r.id = tr.run_id
+               WHERE r.iteration_id = $1 AND tr.case_id = ii.case_id
+             )
+           ORDER BY tc.key
+           LIMIT $2"#,
+    )
+    .bind(iteration_id)
+    .bind(limit)
+    .fetch_all(pool)
+    .await?;
+
+    let unplanned_rows = sqlx::query(
+        r#"SELECT DISTINCT ON (tc.key)
+             tr.case_id, tc.key AS case_key, tc.title AS case_title
+           FROM test_results tr
+           JOIN test_runs r ON r.id = tr.run_id
+           JOIN test_cases tc ON tc.id = tr.case_id
+           WHERE r.iteration_id = $1 AND tr.case_id IS NOT NULL
+             AND NOT EXISTS (
+               SELECT 1 FROM iteration_items ii
+               WHERE ii.iteration_id = $1 AND ii.case_id = tr.case_id
+             )
+           ORDER BY tc.key
+           LIMIT $2"#,
+    )
+    .bind(iteration_id)
+    .bind(limit)
+    .fetch_all(pool)
+    .await?;
+
+    Ok(PlannedVsExecuted {
+        planned_count,
+        executed_count,
+        planned_not_executed_count,
+        executed_not_planned_count,
+        planned_not_executed: planned_rows
+            .into_iter()
+            .map(|row| PlannedVsExecutedCase {
+                case_id: row.get("case_id"),
+                case_key: row.get("case_key"),
+                case_title: row.get("case_title"),
+            })
+            .collect(),
+        executed_not_planned: unplanned_rows
+            .into_iter()
+            .map(|row| PlannedVsExecutedCase {
+                case_id: row.get("case_id"),
+                case_key: row.get("case_key"),
+                case_title: row.get("case_title"),
+            })
+            .collect(),
+    })
 }
 
 pub async fn list_iteration_items(
@@ -982,20 +1096,9 @@ pub async fn refresh_run_counters(pool: &PgPool, run_id: Uuid) -> AppResult<()> 
     crate::services::runs::refresh_run_counters(pool, run_id).await
 }
 
-/// Sync iteration_items from the latest result per case in this iteration's runs.
+/// Update statuses on existing planned iteration_items from the latest result per case.
+/// Does not expand the plan — executed-but-unplanned cases stay visible on the dashboard (#654).
 pub async fn sync_iteration_item_statuses(pool: &PgPool, iteration_id: Uuid) -> AppResult<()> {
-    sqlx::query(
-        r#"INSERT INTO iteration_items (iteration_id, case_id, status, sort_order)
-           SELECT $1, tr.case_id, 'Ready', 0
-           FROM test_results tr
-           JOIN test_runs r ON r.id = tr.run_id
-           WHERE r.iteration_id = $1 AND tr.case_id IS NOT NULL
-           ON CONFLICT (iteration_id, case_id) DO NOTHING"#,
-    )
-    .bind(iteration_id)
-    .execute(pool)
-    .await?;
-
     sqlx::query(
         r#"WITH latest AS (
              SELECT DISTINCT ON (tr.case_id) tr.case_id, tr.status
@@ -1215,7 +1318,7 @@ pub async fn case_execution_history(
     })
 }
 
-/// Seed helper: create a realistic historical automated suite under an iteration.
+/// Seed helper: create a realistic historical run under an iteration.
 ///
 /// When `status_override` is set it is used as the run status (e.g. `in_progress`,
 /// `cancelled`). Otherwise status is derived from case results (`failed` / `completed`).

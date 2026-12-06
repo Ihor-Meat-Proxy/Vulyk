@@ -4025,6 +4025,22 @@ button.trend-seg.clickable:focus-visible {
   font-size: 0.95rem;
 }
 
+.exec-planned-vs-executed {
+  grid-column: 1 / -1;
+}
+
+.exec-pve-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.85rem;
+}
+
+.exec-pve-columns h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 .exec-donut {
   display: flex;
   flex-wrap: wrap;
@@ -4925,4 +4941,70 @@ button.trend-seg.clickable:focus-visible {
 .app-dialog-hint {
   margin: 0;
   font-size: 0.85rem;
+}
+
+.case-conflict-dialog {
+  max-width: min(52rem, 96vw);
+}
+
+.case-conflict-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: min(50vh, 28rem);
+  overflow: auto;
+}
+
+.case-conflict-row {
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+.case-conflict-row-head {
+  margin-bottom: var(--space-2);
+}
+
+.case-conflict-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .case-conflict-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.case-conflict-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.case-conflict-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.case-conflict-value {
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: 0.35rem;
+  background: var(--surface-muted, var(--surface-input));
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  font-size: 0.85rem;
+  max-height: 8rem;
+  overflow: auto;
 }
