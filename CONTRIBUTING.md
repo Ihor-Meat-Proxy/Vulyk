@@ -100,4 +100,6 @@ the shared seed (see `AGENTS.md`). For UI e2e, use `data-testid` / `TestIds` onl
 
 The CI job **Lighthouse PWA/a11y (advisory)** is `continue-on-error` and installs
 Chrome via `browser-actions/setup-chrome`. Do not block merges on Chrome CDN flakes;
-still fix real PWA/a11y score regressions before release.
+still fix real PWA/a11y score regressions before release. Slow suites (Playwright e2e,
+Docker build, macOS install check, Dogfood ingest, Lighthouse) run in the **merge
+queue** and on `main` (SKIPPED on PR checks); see [docs/dev/ci-checks.md](docs/dev/ci-checks.md).

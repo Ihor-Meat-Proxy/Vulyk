@@ -30,7 +30,7 @@ describe('VirtualList', () => {
           rowHeight={40}
           height={200}
           overscan={2}
-          scrollTestId="case-list-virtual-scroll"
+          scrollTestId="virt-scroll"
           header={<div id="virt-head">Columns</div>}
           renderRow={(item) => <div className="virt-row">{item}</div>}
         />,
@@ -38,13 +38,58 @@ describe('VirtualList', () => {
     })
 
     expect(container.querySelector('#virt-head')).toBeTruthy()
-    expect(
-      container.querySelector('[data-testid="case-list-virtual-scroll"]'),
-    ).toBeTruthy()
+    expect(container.querySelector('[data-testid="virt-scroll"]')).toBeTruthy()
     const rows = container.querySelectorAll('.virt-row')
     // 200/40 = 5 visible + overscan*2 ≈ well under 100
     expect(rows.length).toBeLessThan(30)
     expect(rows.length).toBeGreaterThan(0)
     expect(rows[0]?.textContent).toBe('row-0')
+  })
+
+  it('exposes aria-rowcount and focuses unmounted rows via keyboard', () => {
+    const items = Array.from({ length: 100 }, (_, i) => `row-${i}`)
+    act(() => {
+      root.render(
+        <VirtualList
+          items={items}
+          rowHeight={40}
+          height={200}
+          overscan={2}
+          scrollTestId="virt-scroll-aria"
+          aria-label="Cases"
+          statusTestId="virt-row-status"
+          rowStatusText={(index, total) => `Row ${index + 1} of ${total}`}
+          renderRow={(item) => <div className="virt-row">{item}</div>}
+        />,
+      )
+    })
+
+    const scroll = container.querySelector(
+      '[data-testid="virt-scroll-aria"]',
+    ) as HTMLDivElement
+    const grid = scroll.querySelector('[role="grid"]') as HTMLDivElement
+    expect(grid).toBeTruthy()
+    expect(grid.getAttribute('aria-rowcount')).toBe('100')
+    // Live region must not be a child of role=grid (aria-required-children).
+    expect(grid.querySelector('[aria-live]')).toBeNull()
+
+    Object.defineProperty(scroll, 'clientHeight', {
+      configurable: true,
+      value: 200,
+    })
+
+    act(() => {
+      grid.focus()
+      grid.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
+      )
+    })
+
+    const status = container.querySelector('[data-testid="virt-row-status"]')
+    expect(status?.textContent).toBe('Row 100 of 100')
+
+    const focused = container.querySelector('[data-focused="true"]')
+    expect(focused?.getAttribute('aria-rowindex')).toBe('100')
+    expect(focused?.querySelector('.virt-row')?.textContent).toBe('row-99')
   })
 })

@@ -12,6 +12,14 @@ export class CasesPage {
     return this.listPanel().getByTestId(TestIds.caseListCount);
   }
 
+  loadMoreButton() {
+    return this.listPanel().getByTestId(TestIds.caseListLoadMoreButton);
+  }
+
+  linkFirstPageOnlyNote() {
+    return this.listPanel().getByTestId(TestIds.caseListLinkFirstPageOnly);
+  }
+
   async open() {
     await this.page.getByTestId(TestIds.navLinkCases).click();
   }
@@ -161,7 +169,7 @@ export class CasesPage {
 
   async selectFolder(name: string | RegExp) {
     await this.folderTree()
-      .getByTestId(TestIds.folderNodeButton)
+      .getByTestId(TestIds.folderNodeName)
       .filter({ hasText: name })
       .first()
       .click();

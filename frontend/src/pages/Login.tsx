@@ -47,6 +47,10 @@ function rememberLoginEmail(email: string) {
   }
 }
 
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+}
+
 export function Login() {
   const {
     status,
@@ -82,7 +86,21 @@ export function Login() {
   const [sessionNotice, setSessionNotice] = useState(false)
   const [busy, setBusy] = useState(false)
   const [passkeyBusy, setPasskeyBusy] = useState(false)
+  /** After first submit attempt — enables aria-invalid / field messages. */
+  const [attempted, setAttempted] = useState(false)
+  const [blurred, setBlurred] = useState({
+    email: false,
+    password: false,
+    displayName: false,
+    inviteToken: false,
+    mfaCode: false,
+  })
   const conditionalAbortRef = useRef<AbortController | null>(null)
+  const emailInputRef = useRef<HTMLInputElement | null>(null)
+  const passwordInputRef = useRef<HTMLInputElement | null>(null)
+  const displayNameInputRef = useRef<HTMLInputElement | null>(null)
+  const inviteTokenInputRef = useRef<HTMLInputElement | null>(null)
+  const mfaCodeInputRef = useRef<HTMLInputElement | null>(null)
   const emailRef = useRef(email)
 
   useEffect(() => {
@@ -114,10 +132,7 @@ export function Login() {
   const policy = status?.password_policy ?? DEFAULT_PASSWORD_POLICY
   const minLength = passwordFieldMinLength(settingPassword, policy)
   const submitDisabled =
-    busy ||
-    (settingPassword && !passwordMeetsPolicy(password, policy)) ||
-    (showRegister && inviteRequired && !inviteToken.trim()) ||
-    (mfaChallenge != null && !mfaCode.trim())
+    busy || (settingPassword && !passwordMeetsPolicy(password, policy))
   const showPasskey =
     Boolean(status) &&
     !isBootstrap &&
@@ -231,17 +246,64 @@ export function Login() {
     }
   }
 
+  const emailError = !email.trim()
+    ? t('login.emailRequired')
+    : !isValidEmail(email)
+      ? t('login.emailInvalid')
+      : null
+  const passwordError = !password ? t('login.passwordRequired') : null
+  const displayNameError =
+    (isBootstrap || showRegister) && !displayName.trim()
+      ? t('login.displayNameRequired')
+      : null
+  const inviteTokenError =
+    showRegister && inviteRequired && !inviteToken.trim()
+      ? t('login.inviteTokenRequired')
+      : null
+  const mfaCodeError =
+    mfaChallenge != null && !mfaCode.trim() ? t('login.mfaCodeRequired') : null
+
+  const showEmailInvalid = (attempted || blurred.email) && Boolean(emailError)
+  const showPasswordInvalid =
+    (attempted || blurred.password) && Boolean(passwordError)
+  const showDisplayNameInvalid =
+    (attempted || blurred.displayName) && Boolean(displayNameError)
+  const showInviteTokenInvalid =
+    (attempted || blurred.inviteToken) && Boolean(inviteTokenError)
+  const showMfaCodeInvalid =
+    (attempted || blurred.mfaCode) && Boolean(mfaCodeError)
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     abortConditional()
-    setBusy(true)
+    setAttempted(true)
     setError(null)
     setPasskeyError(null)
+
+    if (mfaChallenge) {
+      if (mfaCodeError) {
+        mfaCodeInputRef.current?.focus()
+        return
+      }
+    } else {
+      const firstInvalid =
+        (displayNameError && displayNameInputRef.current) ||
+        (emailError && emailInputRef.current) ||
+        (passwordError && passwordInputRef.current) ||
+        (inviteTokenError && inviteTokenInputRef.current)
+      if (displayNameError || emailError || passwordError || inviteTokenError) {
+        if (firstInvalid instanceof HTMLElement) firstInvalid.focus()
+        return
+      }
+    }
+
+    setBusy(true)
     try {
       if (mfaChallenge) {
         await verifyMfa(mfaChallenge.mfa_token, mfaCode.trim())
         setMfaChallenge(null)
         setMfaCode('')
+        setAttempted(false)
         rememberLoginEmail(email)
         navigateAfterSignIn()
         return
@@ -260,6 +322,7 @@ export function Login() {
         if (result !== 'ok') {
           setMfaChallenge(result)
           setPassword('')
+          setAttempted(false)
           return
         }
       }
@@ -276,6 +339,7 @@ export function Login() {
     setMfaChallenge(null)
     setMfaCode('')
     setError(null)
+    setAttempted(false)
   }
 
   return (
@@ -285,12 +349,13 @@ export function Login() {
       </div>
       <form
         className="login-panel"
+        noValidate
         onSubmit={(e) => void onSubmit(e)}
         {...testIdProps(TestIds.loginPanel)}
       >
         <div className="brand">
           <VulykLogo />
-          <span className="brand-tag" {...testIdProps(TestIds.loginBrandTag)}>
+          <h1 className="brand-tag" {...testIdProps(TestIds.loginBrandTag)}>
             {mfaChallenge
               ? t('login.mfaTitle')
               : isBootstrap
@@ -298,7 +363,7 @@ export function Login() {
                 : showRegister
                   ? t('login.registerTitle')
                   : t('login.title')}
-          </span>
+          </h1>
         </div>
         <p className="muted">
           {mfaChallenge
@@ -321,15 +386,30 @@ export function Login() {
           <label className="field">
             <span>{t('login.mfaCode')}</span>
             <input
+              ref={mfaCodeInputRef}
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
               value={mfaCode}
               onChange={(e) => setMfaCode(e.target.value)}
-              required
+              onBlur={() => setBlurred((b) => ({ ...b, mfaCode: true }))}
+              aria-required="true"
+              aria-invalid={showMfaCodeInvalid ? true : undefined}
+              aria-describedby={
+                showMfaCodeInvalid ? TestIds.loginMfaCodeError : undefined
+              }
               spellCheck={false}
               {...testIdProps(TestIds.loginMfaCodeInput)}
             />
+            {showMfaCodeInvalid && mfaCodeError ? (
+              <span
+                className="error"
+                id={TestIds.loginMfaCodeError}
+                {...testIdProps(TestIds.loginMfaCodeError)}
+              >
+                {mfaCodeError}
+              </span>
+            ) : null}
           </label>
         ) : (
           <>
@@ -337,39 +417,88 @@ export function Login() {
               <label className="field">
                 <span>{t('login.displayName')}</span>
                 <input
+                  ref={displayNameInputRef}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  required
+                  onBlur={() =>
+                    setBlurred((b) => ({ ...b, displayName: true }))
+                  }
+                  aria-required="true"
+                  aria-invalid={showDisplayNameInvalid ? true : undefined}
+                  aria-describedby={
+                    showDisplayNameInvalid
+                      ? TestIds.loginDisplayNameError
+                      : undefined
+                  }
                   autoComplete="name"
                   {...testIdProps(TestIds.loginDisplayNameInput)}
                 />
+                {showDisplayNameInvalid && displayNameError ? (
+                  <span
+                    className="error"
+                    id={TestIds.loginDisplayNameError}
+                    {...testIdProps(TestIds.loginDisplayNameError)}
+                  >
+                    {displayNameError}
+                  </span>
+                ) : null}
               </label>
             )}
             <label className="field">
               <span>{t('login.email')}</span>
               <input
+                ref={emailInputRef}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => setBlurred((b) => ({ ...b, email: true }))}
                 placeholder={t('login.emailPlaceholder')}
-                required
+                aria-required="true"
+                aria-invalid={showEmailInvalid ? true : undefined}
+                aria-describedby={
+                  showEmailInvalid ? TestIds.loginEmailError : undefined
+                }
                 autoComplete={showPasskey ? 'username webauthn' : 'username'}
                 {...testIdProps(TestIds.loginEmailInput)}
               />
+              {showEmailInvalid && emailError ? (
+                <span
+                  className="error"
+                  id={TestIds.loginEmailError}
+                  {...testIdProps(TestIds.loginEmailError)}
+                >
+                  {emailError}
+                </span>
+              ) : null}
             </label>
             <label className="field">
               <span>{t('login.password')}</span>
               <input
+                ref={passwordInputRef}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                required
+                onBlur={() => setBlurred((b) => ({ ...b, password: true }))}
+                aria-required="true"
+                aria-invalid={showPasswordInvalid ? true : undefined}
+                aria-describedby={
+                  showPasswordInvalid ? TestIds.loginPasswordError : undefined
+                }
                 {...(minLength != null ? { minLength } : {})}
                 autoComplete={
                   settingPassword ? 'new-password' : 'current-password'
                 }
                 {...testIdProps(TestIds.loginPasswordInput)}
               />
+              {showPasswordInvalid && passwordError ? (
+                <span
+                  className="error"
+                  id={TestIds.loginPasswordError}
+                  {...testIdProps(TestIds.loginPasswordError)}
+                >
+                  {passwordError}
+                </span>
+              ) : null}
               {settingPassword && (
                 <PasswordRequirements password={password} policy={policy} />
               )}
@@ -378,24 +507,53 @@ export function Login() {
               <label className="field">
                 <span>{t('login.inviteToken')}</span>
                 <input
+                  ref={inviteTokenInputRef}
                   value={inviteToken}
                   onChange={(e) => setInviteToken(e.target.value)}
-                  required
+                  onBlur={() =>
+                    setBlurred((b) => ({ ...b, inviteToken: true }))
+                  }
+                  aria-required="true"
+                  aria-invalid={showInviteTokenInvalid ? true : undefined}
+                  aria-describedby={
+                    showInviteTokenInvalid
+                      ? TestIds.loginInviteTokenError
+                      : undefined
+                  }
                   autoComplete="off"
                   spellCheck={false}
                   {...testIdProps(TestIds.loginInviteTokenInput)}
                 />
+                {showInviteTokenInvalid && inviteTokenError ? (
+                  <span
+                    className="error"
+                    id={TestIds.loginInviteTokenError}
+                    {...testIdProps(TestIds.loginInviteTokenError)}
+                  >
+                    {inviteTokenError}
+                  </span>
+                ) : null}
               </label>
             )}
           </>
         )}
         {error && (
-          <p className="error" {...testIdProps(TestIds.loginError)}>
+          <p
+            className="error"
+            role="alert"
+            aria-live="assertive"
+            {...testIdProps(TestIds.loginError)}
+          >
             {error}
           </p>
         )}
         {passkeyError && (
-          <p className="error" {...testIdProps(TestIds.loginPasskeyError)}>
+          <p
+            className="error"
+            role="alert"
+            aria-live="assertive"
+            {...testIdProps(TestIds.loginPasskeyError)}
+          >
             {passkeyError}
           </p>
         )}

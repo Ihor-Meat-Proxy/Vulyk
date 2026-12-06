@@ -770,8 +770,34 @@
       ]
     },
     {
+      "id": "case-list-load-more-increases-loaded-count-status-accurate",
+      "key": "VUE-289",
+      "title": "case list Load more increases loaded count; status text stays accurate",
+      "type": "positive",
+      "priority": "high",
+      "preconditions": "Isolated e2e stack up (./scripts/e2e-local.sh); seeded admin; VULYK_LLM_MOCK=1.",
+      "steps": [
+        {
+          "action": "Run Playwright: npx playwright test case-list-load-more.spec.ts -g \"Load more increases loaded count; status text stays accurate\"",
+          "expected": "Showing N of M matching updates after Load more; first-page-only note hides when all loaded."
+        }
+      ],
+      "spec": "case-list-load-more.spec.ts",
+      "test": "Load more increases loaded count; status text stays accurate",
+      "external_key": "e2e:case-list-load-more.spec.ts Load more increases loaded count; status text stays accurate",
+      "automation_link": "e2e/tests/case-list-load-more.spec.ts :: Load more increases loaded count; status text stays accurate",
+      "vqa_key": "VQA-420",
+      "tags": [
+        "e2e",
+        "playwright",
+        "type:positive",
+        "cases",
+        "pagination"
+      ]
+    },
+    {
       "id": "case-list-select-all-on-filtered-rows-then-clear",
-      "key": "VUE-267",
+      "key": "VUE-293",
       "title": "case list select-all on filtered rows then clear",
       "type": "positive",
       "priority": "high",
@@ -786,7 +812,7 @@
       "test": "case list select-all on filtered rows then clear",
       "external_key": "e2e:case-list-select-all.spec.ts case list select-all on filtered rows then clear",
       "automation_link": "e2e/tests/case-list-select-all.spec.ts :: case list select-all on filtered rows then clear",
-      "vqa_key": "VQA-401",
+      "vqa_key": "VQA-426",
       "tags": [
         "e2e",
         "playwright",

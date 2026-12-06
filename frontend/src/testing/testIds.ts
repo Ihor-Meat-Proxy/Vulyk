@@ -12,6 +12,7 @@
 export const TestIds = {
   // —— App shell / header / nav ——
   appShell: 'app-shell',
+  skipToContent: 'skip-to-content',
   appVersion: 'app-version',
   brandLogo: 'brand-logo',
   /** @deprecated Prefer brandLogoLinkSidebar / brandLogoLinkTopbar (unique per shell). */
@@ -48,6 +49,11 @@ export const TestIds = {
   docsArticle: 'docs-article',
   /** Prefix for page-specific guide links: `docs-guide-link-<suffix>`. */
   docsGuideLink: 'docs-guide-link',
+  /** Shared permission-denied empty state (role + ask-admin + optional docs). */
+  permissionEmptyState: 'permission-empty-state',
+  permissionEmptyMessage: 'permission-empty-message',
+  permissionEmptyRole: 'permission-empty-role',
+  permissionEmptyAskAdmin: 'permission-empty-ask-admin',
   navDrawer: 'nav-drawer',
   navDrawerClose: 'nav-drawer-close',
   navDrawerBackdrop: 'nav-drawer-backdrop',
@@ -104,6 +110,11 @@ export const TestIds = {
   loginMfaSubmitButton: 'login-mfa-submit-button',
   loginMfaCancelButton: 'login-mfa-cancel-button',
   loginError: 'login-error',
+  loginEmailError: 'login-email-error',
+  loginPasswordError: 'login-password-error',
+  loginMfaCodeError: 'login-mfa-code-error',
+  loginDisplayNameError: 'login-display-name-error',
+  loginInviteTokenError: 'login-invite-token-error',
 
   // —— Setup wizard ——
   setupPanel: 'setup-panel',
@@ -168,6 +179,7 @@ export const TestIds = {
   caseListSelectAllMatching: 'case-list-select-all-matching',
   caseListSelectMatchingBanner: 'case-list-select-matching-banner',
   caseListLoadMoreButton: 'case-list-load-more-button',
+  caseListLinkFirstPageOnly: 'case-list-link-first-page-only',
   caseListFoldersToggle: 'case-list-folders-toggle',
   caseListFoldersDrawer: 'case-list-folders-drawer',
   caseListFoldersDrawerClose: 'case-list-folders-drawer-close',
@@ -185,6 +197,7 @@ export const TestIds = {
   caseListColCustomField: 'case-list-col-custom-field',
   caseListHead: 'case-list-head',
   caseListVirtualScroll: 'case-list-virtual-scroll',
+  caseListRowStatus: 'case-list-row-status',
   caseListColSort: 'case-list-col-sort',
   caseListColumnsButton: 'case-list-columns-button',
   caseListColumnsMenu: 'case-list-columns-menu',
@@ -369,8 +382,13 @@ export const TestIds = {
   runDetailAbandonButton: 'run-detail-abandon-button',
   runDetailProgress: 'run-detail-progress',
   runDetailLiveBadge: 'run-detail-live-badge',
+  /** Pause / resume automatic live-run updates on run detail. */
+  runDetailPauseUpdates: 'run-detail-pause-updates',
+  /** Apply buffered live results while updates are paused. */
+  runDetailApplyUpdates: 'run-detail-apply-updates',
   runDetailCases: 'run-detail-cases',
   runDetailCaseRow: 'run-detail-case-row',
+  runDetailCasePriority: 'run-detail-case-priority',
   runDetailAddCasesButton: 'run-detail-add-cases-button',
   runDetailError: 'run-detail-error',
   /** Human-readable run display id chip (e.g. VQA-R-42). */
@@ -400,6 +418,10 @@ export const TestIds = {
   executionNode: 'execution-node',
   executionPage: 'execution-page',
   executionLiveBadge: 'execution-live-badge',
+  /** Pause / resume automatic live-run updates on execution suite view. */
+  executionPauseUpdates: 'execution-pause-updates',
+  /** Apply buffered live results while updates are paused. */
+  executionApplyUpdates: 'execution-apply-updates',
   executionPassButton: 'execution-pass-button',
   executionFailButton: 'execution-fail-button',
   executionBlockButton: 'execution-block-button',
@@ -709,6 +731,14 @@ export const TestIds = {
   generatePresetLoadButton: 'generate-preset-load-button',
   generatePresetDeleteButton: 'generate-preset-delete-button',
   generateReviewQueueLink: 'generate-review-queue-link',
+  generateStatus: 'generate-status',
+  generateNotice: 'generate-notice',
+  generateSectionNav: 'generate-section-nav',
+  generateSectionNavContext: 'generate-section-nav-context',
+  generateSectionNavDiff: 'generate-section-nav-diff',
+  generateSectionNavCode: 'generate-section-nav-code',
+  generateCasesResults: 'generate-cases-results',
+  generateDiffResults: 'generate-diff-results',
 
   // —— Review queue ——
   reviewQueuePage: 'review-queue-page',
@@ -781,6 +811,8 @@ export const TestIds = {
   reportsTrendSegPassed: 'reports-trend-seg-passed',
   reportsTrendSegFailed: 'reports-trend-seg-failed',
   reportsTrendSegOther: 'reports-trend-seg-other',
+  /** Tabular alternative for trend bars (WCAG charts). */
+  reportsTrendsTable: 'reports-trends-table',
   reportsCoveragePreview: 'reports-coverage-preview',
   reportsCoverageDrilldown: 'reports-coverage-drilldown',
   reportsFlaky: 'reports-flaky',
@@ -832,8 +864,13 @@ export const TestIds = {
   reportsRunGroupFolder: 'reports-run-group-folder',
   reportsRunGroupStatus: 'reports-run-group-status',
   reportsRunGroupBehaviour: 'reports-run-group-behaviour',
+  reportsRunGroupErrorSignature: 'reports-run-group-error-signature',
   reportsRunGroups: 'reports-run-groups',
   reportsRunGroupRow: 'reports-run-group-row',
+  reportsRunGroupMembers: 'reports-run-group-members',
+  reportsRunGroupMember: 'reports-run-group-member',
+  reportsRunGroupClassify: 'reports-run-group-classify',
+  reportsRunGroupClassifyCategory: 'reports-run-group-classify-category',
   reportsRunResults: 'reports-run-results',
   reportsRunResultsTable: 'reports-run-results-table',
   reportsRunRow: 'reports-run-row',
