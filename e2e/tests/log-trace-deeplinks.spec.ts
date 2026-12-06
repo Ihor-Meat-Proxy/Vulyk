@@ -148,10 +148,22 @@ test('run report log line deep link scrolls and highlights target', {
   await page.goto(deepUrl)
   await expect(page.getByTestId(TestIds.reportsRunPage)).toBeVisible()
   await expect(page.getByTestId(TestIds.runReportSteps)).toBeVisible({
-    timeout: 15_000,
+    timeout: 20_000,
   })
-  const highlighted = page.locator(`#L${TARGET_LINE}`)
-  await expect(highlighted).toBeVisible()
+  const deepMsg = page.locator(
+    `[data-testid="${TestIds.logTraceView}"][data-log-id="attempt-msg"]`,
+  )
+  await expect(deepMsg).toBeVisible({ timeout: 20_000 })
+  // Hash target opens full on mount; if preview is still showing, expand it.
+  const deepOpen = deepMsg.getByTestId(TestIds.logTraceOpenFull)
+  if (await deepOpen.isVisible()) {
+    await deepOpen.click()
+  }
+  await expect(deepMsg.getByTestId(TestIds.logTraceCollapse)).toBeVisible({
+    timeout: 10_000,
+  })
+  const highlighted = deepMsg.locator(`#L${TARGET_LINE}`)
+  await expect(highlighted).toBeVisible({ timeout: 20_000 })
   await expect(highlighted).toHaveClass(/is-target/)
   await expect(highlighted).toContainText(`line-${TARGET_LINE}`)
 

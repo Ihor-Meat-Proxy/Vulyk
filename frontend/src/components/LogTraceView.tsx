@@ -81,7 +81,7 @@ export function LogTraceView({
     const onHash = () => applyHashTarget()
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
-  }, [applyHashTarget])
+  }, [applyHashTarget, lines.length])
 
   const openFull = useCallback(() => {
     setFull(true)
