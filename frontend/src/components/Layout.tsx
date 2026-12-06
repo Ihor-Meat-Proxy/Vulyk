@@ -5,6 +5,7 @@ import { useAuth } from '../auth'
 import { shouldOpenCommandPalette } from '../commandPalette'
 import { useProjectPermissions } from '../hooks/useProjectPermissions'
 import { useI18n } from '../i18n'
+import { PROJECT_QUERY } from '../lib/projectFromUrl'
 import { isCasesSectionPath, isRunsSectionPath } from '../lib/sectionNav'
 import { shouldOpenShortcutCheatSheet } from '../shortcutCheatSheet'
 import { TestIds, testIdProps } from '../testing'
@@ -43,6 +44,20 @@ export function Layout({ projects, project, onSelectProject }: Props) {
   useEffect(() => {
     setDrawerOpen(false)
   }, [location.pathname])
+
+  // Keep case-list URL state (?suite=&q=…) when clicking Cases while already there;
+  // from other sections only carry ?project=.
+  const casesHomeTo = useMemo(() => {
+    const params = new URLSearchParams(location.search)
+    if (location.pathname === '/' || isCasesSectionPath(location.pathname)) {
+      return { pathname: '/', search: location.search }
+    }
+    const next = new URLSearchParams()
+    const project = params.get(PROJECT_QUERY)
+    if (project) next.set(PROJECT_QUERY, project)
+    const s = next.toString()
+    return { pathname: '/', search: s ? `?${s}` : '' }
+  }, [location.pathname, location.search])
 
   useEffect(() => {
     if (!drawerOpen) return
@@ -205,7 +220,7 @@ export function Layout({ projects, project, onSelectProject }: Props) {
           {...testIdProps(TestIds.primaryNav)}
         >
           <NavLink
-            to="/"
+            to={casesHomeTo}
             end
             onClick={() => setDrawerOpen(false)}
             className={() =>

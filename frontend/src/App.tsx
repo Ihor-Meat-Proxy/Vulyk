@@ -257,9 +257,11 @@ export default function App() {
   }, [refreshSuites])
 
   const onSelectProject = (id: string) => {
+    // Re-selecting the same project must not navigate — that wipes ?suite=&q=&…
+    if (id === projectId) return
     setProjectId(id)
     const key = projects.find((p) => p.id === id)?.key
-    // Suite filter lives in URL search params on CaseList; clearing project route drops it.
+    // Switching project drops case-list filters (suite/q/status belong to the old project).
     navigate(key ? `/?${PROJECT_QUERY}=${encodeURIComponent(key)}` : '/')
   }
 

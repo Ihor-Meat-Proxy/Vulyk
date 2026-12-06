@@ -114,7 +114,12 @@ export function CaseList({ projectId, suites, onSuitesChanged }: Props) {
   const patchParams = useCallback(
     (patch: Record<string, string | null>) => {
       setSearchParams((prev) => {
+        // Merge live URL so a concurrent navigate() can't drop ?suite= under us.
         const next = new URLSearchParams(prev)
+        const live = new URLSearchParams(window.location.search)
+        for (const [k, v] of live.entries()) {
+          if (!next.has(k)) next.set(k, v)
+        }
         for (const [k, v] of Object.entries(patch)) {
           if (v == null || v === '') next.delete(k)
           else next.set(k, v)
