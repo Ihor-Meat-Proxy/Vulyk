@@ -23,9 +23,9 @@ async function selectProject(
 test(
   "bulk update shows preview, confirm, and count toast",
   {
-    tag: ["@VQA-406", "@VUE-272"],
+    tag: ["@VQA-426", "@VUE-272"],
     annotation: [
-      { type: "vulyk", description: "VQA-406" },
+      { type: "vulyk", description: "VQA-426" },
       { type: "vulyk", description: "VUE-272" },
     ],
   },
