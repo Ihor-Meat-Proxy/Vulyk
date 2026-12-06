@@ -1,0 +1,71 @@
+{
+  "feature": "run-detail-shortcuts",
+  "suites": [
+    {
+      "name": {
+        "en": "Run detail shortcuts",
+        "uk": "Run detail shortcuts",
+        "fr": "Run detail shortcuts",
+        "es": "Run detail shortcuts",
+        "de": "Run detail shortcuts"
+      },
+      "children": [],
+      "cases": [
+        {
+          "key": "VQA-441",
+          "title": {
+            "en": "run detail P/F/B shortcuts record status; ignored in comment",
+            "uk": "run detail P/F/B shortcuts record status; ignored in comment",
+            "fr": "run detail P/F/B shortcuts record status; ignored in comment",
+            "es": "run detail P/F/B shortcuts record status; ignored in comment",
+            "de": "run detail P/F/B shortcuts record status; ignored in comment"
+          },
+          "description": {
+            "en": "Playwright: run detail P/F/B shortcuts record status; ignored in comment.",
+            "uk": "Playwright: run detail P/F/B shortcuts record status; ignored in comment.",
+            "fr": "Playwright: run detail P/F/B shortcuts record status; ignored in comment.",
+            "es": "Playwright: run detail P/F/B shortcuts record status; ignored in comment.",
+            "de": "Playwright: run detail P/F/B shortcuts record status; ignored in comment."
+          },
+          "priority": "high",
+          "tags": [
+            "e2e",
+            "playwright",
+            "type:functional",
+            "vulyk-qa",
+            "runs",
+            "keyboard"
+          ],
+          "external_key": "e2e:run-detail-shortcuts.spec.ts run detail P/F/B shortcuts record status; ignored in comment",
+          "precondition": {
+            "en": "Isolated e2e stack; seeded admin.",
+            "uk": "Isolated e2e stack; seeded admin.",
+            "fr": "Isolated e2e stack; seeded admin.",
+            "es": "Isolated e2e stack; seeded admin.",
+            "de": "Isolated e2e stack; seeded admin."
+          },
+          "steps": [
+            {
+              "action": {
+                "en": "Run Playwright: npx playwright test run-detail-shortcuts.spec.ts -g \"run detail P/F/B shortcuts record status; ignored in comment\"",
+                "uk": "Run Playwright: npx playwright test run-detail-shortcuts.spec.ts -g \"run detail P/F/B shortcuts record status; ignored in comment\"",
+                "fr": "Run Playwright: npx playwright test run-detail-shortcuts.spec.ts -g \"run detail P/F/B shortcuts record status; ignored in comment\"",
+                "es": "Run Playwright: npx playwright test run-detail-shortcuts.spec.ts -g \"run detail P/F/B shortcuts record status; ignored in comment\"",
+                "de": "Run Playwright: npx playwright test run-detail-shortcuts.spec.ts -g \"run detail P/F/B shortcuts record status; ignored in comment\""
+              },
+              "expected_result": {
+                "en": "P/F/B record; ignored in comment.",
+                "uk": "P/F/B record; ignored in comment.",
+                "fr": "P/F/B record; ignored in comment.",
+                "es": "P/F/B record; ignored in comment.",
+                "de": "P/F/B record; ignored in comment."
+              }
+            }
+          ],
+          "status": "ready",
+          "type": "functional"
+        }
+      ]
+    }
+  ]
+}
