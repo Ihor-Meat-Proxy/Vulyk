@@ -152,7 +152,7 @@ test('case-list filters, sort, and suite restore from URL', {
       .getByTestId(TestIds.folderNode)
       .filter({ hasText: suiteName })
       .first(),
-  ).toHaveClass(/active/)
+  ).toHaveAttribute('aria-selected', 'true')
   await expect(
     page.getByTestId(TestIds.caseRowTitle).filter({ hasText: matchTitle }),
   ).toBeVisible({ timeout: 20_000 })
