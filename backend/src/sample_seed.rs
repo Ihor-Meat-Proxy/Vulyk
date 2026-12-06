@@ -278,7 +278,7 @@ const VULYK_QA_FRAGMENTS: &[(&str, &str)] = &[
         "run-detail-shortcuts",
         include_str!("../seed/vulyk-qa.d/run-detail-shortcuts.json"),
     ),
-(
+    (
         "import-wizard",
         include_str!("../seed/vulyk-qa.d/import-wizard.json"),
     ),
